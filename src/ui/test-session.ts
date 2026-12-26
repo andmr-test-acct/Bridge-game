@@ -1,8 +1,10 @@
 // A Test run (REQUIREMENTS §5): the simulation plus play / pause / slow motion,
 // advanced in real time by the app's frame loop. DOM-free.
 import type { Design } from '../core/design';
+import type { EventPlan } from '../core/event-plan';
 import type { LevelSpec } from '../core/level';
 import { createSimulation, type Outcome, type Simulation } from '../physics/dynamic/simulation';
+import { createEvents } from '../physics/events/engine';
 import type { FrameView, ReplaySource } from '../replay/player';
 import { frameOf, type ReplayFrame } from '../replay/frame';
 import { RunLog } from '../replay/run-log';
@@ -60,12 +62,12 @@ export class TestSession {
   readonly design: Design;
   private readonly make: () => Simulation;
 
-  constructor(level: LevelSpec, design: Design, speed = 1) {
+  constructor(level: LevelSpec, design: Design, speed = 1, plan?: EventPlan) {
     // `make` rebuilds the run from these inputs (for tests and the test hook), so keep copies that later edits can't touch.
     const levelCopy = structuredClone(level);
     const designCopy = structuredClone(design);
     this.design = designCopy;
-    this.make = () => createSimulation(levelCopy, designCopy);
+    this.make = () => createSimulation(levelCopy, designCopy, plan && { events: createEvents(plan) });
     this.sim = this.make();
     this.log = new RunLog(this.sim);
     this.frames = [frameOf(this.sim)];

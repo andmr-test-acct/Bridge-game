@@ -15,8 +15,16 @@ const TAU = 6.283185307179586;
 /** Largest sideways acceleration, as a share of gravity; up and down it is half as much. */
 const PEAK: Record<EventStrength, number> = { strong: 0.4, severe: 0.8, extreme: 1.2 };
 
-/** The ground's acceleration (m/s²) `t` seconds into the shake, 0 ≤ t < QUAKE_SECONDS. */
-export type Shake = (t: number) => { ax: number; ay: number };
+/** The real ground moves only a few centimetres, too little to see, so it's drawn moving this many times as far. */
+const DRAWN_TIMES = 4;
+
+/** Both take the seconds into the shake, 0 ≤ t < QUAKE_SECONDS. */
+export interface Shake {
+  /** The ground's acceleration (m/s²). */
+  ground(t: number): { ax: number; ay: number };
+  /** How far the ground is drawn from its place (m). */
+  offset(t: number): { x: number; y: number };
+}
 
 export function quake(strength: EventStrength, seed: number): Shake {
   let state = seed >>> 0;
@@ -33,18 +41,19 @@ export function quake(strength: EventStrength, seed: number): Shake {
       phase: TAU * random(),
       size: 0.6 + 0.4 * random(),
     }));
-    const shape = (t: number) => {
+    const shape = (t: number, moved = false) => {
       let sum = 0;
-      for (const w of waves) sum += w.size * sin(w.rate * t + w.phase);
+      // A wave's movement is its acceleration ÷ −rate²: furthest one way when pushed hardest the other way.
+      for (const w of waves) sum += (moved ? -DRAWN_TIMES / (w.rate * w.rate) : 1) * w.size * sin(w.rate * t + w.phase);
       return sum * Math.max(0, Math.min(1, t / BUILD_SECONDS, (QUAKE_SECONDS - t) / BUILD_SECONDS));
     };
     // Scaled so that every seed reaches the same peak.
     let max = 1e-9;
     for (let i = 0; i <= QUAKE_SECONDS * 240; i++) max = Math.max(max, Math.abs(shape(i / 240)));
     const scale = (peak * GRAVITY) / max;
-    return (t: number) => scale * shape(t);
+    return (t: number, moved?: boolean) => scale * shape(t, moved);
   };
   const x = direction(PEAK[strength]);
   const y = direction(PEAK[strength] * 0.5);
-  return (t) => ({ ax: x(t), ay: y(t) });
+  return { ground: (t) => ({ ax: x(t), ay: y(t) }), offset: (t) => ({ x: x(t, true), y: y(t, true) }) };
 }

@@ -3,7 +3,7 @@
 // production builds drop this module entirely (AC-M2-14).
 // The shape must satisfy tests/support/hook.ts (checked at compile time by
 // tests/unit/testing/test-hook.test.ts).
-import { getDrawOrder, getDrawnStructure, getDrawnVehicles, getEffects, getFixMarks, getReach, getTourMarks, markRadiusPx } from '../render/design-renderer';
+import { getGroundCamera, getDrawOrder, getDrawnStructure, getDrawnVehicles, getEffects, getFixMarks, getReach, getTourMarks, markRadiusPx } from '../render/design-renderer';
 import type { DrawnFixMark } from '../render/design-renderer';
 import type { FixStep } from '../learning/fix';
 import type { RuleId } from '../learning/diagnosis';
@@ -42,7 +42,10 @@ import { overlayShapes, type DrawnOverlay } from '../render/solution-overlay';
 import { partialIds, solutionCost } from '../learning/solution';
 import type { StarState } from '../scoring/stars';
 import type { Tool } from '../ui/builder';
-import type { SimInfo } from '../ui/test-session';
+import { TestSession, type SimInfo } from '../ui/test-session';
+import { ReplayView } from '../ui/replay-view';
+import type { EventMoment, EventPlan } from '../core/event-plan';
+import { levelRoad } from '../physics/dynamic/simulation';
 
 export interface TestHook {
   getScene(): { terrain: { banks: { polygon: Vec2[] }[] }; grid: { spacing: number } };
@@ -115,6 +118,12 @@ export interface TestHook {
   getSim(): SimInfo | null;
   /** The replay, or null unless it's open (M7). */
   getReplay(): ReplayInfo | null;
+  /** S3: test the current design with this earthquake for `frames` frames at once, and open their replay, paused on frame 0. */
+  openEventReplay(plan: EventPlan, frames: number): void;
+  /** S3: what the ground is doing on the replay's frame, or null. */
+  getReplayEvent(): EventMoment | null;
+  /** S3: how far the last frame drew the ground from its place, and the road's two ends, in CSS px. */
+  getDrawnGround(): { shift: Vec2; roadEnds: Vec2[] };
   getScreen(): Game['screen'];
   /** M18: every pack's levels, main first; `pack` is the pack's id and `number` the level's place within it, from 1. */
   getProgress(): { id: string; name: string; stars: number; ownStars: number; assistedStars: number; hintsUsed: number; unlocked: boolean; bestCost: number | null; pack: string; number: number }[];
@@ -326,6 +335,25 @@ export function createTestHook(app: HookTarget): TestHook {
     getDrawnAnchors: () => anchorSymbols(app.game.level.anchors),
     getSim: () => app.game.test?.info() ?? null,
     getReplay: () => app.game.replay?.info() ?? null,
+    openEventReplay: (plan, frames) => {
+      const { game } = app;
+      game.startTest();
+      const t = (game.test = new TestSession(game.vehicleLevel, game.editor.design, 1, plan));
+      for (let i = 0; i < frames; i++) t.advance(t.sim.dt);
+      const replay = new ReplayView(t, t.design, null, 1);
+      replay.player.pause();
+      replay.player.seek(0);
+      game.replay = replay;
+      app.requestRender();
+    },
+    getReplayEvent: () => structuredClone(app.game.replay?.player.current().event ?? null),
+    getDrawnGround: () => {
+      app.flushRender?.();
+      const ground = getGroundCamera() ?? app.camera;
+      const [still, moved] = [app.camera, ground].map((c) => c.worldToScreen({ x: 0, y: 0 }));
+      const road = levelRoad(app.game.level);
+      return { shift: { x: moved.x - still.x, y: moved.y - still.y }, roadEnds: road ? [road.start, road.end].map((p) => ground.worldToScreen(p)) : [] };
+    },
     getScreen: () => app.game.screen,
     getProgress: () => app.game.levelList(),
     getPacks: () => app.game.packList(),

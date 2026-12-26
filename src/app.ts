@@ -10,6 +10,7 @@ import { mountLayout, type LayoutController } from './ui/layout-dom';
 import { backingSize } from './render/canvas-size';
 import { drawDesign } from './render/design-renderer';
 import { buildSceneryLayers, drawScenery } from './render/scenery-draw';
+import { groundCamera } from './render/ground-shift';
 import { FrameRecorder, type FrameStatsInfo } from './render/frame-stats';
 import { cacheStep, INITIAL_CACHE_RULE, REBUILD_AFTER_MS, layersOf, type CacheRule, type SceneryLayers } from './render/scenery-cache';
 import { placeSun, sceneryOf, type SceneryLook } from './render/scenery';
@@ -462,7 +463,7 @@ export function startApp(canvas: HTMLCanvasElement, opts: AppOptions = {}): App 
       }
       if (step.state === 'valid') cache = cacheLayers;
     }
-    drawScenery(ctx, camera, land, scenery, dpr, { cache });
+    drawScenery(ctx, camera, land, scenery, dpr, { cache, ground: groundCamera(camera, game) });
     // Everything after the grid is drawn only above the water line, so a pier stands in the river (AC-M14-20).
     drawDesign(ctx, camera, game, scenery.floor.clipY, { scenery, freeRect: freeRect(), reducedMotion: env.reducedMotion, clock: env.clock, snaps });
     canvas.classList?.toggle('erasing', game.builder.eraseIds().size > 0);
