@@ -205,6 +205,7 @@ export interface TestHook {
 
 type DestroyState = Pick<DisasterRun, 'phase' | 'strength' | 'traffic' | 'frame' | 'firstBreak' | 'ending' | 'tally' | 'closest' | 'history' | 'disaster' | 'spot' | 'look'> & {
   bridge: DestroyRoom['bridge'];
+  edited: boolean;
   monster: ({ look: MonsterLook } & ReturnType<typeof monsterPose>) | null;
   replaying: boolean;
   still: number | null;
@@ -372,7 +373,7 @@ export function createTestHook(app: HookTarget): TestHook {
       const visit = room.view === 'edit' ? undefined : app.game.replay?.player.current().event?.monster;
       const monster = visit ? { look: visit.look, ...monsterPose(visit.since, visit.aim, span, app.game.reducedMotion()) } : null;
       const cardButtons = [...document.querySelectorAll('[data-testid=destroy-card] button')].map((b) => b.textContent ?? '');
-      return { phase, strength: phase === 'ready' ? room.chosen : strength, traffic, frame, firstBreak, ending, tally, closest, history: { frames: history.frames, firstBreak: history.firstBreak } as DisasterRun['history'], bridge: room.bridge, replaying: room.view === 'replay', still: room.clip?.still ?? null, cardButtons, disaster, spot, look, monster };
+      return { phase, strength: phase === 'ready' ? room.chosen : strength, traffic, frame, firstBreak, ending, tally, closest, history: { frames: history.frames, firstBreak: history.firstBreak } as DisasterRun['history'], bridge: room.bridge, edited: room.edited, replaying: room.view === 'replay', still: room.clip?.still ?? null, cardButtons, disaster, spot, look, monster };
     },
     stepDestroy: (frames) => {
       app.game.destroy?.step(frames);

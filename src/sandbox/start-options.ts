@@ -7,7 +7,8 @@ import { checkImport } from './import-check';
 import { rulesFor, scenarioOf } from './save-format';
 import type { Remix, Result } from './store';
 
-type Choice = Pick<Remix, 'start'> & Result<Omit<Remix, 'name' | 'start'>>;
+type Start = Exclude<Remix['start'], 'copy'>;
+type Choice = { start: Start } & Result<Omit<Remix, 'name' | 'start'>>;
 
 export function startOptions(view: CampaignView, levelId: string): Result<{ choices: Choice[] }> {
   const pack = packOf(levelId);
@@ -20,7 +21,7 @@ export function startOptions(view: CampaignView, levelId: string): Result<{ choi
   const rules = rulesFor(source);
   const level = { ...scenario, id: levelId, materials: source.materials };
 
-  function choice(start: Remix['start'], design: Design | null): Choice {
+  function choice(start: Start, design: Design | null): Choice {
     if (!design) return { start, ok: false, reason: `No saved ${start} bridge is available.` };
     // Only create knows the key and complete save. Check the design alone here.
     const result = checkImport(design, scenario, rules, '', '');

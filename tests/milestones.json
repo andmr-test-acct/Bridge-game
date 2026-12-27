@@ -28,11 +28,20 @@
     "S4": "in-progress",
     "S5": "in-progress",
     "S6": "in-progress",
-    "S7": "planned",
+    "S7": "in-progress",
     "S8": "in-progress",
     "S9": "planned"
   },
   "built": {
+    "S7": [
+      "AC-S7-01",
+      "AC-S7-02",
+      "AC-S7-03",
+      "AC-S7-04",
+      "AC-S7-05",
+      "AC-S7-06",
+      "AC-S7-07"
+    ],
     "S8": [
       "AC-S8-01",
       "AC-S8-02",

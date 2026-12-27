@@ -37,12 +37,12 @@ export const rulesFor = (level: LevelSpec): Rules => ({
   materials: MATERIAL_IDS.filter(m => level.materials.includes(m) || DEFAULT_LEVEL.materials.includes(m)),
 });
 
-export function newSave({ level, name, packId, start, design }: Remix, id: string, time: string) {
+export function newSave({ level, name, packId, start, design, vehicle }: Remix, id: string, time: string) {
   // Detach nested data and omit optional fields exactly as storage will.
   const scenario: Scenario = JSON.parse(JSON.stringify(scenarioOf(level)));
   return {
     version: 1, id, name: name.trim(), source: { packId, levelId: level.id, levelHash: hash(scenario) },
-    start, scenario, rules: rulesFor(level), design, createdAt: time, updatedAt: time,
+    start, scenario, rules: { ...rulesFor(level), ...(vehicle === undefined ? {} : { vehicle }) }, design, createdAt: time, updatedAt: time,
   };
 }
 
@@ -75,7 +75,7 @@ export function readSave(id: string, raw: string): RecordResult {
     const { packId, levelId, levelHash } = s.source;
     if (typeof packId !== 'string' || typeof levelId !== 'string' ||
         typeof levelHash !== 'string' || !/^[0-9a-f]{8}$/.test(levelHash)) return bad();
-    if (!timestamp(s.createdAt) || !timestamp(s.updatedAt) || !['empty', 'road', 'best', 'last'].includes(s.start)) return bad();
+    if (!timestamp(s.createdAt) || !timestamp(s.updatedAt) || !['empty', 'road', 'best', 'last', 'copy'].includes(s.start)) return bad();
     const { spending, vehicles, vehicle, materials } = s.rules;
     if (spending !== 'unlimited' || vehicles !== 'choice') return bad();
     if (vehicle !== undefined && !isVehicleChoice(vehicle)) return bad('Unknown vehicle choice.');

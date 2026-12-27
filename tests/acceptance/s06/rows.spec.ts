@@ -66,7 +66,8 @@ test('AC-S6-02: the starter row has its picture, name, tag and line, and only Op
   const item = starterRow(page);
   await expect(item).toContainText('Starter bridge');
   await expect(item).toContainText('Ready-made example');
-  await expect(item).toContainText(/changes aren.t kept/i);
+  // Revised 2026-12-26 (S7a: the starter row's line says you can save a copy; the user agreed)
+  await expect(item).toContainText(/save a copy/i);
   await expect(item).not.toHaveAttribute('data-save-id', /.*/);
   await expect(item).not.toHaveAccessibleName(/\bs\d+\b/);
   await expect(item.getByRole('button')).toHaveCount(1);
