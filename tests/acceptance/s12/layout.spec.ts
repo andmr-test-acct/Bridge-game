@@ -1,0 +1,152 @@
+// free-save-copy joins row 1 after cost. Form IDs remain S7a's.
+import { expect, test } from '@playwright/test';
+import { byTestId, useTestBuild } from '../../support/game';
+import { expectTouchable } from '../../support/touch';
+import { barBox, bottom, contextOf, controlBoxes, cutOff, expectSame, hudBox, IPAD_AIR, IPAD_VIEW, LAPTOP, LAPTOP_SMALL, meet, right, type View, type Boxes } from '../m20/support/toolbar';
+import { button, current, field, form, free, nameField, openForm, piece, picker, preview } from './support';
+const build = useTestBuild();
+
+const views: View[] = [IPAD_VIEW,IPAD_AIR,LAPTOP_SMALL,LAPTOP,{name:'laptop 1440 x 900',size:{width:1440,height:900},touch:false,tall:false}];
+for (const view of views) test.describe(view.name,()=>{
+  test.use(contextOf(view));
+  test('AC-S12-07: toolbar fits with each vehicle, long cost, Mirror, Cancel and Slow-mo; availability does not move it',async({page})=>{
+    await free(page,build.url());
+    await expect(button(page)).toBeVisible();
+    await page.evaluate(()=>document.fonts.ready.then(()=>true));
+    const boxes=async(): Promise<Boxes>=>({...await controlBoxes(page),hud:await hudBox(page)});
+    const base=await boxes();
+    const fits=async()=>{
+      const now=await boxes();
+      expectSame(now,base,'toolbar');
+      expect((await barBox(page)).height).toBeCloseTo(view.touch?104:84,0);
+      expect(now['vehicle-picker'].width).toBeCloseTo(view.touch?172:190,0);
+      expect(now['analysis-toggle'].x-right(now['free-save-copy'])).toBeGreaterThanOrEqual(20);
+      expect(now['free-save-copy'].x).toBeGreaterThanOrEqual(right(now.hud)-0.5);
+      expect(await cutOff(page)).toEqual([]);
+      for(const [i,[a,b]] of Object.entries(now).entries()) {
+        expect(b.x).toBeGreaterThanOrEqual(0);
+        expect(right(b)).toBeLessThanOrEqual(view.size.width+0.5);
+        expect(bottom(b)).toBeLessThanOrEqual(bottom(await barBox(page))+0.5);
+        for(const [c,d] of Object.entries(now).slice(i+1)) expect(meet(b,d),`${a} / ${c}`).toBe(false);
+      }
+      expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+      if(view.touch) await expectTouchable(page,page.locator('.toolbar button:visible, .toolbar select:visible'));
+    };
+    await expect(button(page)).toBeDisabled();
+    await fits();
+    await piece(page);
+    await expect(button(page)).toBeEnabled();
+    await byTestId(page,'mirror-toggle').click();
+    await byTestId(page,'test-speed').click();
+    await preview(page);
+    await page.getByTestId('hud-cost').evaluate(e=>{e.textContent='$99,999';});
+    const options=await picker(page).locator('option').evaluateAll(os=>os.map(o=>(o as HTMLOptionElement).value));
+    expect(options).toEqual(['car','truck','heavy-truck','monster-truck','truck-convoy','train']);
+    for(const vehicle of options){
+      await picker(page).selectOption(vehicle);
+      await fits();
+      // Chromium's native select text box excludes the arrow and padding.
+      const session=await page.context().newCDPSession(page);
+      try{
+        const {root}=await session.send('DOM.getDocument');
+        const {nodeId}=await session.send('DOM.querySelector',{nodeId:root.nodeId,selector:'[data-testid="vehicle-picker"]'});
+        const {node}=await session.send('DOM.describeNode',{nodeId,depth:2,pierce:true});
+        const inner=node.shadowRoots?.flatMap(r=>r.children??[]).find(n=>n.attributes?.includes('-internal-select-inner-element'));
+        expect(inner).toBeDefined();
+        const {object}=await session.send('DOM.resolveNode',{backendNodeId:inner!.backendNodeId});
+        const {result}=await session.send('Runtime.callFunctionOn',{objectId:object.objectId!,functionDeclaration:'function(){return [this.clientWidth,this.scrollWidth,this.clientHeight,this.scrollHeight]}',returnByValue:true});
+        const [w,sw,h,sh]=result.value as number[];
+        expect(sw,vehicle).toBeLessThanOrEqual(w);
+        expect(sh,vehicle).toBeLessThanOrEqual(h);
+      }finally{await session.detach();}
+    }
+  });
+});
+
+test.describe('keyboard',()=>{
+  test.use(contextOf(LAPTOP));
+  test('AC-S12-01: keyboard walks Menu, View, Save a copy, Analysis, vehicle, Speed and Test in order',async({page})=>{
+    await free(page,build.url());
+    await expect(button(page)).toBeVisible();
+    for(const nonempty of [false,true]){
+      if(nonempty) await piece(page);
+      await byTestId(page,'levels-button').focus();
+      for(const id of ['levels-button','grid-size','free-save-copy','analysis-toggle','vehicle-picker','test-speed','test-start']){
+        await expect(byTestId(page,id)).toBeFocused();
+        await page.keyboard.press('Tab');
+      }
+    }
+  });
+  test('AC-S12-07: native modal traps both Tab directions, selects Name, isolates shortcuts and announces error once',async({page})=>{
+    await free(page,build.url());
+    await piece(page);
+    const before=await current(page);
+    await openForm(page);
+    await expect(form(page)).toHaveRole('dialog');
+    await expect(form(page)).toHaveAccessibleName('Save a copy');
+    expect(await form(page).evaluate(e=>!!(e.closest('dialog') as HTMLDialogElement)?.open)).toBe(true);
+    await expect(nameField(page)).toBeFocused();
+    await page.keyboard.press('Space');
+    await expect(nameField(page)).toHaveValue(' ');
+    await page.keyboard.type('evbm');
+    expect(await current(page)).toEqual(before);
+    for(const key of ['Tab','Shift+Tab']) for(let i=0;i<6;i++){
+      await page.keyboard.press(key);
+      expect(await form(page).evaluate(e=>e.contains(document.activeElement))).toBe(true);
+    }
+    await nameField(page).fill(' ');
+    await field(page,'save').click();
+    const a=await form(page).ariaSnapshot();
+    expect(a.match(/heading "Save a copy"/g)).toHaveLength(1);
+    expect(a.match(/Choose a name of 1 to 40 characters\./g)).toHaveLength(1);
+    await page.keyboard.press('Escape');
+    await expect(button(page)).toBeFocused();
+  });
+});
+
+test.describe('touch keyboard space',()=>{
+  test.use(contextOf(IPAD_VIEW));
+  test('AC-S12-07: reduced visible height keeps labelled field, errors and all actions reachable',async({page})=>{
+    await free(page,build.url());
+    await piece(page);
+    await openForm(page);
+    await page.setViewportSize({width:1024,height:420});
+    await nameField(page).fill(' ');
+    await field(page,'save').click();
+    for(const control of [nameField(page),field(page,'error'),field(page,'save'),field(page,'cancel')]){
+      await control.scrollIntoViewIfNeeded();
+      await expect(control).toBeInViewport();
+    }
+    await expectTouchable(page,form(page).getByRole('button'));
+  });
+});
+
+test.describe('1024 × 768 comparison',()=>{
+  test.use({...contextOf(IPAD_VIEW),deviceScaleFactor:1});
+  test('AC-S12-01: cost and Save share the former HUD slot; other controls and row 2 stay put',async({page})=>{
+    const { seeds, landing }=await import('./support');
+    const { openRow }=await import('../s01/ui');
+    await free(page,build.url(),seeds([{name:'Named baseline'}]));
+    await expect(button(page)).toBeVisible();
+    await picker(page).selectOption('car');
+    const freeBoxes=await controlBoxes(page);
+    const freeHud=await hudBox(page);
+    const title=(await byTestId(page,'level-title').boundingBox())!;
+    const save=freeBoxes['free-save-copy'];
+    expect(freeHud.x).toBeGreaterThanOrEqual(right(freeBoxes['grid-size'])-0.5);
+    expect(save.x).toBeGreaterThanOrEqual(right(freeHud)-0.5);
+    expect(await page.locator('.toolbar button.primary:visible').evaluateAll(es=>es.map(e=>e.getAttribute('data-testid')))).toEqual(['test-start']);
+    await landing(page);
+    await openRow(page,'s1');
+    await picker(page).selectOption('car');
+    const baseline=await controlBoxes(page);
+    const hud=await hudBox(page);
+    // Named Build retains the old, unsplit budget slot and the same vehicle/right group.
+    const { 'free-save-copy': _save, ...rest }=freeBoxes;
+    expectSame(rest,baseline,'all original controls');
+    expect(freeHud.x).toBeCloseTo(hud.x,0);
+    expect(right(save)).toBeCloseTo(right(hud),0);
+    const now=(await byTestId(page,'level-title').boundingBox())!;
+    expectSame({title},{title:now},'title');
+  });
+});

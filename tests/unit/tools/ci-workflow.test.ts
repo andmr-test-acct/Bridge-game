@@ -90,8 +90,8 @@ describe('ci.yml', () => {
     expect(new Set(groups.map((g) => g.group)).size).toBe(10);
     // S6 joined S4's group, then the shortest (2026-12-26).
     expect(groups.find(g => g.group === 'g')?.milestones).toEqual(['S4', 'S6']);
-    // S7 joined S5's group, then the shortest (2026-12-26).
-    expect(groups.find(g => g.group === 'h')?.milestones).toEqual(['S5', 'S7']);
+    // S12 joined S5 and S7's group (2026-12-27).
+    expect(groups.find(g => g.group === 'h')?.milestones).toEqual(['S5', 'S7', 'S12']);
     // S11 joined S8's group, the shortest (2026-12-27).
     expect(groups.find(g => g.group === 'i')?.milestones).toEqual(['S8', 'S11']);
     // S9 has its own group: the others are full (2026-12-27).
