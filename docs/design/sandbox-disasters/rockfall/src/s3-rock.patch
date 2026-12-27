@@ -1,0 +1,357 @@
+diff --git a/src/core/event-plan.ts b/src/core/event-plan.ts
+index 9d6fab32..d958c122 100644
+--- a/src/core/event-plan.ts
++++ b/src/core/event-plan.ts
+@@ -1,6 +1,6 @@
+ // A disaster, as plain data (S3): what happens, how strong, when and with which seed. JSON-safe, so a level, a challenge
+ // or a saved session can hold one, and the same plan always gives the same run. DOM-free.
+-export type EventKind = 'quake';
++export type EventKind = 'quake' | 'monster' | 'rock';
+ export type EventStrength = 'strong' | 'severe' | 'extreme';
+ 
+ export interface EventPlan {
+@@ -10,6 +10,8 @@ export interface EventPlan {
+   /** The 1/60 s frame it starts at, counted from the start of the run. */
+   startFrame: number;
+   seed: number;
++  /** Where the monster thumps (m along x); only for 'monster'. */
++  aim?: number;
+ }
+ 
+ /** What the ground is doing on one frame: what a replay needs to show it, as it runs no simulation. */
+@@ -35,12 +37,13 @@ const whole = (v: unknown): v is number => Number.isSafeInteger(v) && (v as numb
+ 
+ /** Checks a plan from outside. It never throws. */
+ export function parseEventPlan(raw: unknown): { ok: true; plan: EventPlan } | { ok: false; reason: string } {
+-  const { version, kind, strength, startFrame, seed } = (raw ?? {}) as Record<keyof EventPlan, unknown>;
++  const { version, kind, strength, startFrame, seed, aim } = (raw ?? {}) as Record<keyof EventPlan, unknown>;
+   const no = (what: string) => ({ ok: false as const, reason: `Unknown or missing ${what}` });
+   if (version !== 1) return no('version');
+-  if (kind !== 'quake') return no('kind');
++  if (kind !== 'quake' && kind !== 'monster' && kind !== 'rock') return no('kind');
++  if (kind !== 'quake' && !Number.isFinite(aim)) return no('aim');
+   if (strength !== 'strong' && strength !== 'severe' && strength !== 'extreme') return no('strength');
+   if (!whole(startFrame)) return no('start frame');
+   if (!whole(seed)) return no('seed');
+-  return { ok: true, plan: { version, kind, strength, startFrame, seed } };
++  return { ok: true, plan: { version, kind, strength, startFrame, seed, ...(kind !== 'quake' ? { aim: aim as number } : {}) } };
+ }
+diff --git a/src/physics/dynamic/simulation.ts b/src/physics/dynamic/simulation.ts
+index 3cbaebe2..eba80c1e 100644
+--- a/src/physics/dynamic/simulation.ts
++++ b/src/physics/dynamic/simulation.ts
+@@ -548,6 +548,55 @@ export class Simulation {
+       }
+     }
+ 
++    // A push on the road (the monster), shared between the ends of the highest piece under it; nothing there, it misses.
++    if (this.events) {
++      for (const load of this.events.push(t)) {
++        let top: Surface | undefined;
++        for (const s of this.road.surfaces(load.x)) if (s.segment >= 0 && (!top || s.y > top.y)) top = s;
++        if (!top) continue;
++        const a = this.ma[top.segment];
++        const b = this.mb[top.segment];
++        fy[a] += load.fy * KN * (1 - top.t);
++        fy[b] += load.fy * KN * top.t;
++      }
++    }
++
++    // Rocks and meteors (S9 trial): they hit the highest unbroken piece under them, whatever it is.
++    if (this.events) {
++      const top = (x: number, below: number) => {
++        let best: { segment: number; u: number; y: number } | null = null;
++        for (let i = 0; i < this.ma.length; i++) {
++          if (this.broken[i]) continue;
++          const a = this.ma[i], b = this.mb[i], dx = px[b] - px[a];
++          if (Math.abs(dx) < 0.05) continue;
++          const u = (x - px[a]) / dx;
++          if (u < 0 || u > 1) continue;
++          const y = py[a] + u * (py[b] - py[a]);
++          if (y <= below && (!best || y > best.y)) best = { segment: i, u, y };
++        }
++        return best;
++      };
++      const { loads, blast } = this.events.contact(t, h, top);
++      for (const l of loads) {
++        const a = this.ma[l.segment], b = this.mb[l.segment];
++        fx[a] += l.fx * KN * (1 - l.u); fx[b] += l.fx * KN * l.u;
++        fy[a] += l.fy * KN * (1 - l.u); fy[b] += l.fy * KN * l.u;
++      }
++      if (blast) {
++        for (let i = 0; i < this.ma.length; i++) {
++          if (this.broken[i]) continue;
++          const a = this.ma[i], b = this.mb[i], dx = px[b] - px[a], dy = py[b] - py[a];
++          const u = Math.min(1, Math.max(0, ((blast.x - px[a]) * dx + (blast.y - py[a]) * dy) / (dx * dx + dy * dy || 1)));
++          if (hypot(px[a] + u * dx - blast.x, py[a] + u * dy - blast.y) < blast.r) this.breakMember(i, -1, 1, t);
++        }
++        for (let i = 0; i < n; i++) {
++          const dx = px[i] - blast.x, dy = py[i] - blast.y, d = hypot(dx, dy) || 0.1, k = Math.max(0, 1 - d / (blast.r * 2)) * blast.kick;
++          if (!this.fixX[i]) vx[i] += (dx / d) * k;
++          if (!this.fixY[i]) vy[i] += (dy / d) * k;
++        }
++      }
++    }
++
+     // Vehicles: drive, then press on the road under their wheels.
+     let onBridge = false;
+     for (let v = 0; v < this.drivers.length; v++) {
+diff --git a/src/physics/events/engine.ts b/src/physics/events/engine.ts
+index 0a85821f..b1ccf427 100644
+--- a/src/physics/events/engine.ts
++++ b/src/physics/events/engine.ts
+@@ -1,69 +1,80 @@
+-// Disasters in a run (S3): what the ground does at each moment, and the player's presses of Shake it. A press waits for
+-// the start of the next 1/60 s frame and is recorded with that frame's number, so the same plan and presses always give
+-// the same run. DOM-free; the simulation only sees the SimEvents interface, and static analysis never sees events.
+-import type { EventCause, EventMoment, EventPlan, EventStrength } from '../../core/event-plan';
++// Disasters in a run (S3, with the S5 monster and the S9 rock-fall trial). DOM-free.
++import type { EventCause, EventKind, EventMoment, EventPlan, EventStrength } from '../../core/event-plan';
+ import { FRAME_SECONDS } from '../dynamic/simulation';
++import { MONSTER_SECONDS, thumpLoads } from './monster';
+ import { quake, QUAKE_SECONDS, type Shake } from './quake';
++import { launch, ROCK_SECONDS, stepBodies, type Blast, type Body, type BodyLoad, type TopAt } from './rock';
+ 
+-export interface EventCommand {
+-  type: 'shake';
+-  strength: EventStrength;
+-}
++export type EventCommand =
++  | { type: 'shake'; strength: EventStrength }
++  | { type: 'thump'; strength: EventStrength; aim: number }
++  | { type: 'rocks'; strength: EventStrength; aim: number };
+ 
+ export interface SimEvents {
+-  /** The simulation is about to step this frame: start what is due. */
+   beginFrame(frame: number): void;
+-  /** The ground's acceleration (m/s²) at time t (s); zero while it's still. */
+   ground(t: number): { ax: number; ay: number };
+-  /** What a replay's frame records of the ground at time t. */
++  push(t: number): readonly { x: number; fy: number }[];
++  /** Falling bodies: step them by h, and return their pushes on the pieces they touch (kN), and any blast. */
++  contact(t: number, h: number, top: TopAt): { loads: BodyLoad[]; blast: Blast | null };
++  /** The bodies, for drawing. */
++  readonly bodies: readonly Body[];
+   moment(t: number): EventMoment;
+-  /** What to record on a failure or a result at time t. */
+   cause(t: number): EventCause;
+-  /** Asks for something to happen at the start of the next frame. */
+   command(command: EventCommand): void;
+-  /** The commands applied so far, each with the frame it took effect at. */
+   readonly commands: readonly { frame: number; command: EventCommand }[];
+-  /** With `repeat`, the same vehicles set off again once all have crossed, and the run has no outcome. */
+   traffic: { repeat: boolean };
+ }
+ 
+ const STILL = { ax: 0, ay: 0 };
++const NONE = { loads: [], blast: null };
+ 
+ export function createEvents(plan: EventPlan): SimEvents {
+   const queue: EventCommand[] = [];
+   const commands: { frame: number; command: EventCommand }[] = [];
+-  /** The latest shake: it takes over from one still going. */
+   let shake: Shake | null = null;
++  let started = false;
+   let { strength } = plan;
+-  let shakes = 0;
++  let kind: EventKind = plan.kind;
++  let aim = plan.aim ?? 0;
++  let calls = 0;
+   let start = 0;
++  let bodies: Body[] = [];
+ 
+-  const begin = (s: EventStrength, frame: number) => {
++  const begin = (k: EventKind, s: EventStrength, frame: number, at?: number) => {
++    kind = k;
+     strength = s;
+-    // Each shake of a run is different, and the first is the plan's seed, whoever starts it.
+-    shake = quake(s, plan.seed + shakes++);
++    aim = at ?? aim;
++    started = true;
++    const seed = plan.seed + calls++;
++    shake = k === 'quake' ? quake(s, seed) : null;
++    if (k === 'rock') bodies = launch(s, aim, seed);
+     start = frame * FRAME_SECONDS;
+   };
+-  const acting = (t: number) => shake !== null && t >= start && t - start < QUAKE_SECONDS;
+-
+-  const ground = (t: number) => (acting(t) ? shake!.ground(t - start) : STILL);
++  const length = () => (kind === 'quake' ? QUAKE_SECONDS : kind === 'monster' ? MONSTER_SECONDS : ROCK_SECONDS);
++  const acting = (t: number) => started && t >= start && t - start < length();
++  const ground = (t: number) => (kind === 'quake' && acting(t) ? shake!.ground(t - start) : STILL);
+ 
+-  return {
++  const events: SimEvents = {
+     beginFrame(frame) {
+-      if (frame === plan.startFrame) begin(plan.strength, frame);
++      if (frame === plan.startFrame) begin(plan.kind, plan.strength, frame, plan.aim);
+       for (const command of queue.splice(0)) {
+         commands.push({ frame, command });
+-        begin(command.strength, frame);
++        begin(command.type === 'shake' ? 'quake' : command.type === 'thump' ? 'monster' : 'rock', command.strength, frame,
++          command.type === 'shake' ? undefined : command.aim);
+       }
+     },
+     ground,
++    push: (t) => (kind === 'monster' && started ? thumpLoads(strength, aim, t - start) : []),
++    contact: (t, h, top) => (kind === 'rock' && started ? stepBodies(bodies, t - start, h, top) : NONE),
++    get bodies() { return bodies; },
+     moment: (t) => {
+       const { ax, ay } = ground(t);
+-      return { offset: acting(t) ? shake!.offset(t - start) : { x: 0, y: 0 }, acceleration: { x: ax, y: ay }, acting: acting(t) };
++      return { offset: kind === 'quake' && acting(t) ? shake!.offset(t - start) : { x: 0, y: 0 }, acceleration: { x: ax, y: ay }, acting: acting(t) };
+     },
+-    cause: (t) => ({ kind: plan.kind, strength, acting: acting(t), ...(shake ? {} : { before: true as const }) }),
++    cause: (t) => ({ kind, strength, acting: acting(t), ...(started ? {} : { before: true as const }) }),
+     command: (command) => void queue.push(command),
+     commands,
+     traffic: { repeat: false },
+   };
++  return events;
+ }
+diff --git a/src/physics/events/monster.ts b/src/physics/events/monster.ts
+new file mode 100644
+index 00000000..4f2b9eca
+--- /dev/null
++++ b/src/physics/events/monster.ts
+@@ -0,0 +1,33 @@
++// The monster: three thumps of its paw on one spot of the road.
++import type { EventStrength } from '../../core/event-plan';
++import { sin } from '../../core/trig';
++
++export const MONSTER_SECONDS = 5.5;
++const THUMPS = [1.6, 2.6, 3.6];
++const THUMP_SECONDS = 0.3;
++/** kN at the hardest point of a thump. */
++export const THUMP = { strong: 6, severe: 20, extreme: 48 };
++/** The paw is wide: its push is shared between these places (metres from the aim). */
++const PAW = [-0.5, 0, 0.5];
++
++export function thumpLoads(strength: EventStrength, x: number, t: number): { x: number; fy: number }[] {
++  for (const start of THUMPS) {
++    const u = (t - start) / THUMP_SECONDS;
++    if (u <= 0 || u >= 1) continue;
++    const fy = -THUMP[strength] * sin(3.141592653589793 * u) / PAW.length;
++    return PAW.map(dx => ({ x: x + dx, fy }));
++  }
++  return [];
++}
++
++export function monsterPose(x: number, t: number) {
++  const up = Math.max(0, Math.min(1, t / 1.1, (MONSTER_SECONDS - t) / 0.8));
++  let lift = 1;
++  for (const start of THUMPS) {
++    const d = t - start;
++    if (d > -0.14 && d <= 0) lift = -d / 0.14;
++    else if (d > 0 && d < THUMP_SECONDS) lift = 0;
++    else if (d >= THUMP_SECONDS && d < 0.75) lift = (d - THUMP_SECONDS) / (0.75 - THUMP_SECONDS);
++  }
++  return { x, up, lift };
++}
+diff --git a/src/physics/events/rock.ts b/src/physics/events/rock.ts
+new file mode 100644
+index 00000000..ac2936d6
+--- /dev/null
++++ b/src/physics/events/rock.ts
+@@ -0,0 +1,101 @@
++// Rock fall (S9 trial): three rocks come down on one spot of the road, each from a random side at a random slant; at
++// Extreme, one meteor instead. Each body is stepped with the simulation's substeps and pushes on the piece it touches
++// (a stiff spring, softer as it bounces away). The meteor either removes what it touches (default) or pushes very hard.
++import type { EventStrength } from '../../core/event-plan';
++import { hypot } from '../../core/trig';
++const cbrt = (v: number) => { let r = 1; for (let i = 0; i < 30; i++) r = (2 * r + v / (r * r)) / 3; return r; };
++
++/** Seconds from the call to each landing. */
++export const LANDINGS = [1.3, 2.2, 3.1];
++export const METEOR_LANDS = 1.6;
++/** A visit lasts this long (s): the last rock has rolled off by then. */
++export const ROCK_SECONDS = 5.5;
++/** Tunable for the trial. Mass (kg) of each rock, and the drop (m above the road) they fall from. */
++export const ROCK = { strong: 2, severe: 45, drop: 5, stiffness: 200 /* kN per metre of overlap */ };
++/** The meteor: 'remove' breaks every piece within `radius` m of where it lands; 'push' is a heavy fast body instead. */
++export const METEOR = { mode: 'push' as 'remove' | 'push', radius: 1.0, mass: 35, speed: 30, kick: 6, stiffness: 200 };
++/** Where each rock lands, from the spot (m). */
++const SCATTER = [0, 0.5, -0.5];
++
++export interface Touch { segment: number; u: number; y: number }
++export type TopAt = (x: number, below: number) => Touch | null;
++export interface BodyLoad { segment: number; u: number; fx: number; fy: number }
++export interface Blast { x: number; y: number; r: number; kick: number }
++
++export interface Body {
++  x: number; y: number; vx: number; vy: number; mass: number; r: number; k: number;
++  meteor: boolean; land: number; placed: boolean; slope: number; hit: number; gone: boolean; spin: number;
++}
++
++/** 0 to 1 from a seed (mulberry32's mix, as the quake and the monster's spot). */
++export function hash(n: number): number {
++  n = (n + 0x6d2b79f5) | 0;
++  let bits = Math.imul(n ^ (n >>> 15), n | 1);
++  bits ^= bits + Math.imul(bits ^ (bits >>> 7), bits | 61);
++  return ((bits ^ (bits >>> 14)) >>> 0) / 4294967296;
++}
++
++/** The bodies of one call, before they appear. `top` is the road's height at the spot. Slants come from the seed. */
++export function launch(strength: EventStrength, aim: number, seed: number): Body[] {
++  const roadY = 0; // heights are from the top of the bridge at the spot, added on the first step
++  const slant = (k: number) => {
++    const side = hash(seed * 7 + k * 2) < 0.5 ? -1 : 1;
++    return side * (0.3 + 0.7 * hash(seed * 7 + k * 2 + 1)); // metres sideways for each metre down
++  };
++  if (strength === 'extreme') {
++    const slope = slant(0);
++    {
++      // It comes in fast along a straight line, ignoring gravity (it's far faster than anything gravity adds here).
++      const n = hypot(slope, 1), v = METEOR.speed;
++      return [{ x: aim - slope * v * METEOR_LANDS / n, y: roadY + v * METEOR_LANDS / n, vx: (slope * v) / n, vy: -v / n,
++        mass: METEOR.mass, r: 0.45, k: METEOR.stiffness, meteor: true, land: 0, placed: false, slope, hit: -1, gone: false, spin: 0 }];
++    }
++  }
++  const mass = ROCK[strength as 'strong' | 'severe'];
++  const r = 0.22 * cbrt(mass / 100); // granite-ish, 2,700 kg/m³, drawn round
++  const fall = Math.sqrt((2 * ROCK.drop) / 9.81);
++  return LANDINGS.map((land, k) => {
++    const slope = slant(k + 1);
++    const vx = (slope * ROCK.drop) / fall;
++    // Released at rest vertically, `fall` seconds before landing, drifting sideways at a steady speed.
++    return { x: aim + SCATTER[k] - vx * fall, y: roadY + ROCK.drop + r, vx, vy: 0, mass, r, k: ROCK.stiffness, meteor: false,
++      land: land - fall, placed: false, slope, hit: -1, gone: false, spin: 0 };
++  });
++}
++
++/** Step every body that has set off by h seconds; return their pushes (kN) and any blast. */
++export function stepBodies(bodies: Body[], since: number, h: number, top: TopAt): { loads: BodyLoad[]; blast: Blast | null } {
++  const loads: BodyLoad[] = [];
++  let blast: Blast | null = null;
++  for (const b of bodies) {
++    if (b.gone || since < b.land) continue;
++    if (!b.placed) {
++      b.placed = true;
++      const aimX = b.x + b.vx * (b.meteor ? METEOR_LANDS : Math.sqrt((2 * ROCK.drop) / 9.81));
++      b.y += top(aimX, 1e9)?.y ?? 0;
++    }
++    if (!b.meteor) b.vy -= 9.81 * h;
++    b.x += b.vx * h;
++    b.y += b.vy * h;
++    b.spin += Math.sign(b.slope) * 2.5 * h;
++    if (b.y < -30 || (b.hit >= 0 && since - b.hit > 2)) { b.gone = true; continue; }
++    const t = top(b.x, b.y + b.r);
++    if (!t) continue;
++    const pen = t.y - (b.y - b.r);
++    if (pen <= 0) continue;
++    if (b.hit < 0) b.hit = since;
++    if (b.meteor && METEOR.mode === 'remove') {
++      blast = { x: b.x, y: b.y - b.r, r: METEOR.radius, kick: METEOR.kick };
++      b.gone = true;
++      continue;
++    }
++    // A stiff spring while it presses in; a quarter as stiff as it springs back, so it loses most of its bounce.
++    const f = b.k * pen * (b.vy > 0 ? 0.25 : 1); // kN
++    const grip = f * Math.max(-0.4, Math.min(0.4, b.slope)); // a slanting hit drags the piece along, up to stone's grip
++    b.vy += (f * 1000 / b.mass) * h;
++    if (b.meteor && b.vy >= 0) b.gone = true; // stopped: it shatters, and never bounces back up
++    b.vx -= (grip * 1000 / b.mass) * h * 0.2; // most of its sideways speed carries on: it rolls
++    loads.push({ segment: t.segment, u: t.u, fx: grip, fy: -f });
++  }
++  return { loads, blast };
++}
