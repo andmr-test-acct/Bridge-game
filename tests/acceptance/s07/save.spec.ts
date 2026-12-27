@@ -9,7 +9,7 @@ import { PROGRESS_KEY } from '../../support/m18-packs';
 import { action, list, openRow, reload, row, snapshot } from '../s01/ui';
 import { recordWrites } from '../s02/storage';
 import { onScreen,
-  addPiece, atDoor, click, d, design, editStarter, enter, form, freeze, nameField, open, openEdit, openEdited, openForm, press,
+  addPiece, atDoor, click, d, editStarter, enter, form, freeze, nameField, open, openEdit, openEdited, openForm, press,
   question, sandboxSaves, saveCopy, saveCopyButton, state, step, stored, toCard,
 } from './support';
 
