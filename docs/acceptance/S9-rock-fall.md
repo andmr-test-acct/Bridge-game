@@ -142,7 +142,7 @@ All on S3's engine with the design's spot rule: `aim = monsterSpot(road, s)` and
     - the run never ends before the visit is over, 5.5 s after the last call, at every strength (question 2);
     - **held-extreme** after an Extreme rock fall when nothing broke, **with traffic on or off**;
     - **closest** looks at the frames of the visit's 5.5 s;
-    - **no call during a visit**: from a rock-fall press until 5.5 s later, the big button and Edit's "Drop it!" take no call of any disaster, `ready` is false and the button shows it isn't ready (S5's look). You can still open the chooser, change strength, aim or press New spot.
+    - **no call during a visit**: from a rock-fall press until 5.5 s later, the big button and Edit's "Drop it!" take no call of any disaster, `ready` is false and the button shows it isn't ready (S5's look). You can still open the chooser, change strength, aim or press New spot. *Revised 2026-12-27 (to match S5's rule of 2026-12-26 for "Call it!"; the user agreed): in Edit, "Drop it!" always takes a call, even during a visit, because going to Edit ends the visit's run. The big button keeps the rule above.*
     - During a quake, S4's rule stays: a rock-fall call after 1 s replaces the shake.
   - **Checks** (each with the run's own vehicles):
     - the starter, the car waiting, first press at Strong: contacts at 1.30, 2.20 and 3.10 s, nothing broken, ending **held**, not before 5.5 s;
