@@ -124,6 +124,9 @@ The project owner's decisions on the expanded sandbox, newest last. Kept by a Cl
 | 2026-12-26 | The user (in the main coordinator's chat, as the main lane reports) | **S8 framing: the train keeps today's framing** (zooming out for it made the bridge tiny); every other chosen vehicle frames to fit. Sandbox framing to be revisited after S9 |
 | 2026-12-26 | The user (in the main coordinator's chat, as the main lane reports) | **S8 framing: the two-truck convoy is framed by its first truck only** (as close as one truck; the second may start off screen), in sandbox Build, Test and replay; Destroy it and campaign framing unchanged. A dated note goes in S8's criteria (in the S8 build, with the train's) |
 | 2026-12-26 | The user | **andmr-test-acct/Bridge-game#148 (S7a tests) merged** on a full pass, `ebe7913` |
+| 2026-12-27 | The user | **S7a's size limit becomes 5,000 bytes** (measured +4,422), nothing cut (AC-S7-07 revised, dated; compare-size.sh 2500 → 5000). **One optimisation pass on S7a only** is allowed (an exception to the no-shrinking rule): Codex may save bytes without cutting or changing behaviour or touching other code |
+| 2026-12-27 | The user | **Six S7a tests are fixed** (`docs/sandbox/s7a-test-fix.patch`): they compare a save with what a save holds, not with the hook's extra `origin` and `length` |
+| 2026-12-27 | The user | **A draft PR for S8** (andmr-test-acct/Bridge-game#149); merging needs its own yes |
 
 ## Still open
 - Nothing to decide now.
