@@ -145,7 +145,8 @@ for (const view of MAIN_VIEWS) {
         await picker.selectOption(v);
         const now = await controlBoxes(page);
         // M23 revision (AC-M23-77): no Help or Hint in the sandbox, and the picker is before Speed, so Force Analysis is elsewhere; the rest is in place.
-        const elsewhere = ['help-button', 'hint-button', 'analysis-toggle', 'vehicle-picker'];
+        // Revised 2026-12-27 (S12: the free build gains Save a copy; the user agreed)
+        const elsewhere = ['help-button', 'hint-button', 'analysis-toggle', 'vehicle-picker', 'free-save-copy'];
         const rest = (all: typeof now) => Object.fromEntries(Object.entries(all).filter(([id]) => !elsewhere.includes(id)));
         expectSame(rest(now), rest(base), `the sandbox with ${v}`);
       }

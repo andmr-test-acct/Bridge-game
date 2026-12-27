@@ -60,8 +60,9 @@ for (const view of MAIN_VIEWS)
       await byTestId(page, 'level-select-back').click();
       await openFreeBuild(page);
       const free = await controlBoxes(page);
-      expectRows(free, ROW_1_SANDBOX, row2(FOUR), 'the sandbox');
-      await expectFirstRow(page, free, 'analysis-toggle', 'the sandbox');
+      // Revised 2026-12-27 (S12: free Build adds Save a copy after cost; the user agreed)
+      expectRows(free, [...ROW_1_SANDBOX.slice(0, 2), 'free-save-copy', ...ROW_1_SANDBOX.slice(2)], row2(FOUR), 'the sandbox');
+      await expectFirstRow(page, free, 'free-save-copy', 'the sandbox');
       await expect(byTestId(page, 'levels-button')).toHaveText('Menu');
       await page.evaluate(() => localStorage.clear());
       await openFive(page, build.url());

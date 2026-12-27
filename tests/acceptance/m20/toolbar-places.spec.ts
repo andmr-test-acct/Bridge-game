@@ -51,7 +51,8 @@ for (const view of MAIN_VIEWS) {
       await openFreeBuild(page);
       await expect(byTestId(page, 'levels-button')).toHaveText('Menu');
       const sandbox = await controlBoxes(page);
-      expectRows(sandbox, row1('vehicle-picker').filter((id) => id !== 'help-button'), row2(FOUR), 'the sandbox'); // no Help there (AC-M23-33)
+      // Revised 2026-12-27 (S12: free Build adds Save a copy after cost; the user agreed)
+      expectRows(sandbox, row1('vehicle-picker').map(id => id === 'help-button' ? 'free-save-copy' : id), row2(FOUR), 'the sandbox'); // no Help there (AC-M23-33)
       await expect(byTestId(page, 'hint-button'), 'no Hint in the sandbox').toBeHidden();
     });
 

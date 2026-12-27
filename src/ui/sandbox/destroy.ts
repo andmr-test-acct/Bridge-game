@@ -5,7 +5,7 @@ import { anchorsWithPiers } from '../../core/level';
 import { positionsOf } from '../../core/design';
 import { roadLevel } from '../../core/ground';
 import { vehicleWord } from '../../core/vehicles';
-import { copyName } from '../../sandbox/save-copy';
+import { copyEntries, copyDialog, showCopyForm, copyTitle } from './copy-form';
 import type { Game } from '../../game';
 import { DESTROY_WORDS as W, DISASTER_NAMES, STRENGTH_NAMES, STRENGTHS } from '../../learning/destroy-words';
 import { diagnose } from '../../learning/diagnosis';
@@ -53,8 +53,6 @@ export function mountDestroy(root: HTMLElement, game: Game, camera: Camera) {
     }, cls);
   const goBack = () => void back();
   const btn = (id: string, label: string, run: () => void, cls = '') => button('destroy-' + id, label, run, cls);
-  const copyTitle = 'Save a copy';
-  const copyEntries = () => game.sandboxStore?.load(false) ?? { saves: [], reason: "Sandbox saves can't be used here." };
 
   const section = el('section', { class: 'destroy', 'data-testid': 'destroy-room', 'aria-label': W.name });
   const top = div('top');
@@ -126,18 +124,10 @@ export function mountDestroy(root: HTMLElement, game: Game, camera: Camera) {
   const shelf = div('shelf', { role: 'dialog', 'aria-label': W.shelf });
   shelf.hidden = true;
   top.after(shelf);
-  const dialog = el('dialog', { class: 'remixes destroy-dialog' });
+  const { dialog, display } = copyDialog(cancelDialog);
   root.append(section, editBar, dialog);
   let saved: DestroyRoom | null = null;
   let checked: DestroyRoom | null = null;
-
-  function display(id: string, title: string, role: string, ...content: HTMLElement[]) {
-    dialog.dataset.testid = 'destroy-' + id;
-    dialog.setAttribute('role', role);
-    dialog.setAttribute('aria-label', title);
-    dialog.replaceChildren(el('h2', {}, title), ...content);
-    if (!dialog.open) dialog.showModal();
-  }
 
   function cancelDialog() {
     const room = game.destroy!;
@@ -164,52 +154,15 @@ export function mountDestroy(root: HTMLElement, game: Game, camera: Camera) {
 
   function openCopy() {
     const room = game.destroy!;
-    const { saves, reason } = copyEntries();
-    if (saves.length >= 100 || reason) {
-      const ok = btn('copy-cancel', 'OK', cancelDialog);
-      display('copy-form', copyTitle, 'dialog', el('p', {}, reason ?? 'You have 100 saved bridges, the most there can be. Delete one in Sandbox, then save this copy.'), ok);
-      ok.focus();
-      return;
-    }
-    const field = el('input', { type: 'text', 'data-testid': 'destroy-copy-name' });
-    field.value = copyName(saves, 'Starter bridge');
-    const label = el('label', {}, 'Name');
-    label.append(field);
-    const error = el('p', { role: 'alert', 'data-testid': 'destroy-copy-error' });
-    const confirm = btn('copy-save', 'Save', () => {
-      const result = room.save(field.value);
-      if (!result.ok) {
-        setText(error, result.reason);
-        setText(confirm, 'Try again');
-        return;
-      }
+    showCopyForm(display, copyEntries(game), cancelDialog, value => room.save(value), () => {
       saved = room;
       if (room.leaveTo) return leave(room);
       dialog.close();
       update();
       name.focus();
-    }, 'primary');
-    field.onkeydown = e => {
-      if (e.key === 'Enter' && !e.repeat && !e.isComposing) { e.preventDefault(); confirm.click(); }
-    };
-    display('copy-form', copyTitle, 'dialog', el('p', {}, 'It joins your bridges in Sandbox. Changes to it then save by themselves.'), label, error, btn('copy-cancel', W.cancel, cancelDialog), confirm);
-    field.focus();
-    field.select();
+    });
   }
 
-  dialog.oncancel = e => { e.preventDefault(); cancelDialog(); };
-  dialog.onkeydown = e => {
-    e.stopPropagation();
-    if (e.code === 'Space' && e.target instanceof HTMLButtonElement) e.preventDefault();
-    if (e.key === 'Tab') {
-      const tabs = dialog.querySelectorAll<HTMLElement>('input,button');
-      const end = tabs[e.shiftKey ? 0 : tabs.length - 1];
-      if (e.target === end) {
-        e.preventDefault();
-        tabs[e.shiftKey ? tabs.length - 1 : 0].focus();
-      }
-    }
-  };
   const celebrate = mountCelebration(root);
   const canvas = document.querySelector('[data-testid=scene-canvas]');
 
@@ -404,6 +357,10 @@ export function mountDestroy(root: HTMLElement, game: Game, camera: Camera) {
     if (!editBar.hidden) editBar.style.top = `${(root.querySelector('.top-bar')?.getBoundingClientRect().bottom ?? 0) + 8}px`;
     if (!room) {
       if (dialog.open) dialog.close();
+      if (dialog.dataset.testid) {
+        delete dialog.dataset.testid;
+        dialog.replaceChildren();
+      }
       checked = saved = null;
       if (shown) celebrate(null);
       if (!shelf.hidden) closeShelf();
@@ -417,7 +374,7 @@ export function mountDestroy(root: HTMLElement, game: Game, camera: Camera) {
       checked = room;
       // Only a starter has a Save a copy control. Don't leave a hidden reason
       // in a saved bridge's Edit, where its own storage message explains refusals.
-      const why = save.hidden ? undefined : copyEntries().reason;
+      const why = save.hidden ? undefined : copyEntries(game).reason;
       setText(reason, why ?? '');
       save.setAttribute('aria-disabled', String(!!why));
     }
