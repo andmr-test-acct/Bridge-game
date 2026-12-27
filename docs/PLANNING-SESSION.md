@@ -8,9 +8,11 @@ The main campaign's coordinator chat reads this first. It settles decisions with
 
 **`main`:** e0e44ef (2026-12-27), 539,895 bytes, limit 550,000. In it: M1 to M16, M17a, M19 to M23, the H+ Light toolbar (#140), the "Coming soon" cards (#141), and the sandbox's S1 to S4, the monster's engine (#144), the monster (S5, #145), landing (S6, #146), S8's tests (#147), S7a's (#148), the monster truck (S8, #149), Save a copy (S7a, #150), S9's tests (#151), S11's (#152), the rock-fall engine (S9 PR A, #153), Destroy it's new buttons (S11, #154), the monster redraw (#155), the broken-end fix (#157), S9 PR B's tests (#156), rock fall (S9 PR B, #158), the Sandbox door subtitles (#159) and S12's criteria (#160; S12 adds Save a copy to the free build's toolbar row 1, we review its shared files). On this branch only: docs, and `tools/vitest.acceptance.config.ts` leaving out `.test-cache` (goes in with the next PR).
 
+**The game is live (the user, 2026-12-27):** https://andmr-test-acct.github.io/Bridge-game/, for friends to play-test. `deploy.yml` publishes **on every merge to `main`**, so each merge reaches the testers. The user keeps it automatic for now and may change it to by-hand later. A serious problem they report is fixed straight away.
+
 **Next here:**
-0. **S9 is merged, so items 2 and 3 are now due.** Publishing on GitHub Pages for the user's friends was discussed (2026-12-27): the user said hold on; nothing set up.
-1. **The new players' game file, only when the user asks** (the user, 2026-12-26: "don't send me a new file just yet"). Then update `docs/ideas/2026-12-player-observation-sheet.md` for the new toolbar first.
+0. **S9 is merged, so items 2 and 3 are now due.**
+1. **Friends' feedback:** they play at the link. `docs/ideas/2026-12-player-observation-sheet.md` is still for the old toolbar; update it if the user wants to watch someone play.
 2. **After S9 or S10** (the user, 2026-12-26): making the file smaller, and splitting M23's tests into about three CI jobs (M23 alone took 18 min 39 s of a 24-minute run on #144; it changes `ci.yml` and AC-M10-15's test). Not before.
 3. **After S9, revisit how the view frames the chosen vehicle** (the user, 2026-12-26): framing it in the sandbox was dropped because the train made the bridge look tiny; perhaps an exception for the train. A later release.
 
