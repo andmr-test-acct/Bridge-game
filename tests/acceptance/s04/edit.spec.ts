@@ -179,7 +179,9 @@ for (const view of [IPAD_VIEW, LAPTOP_SMALL, LAPTOP]) {
       expect(current['test-start']).toBeDefined();
       expectSame(current, base, 'Edit');
       expect(await cutOff(page)).toEqual([]);
+// Revised 2026-12-26 (S5: Call it is exclusive to Monster; the user agreed)
       await expect(page.getByTestId('test-start')).toHaveText(/Shake it!/);
+      await expect(page.getByTestId('test-start')).not.toHaveAccessibleName('Call it! Call the monster');
       expect(await page.locator('.toolbar button:visible').evaluateAll(bs => bs.filter(b =>
         getComputedStyle(b).backgroundColor === 'rgb(90, 45, 130)').map(b => b.dataset.testid))).toEqual(['test-start']);
     });

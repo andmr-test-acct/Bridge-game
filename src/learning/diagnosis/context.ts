@@ -62,8 +62,11 @@ export function solvePushing(level: LevelSpec, design: Design) {
 }
 
 /** When in a run with events it happened: while the disaster was acting, before the first one, or after the latest. */
-function duringEvent({ kind, acting, before }: EventCause): string {
+function duringEvent({ kind, strength, acting, before }: EventCause): string {
   if (kind === 'monster') return acting ? " during the monster's visit" : before ? ' before the monster came' : ' after the monster left';
+  if (kind === 'rock') return strength === 'extreme'
+    ? acting ? ' during the meteor strike' : before ? ' before the meteor came' : ' after the meteor strike'
+    : acting ? ' during the rock fall' : before ? ' before the rocks came' : ' after the rock fall ended';
   return acting ? ' during the earthquake' : before ? ' before the earthquake began' : ' after the earthquake stopped';
 }
 

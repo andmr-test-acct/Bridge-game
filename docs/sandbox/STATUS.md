@@ -1,384 +1,387 @@
-# Sandbox handoff
+# Sandbox handoff · S12 criteria
 
-**26 December 2026 · S6 TESTS · local branch `s6-tests` (not pushed) · ready for Claude review**
+27 December 2026 · `codex/sb-s12-criteria` · Approved.
 
-| Revision | SHA |
-|---|---|
-| Starting origin/main | `880bbc43` |
-| Approved [S6 criteria](../acceptance/S6-landing.md) from claude/modest-babbage-mbzc29 (`976ce598`), unchanged, alone | `d1d5081f` |
-| Loadable stub only (`src/sandbox/carry-on.ts`) | `e480f5c1` |
-| S4 build used as the base: origin/claude/s3-build-a | `431bf1e6da6af261ae4457674c53e6b7d96ec7e4` |
-| Tested S6 test files (tip before this report) | `4982214e98219682c6e156748a960ef7495110b2` |
-
-No implementation. S6 is `planned`, in CI group g with S4 (the shortest group: no new group, so no clash with group i). [Tests](../../tests/acceptance/s06/);
-earlier-test revisions wait in [tests/s6-updates/](../../tests/s6-updates/README.md). No S4 patch: its tests don't change.
-
-## What ran
-
-| Command (where) | Run | Passed | Failed | Skipped |
-|---|---:|---:|---:|---:|
-| `npm run acceptance:logic -- tests/acceptance/s06/` (S4 copy at 431bf1e6 + S6 tests and stub) | 26 | 0 | 26 | 0 |
-| `BRIDGE_FAST_FAIL=1 npx playwright test tests/acceptance/s06/ --project acceptance` (same copy) | 117 | 0 | 117 | 0 |
-| `npx playwright test tests/acceptance/s01/ tests/acceptance/s02/ --project acceptance` (431bf1e6 + patch) | 121 | 103 | 18 | 0 |
-| `npm run acceptance:logic -- tests/acceptance/s01/ tests/acceptance/s02/` (same) | 313 | 313 | 0 | 0 |
-| `CI=true npm run -s test:acceptance -- --only S1,S2,S3` (this branch at `0a1ce37d`: S1 313 + 93, S2 26, S3 116 + 6) | 554 | 553 | 0 | 1 |
-| `npm run lint`, `npm run typecheck`, `npm test` (862), `npm run test:coverage`, `npm run trace` | | exit 0 | | |
-
-**Passing once built (not committed):** a throwaway S6 in the S4 copy passed the 26 logic tests and, after three test bugs were fixed, the S6 browser
-tests (the picture-hook check was tightened afterwards), and S1 and S2 with the patch (145 of 145 with `screen.spec.ts`). The unpatched S1, S2 and S4 tests failed against it only where the patch now changes them,
-plus five AC-S4-08 Edit tests that also fail on the untouched S4 base (they wait for the toolbar). M20's opening and selector specs and M21's passed.
-
-**The 18 patched-test failures on the S4 base** are all from S6's screen: AC-S1-14, 18 and 30 (the new empty line and "Your bridges"), AC-S2-01, 02 and 04
-(Build it, "Your bridges"), AC-S2-05 (focus on Open a copy) and AC-S2-06 (the doors and tab order). The storage revisions (AC-S1-20, 28) pass on the base:
-they matter once the new key is written.
-
-## Rechecked on the newer S4 tip
-
-S4's branch moved to `ed8f28fd` (main and its toolbar part) during this work. With the same S6 files: logic 26 run, 26 failed; browser 117 run,
-117 failed, with the same messages; S1 and S2 with the patch 121 run, 103 passed, 18 failed; S4's own browser tests 76 run, 76 passed (so the
-five Edit failures above are gone). `origin/main` also moved, to `207a7db6`; this branch merges with it without conflicts.
-
-## Assumptions and points for review
-
-1. **Deleting the named save removes the key:** no `carry-on.ts` export does that, so it's checked in the browser. The logic test only checks that nothing is offered.
-2. **The 500,000 limit:** the criteria say the record counts towards it, not whether `writeCarryOn` refuses at the limit. Not tested.
-3. **Write only when the record changes.** A build that rewrites on every change could remove the key after a later refused write.
-4. **AC-S6-07's "phase 1 within 28,600"** is out of date: that limit was dropped on 26 December (S5 review). Only 3,000 bytes and the overall 531,000 are checked.
-5. **AC-S2-02 "Omit previews"** against AC-S6-01's door pictures: the patch drops "no canvas in Build it", and `screen.spec.ts` checks that the picture is the same with or without a free build.
-6. **The criteria's list of earlier tests** missed `s01/ui.ts`'s empty message, AC-S1-20 and AC-S1-28 (the new key in storage).
-7. Touch layout tests use DPR 2 for the two iPad sizes, as AC-S6-06 says; everything else uses 1.
-8. Damaged rows' "plain empty box" is only checked as "no drawn picture"; its size is for the play-test.
-9. `tests/integration/sandbox/remixes.test.ts` (the build's own) may need updating in the build.
-
-## For the build
-
-- `src/sandbox/carry-on.ts`: `recordFor`, `writeCarryOn`, `readCarryOn` (replace the stub). Hook: `getSandboxPictures()`.
-- Test IDs: `sandbox-carry-on`, `sandbox-remix`, `sandbox-bridges`, `sandbox-starter`, `sandbox-row-picture`.
-- Apply the patch (see its README), then `sh tests/acceptance/s06/compare-size.sh`. Added CI time: about 1 to 2 minutes.
-
-## S6 failures: logic (on the S4 base)
-
-- AC-S6-03: recordFor gives a save record in Build mode for a saved bridge open in Build: expected null to deeply equal { version: 1, kind: 'save', …(2) }
-- AC-S6-03: recordFor gives a save record in Destroy it mode for a saved bridge open in Destroy it: expected null to deeply equal { version: 1, kind: 'save', …(2) }
-- AC-S6-03: recordFor gives a free record for your free build: expected null to deeply equal { version: 1, kind: 'free', …(1) }
-- AC-S6-03: recordFor gives a starter record for the starter in Destroy it: expected null to deeply equal { version: 1, kind: 'starter', …(1) }
-- AC-S6-03: recordFor gives nothing for campaign levels and custom levels: fixture check: a saved bridge has a record: expected null not to be null
-- AC-S6-03: writeCarryOn stores the record as JSON under bridge-game.sandbox.last and returns true: expected false to be true // Object.is equality
-- AC-S6-03: writeCarryOn writes, removes and clears no other key: expected [] to deeply equal [ 'set bridge-game.sandbox.last' ]
-- AC-S6-03: the record is not a save: the saved list is unchanged: fixture check: written: expected undefined to be defined
-- AC-S6-03: a refused write removes the old record, returns false and throws nothing: expected false to be true // Object.is equality
-- AC-S6-03: when writing and removing are both refused the old record stays and nothing is thrown: expected false to be true // Object.is equality
-- AC-S6-03: with a read-only list nothing is written and Carry on keeps the record it had: expected false to be true // Object.is equality
-- AC-S6-03: readCarryOn gives the save ID, mode, name and level name of the recorded save: expected null to deeply equal { saveId: 's1', mode: 'destroy', …(2) }
-- AC-S6-03: a rename shows at once: expected null to match object { saveId: 's1', name: 'Vault' }
-- AC-S6-03: opening your free build after a saved bridge replaces the record, so Carry on gives nothing: a record for sandbox-save in build: expected null not to be null
-- AC-S6-03: opening the starter after a saved bridge replaces the record, so Carry on gives nothing: a record for sandbox-save in build: expected null not to be null
-- AC-S6-03: choosing another bridge on the Destroy it shelf replaces the record: a record for sandbox-save in destroy: expected null not to be null
-- AC-S6-03: readCarryOn gives nothing for no key: fixture check: the good record is read: expected null not to be null
-- AC-S6-03: readCarryOn gives nothing for text that is not JSON: fixture check: the good record is read: expected null not to be null
-- AC-S6-03: readCarryOn gives nothing for a kind other than save: fixture check: the good record is read: expected null not to be null
-- AC-S6-03: readCarryOn gives nothing for a save ID that is missing: fixture check: the good record is read: expected null not to be null
-- AC-S6-03: a record from a newer version gives nothing and is left alone: fixture check: the good record is read: expected null not to be null
-- AC-S6-03: readCarryOn gives nothing when the named save is damaged: fixture check: the good record is read: expected null not to be null
-- AC-S6-03: readCarryOn gives nothing when the named save is newer: fixture check: the good record is read: expected null not to be null
-- AC-S6-03: readCarryOn gives nothing, and throws nothing, when storage cannot be read: fixture check: the good record is read: expected null not to be null
-- AC-S6-03: after the named save is deleted, readCarryOn gives nothing: fixture check: the good record is read: expected null not to be null
-- AC-S6-03: the same sequence of opens gives the same record every time: a record for sandbox-save in build: expected null not to be null
-
-## S6 failures: browser (on the S4 base)
-
-- `access.spec.ts` AC-S6-06: on entry the heading names the screen and Build it has focus, with Carry on: expect(locator).toHaveCount(expected) failed / Locator: getByTestId('sandbox-carry-on') / Expected: 1 / Received: 0
-- `access.spec.ts` AC-S6-06: on entry the heading names the screen and Build it has focus, without Carry on: expect(locator).toHaveAccessibleName(expected) failed / Locator: getByTestId('sandbox-free') / Expected pattern: /^Build it\b/ / Received string: "Free build"
-- `access.spec.ts` AC-S6-06: Tab and Shift+Tab go Back, Carry on, Build it, Destroy it, Remix a level, the rows as seen, then Open a copy: expect(locator).toBeFocused() failed / Locator: getByTestId('sandbox-carry-on') / Expected: focused
-- `access.spec.ts` AC-S6-06: Space presses nothing and game keys stay inactive, while Enter activates: expect(locator).toHaveAccessibleName(expected) failed / Locator: getByTestId('sandbox-free') / Expected pattern: /^Build it\b/ / Received string: "Free build"
-- `access.spec.ts` AC-S6-06: every control is a native button, each row a named group, and disabled Remix a level says why: expect(locator).toBeVisible() failed / Locator: getByTestId('sandbox-carry-on') / Expected: visible
-- `access.spec.ts` AC-S6-06: iPad 1024 x 768: top bar, both doors, the Your bridges line and three rows fit before scrolling, centred: expect(locator).toBeInViewport() failed / Locator: getByTestId('sandbox-carry-on') / Expected: in viewport
-- `access.spec.ts` AC-S6-06: iPad 1024 x 768: the list alone scrolls to row 100 and the starter, the doors and Carry on staying put: expect(locator).toBeInViewport() failed / Locator: getByTestId('sandbox-carry-on') / Expected: in viewport
-- `access.spec.ts` AC-S6-06: iPad 1024 x 768: every button on the screen is at least 44 by 44: expect(locator).toBeVisible() failed / Locator: getByTestId('sandbox-carry-on') / Expected: visible
-- `access.spec.ts` AC-S6-06: iPad 1180 x 820: top bar, both doors, the Your bridges line and three rows fit before scrolling, centred: expect(locator).toBeInViewport() failed / Locator: getByTestId('sandbox-carry-on') / Expected: in viewport
-- `access.spec.ts` AC-S6-06: iPad 1180 x 820: the list alone scrolls to row 100 and the starter, the doors and Carry on staying put: expect(locator).toBeInViewport() failed / Locator: getByTestId('sandbox-carry-on') / Expected: in viewport
-- `access.spec.ts` AC-S6-06: iPad 1180 x 820: every button on the screen is at least 44 by 44: expect(locator).toBeVisible() failed / Locator: getByTestId('sandbox-carry-on') / Expected: visible
-- `access.spec.ts` AC-S6-06: laptop 1280 x 800: top bar, both doors, the Your bridges line and three rows fit before scrolling, centred: expect(locator).toBeInViewport() failed / Locator: getByTestId('sandbox-carry-on') / Expected: in viewport
-- `access.spec.ts` AC-S6-06: laptop 1280 x 800: the list alone scrolls to row 100 and the starter, the doors and Carry on staying put: expect(locator).toBeInViewport() failed / Locator: getByTestId('sandbox-carry-on') / Expected: in viewport
-- `access.spec.ts` AC-S6-06: laptop 1366 x 768: top bar, both doors, the Your bridges line and three rows fit before scrolling, centred: expect(locator).toBeInViewport() failed / Locator: getByTestId('sandbox-carry-on') / Expected: in viewport
-- `access.spec.ts` AC-S6-06: laptop 1366 x 768: the list alone scrolls to row 100 and the starter, the doors and Carry on staying put: expect(locator).toBeInViewport() failed / Locator: getByTestId('sandbox-carry-on') / Expected: in viewport
-- `access.spec.ts` AC-S6-06: laptop 1280 x 720: top bar, both doors, the Your bridges line and three rows fit before scrolling, centred: expect(locator).toBeInViewport() failed / Locator: getByTestId('sandbox-carry-on') / Expected: in viewport
-- `access.spec.ts` AC-S6-06: laptop 1280 x 720: the list alone scrolls to row 100 and the starter, the doors and Carry on staying put: expect(locator).toBeInViewport() failed / Locator: getByTestId('sandbox-carry-on') / Expected: in viewport
-- `access.spec.ts` AC-S6-06: portrait: every control can be reached and nothing is cut off sideways: expect(locator).toBeVisible() failed / Locator: getByTestId('sandbox-carry-on') / Expected: visible
-- `carry-on.spec.ts` AC-S6-04: Carry on is absent on a first visit: fixture check: it appears once you have opened a save / Locator: getByTestId('sandbox-carry-on') / Expected: 1 / Received: 0
-- `carry-on.spec.ts` AC-S6-04: Carry on sits at the top right, in the top bar with Back and the heading: expect(locator).toBeVisible() failed / Locator: getByTestId('sandbox-carry-on') / Expected: visible
-- `carry-on.spec.ts` AC-S6-04: the top bar keeps its height when Carry on appears: expect(locator).toBeVisible() failed / Locator: getByTestId('sandbox-carry-on') / Expected: visible
-- `carry-on.spec.ts` AC-S6-04: after Build it, Carry on is hidden: expect(locator).toBeVisible() failed / Locator: getByTestId('sandbox-carry-on') / Expected: visible
-- `carry-on.spec.ts` AC-S6-04: after opening the starter by the Destroy it door, Carry on is hidden: expect(locator).toBeVisible() failed / Locator: getByTestId('sandbox-carry-on') / Expected: visible
-- `carry-on.spec.ts` AC-S6-04: after opening the starter by the starter row, Carry on is hidden: expect(locator).toBeVisible() failed / Locator: getByTestId('sandbox-carry-on') / Expected: visible
-- `carry-on.spec.ts` AC-S6-04: with a record that is not JSON, Carry on is hidden and the record is left alone: fixture check: the landing is up / Locator: getByTestId('sandbox-starter') / Expected: visible
-- `carry-on.spec.ts` AC-S6-04: with a record from a newer version, Carry on is hidden and the record is left alone: fixture check: the landing is up / Locator: getByTestId('sandbox-starter') / Expected: visible
-- `carry-on.spec.ts` AC-S6-04: "Carry on building" names the bridge and its level in one button with its picture: expect(locator).toContainText(expected) failed / Locator: getByTestId('sandbox-carry-on') / Expected substring: "Carry on building"
-- `carry-on.spec.ts` AC-S6-04: "Carry on destroying" names the bridge and its level in one button with its picture: expect(locator).toContainText(expected) failed / Locator: getByTestId('sandbox-carry-on') / Expected substring: "Carry on destroying"
-- `carry-on.spec.ts` AC-S6-04: a long name is cut with an ellipsis, keeps its full accessible name and pushes nothing: expect(locator).toHaveAccessibleName(expected) failed / Locator: getByTestId('sandbox-carry-on') / Expected pattern: /Abcdefghijklmnopqrstuvwxyzabcdefghijklmn/
-- `carry-on.spec.ts` AC-S6-04: "Carry on building" opens the saved bridge in Build in two taps: expect(locator).toBeVisible() failed / Locator: getByTestId('sandbox-carry-on') / Expected: visible
-- `carry-on.spec.ts` AC-S6-04: "Carry on destroying" opens it in Destroy it, standing and ready, with its saved vehicle: expect(locator).toBeVisible() failed / Locator: getByTestId('sandbox-carry-on') / Expected: visible
-- `carry-on.spec.ts` AC-S6-04: Carry on brings Severe back after you chose another strength: expect(locator).toBeVisible() failed / Locator: getByTestId('sandbox-carry-on') / Expected: visible
-- `carry-on.spec.ts` AC-S6-04: open a bridge in Destroy it, reload, and Carry on still reads "Carry on destroying" with it: expect(locator).toContainText(expected) failed / Locator: getByTestId('sandbox-carry-on') / Expected substring: "Carry on destroying"
-- `carry-on.spec.ts` AC-S6-04: a bridge opened by its row is offered as "Carry on building" after a reload: expect(locator).toContainText(expected) failed / Locator: getByTestId('sandbox-carry-on') / Expected substring: "Carry on building"
-- `carry-on.spec.ts` AC-S6-03: choosing another bridge on the Destroy it shelf moves Carry on to it: expect(locator).toContainText(expected) failed / Locator: getByTestId('sandbox-carry-on') / Expected substring: "Carry on destroying"
-- `carry-on.spec.ts` AC-S6-03: Edit inside Destroy it still records Destroy it: expect(received).toEqual(expected) // deep equality / Expected: {"kind": "save", "mode": "destroy", "saveId": "s1", "version": 1} / Received: null
-- `carry-on.spec.ts` AC-S6-04: renaming the bridge updates Carry on’s name when the list refreshes: expect(locator).toContainText(expected) failed / Locator: getByTestId('sandbox-carry-on') / Expected substring: "Vault"
-- `carry-on.spec.ts` AC-S6-04: deleting the bridge hides Carry on at once: expect(locator).toBeVisible() failed / Locator: getByTestId('sandbox-carry-on') / Expected: visible
-- `carry-on.spec.ts` AC-S6-03: deleting the bridge the record names removes the key: expect(received).toMatchObject(expected) / Received has value: null
-- `carry-on.spec.ts` AC-S6-03: deleting another bridge keeps the record: expect(received).toMatchObject(expected) / Received has value: null
-- `carry-on.spec.ts` AC-S6-03: with a read-only list, opening a bridge writes nothing and Carry on keeps the record it had: expect(locator).toContainText(expected) failed / Locator: getByTestId('sandbox-carry-on') / Expected substring: "Arch"
-- `carry-on.spec.ts` AC-S6-04: every route to a bridge leaves campaign data alone and adds only bridge-game.sandbox.last: expect(locator).toBeVisible() failed / Locator: getByTestId('sandbox-carry-on') / Expected: visible
-- `navigation.spec.ts` AC-S6-05: controls: form to chooser to landing (Remix a level focused) to the opening (Sandbox focused): expect(locator).toHaveAccessibleName(expected) failed / Locator: getByTestId('sandbox-free') / Expected pattern: /^Build it\b/ / Received string: "Free build"
-- `navigation.spec.ts` AC-S6-05: Escape: form to chooser to landing (Remix a level focused) to the opening (Sandbox focused): expect(locator).toHaveAccessibleName(expected) failed / Locator: getByTestId('sandbox-free') / Expected pattern: /^Build it\b/ / Received string: "Free build"
-- `navigation.spec.ts` AC-S6-05: browser Back: form to chooser to landing (Remix a level focused) to the opening (Sandbox focused): expect(locator).toHaveAccessibleName(expected) failed / Locator: getByTestId('sandbox-free') / Expected pattern: /^Build it\b/ / Received string: "Free build"
-- `navigation.spec.ts` AC-S6-05: controls without history: form to chooser to landing (Remix a level focused) to the opening (Sandbox focused): expect(locator).toHaveAccessibleName(expected) failed / Locator: getByTestId('sandbox-free') / Expected pattern: /^Build it\b/ / Received string: "Free build"
-- `navigation.spec.ts` AC-S6-05: in by Build it, out by browser Back: focus goes back to it: fixture check: Carry on shows before you go in / Locator: getByTestId('sandbox-carry-on') / Expected: visible
-- `navigation.spec.ts` AC-S6-05: in by a row’s Open, out by browser Back: focus goes back to it: fixture check: Carry on shows before you go in / Locator: getByTestId('sandbox-carry-on') / Expected: visible
-- `navigation.spec.ts` AC-S6-05: in by Carry on building, out by browser Back: focus goes back to it: fixture check: Carry on shows before you go in / Locator: getByTestId('sandbox-carry-on') / Expected: visible
-- `navigation.spec.ts` AC-S6-05: in by Destroy it, out by controls: focus goes back to it: fixture check: Carry on shows before you go in / Locator: getByTestId('sandbox-carry-on') / Expected: visible
-- `navigation.spec.ts` AC-S6-05: in by Destroy it, out by Escape: focus goes back to it: fixture check: Carry on shows before you go in / Locator: getByTestId('sandbox-carry-on') / Expected: visible
-- `navigation.spec.ts` AC-S6-05: in by Destroy it, out by browser Back: focus goes back to it: fixture check: Carry on shows before you go in / Locator: getByTestId('sandbox-carry-on') / Expected: visible
-- `navigation.spec.ts` AC-S6-05: in by Destroy it, out by controls without history: focus goes back to it: fixture check: Carry on shows before you go in / Locator: getByTestId('sandbox-carry-on') / Expected: visible
-- `navigation.spec.ts` AC-S6-05: in by Open a copy, out by controls: focus goes back to it: fixture check: Carry on shows before you go in / Locator: getByTestId('sandbox-carry-on') / Expected: visible
-- `navigation.spec.ts` AC-S6-05: in by Open a copy, out by Escape: focus goes back to it: fixture check: Carry on shows before you go in / Locator: getByTestId('sandbox-carry-on') / Expected: visible
-- `navigation.spec.ts` AC-S6-05: in by Open a copy, out by browser Back: focus goes back to it: fixture check: Carry on shows before you go in / Locator: getByTestId('sandbox-carry-on') / Expected: visible
-- `navigation.spec.ts` AC-S6-05: in by Open a copy, out by controls without history: focus goes back to it: fixture check: Carry on shows before you go in / Locator: getByTestId('sandbox-carry-on') / Expected: visible
-- `navigation.spec.ts` AC-S6-05: in by Carry on destroying, out by controls: focus goes back to it: fixture check: Carry on shows before you go in / Locator: getByTestId('sandbox-carry-on') / Expected: visible
-- `navigation.spec.ts` AC-S6-05: in by Carry on destroying, out by Escape: focus goes back to it: fixture check: Carry on shows before you go in / Locator: getByTestId('sandbox-carry-on') / Expected: visible
-- `navigation.spec.ts` AC-S6-05: in by Carry on destroying, out by browser Back: focus goes back to it: fixture check: Carry on shows before you go in / Locator: getByTestId('sandbox-carry-on') / Expected: visible
-- `navigation.spec.ts` AC-S6-05: in by Carry on destroying, out by controls without history: focus goes back to it: fixture check: Carry on shows before you go in / Locator: getByTestId('sandbox-carry-on') / Expected: visible
-- `navigation.spec.ts` AC-S6-05: back from a bridge, Carry on names the bridge you just left: expect(locator).toContainText(expected) failed / Locator: getByTestId('sandbox-carry-on') / Expected substring: "Plank"
-- `navigation.spec.ts` AC-S6-05: if Carry on is hidden on the way back, focus goes to the door you used: expect(locator).toBeVisible() failed / Locator: getByTestId('sandbox-carry-on') / Expected: visible
-- `navigation.spec.ts` AC-S6-05: Menu goes straight to the opening from a bridge opened by Carry on: expect(locator).toBeVisible() failed / Locator: getByTestId('sandbox-carry-on') / Expected: visible
-- `navigation.spec.ts` AC-S6-05: Menu goes straight to the opening from a bridge opened by the starter row: expect(locator).toBeVisible() failed / Locator: getByTestId('sandbox-starter') / Expected: visible
-- `navigation.spec.ts` AC-S6-05: after deleting a row focus goes to the next row, then the one before, then the starter: expect(locator).toBeFocused() failed / Locator: getByTestId('sandbox-starter') / Expected: focused
-- `navigation.spec.ts` AC-S6-05: deleting your only save moves focus to the starter row’s Open a copy: expect(locator).toBeFocused() failed / Locator: getByTestId('sandbox-starter') / Expected: focused
-- `navigation.spec.ts` AC-S6-05: ten entries and exits leave no layer behind and no picture still being drawn: the test hook offers getSandboxPictures() (S6) / Expected: true / Received: false
-- `pictures.spec.ts` AC-S6-02: rows, names and buttons work before any picture is ready: expect(locator).toBeEnabled() failed / Locator: getByTestId('sandbox-starter') / Expected: enabled
-- `pictures.spec.ts` AC-S6-02: no frame draws more than one picture, and every row is drawn once: the test hook offers getSandboxPictures() (S6) / Expected: true / Received: false
-- `pictures.spec.ts` AC-S6-02: rows in view are drawn first: expect(locator).toBeVisible() failed / Locator: getByTestId('sandbox-bridges') / Expected: visible
-- `pictures.spec.ts` AC-S6-02: opening the screen again draws no picture again: the test hook offers getSandboxPictures() (S6) / Expected: true / Received: false
-- `pictures.spec.ts` AC-S6-02: a rename draws nothing again: the test hook offers getSandboxPictures() (S6) / Expected: true / Received: false
-- `pictures.spec.ts` AC-S6-02: editing a bridge draws its picture again, once, and no other: the test hook offers getSandboxPictures() (S6) / Expected: true / Received: false
-- `pictures.spec.ts` AC-S6-02: two different designs on the same level give different pictures: the test hook offers getSandboxPictures() (S6) / Expected: true / Received: false
-- `pictures.spec.ts` AC-S6-02: no row picture is drawn on the opening, in a level or in Build: the test hook offers getSandboxPictures() (S6) / Expected: true / Received: false
-- `pictures.spec.ts` AC-S6-02: no row picture is drawn in Destroy it: the test hook offers getSandboxPictures() (S6) / Expected: true / Received: false
-- `pictures.spec.ts` AC-S6-02: row pictures stay out of the level pictures’ log: the test hook offers getSandboxPictures() (S6) / Expected: true / Received: false
-- `rows.spec.ts` AC-S6-02: each readable row has a drawn picture of about 80 by 45: expect(locator).toHaveCount(expected) failed / Locator: locator('.screen, [role=dialog], main').filter({ has: getByTestId('sandbox-free') }).last().getByRole / Expected: 
-- `rows.spec.ts` AC-S6-02: damaged and newer rows keep their reasons and show no bridge picture: Timeout 2000ms exceeded while waiting on the predicate
-- `rows.spec.ts` AC-S6-02: saves newest first, then damaged and newer rows, then the starter last: expect(locator).toBeVisible() failed / Locator: getByRole('group', { name: /^Starter bridge/ }) / Expected: visible
-- `rows.spec.ts` AC-S6-02: the starter row has its picture, name, tag and line, and only Open a copy: expect(locator).toContainText(expected) failed / Locator: getByRole('group', { name: /^Starter bridge/ }) / Expected substring: "Starter bridge"
-- `rows.spec.ts` AC-S6-02: with no saves the list shows the starter and a line, and no "No remixes yet": expect(locator).toBeVisible() failed / Locator: getByRole('group', { name: /^Starter bridge/ }) / Expected: visible
-- `rows.spec.ts` AC-S6-02: with saves there is no empty line: expect(locator).toBeVisible() failed / Locator: getByRole('group', { name: /^Starter bridge/ }) / Expected: visible
-- `rows.spec.ts` AC-S6-02: Open a copy opens the starter in Destroy it just as the door does: expect(locator).toBeVisible() failed / Locator: getByTestId('sandbox-starter') / Expected: visible
-- `rows.spec.ts` AC-S6-02: the starter row is still there and opens with a read-only list: expect(locator).toBeVisible() failed / Locator: getByRole('group', { name: /^Starter bridge/ }) / Expected: visible
-- `rows.spec.ts` AC-S6-02: the starter row is still there and opens with a failed read: expect(locator).toBeVisible() failed / Locator: getByRole('group', { name: /^Starter bridge/ }) / Expected: visible
-- `rows.spec.ts` AC-S6-02: the starter row is still there and opens with blocked storage: expect(locator).toBeVisible() failed / Locator: getByRole('group', { name: /^Starter bridge/ }) / Expected: visible
-- `rows.spec.ts` AC-S6-02: a saved row still opens in two taps beside its picture: expect(locator).toHaveCount(expected) failed / Locator: locator('.screen, [role=dialog], main').filter({ has: getByTestId('sandbox-free') }).last().getByRole / Expected: 
-- `screen.spec.ts` AC-S6-01: fresh: Sandbox opens the screen with Back, two doors, then Your bridges, on entry and after a reload: expect(locator).toBeVisible() failed / Locator: getByRole('heading', { name: 'Your bridges', exact: true, level: 2 }) / Expected: visible
-- `screen.spec.ts` AC-S6-01: main4: Sandbox opens the screen with Back, two doors, then Your bridges, on entry and after a reload: expect(locator).toBeVisible() failed / Locator: getByRole('heading', { name: 'Your bridges', exact: true, level: 2 }) / Expected: visible
-- `screen.spec.ts` AC-S6-01: all31Helped2: Sandbox opens the screen with Back, two doors, then Your bridges, on entry and after a reload: expect(locator).toBeVisible() failed / Locator: getByRole('heading', { name: 'Your bridges', exact: true, level: 2 }) / Expected: visible
-- `screen.spec.ts` AC-S6-01: the two doors sit side by side, Build it on the left, centred: expect(locator).toHaveAccessibleName(expected) failed / Locator: getByTestId('sandbox-free') / Expected pattern: /^Build it\b/ / Received string: "Free build"
-- `screen.spec.ts` AC-S6-01: Build it is one native button holding a picture, its name and one line: expect(locator).toHaveAccessibleName(expected) failed / Locator: getByTestId('sandbox-free') / Expected pattern: /^Build it\b/ / Received string: "Free build"
-- `screen.spec.ts` AC-S6-01: the Build it picture is hidden from screen readers and does not move: fixture check: a picture / Expected: > 0 / Received: 0
-- `screen.spec.ts` AC-S6-01: Destroy it is one native button holding a picture, its name and one line: a picture / Expected: > 0 / Received: 0
-- `screen.spec.ts` AC-S6-01: the Destroy it picture is hidden from screen readers and does not move: fixture check: a picture / Expected: > 0 / Received: 0
-- `screen.spec.ts` AC-S6-01: Build it’s picture is the same whether your free build has pieces or not, so it is no preview: expect(locator).toBeVisible() failed / Locator: getByTestId('sandbox-free').locator('canvas, svg, img').first() / Expected: visible
-- `screen.spec.ts` AC-S6-01: opening the screen with its door pictures makes no network request: expect(locator).toBeVisible() failed / Locator: getByTestId('sandbox-free').locator('canvas, svg, img').first() / Expected: visible
-- `screen.spec.ts` AC-S6-01: with nothing saved, Build it says you start on an empty site with unlimited spending: expect(locator).toContainText(expected) failed / Locator: getByTestId('sandbox-free') / Expected pattern: /empty/i / Received string: "Free build"
-- `screen.spec.ts` AC-S6-01: with an empty saved free build, Build it says you start on an empty site with unlimited spending: expect(locator).toContainText(expected) failed / Locator: getByTestId('sandbox-free') / Expected pattern: /empty/i / Received string: "Free build"
-- `screen.spec.ts` AC-S6-01: with pieces in your free build, Build it says it is your free build with unlimited spending: expect(locator).toContainText(expected) failed / Locator: getByTestId('sandbox-free') / Expected pattern: /your free build/i / Received string: "Free build"
-- `screen.spec.ts` AC-S6-01: Build it’s line changes once you have built something and come back: expect(locator).toContainText(expected) failed / Locator: getByTestId('sandbox-free') / Expected pattern: /empty/i / Received string: "Free build"
-- `screen.spec.ts` AC-S6-01: reading your free build for Build it’s line writes nothing: expect(locator).toContainText(expected) failed / Locator: getByTestId('sandbox-free') / Expected pattern: /your free build/i / Received string: "Free build"
-- `screen.spec.ts` AC-S6-01: Destroy it’s line is still "Shake a bridge until it breaks.": expect(locator).toHaveAccessibleName(expected) failed / Locator: getByTestId('sandbox-free') / Expected pattern: /^Build it\b/ / Received string: "Free build"
-- `screen.spec.ts` AC-S6-01: Your bridges is a level 2 heading with Remix a level at the right of the same line: expect(locator).toBeVisible() failed / Locator: getByRole('heading', { name: 'Your bridges', exact: true, level: 2 }) / Expected: visible
-- `screen.spec.ts` AC-S6-01: "Most recently changed first" sits beside the heading when there are saves: expect(locator).toBeVisible() failed / Locator: getByRole('heading', { name: 'Your bridges', exact: true, level: 2 }) / Expected: visible
-- `screen.spec.ts` AC-S6-01: with no saves there is no order label: expect(locator).toBeVisible() failed / Locator: getByRole('heading', { name: 'Your bridges', exact: true, level: 2 }) / Expected: visible
-- `screen.spec.ts` AC-S6-01: Remix a level is disabled with its line and reason before you have a star: expect(locator).toBeDisabled() failed / Locator: getByTestId('sandbox-remix') / Expected: disabled
-- `screen.spec.ts` AC-S6-01: with a star, Remix a level keeps its line and opens the chooser: expect(locator).toBeEnabled() failed / Locator: getByTestId('sandbox-remix') / Expected: enabled
-- `screen.spec.ts` AC-S6-01: a read-only warning is announced between the doors and the list: expect(locator).toBeVisible() failed / Locator: getByTestId('sandbox-bridges') / Expected: visible
-- `screen.spec.ts` AC-S6-01: Build it opens your free build in two taps, with the old bridge, and imports nothing: expect(locator).toHaveAccessibleName(expected) failed / Locator: getByTestId('sandbox-free') / Expected pattern: /^Build it\b/ / Received string: "Free build"
-- `screen.spec.ts` AC-S6-01: Destroy it opens the starter, standing, Severe chosen, Traffic on, the car waiting: expect(locator).toBeVisible() failed / Locator: getByTestId('sandbox-destroy').locator('canvas, svg, img').first() / Expected: visible
-- `screen.spec.ts` AC-S6-01: the old large choices, the fixed line and "Your remixes" are gone from the page and accessibility tree: expect(locator).toHaveAccessibleName(expected) failed / Locator: getByTestId('sandbox-free') / Expected pattern: /^Build it\b/ / Received string: "Free build"
-- `size.spec.ts` AC-S6-07: the single file includes the landing and stays within the overall limit: fixture check: a build with "Your bridges" / Expected: true / Received: false
-- `speed.spec.ts` AC-S6-02: with 100 saves the rows in view are drawn within 1.5 s, each picture in at most 60 ms (median): expect(locator).toBeVisible() failed / Locator: getByTestId('sandbox-bridges') / Expected: visible
-- `speed.spec.ts` AC-S6-02: with 100 saves the screen is laid out within 150 ms (median of 5): layout times Infinity, Infinity, Infinity, Infinity, Infinity / Expected: <= 150 / Received: Infinity
-
-## Patched S1 and S2 failures on the S4 base
-
-- `finding.spec.ts` AC-S1-30: Remix a level precedes a long list visually, in reading order and by Tab: expect(locator).toBeVisible() failed / Locator: locator('.screen, [role=dialog], main').filter({ has: getByTestId('sandbox-free') }).last().or(getByR / Expected: visible
-- `finding.spec.ts` AC-S1-30: empty messages belong to Remix a level and Your bridges: expect(locator).toBeVisible() failed / Locator: locator('.screen, [role=dialog], main').filter({ has: getByTestId('sandbox-free') }).last().or(getByR / Expected: visible
-- `finding.spec.ts` AC-S1-30: read-only list still identifies and opens saves without offering creation: expect(locator).toBeVisible() failed / Locator: locator('.screen, [role=dialog], main').filter({ has: getByTestId('sandbox-free') }).last().or(getByR / Expected: visible
-- `ui-create.spec.ts` AC-S1-14: no stars explains help and empty saves: expect(locator).toContainText(expected) failed / Locator: locator('.screen, [role=dialog], main').filter({ has: getByTestId('sandbox-free') }).last().or(getByR / Expected
-- `ui-saves.spec.ts` AC-S1-18: delete by ID, cancel first, reload and remove the last twin: expect(locator).toContainText(expected) failed / Locator: locator('.screen, [role=dialog], main').filter({ has: getByTestId('sandbox-free') }).last().or(getByR / Expected
-- `access.spec.ts` AC-S2-06: Enter opens the named screen, Tab and Shift+Tab visit the native actions in order: expect(locator).toBeFocused() failed / Locator: getByTestId('sandbox-destroy') / Expected: focused / Received: inactive
-- `access.spec.ts` AC-S2-06: laptop 1366 x 768 fits three rows and scrolls independently to row 100 and the last level: expect(locator).toBeVisible() failed / Locator: locator('.screen, [role=dialog], main').filter({ has: getByTestId('sandbox-free') }).last().getByRole / Expected: visible
-- `access.spec.ts` AC-S2-06: laptop 1280 x 720 fits three rows and scrolls independently to row 100 and the last level: expect(locator).toBeVisible() failed / Locator: locator('.screen, [role=dialog], main').filter({ has: getByTestId('sandbox-free') }).last().getByRole / Expected: visible
-- `access.spec.ts` AC-S2-06: iPad 1024 x 768 fits three rows and scrolls independently to row 100 and the last level: expect(locator).toBeVisible() failed / Locator: locator('.screen, [role=dialog], main').filter({ has: getByTestId('sandbox-free') }).last().getByRole / Expected: visible
-- `access.spec.ts` AC-S2-06: iPad 1180 x 820 fits three rows and scrolls independently to row 100 and the last level: expect(locator).toBeVisible() failed / Locator: locator('.screen, [role=dialog], main').filter({ has: getByTestId('sandbox-free') }).last().getByRole / Expected: visible
-- `navigation.spec.ts` AC-S2-05: deleting a middle, last and only row restores focus in order: expect(locator).toBeFocused() failed / Locator: getByTestId('sandbox-starter') / Expected: focused
-- `routes.spec.ts` AC-S2-01: fresh has one Sandbox destination on entry, return and reload: expect(locator).toHaveAccessibleName(expected) failed / Locator: getByTestId('sandbox-free') / Expected pattern: /^Build it\b/ / Received string: "Free build"
-- `routes.spec.ts` AC-S2-01: main4 has one Sandbox destination on entry, return and reload: expect(locator).toHaveAccessibleName(expected) failed / Locator: getByTestId('sandbox-free') / Expected pattern: /^Build it\b/ / Received string: "Free build"
-- `routes.spec.ts` AC-S2-01: all31Helped2 has one Sandbox destination on entry, return and reload: expect(locator).toHaveAccessibleName(expected) failed / Locator: getByTestId('sandbox-free') / Expected pattern: /^Build it\b/ / Received string: "Free build"
-- `routes.spec.ts` AC-S2-02: two taps restore the legacy bridge and edits stay in progress through Menu and reload: expect(locator).toContainText(expected) failed / Locator: getByTestId('sandbox-free') / Expected pattern: /(?:Start on an empty site/Your free build) · unlimited spending
-- `routes.spec.ts` AC-S2-02: cancel and edit a remix without touching the old bridge or writing outside sandbox storage: expect(locator).toContainText(expected) failed / Locator: getByTestId('sandbox-free') / Expected pattern: /(?:Start on an empty site/Your free build) · unlimited spending
-- `routes.spec.ts` AC-S2-02: failed remix reads still allow an empty Free build: expect(locator).toContainText(expected) failed / Locator: getByTestId('sandbox-free') / Expected pattern: /(?:Start on an empty site/Your free build) · unlimited spending
-- `routes.spec.ts` AC-S2-04: identify twins, open in two taps and manage the chosen ID to the empty state: expect(locator).toBeVisible() failed / Locator: locator('.screen, [role=dialog], main').filter({ has: getByTestId('sandbox-free') }).last().getByRole / Expected: visible
+- **Approved by the user on 27 December 2026** at `4422eaa` (all six questions as recommended), after two coordinator reviews. Next: the tests phase.
+- Started from main `01a7abd2f0da5f3086b4f3088ef84ac3b4484bd4` after #158 merged. No S12 approval yet.
+- Latest criteria commit `71f749524ca169d17afe40b159be4d8375dfd1dd`. The [branch head](https://github.com/andmr-test-acct/Bridge-game/commits/codex/sb-s12-criteria) adds this handoff only. Review that exact head.
+- [S12 · Save your free build](../acceptance/S12-save-free-build.md) covers AC-S12-01 to 09. Proposed behaviour keeps you in the free build and puts an independent named copy with your chosen vehicle in Your bridges and on the shelf.
+- Open questions 1 to 6 cover the shelf, where you stay, toolbar space, empty sites, name and vehicle, earlier criteria and size. The proposed 3,000-byte limit is unmeasured. Check the cost-only layout with the wide font and the main lane before sign-off.
+- Next, coordinator review, fixes and recheck, then user approval. Tests follow in a separate phase after the approved criteria merge. No code, tests or approved criteria changed. GitHub connector used because there was no local checkout. No npm checks or play-test run.
 
 ---
 
-## Earlier handoff: S5 tests
+# Sandbox handoff · S9 PR B · rock-fall screen and drawing
 
-**26 December 2026 · S5 TESTS · `codex/s5-tests` · ready for Claude re-review**
+**Follow-up · 27 December 2026 · solid meteor at impact.** On `codex/s9b-build` from `4f4bdc4a1d2dda3a75026b6c6709a130495043cd`, `src/render/rocks.ts` now draws the meteor's fill and outline at full opacity above the strike flash for as long as the existing pose shows it; `strikeLook` returns meteor opacity 1. Flash, its timing, body visibility limits, falling rocks and physics are unchanged. No tests or criteria changed. The 32-case local canvas-call probe passed; lint, typecheck, trace, unit/integration (905/905), coverage (905/905, 81.40% lines) and S9 logic acceptance (139/139) passed. Full `CI=true npm run -s test:acceptance -- --only S9` exited 1: all 43 browser cases failed at launch because the Chromium headless-shell executable is missing; no browser assertions ran. `npm run build:single` measured **540,063 bytes** (was 540,121; −58 bytes), on Node v24.24.0. Main was still `ac7e63a95c5fc0f5defd4dca363c02b21e99e232`; no merge needed. Browser/visual confirmation remains for the coordinator. No PR.
 
-| Revision | SHA |
-|---|---|
-| Starting origin/main | `706284f85c62141e62a39fd37e5cdcd7cf4fe68f` |
-| Approved [S5 criteria](../acceptance/S5-monster.md) on claude/modest-babbage-mbzc29 | `d864d71360b0dedd0e36a104a243c8f8e58a6ee5` |
-| Unchanged criteria alone | `c309cdcc9561b4af157dca6fce6e0848fcde23b2` |
-| Loadable stubs only | `317e755cb166321ae83695cafdbda38995e40445` |
-| S4 build on origin/claude/s3-build-a | `23e522bf7ffc96253246223d0ec3fb3deb8ac51b` |
-| Reviewed branch tip | `383af262bc5a93ba2fa54b1a76709b8de139fafe` |
-| Review fixes tested before this handoff | `3c4f1bd3458f3d12d126cfc74bbeb9a136985cc6` |
-| Original test run | `addb21965e3f9cf94435a48eba1931882b805c9e` |
+27 December 2026 · `codex/s9b-build` · Implementation pushed for the sandbox coordinator and main lane to review. No PR. S9 remains in progress, with AC-S9-01 to 12 built as instructed; AC-S9-13 (size) and AC-S9-14 (play-test) are not marked built.
 
-The final commit updates this handoff only. No PR or implementation. S5 is planned in h, with S4 alone in g. The [tests](../../tests/acceptance/s05/) leave earlier acceptance tests untouched. The only source additions are the three unreferenced stubs for the new modules. The run tests use S4's existing class and a structural type for the proposed members.
+- Starting main (approved tests, PR #156): `ac7e63a95c5fc0f5defd4dca363c02b21e99e232`.
+- Tested local code commit: `9c4a83899535fc3c54b47f0643f6f31174c8782f`.
+- Identical pushed code tree: `bd920bd6c10ee9e3086a97fd9254b155142fa98f` (tree `1de0b4d956da014b9aca8339335fad3cd13de242`).
+- Final [branch head](https://github.com/andmr-test-acct/Bridge-game/commits/codex/s9b-build) adds this report only; its full SHA is given in the user handoff. Main was fetched and checked before the last push.
 
-## Review 1 follow-up · 26 December 2026
+## Changes
 
-The user approved both points in Claude’s review. The revised criteria were copied unchanged in their own commit. The separate phase 1 limit is gone from the S5 script and both staged patches. Neither underlying size spec checked a phase total, so no size-test revision is needed. The S4 patch had the same obsolete addition as S3. The fixture and all determinism assertions are unchanged.
+- `src/ui/sandbox/disaster-run.ts`, `destroy-room.ts`: Rock fall uses the shared spot, 5.5 s visit, call guard, Reset, stronger-card call and the existing endings and replay. Rock fall's recorded command supplies the correct strength for each replay frame. The engine, seeds, masses, levels, calibrations and fingerprints are untouched.
+- `src/ui/sandbox/destroy.ts`, `destroy.css`: chooser's third button, wider chooser (460 px), S11 row and Aim/Random, accessible words and names, right card face, and tap-to-aim for either aimed disaster. Existing celebration path is reused; no changes to confetti files.
+- `src/learning/destroy-words.ts`: the rock scene and slider names, and the short button's accessible name.
+- `src/render/rocks.ts`: shared drawing and hook pose from the recorded bodies, drawn radius corrected to match the physics bottom; warning path and shadow over the piece, meteor trail, translucent strike flash and lingering meteor, brown rock icons and meteor result icon. No speed lines, flash debris or rock shine. Reduce Motion keeps the bodies, ring and shadow without the path, trail or flash.
+- Shared files: `src/render/design-renderer.ts` calls the new renderer in front of the bridge/vehicle and below the existing outline/ring; `src/ui/toolbar.ts` shows **Drop it!** and its accessible name in Edit; `src/testing/test-hook.ts` exposes the pose on the frame on show. No app, common camera, input module, other screen or game changes.
+- The only approved acceptance-test edit is the supplied `git apply --3way tests/s9-updates/s5.patch` (Tab order). No criteria, S9 tests or fixtures edited. The S9 milestone list marks 07–12, not 13.
 
-| Targeted rerun | Run | Passed | Failed | Skipped |
-|---|---:|---:|---:|---:|
-| `npx playwright test tests/acceptance/s05/size.spec.ts --project acceptance` | 1 | 0 | 1 | 0 |
-| `npm run acceptance:logic -- tests/acceptance/s03/{plan,cause,messages,replay}.test.ts` on starting main with the updated s3.patch | 99 | 95 | 4 | 0 |
-| `npm run lint` | — | exit 0 | — | — |
-| `npm run typecheck` | — | exit 0 | — | — |
+## Size: decision needed
 
-The size assertion stopped at `fixture check: a build with "The monster thumped the road"` before measuring bytes. The four S3 failures match the [recorded assertion messages](#revised-s3-logic) for the aimed plan, latest cause, diagnosis and replay fields. The wider results below are from the original run.
+Node v24.24.0; `sh tests/acceptance/s09/compare-size.sh 93e89a52b7e020475bff5f008f4ed685db0d4314 2d2c281e157fc40860b15fd245ade320a41fcb2a ac7e63a95c5fc0f5defd4dca363c02b21e99e232`, fresh archives and npm ci for each SHA. PR A's head is the merged PR A code (including the live-words correction).
 
-## What comes next
+| Slice | Base | Head | Growth |
+| --- | ---: | ---: | ---: |
+| PR A | 529,480 | 532,453 | +2,973 |
+| PR B | 535,763 | 540,121 | +4,358 |
+| S9 combined | | | **+7,331** |
 
-Claude reviews the pushed SHA. Wait for test approval. Apply the [staged revisions](../../tests/s5-updates/README.md) in the respective builds. Refresh the S4 patch if that branch changes before merge. The specified S4 branch has a later 20,500-byte S4 allowance. Its size script is untouched.
+Over the 6,500 share by **831 bytes**, but the final single file is 9,879 bytes below the overall 550,000 limit. The script exited 1 at the slice cap. No agreed feature cut or other slice squeezed; the user decides the size. No need to raise the overall cap.
 
-- PR A covers AC-S5-01, 02, 03, 06 and 07 in engine, strength, words and the first determinism spec. PR B covers 04, 05 and 08–12, including the second determinism spec. Set `S5_WEBKIT=1` to exercise that spec file in WebKit. The acceptance project here ran Chromium only.
-- AC-S5-02 uses provisional probe checkpoints. The S5 build replaces the values in `tests/fixtures/determinism/hashes-monster.json` once from the real implementation with a dated note. Node, Chromium and WebKit must match the same file.
-- AC-S5-13 measures each PR over its own merge base. Run `sh tests/acceptance/s05/compare-size.sh` on A, then supply A's recorded base and head on B. The combined growth limit is 8,500 bytes and the overall limit is 531,000 bytes.
-- AC-S5-14 is a [checklist](../../tests/acceptance/s05/manual.md) only. The visual layer order, body placement and scale require play. Browser checks use DPR 1 as requested, including touch. Below 1,100 px the short label is conditional on the implementation using the approved fallback. The full label is valid if it fits.
+## Checks
 
-## Probe evidence
+The TSX CLI could not bind its IPC socket (EPERM). A temporary, ignored `node_modules/.bin/tsx` shim invokes `node --import tsx`; the TypeScript, trace, unit and coverage scripts then pass. Before that workaround, four calibration CLI unit tests and one M14 CLI acceptance test failed due to the socket, not a game assertion; they pass on rerun. No tests or tracked files changed for the workaround.
 
-In a detached copy of starting main I adapted the design's older `src/s3-monster.patch` to S3's current ground and moment interface. I used its road contact and waveform, with Extreme raised to 48 kN as approved. The original probe ran with repeating traffic at frame zero for 25 seconds. The 7 m Severe starter reproduced M2 at 1.69 s, road cut at 1.70 s, 15 broken by 5.5 s, last break at 3.79 s. I used S3’s fingerprint helper on the four approved plan cases, without traffic repetition as in S3, to record only the new hashes. All 23 strength checks passed against the disposable probe, including the 6.6 and 18 kN margins. The two fixed-deck bearing checks and the all-miss control also passed there.
+| Check | Passed | Failed | Skipped / not run |
+| --- | ---: | ---: | --- |
+| lint | 1 | 0 | 0 |
+| typecheck | 1 | 0 | standard gate excludes not-done acceptance files |
+| npm test | 905 | 0 | 0 |
+| test:coverage, 81.39% lines | 905 | 0 | 0 |
+| trace | 1 | 0 | all in-progress and done criteria covered; AC-S9-13 unbuilt by design |
+| AC-S9-13 compare-size.sh | 0 | 1 | 0; +831 bytes over share |
+| S9 logic | 139 | 0 | 0 |
+| S4, S5, S11 logic | 149 | 0 | 0 (40, 97, 12) |
+| S1, S2, S8 logic | 348 | 0 | S2 has no logic tests; logic-only group exits 1 for no tests in S2 (314, 0, 34) |
+| M7, M14, M19 logic | 422 | 0 | 0 (28, 181, 213) |
+| M20, M23 logic | 551 | 0 | 0 (75, 476) |
+| M2 logic (extra check for the room tap handler) | 27 | 0 | 0; 12 browser cases unrun |
 
-For the damaged fixture I swept reference bridges, first at seed 1 then at integer aims, with the car and S4’s actual joining, stopping and crossing checks. I supplied a probe thump instead of a shake to that disposable run. An intact deck alone was misleading when soil supports came loose. **Stone viaduct, Severe aimed at 3 m**, broke M34 on frame 104. One of 72 pieces broke, zero supports came loose, and the car finished on frame 571 with the road open. The reference and fixed inputs are in `fixtures.ts`. No probe changes were copied into the game.
+Browser regression commands cannot run in this environment. A single Playwright S9 chooser smoke test was attempted and failed at launch: `Executable doesn't exist at /home/agent/.cache/ms-playwright/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell`. System Chromium's launcher also fails because `/usr/lib/chromium/chromium` is absent. None of the browser assertions ran and no browser tests were weakened. Selected browser cases listed by Playwright: S9 43 (one launch failure, 42 unrun), S4/S5/S11 138 (76/42/20), S1/S2/S8 135 (94/27/14), M7/M14/M19 226 (37/103/86), M20/M23 488 (199/289). Coordinator to run these in CI mode.
 
-## Original verification at addb2196
+No built-game JPGs could be captured without a browser. For the play-test, review the brown Strong and Severe rocks on landing and resting, meteor in flight and visible through its strike flash, meteor card, centre and both bank aims, long bridge, and chooser/dock at 1024 × 768. Check the 2 m approach remains in view at the five required sizes, the shadow/path and the ring on the road as built, replay/stills, Edit's button fit, keyboard, VoiceOver and physical iPad. The warning shadow projects to the highest unbroken piece at the target on the displayed frame. The drawn meteor lingers after a stopped impact; visual judgement is still needed. The chooser width is 460 px; no framing change was made.
 
-Node 24.24.0. The Playwright CDN returned 403 and the system Chromium launcher lacked its executable. The local Playwright cache used the Chromium 158.0.8127.0 headless binary from @sparticuz/chromium. The environment denied the tsx CLI's IPC socket, so its local npm executable launched the same scripts via `node --import tsx`. Neither workaround changes tracked files or dependencies. The GitHub connector wrote the commits because the shell remote allowed fetch but had no push credentials. Git fetched the published branch back and the trees matched.
+Direct Git push lacked credentials (`could not read Username for 'https://github.com': No such device or address`). The GitHub connector uploaded the exact tested tree, verified against local Git; no PR or changes to main.
 
-Counts below exclude skipped tests from the run column. Dashes denote commands without individual test cases.
+---
 
-| Command and tree | Run | Passed | Failed | Skipped |
-|---|---:|---:|---:|---:|
-| `npm run acceptance:logic -- tests/acceptance/s05/` on tested S5 | 97 | 5 | 92 | 0 |
-| `npx playwright test tests/acceptance/s05/ --project acceptance` on tested S5 | 42 | 0 | 42 | 0 |
-| Same browser tests copied onto S4 with `BRIDGE_FAST_FAIL=1 BRIDGE_SKIP_BUILD=1` | 42 | 0 | 42 | 0 |
-| `npm run acceptance:logic -- tests/acceptance/s03/` on starting main plus s3.patch | 120 | 116 | 4 | 0 |
-| `npx playwright test tests/acceptance/s03/ --project acceptance` on that copy, default base already draws disasters | 5 | 5 | 0 | 1 |
-| Same S3 patched browser run with earlier comparison base and existing builds | 6 | 6 | 0 | 0 |
-| `npm run acceptance:logic -- tests/acceptance/s04/` on S4 plus s4.patch | 40 | 38 | 2 | 0 |
-| `npx playwright test tests/acceptance/s04/ --project acceptance` on that copy | 76 | 69 | 7 | 0 |
-| Unpatched S4 Edit control run, `-g 'Edit after collapse\|Edit via Shake\|widest Edit'` with fast waits | 5 | 0 | 5 | 0 |
-| `CI=true npm run -s test:acceptance -- --only S1,S2,S3` on tested S5 | 554 | 554 | 0 | 0 |
-| `npm test` | 861 | 861 | 0 | 0 |
-| `npm run lint` | — | exit 0 | — | — |
-| `npm run typecheck` | — | exit 0 | — | — |
-| `npm run trace` | — | 13/13 automated, 1 manual | — | — |
-| `sh tests/acceptance/s05/compare-size.sh` on tested S5 | 1 | 1 | 0 | 0 |
+# Sandbox handoff · Rumble A and Rift B2
 
-The CI-mode count is S1 313 logic and 93 browser, S2 26 browser, S3 116 logic and 6 browser. I exported `S3_BASE_SHA=f13825adbabdad537cc94718e914361a71895ae9` for the ordinary drawing comparison so it ran. Both test-only size builds were 473,239 bytes, zero growth. Actual A and B growth remains to be measured. Repository typecheck excludes planned milestones. A separate TypeScript run including src, tests/acceptance/s05 and tests/support/hook.ts passed on the tested SHA. An unfiltered development check also included unfinished milestones and reported errors outside S5.
+27 December 2026 · `codex/monster-redraw-build` · Ready for Claude to review. No PR opened.
 
-S5's five passing controls cover invalid monster input, unchanged earlier hashes, all three shares missing and both existing replay formats. The failures below are assertions. Initial JSON loader and absent-method issues were fixed before these counts. No collection errors counted.
+- Starting main and latest merge check `e4af85ef11bad99b6da0d92ff7d6c9a3742216da` (already up to date).
+- Approved S5 patch alone `ee1e6030fae3c78aee2a3c147780a6e699b89c6d`.
+- Final tested game `870907c5a507a2f20e5ef07419e0164851ff575c`. The [branch head](https://github.com/andmr-test-acct/Bridge-game/commits/codex/monster-redraw-build) adds only this report and pictures. Its full SHA is in the user handoff.
 
-## Browser assertion messages
+Only `src/render/monster.ts` changed in the game. Rumble has no brow. Rift has the heavy tail and smaller knee. The chooser and cards use the same heads. Both monsters travel 11.5 m vertically, keeping the original timings, colours, layers, mirroring, hit, replay and Reduce Motion behaviour. No tests changed.
 
-| Tests | Assertion and observed value |
-|---|---|
-| S5 on main, all 39 cases in access.spec and room.spec | `Sandbox offers Destroy it (sandbox-destroy)` expected true, received false |
-| Same cases on S4, except the chooser names check (38) | `Disaster button is visible` expected true, received false |
-| S5 on S4, chooser names check | `expect(locator).toHaveAccessibleName(expected) failed` expected “Disaster: Earthquake”, element(s) not found |
-| Both S5 runs, AC-S5-02 Chromium | `expect(received).toEqual(expected) // deep equality` all 40 checkpoints differ from the stored Monster runs |
-| Both S5 runs, AC-S5-05 Chromium | `the monster cut the starter` expected the ending to be in [cut, fell], received undefined |
-| Both S5 runs, AC-S5-13 | `fixture check: a build with "The monster thumped the road"` expected true, received false |
-| S4 patch, AC-S4-05 dock | `expect(locator).toHaveText(expected) failed` expected eight buttons starting with Earthquake, received seven starting with Strong |
-| S4 patch, AC-S4-09 tab order | `expect(locator).toBeFocused() failed` destroy-disaster element(s) not found |
-| S4 with and without patch, AC-S4-08 Edit after collapse | `expect(locator).toBeHidden() failed` hud-budget expected hidden, received visible |
-| S4 with and without patch, AC-S4-08 Edit via Shake it! | `expect(locator).toHaveAccessibleName(expected) failed` expected Shake it!, received Test |
-| S4 with and without patch, AC-S4-08 widest Edit at 1024, 1280 and 1366 | `expect(locator).toHaveText(expected) failed` expected /Shake it!/, received Test at each width |
+## Built game pictures
 
-The last five Edit failures reproduce on the untouched S4 SHA. Its toolbar work is pending. The S4 patch introduces only two browser failures and two logic failures. No main-lane test was edited.
+| View | Rumble A | Rift B2 |
+| --- | --- | --- |
+| Railway truss, raised | [Strong](../design/sandbox-disasters/monster/redraw/build/rumble-railway.jpg) | [Extreme](../design/sandbox-disasters/monster/redraw/build/rift-railway.jpg) |
+| Starter, left bank | [1 m](../design/sandbox-disasters/monster/redraw/build/rumble-left.jpg) | [1 m](../design/sandbox-disasters/monster/redraw/build/rift-left.jpg) |
+| Starter, right bank | [11 m](../design/sandbox-disasters/monster/redraw/build/rumble-right.jpg) | [11 m](../design/sandbox-disasters/monster/redraw/build/rift-right.jpg) |
+| During the visit | [Rising](../design/sandbox-disasters/monster/redraw/build/rumble-rising.jpg) | [Sinking](../design/sandbox-disasters/monster/redraw/build/rift-sinking.jpg) |
+| End card | [Held](../design/sandbox-disasters/monster/redraw/build/rumble-card.jpg) | [Fell](../design/sandbox-disasters/monster/redraw/build/rift-card.jpg) |
 
-## Reproducing the red checks
+[Chooser](../design/sandbox-disasters/monster/redraw/build/chooser.jpg) and all ten views above were captured in Chromium at 1024 × 768 with touch emulation. No physical iPad check.
 
-For each patch start with a clean detached worktree at the SHA in the revisions table. Run `git apply` with the absolute path to that patch. Run the two acceptance commands in that copy. For the S3 browser rerun use the comparison base above and `BRIDGE_SKIP_BUILD=1` after the first browser run. For the S4 baseline run only the five affected cases in `tests/acceptance/s04/edit.spec.ts` on a second clean copy without the patch. For the supplementary S5 browser run copy the S5 folder and hash file into that clean S4 tree after its builds. The S5 browser test names in both environments are identical. The only change between the first S4 patch run and its final logic rerun was a test-only type assertion for the Heavy river reference. The browser files did not change.
+At both outer aims the fists meet the road at the ring. Rumble’s legs and Rift’s tail clear the banks, but Rift’s leg on the striking side overlaps the bank slightly. On Railway truss the steelwork hides much of both bodies, leaving the faces and raised fists visible. A diagonal crosses Rumble’s face briefly during the rise.
 
-The expected failures are useful at different stages. S5 room assertions on main establish the missing entry. Running them with S4 present establishes the missing chooser. Neither demonstrates the eventual dock measurements, animation timing or gestures. Those need the PR B implementation. The two separate checks with live browser bundles cover engine checkpoints and the end-to-end run sequence.
+## Checks
 
-## Monster logic
+`npm run build:single` passed twice on Node 24.24.0. Main was 532,453 bytes and the redraw is 533,893 bytes, **up 1,440**, with 16,107 spare under 550,000.
 
-Vitest messages retain the runner’s abbreviations. Identical messages share a row.
+| Check | Passed | Failed | Skipped |
+| --- | ---: | ---: | --- |
+| lint | 1 | 0 | 0 |
+| typecheck | 1 | 0 | Runner excludes unfinished acceptance suites |
+| npm test | 903 | 0 | 0 |
+| test:coverage (81.61% lines) | 903 | 0 | 0 |
+| trace (13/13 automated S5 criteria covered) | 1 | 0 | 0 |
+| CI acceptance S5 logic | 97 | 0 | 0 |
+| CI acceptance S5 Chromium | 42 | 0 | 0 |
+| CI acceptance S11 | 0 | 0 | Whole suite still planned on main |
 
-| Failing check | Assertion message |
-|---|---|
-| AC-S5-01: strong monster and quake plans round trip without adding keys<br>AC-S5-01: severe monster and quake plans round trip without adding keys<br>AC-S5-01: extreme monster and quake plans round trip without adding keys | `expected { ok: false, …(1) } to strictly equal { Object (ok, plan) }` |
-| AC-S5-01: even an undefined aim key is invalid on a quake | `expected true to be false // Object.is equality` |
-| AC-S5-01: deterministic event maths uses core trig and no host clock or DOM | `expected '\nimport type { EventStrength } from …' to contain 'core/trig'` |
-| AC-S5-02: visit duration, starts and strengths are fixed | `expected +0 to be 5.5 // Object.is equality` |
-| AC-S5-02: three strong half sines share 6 kN equally across one metre<br>AC-S5-02: three severe half sines share 20 kN equally across one metre<br>AC-S5-02: three extreme half sines share 48 kN equally across one metre | `expected [] to deeply equal [ 6.5, 7, 7.5 ]` |
-| AC-S5-02: no force between or outside thumps and no ground motion | `expected { ax: -0.823981833979145, …(1) } to deeply equal { ax: +0, ay: +0 }` |
-| AC-S5-02: a queued thump starts on the next frame and replaces a quake for 330 frames | `expected { kind: 'quake', …(2) } to deeply equal { kind: 'monster', acting: true, …(1) }` |
-| AC-S5-02: a second visit supersedes the first, then a quake cancels all pushes<br>AC-S5-03: starter strong × 1, traffic true, every half metre holds<br>AC-S5-03: starter strong × 1, traffic false, every half metre holds<br>AC-S5-03: starter strong × 1.1, traffic true, every half metre holds<br>AC-S5-03: starter severe × 0.9, traffic true, every half metre cuts<br>AC-S5-03: starter severe × 1, traffic true, every half metre cuts<br>AC-S5-03: starter severe × 1, traffic false, every half metre cuts<br>AC-S5-03: starter extreme × 1, traffic true, every half metre cuts<br>AC-S5-03: starter extreme × 1, traffic false, every half metre cuts<br>AC-S5-03: Strong spares first-crossing with its own vehicles at seeds 1 to 3<br>AC-S5-03: Strong spares wider-gap with its own vehicles at seeds 1 to 3<br>AC-S5-03: Strong spares stronger-stuff with its own vehicles at seeds 1 to 3<br>AC-S5-03: Strong spares soft-ground with its own vehicles at seeds 1 to 3<br>AC-S5-03: Strong spares river-crossing with its own vehicles at seeds 1 to 3<br>AC-S5-03: Strong spares cable-stays with its own vehicles at seeds 1 to 3<br>AC-S5-03: Strong spares marsh with its own vehicles at seeds 1 to 3<br>AC-S5-03: Strong spares heavy-river with its own vehicles at seeds 1 to 3<br>AC-S5-03: Strong spares the-canyon with its own vehicles at seeds 1 to 3<br>AC-S5-03: Strong spares last-crossing with its own vehicles at seeds 1 to 3<br>AC-S5-03: Strong spares stone-arch with its own vehicles at seeds 1 to 3<br>AC-S5-03: Strong spares stone-viaduct with its own vehicles at seeds 1 to 3<br>AC-S5-03: Strong spares railway-truss with its own vehicles at seeds 1 to 3<br>AC-S5-03: Heavy river at 11.5 m survives Extreme, traffic true<br>AC-S5-03: Heavy river at 11.5 m survives Extreme, traffic false | `expected { …(7) } to have property "push"` |
-| AC-S5-02: paw reactions, highest segment only, split 3:1 | `expected [ +0, +0, +0, +0 ] to deeply equal [ NumberCloseTo 0 (6 digits), …(3) ]` |
-| AC-S5-02: paw reactions, one share misses without redistribution | `expected [ +0, +0, +0, +0 ] to deeply equal [ NumberCloseTo 4.5 (6 digits), …(3) ]` |
-| AC-S5-02: a paw without road pressure never collides with the car | `expected [ …(2) ] to deeply equal [ …(2) ]` |
-| AC-S5-02: Node matches four fixed monster checkpoint sequences | `expected { 'starter/strong': { …(2) }, …(3) } to deeply equal { 'starter/strong': { …(2) }, …(3) }` |
-| AC-S5-07: strong records the correct visit and still ground only while visible<br>AC-S5-07: severe records the correct visit and still ground only while visible<br>AC-S5-07: extreme records the correct visit and still ground only while visible | `expected { offset: { …(2) }, …(2) } to match object { offset: { x: +0, y: +0 }, …(1) }` |
-| AC-S5-07: first break keeps its cause and visit beyond the rolling history | `expected 3.5833333333333335 to be close to 1.7, received difference is 1.8833333333333335, but expected 0.05` |
-| AC-S5-01: every road push is guarded by the presence of events | `at least one push, all inside if (this.events): expected [] to include true` |
-| AC-S5-06: during the monster's visit, car on road true, exact explanation and vehicle clause<br>AC-S5-06: during the monster's visit, car on road false, exact explanation and vehicle clause<br>AC-S5-06: after the monster left, car on road true, exact explanation and vehicle clause<br>AC-S5-06: after the monster left, car on road false, exact explanation and vehicle clause<br>AC-S5-06: before the monster came, car on road true, exact explanation and vehicle clause<br>AC-S5-06: before the monster came, car on road false, exact explanation and vehicle clause | `expected 'Wood member M7 failed in buckling at …' to be 'Wood member M7 failed in buckling at …' // Object.is equality` |
-| AC-S5-06: long-wood-strut uses only event rules, no building advice or estimate<br>AC-S5-06: shallow-truss uses only event rules, no building advice or estimate<br>AC-S5-06: square-unbraced uses only event rules, no building advice or estimate<br>AC-S5-06: soil-heavy uses only event rules, no building advice or estimate<br>AC-S5-06: cable-compression uses only event rules, no building advice or estimate<br>AC-S5-06: long-deck-span uses only event rules, no building advice or estimate<br>AC-S5-06: deck-gap uses only event rules, no building advice or estimate<br>AC-S5-06: deck-short uses only event rules, no building advice or estimate<br>AC-S5-06: tilt uses only event rules, no building advice or estimate<br>AC-S5-06: steep-road uses only event rules, no building advice or estimate<br>AC-S5-06: step-road uses only event rules, no building advice or estimate<br>AC-S5-06: wood-tie uses only event rules, no building advice or estimate<br>AC-S5-06: self-weight-buckle uses only event rules, no building advice or estimate<br>AC-S5-06: timeout uses only event rules, no building advice or estimate<br>AC-S5-06: convoy-pullout uses only event rules, no building advice or estimate | `expected 'The earthquake shook the ground under…' to match /^The monster thumped the road/` |
-| AC-S5-06: deck-gap before the visit preserves the vehicle sentence | `expected 'The road isn\'t continuous: there\'s …' to contain 'before the monster came'` |
-| AC-S5-06: steep-road before the visit preserves the vehicle sentence | `expected 'The car got stuck before the earthqua…' to contain 'before the monster came'` |
-| AC-S5-06: timeout before the visit preserves the vehicle sentence | `expected 'Time ran out after 2 s, before the ea…' to contain 'before the monster came'` |
-| AC-S5-04: a thousand seeds repeat on the inward half metres of the middle 60 percent | `expected 0 to be greater than or equal to 2.5` |
-| AC-S5-04: fixed starter seeds and First crossing seed 1 | `expected [ Array(10) ] to deeply equal [ Array(10) ]` |
-| AC-S5-04: nextSpot skips the duplicate half metre at seed 9 | `expected { seed: +0, at: +0 } to deeply equal { seed: 10, at: 6 }` |
-| AC-S5-04: surprise at 7, hold, then another surprise hits 8<br>AC-S5-04: Put it back after a hold reveals 7 and cancels the move<br>AC-S5-04: cut keeps the ring, New spot advances it without calling<br>AC-S5-04: aim clamps and rounds, survives restore and hides only while Earthquake is chosen<br>AC-S5-05: from frame 0 through 329 neither kind can interrupt a visit or change its fist<br>AC-S5-05: frame 59 is guarded, frame 60 replaces a quake, visits consume no quake seeds<br>AC-S5-05: starter shows all three thumps after an early cut and ends at departure<br>AC-S5-05: First crossing shows all three thumps after an early cut and ends at departure<br>AC-S5-05: Wider gap shows all three thumps after an early cut and ends at departure<br>AC-S5-05: Heavy river earns held-extreme, traffic true, closest uses acting frames<br>AC-S5-05: Heavy river earns held-extreme, traffic false, closest uses acting frames<br>AC-S5-05: Stone viaduct stays open after losing M34 and switching keeps the damage | `Destroy it opens with Earthquake: expected undefined to be 'quake' // Object.is equality` |
-| AC-S5-09: the white-edged ink ring is distinct from selection, Where and stress | `expected { colour: '', edge: '' } to deeply equal { colour: '#1e1b2e', edge: '#ffffff' }` |
-| AC-S5-10: rise over 1.1 seconds, stay up through 4.7, sink by 5.5 | `expected 0 to be greater than 0` |
-| AC-S5-10: fist contacts for 0.3 s at 1.6 and is raised by +0.75<br>AC-S5-10: fist contacts for 0.3 s at 2.6 and is raised by +0.75<br>AC-S5-10: fist contacts for 0.3 s at 3.6 and is raised by +0.75 | `expected +0 to be close to 1, received difference is 1, but expected 0.005` |
-| AC-S5-10: Reduce Motion suppresses rise and sink but keeps every fist movement | `expected { x: +0, up: +0, lift: +0, facing: '' } to deeply equal { x: +0, up: 1, lift: +0, facing: '' }` |
-| AC-S5-10: the fist reaches either bank and the body faces it | `expected { x: +0, up: +0, lift: +0, facing: '' } to match object { x: +0, facing: 'left' }` |
-| AC-S5-10: Rumble and Rift use exactly the handoff palette including ink and eye white | `expected Set{} to deeply equal Set{ '#724D80', '#D6A9E8', …(5) }` |
-| AC-S5-10: fills clear all physics swatches and 101 samples per ramp by ΔE2000 18 | `expected [] to include '#724D80'` |
+Both Vitest runs used two workers. The environment blocked the tsx CLI socket, so a temporary shell ran those scripts with `node --import tsx`. Playwright used a local headless Chromium binary. GitHub received the same tested trees through the connector because direct Git push lacked credentials.
 
-## Revised S3 logic
+---
 
-Vitest messages retain the runner’s abbreviations. Identical messages share a row.
+# Sandbox handoff · S9 PR A · rock-fall engine
 
-| Failing check | Assertion message |
-|---|---|
-| AC-S3-06: diagnosis names the disaster that caused the break | `expected 'Wood member M7 failed in buckling at …' to contain 'during the monster\'s visit'` |
-| AC-S3-05: a thump replaces the planned quake for 5.5 seconds | `expected { kind: 'quake', …(2) } to deeply equal { kind: 'monster', …(2) }` |
-| AC-S3-08: only a visit adds monster replay data | `expected { offset: { …(2) }, …(2) } to match object { monster: { aim: 7, look: 'rumble' } }` |
-| AC-S3-02: Monster needs aim and Earthquake forbids it | `expected { ok: false, …(1) } to deeply equal { Object (ok, plan) }` |
+27 December 2026 · `codex/s9a-build`. Engine, strength rule, diagnosis words and replay data built; no screen or drawing. AC-S9-01 to 06 are on the built list; S9 stays in progress, CI group j. No PR opened. The coordinator and main lane review the engine; the overall size limit blocks merging until the user decides. Browser checks are still owed.
 
-## Revised S4 logic
+## Revisions
 
-Vitest messages retain the runner’s abbreviations. Identical messages share a row.
+| Revision | Full SHA (GitHub) |
+| --- | --- |
+| Starting main, PR #151 (approved S9 tests) | `e8bb3c18270a31e52c202bc36845ea80547fdea0` |
+| Engine and words, including seed-counter unit test | `25c9b29743cab5f34d27cfa2bf5a5086cd05fe78` |
+| Record fingerprints once and gate AC-S9-01 to 06 (tested head) | `3110418164c550a8fc44e90f442fb9fa4ac79687` |
+| Interim report during calibration | `7507baf656245fb18b3a7ac289004a72e8d9da05` |
 
-| Failing check | Assertion message |
-|---|---|
-| AC-S4-03: both calls share the guard and a visit blocks restarts | `expected undefined to be true // Object.is equality` |
-| AC-S4-04: Extreme monster rewards a survivor without traffic | `expected DisasterRun{ design: { …(4) }, …(21) } to have property "choose"` |
+The note in `tests/fixtures/determinism/hashes-rocks.json` names the engine commit above and today's date. Its five runs were recorded once; the file has not been regenerated. The final branch head contains only report changes on top of the tested head; its full SHA is in the user handoff. Direct Git push failed (`could not read Username for 'https://github.com': No such device or address`); the connected GitHub API created identical trees and fast-forwarded only this branch. The engine and gate trees were then fetched and compared byte for byte with the tested local trees.
+
+## Scope and changes
+
+- `src/core/event-plan.ts`: accepts rock plans with finite aim, keeps quake and monster parsing unchanged, and extends EventMoment (the type already used by ReplayFrame) with optional rock data.
+- `src/physics/events/rock.ts`: adapted the trial, without removal mode or Blast. The agreed constants, deterministic slants, fall timing, spring, rebound, drag and shattering stay as in the trial. The masses remain mutable for the guard fixtures.
+- `src/physics/events/engine.ts`: queues rock calls at the frame boundary; swaps the current disaster, retains bodies for inspection after the visit, records copies of each body's replay data during the visit. Earlier quakes and rock falls advance the seed; monster visits do not.
+- `src/physics/dynamic/simulation.ts`: inside the existing events guard, supplies the highest unbroken non-upright member under the body and distributes the contact force to its ends. No contact with vehicles, scenery or ordinary simulation path.
+- `src/learning/diagnosis/context.ts`, `src/learning/diagnosis/shared.ts`: rock-fall or meteor context and explanation, with the agreed vehicle clause. Quake and monster words unchanged.
+- `src/learning/destroy-words.ts`: Rock fall name, Drop the rocks!, More rocks, Drop it!, Look out above and event wording. Ready does not reveal the meteor.
+- `tests/unit/sandbox/rock-seed.test.ts`: guard for monster visits not advancing the shared seed counter; no approved tests or criteria changed.
+- `tests/milestones.json`: S9 in progress, AC-S9-01 to 06 only. `tests/fixtures/determinism/hashes-rocks.json`: new fingerprint file.
+
+No typecheck-forced files outside scope. ReplayFrame's existing EventMoment type and frame capture already carry the new fields, so no replay file had to change. No UI, renderer, level, vehicle or calibration file was edited. All four earlier fingerprint files are unchanged, and the user-approved masses and seeds are untouched.
+
+## Strength and size
+
+The 20 strength tests pass: F1–F7, including all 2 kg references (Marsh included), both margin guards and Railway truss at Extreme. A separate F8 probe with the approved fixture (Heavy river, seed 1, traffic off) gave 57 contact pushes, 2 broken pieces and a connected road. No tuning or fixture changes.
+
+`sh tests/acceptance/s09/compare-size.sh` on Node v24.24.0: main 529,480 bytes, PR A 532,408 bytes, growth **+2,928** of the 6,500 combined allowance (3,572 remaining for PR B). The overall cap of 531,000 is exceeded by **1,408** bytes. The script exited 1 at the overall cap, as expected; both builds and the growth check succeeded. No agreed feature cut and no other code squeezed. The user must decide on the cap before merging.
+
+## Checks
+
+The first plan run on main failed all five assertions as expected. The first implementation run passed all physics, replay and strength cases; two words assertions exposed an extra word, which was fixed, and the not-yet-recorded fingerprint assertion failed as expected. The final green run uses the exact tested content above.
+
+| Command | Run | Passed | Failed | Skipped / notes |
+| --- | ---: | ---: | ---: | --- |
+| `npm run acceptance:logic -- tests/acceptance/s09/` | 120 | 120 | 0 | 0 |
+| `npm test` | 902 | 902 | 0 | 0 |
+| `npm run test:coverage` | 902 | 902 | 0 | 0; 81.52% lines, floor 80% |
+| `npm run lint` | 1 | 1 | 0 | 0 |
+| `npm run typecheck` | 1 | 1 | 0 | Standard gating excludes not-done acceptance files |
+| `npm run trace` | 1 | 1 | 0 | All in-progress and done criteria covered |
+| `npm run lessons` | 1 | 1 | 0 | 0, exit 0 |
+| `npm run test:determinism` | 10 attempts | 0 | 10 launch errors | Chromium and WebKit executables missing, no browser assertions ran |
+| `CI=true npm run -s test:acceptance -- --only M5,M7,M9 --runners vitest` | 169 | 169 | 0 | 116 selected browser tests not run |
+| `CI=true npm run -s test:acceptance -- --only M13,M14,M23 --runners vitest` | 715 | 715 | 0 | 471 selected browser tests not run |
+| `CI=true npm run -s test:acceptance -- --only S3,S5 --runners vitest` | 217 | 217 | 0 | 48 selected browser tests not run |
+| `npm run test:frozen -- calibrate-check` | 1 | 1 | 0 | Exit 0, 17m 01s; 27 result lines, no drift (frozen tested head) |
+| `sh tests/acceptance/s09/compare-size.sh` | 2 checks | 1 | 1 | Overall cap only |
+
+Test cost: about 25 minutes locally including the 17-minute calibration. About one minute was spent on the initial red/word-fix run; browser launch errors were immediate. No CI run or PR. The slowest new logic file was strength (about 27–30 seconds). Lesson: run the exact strength fixtures before recording fingerprints; check browser installation before browser re-tests.
+
+The earlier-milestone browser counts were obtained with Playwright's list command, using the same built-criterion filter. The coordinator should run the three full CI-mode commands and browser determinism in Chromium and WebKit. The main lane should review the contact seam, replay ownership and diagnosis before any merge. PR B still owns the screen, drawing, run control, warning and play-test.
+
+
+---
+
+# Sandbox handoff · S7a build · automated checks passed
+
+---
+
+# Sandbox handoff · S8 build · ready for main-lane review
+
+27 December 2026 · `codex/s8-build` · S8's automated checks pass. The main lane reviews before opening/merging a PR; no PR was opened here. AC-S8-07 (your laptop and real iPad play-test) remains outstanding.
+
+## Revisions
+
+| Revision | Full SHA (GitHub) |
+| --- | --- |
+| Starting main, including PR #147 | `516352ce7defffc65aac3ce965bb3c1acaf29ef9` |
+| Approved earlier-test patch and criteria | `07fc5ca26b9fa2712fa4767bd662d6e72b8609e4` |
+| Build monster truck and widen picker | `6e1b321f88aefe2893d403d3ebd8c24db1745a9d` |
+| Share the scale screenshots | `088610385627af99546ddc3b0dc6e5291b9e79a9` |
+| Initial blocker report | `5e6f56b0bb37d2cbad8d1ffb28306722e2139d6f` |
+| Approved shared framing, Compare and hook types | `b8bdf86254b030690a80efb28807ea564d6052a3` |
+| Add the Compare method to the hook target type | `618c0f2e98c02af9e4181f442a849a198f7a6bd4` |
+| Agreed train/convoy framing exceptions and dated AC-S8-04 note | `d6b18ed6ff7942b138174a2541c0d00e206f8f43` |
+| Latest main (PR #148, S7a tests) | `ebe7913fe2564d6a77a3e84722217f79e6cfe30d` |
+| Merge main, not rebase (both parents retained) | `df2e8a4441997a521d99a9c57ac8bbb170d8308c` |
+| Gate AC-S8-01 to 06 (final tested commit, parent of this report) | `55615ce5847a82098198ced4e506e838dde350eb` |
+
+The corresponding local gate commit was `85f364194c10a250f5063754097330e5dce72f07` (tree `9fd8e7f4d91f520c961cc5276ec26cebac5840d0`). Git push could not read a username; the GitHub connector recreated the commits with byte-identical trees and the merge's second parent. The report commit changes only this file; the final branch SHA is given in the handoff to the user. Main was re-fetched before publishing and was still at PR #148. S7 is kept planned, in group h; S8 is in-progress with AC-S8-01 to 06 built, in group i. No other status was changed.
+
+## Shared-code changes (agreed by the user)
+
+- `src/app.ts`: use the chosen vehicle's level to frame the scene outside Destroy it. The train keeps the old level view; a two-truck convoy frames its first truck, like one truck (the second may start off screen). The picker re-frames only while the view is automatic; Test and replay leave the view in place. Destroy it still uses the chosen vehicle's level, and campaign framing is unchanged. The dated amendment is in AC-S8-04, In view.
+- `src/render/compare-view.ts`, `src/ui/compare-view.ts`, `src/testing/test-hook.ts`: record the vehicles that are actually drawn in the player pane, in pane-local CSS pixels; the hook returns these while Compare is open. Closing Compare returns the usual main-canvas records, not stale Compare records.
+- `tests/support/hook-m14b.ts`: types only, adding monster-truck and bolt with the agreed dated note; the hook target declares its new method. No new changes to approved test assertions; the earlier patch was applied as supplied.
+- Scratch browser probes at 1024 × 768 passed: the full monster truck is visible at Test frame zero and the camera does not change; the picker preserves a manual view; Compare reports only the player vehicle and clears Compare records on Close. After the framing amendment, a scratch probe also verified that the train keeps the car/default-level camera and the convoy camera equals the single-truck camera, and repeated the Test-start check. The approved S8 replay test verifies frame zero, intermediate frames and the fallen truck. Temporary probes were removed; no approved assertions changed.
+
+## Size and screenshots
+
+`sh tests/acceptance/s08/compare-size.sh` (Node v24.24.0, final gate): merge base `ebe7913fe2564d6a77a3e84722217f79e6cfe30d` = 523,731 bytes; build = 525,230 bytes; growth **+1,499** of 1,500 bytes (**1 byte spare**). Overall limit 531,000, 5,770 spare. The same size was measured before and after merging PR #148. No design features were cut and no unrelated code squeezed.
+
+- [s8-smallest-scale.png](s8-smallest-scale.png): widest saved remix, 1024 × 768, DPR 2, 18 px/m (canyon sunset).
+- [s8-smallest-scale-meadow.png](s8-smallest-scale-meadow.png): same scale and viewport against green hills and grass. Both images were published in the earlier slice.
+
+## Final checks on the merged base
+
+All commands exited zero. Acceptance regressions run with CI=true and the default two Playwright workers, using frozen copies of the gate commit with the fake clock. S8's direct logic/browser runs were on the merged code just before the gate-only commit. S4, S6 and M18 run their built criteria; M23 runs the 15 selected IDs. Run counts are selected automated tests, not unbuilt/manual criteria. For the individual non-test commands, one run counts as one check.
+
+| Command | Run | Passed | Failed | Skipped |
+| --- | ---: | ---: | ---: | ---: |
+| npm run acceptance:logic -- tests/acceptance/s08/ | 34 | 34 | 0 | 0 |
+| npx playwright test tests/acceptance/s08/ --project acceptance | 14 | 14 | 0 | 0 |
+| CI=true npm run -s test:acceptance -- --ids AC-M23-77,AC-M23-78,AC-M23-79,AC-M23-80,AC-M23-81,AC-M23-82,AC-M23-83,AC-M23-84,AC-M23-85,AC-M23-86,AC-M23-87,AC-M23-88,AC-M23-89,AC-M23-90,AC-M23-91 | 114 | 114 | 0 | 0 |
+| CI=true npm run -s test:acceptance -- --only M5,M14,M18 | 690 | 690 | 0 | 0 |
+| CI=true npm run -s test:acceptance -- --only S1,S2 | 435 | 435 | 0 | 0 |
+| CI=true npm run -s test:acceptance -- --only S4 | 116 | 116 | 0 | 0 |
+| CI=true npm run -s test:acceptance -- --only S6 | 143 | 143 | 0 | 0 |
+| CI=true npm run -s test:acceptance -- --only M2 | 39 | 39 | 0 | 0 |
+| CI=true npm run -s test:acceptance -- --only M13 | 137 | 137 | 0 | 0 |
+| CI=true npm run -s test:acceptance -- --only M9 | 155 | 155 | 0 | 0 |
+| **Selected acceptance total** | **1,877** | **1,877** | **0** | **0** |
+| npm run lint | 1 | 1 | 0 | 0 |
+| npm run typecheck | 1 | 1 | 0 | 0 |
+| npm test | 901 | 901 | 0 | 0 |
+| npm run test:coverage | 901 | 901 | 0 | 0 |
+| npm run trace | 1 | 1 | 0 | 0 |
+| npm run lessons | 1 | 1 | 0 | 0 |
+| sh tests/acceptance/s08/compare-size.sh | 1 | 1 | 0 | 0 |
+
+Coverage: **82.02% lines**, above 80%. S8's campaign hashes, determinism fingerprints and reference wins pass. M2/M13/S1/S4 framing, M9/M14 vehicle and Compare checks, all six picker choices, the campaign and sandbox train checks, and the toolbar fit checks all pass. No full CI run has been triggered by this task; the main lane reviews before merge.
+
+Test cost: the original complete regression run was green after correcting the hook target's TypeScript declaration and applying the train/convoy amendment (the earlier run's type error is superseded). The regression sequence took about 32 minutes; the complete repeat after merging PR #148 took about 35 minutes, plus the direct S8 suites, size and repository checks. The original and merged-base unit suites both passed all 901 tests; original coverage 82.08%, final 82.02%. The slowest sets were M18 world-pack logic and M23 card framing. The browser used the previous session's wide-font override and local tsx IPC workaround; no tracked environment changes. Lessons: recheck the shared hook target declaration with its interface and test the selected framing before running the broad suite. The size margin is only one byte, so remeasure if main moves again.
+
+## Coordinator review
+
+Review the framing exceptions, Compare's actual records and their closure behaviour, and the chosen truck at both smallest-scale screenshots. Keep the design and the 1,500-byte limit; do not merge until the main lane has reviewed and you agree. AC-S8-07 is still the human play-test. No changes to main or any other branch.
+
+---
+
+# Historical handoff · S8 first build (superseded by the completion report above)
+
+27 December 2026 · branch `codex/s8-build` · published for the sandbox coordinator to review. No PR. The approved [S8 criteria](../acceptance/S8-monster-truck.md) and tests from PR #147 are the inputs. The [tests-phase handoff](https://github.com/andmr-test-acct/Bridge-game/blob/516352ce7defffc65aac3ce965bb3c1acaf29ef9/docs/sandbox/STATUS.md) remains available on main.
+
+## Revisions
+
+| Revision | Full SHA (GitHub) |
+| --- | --- |
+| Starting main, including PR #147 | `516352ce7defffc65aac3ce965bb3c1acaf29ef9` |
+| Apply approved earlier-test patch and dated criterion notes, alone | `07fc5ca26b9fa2712fa4767bd662d6e72b8609e4` |
+| Build monster truck and widen its picker | `6e1b321f88aefe2893d403d3ebd8c24db1745a9d` |
+| Share DPR 2 scale checks (tested tree, report's parent) | `088610385627af99546ddc3b0dc6e5291b9e79a9` |
+
+Local commits `f0ff98728704fb34c3286a028c1b676dcf3de28d`, `04d8af111bbb50133a6731f11bcc93fc4432ab29` and `99b7f970811e8b3c981199e562e050af63c5e5de` were published through the GitHub connector because git push could not read a username. Each GitHub tree SHA matches its local counterpart. The final parent tree is `8e03d25939f6560b4ffcbb67d27d4b30c86193fd`; fetched and verified. The last commit changes only this report. Main was still at the starting SHA on the last fetch.
+
+## Built so far
+
+- New sandbox-only Monster truck (8.2 t), 8200 kg, two axles 3.5 m apart, equal shares. Existing fleet and the road ID list unchanged. No level, physics, save format or campaign changes.
+- Crusher–Rampage hybrid in Canvas: a mint open pickup, pale outlined bolt, sloped window, cream trim, two angled shocks and crossed links, two equal tyres with broad tread marks and plain hubs. Drawing dimensions 5.5 × 3.65 m, 1 m front overhang and 1 m wheel radius. Shared ink, existing draw order.
+- Only the vehicle picker gains fixed widths of 172 px (touch/narrow window) and 190 px (laptop). The full label fits at all four approved screen sizes with the wide test font.
+- Applied the supplied patch unchanged, removed its folder, and added the three approved dated notes to M5/M18. Updated the vehicle unit expectations. No other approved test or fixture edits.
+- S8 stays planned in `tests/milestones.json`: the prompt says to set it in-progress when done, and AC-S8-04/05 do not yet pass. CI group i is unchanged. No other milestone status changed.
+
+## Screenshots and size
+
+- [s8-smallest-scale.png](s8-smallest-scale.png): saved remix of the widest site, 1024 × 768 at DPR 2, camera explicitly set to 18 px/m. Compressed PNG, 210,396 bytes. The widest site's mood is canyon sunset, not green hills.
+- [s8-smallest-scale-meadow.png](s8-smallest-scale-meadow.png): separate saved remix with the meadow mood at the same viewport, DPR and zoom to check mint against the green hills and grass. Compressed PNG, 171,759 bytes. Both use ordinary road-only designs, not campaign solutions.
+- Node v24.24.0, `sh tests/acceptance/s08/compare-size.sh`: base 523,731 bytes; build 524,892; growth **+1,161** of 1,500, 339 spare. Overall limit 531,000, 6,108 spare. Size check measured the code commit; subsequent commits add docs only.
+
+## Checks (same code at `6e1b321f88aefe2893d403d3ebd8c24db1745a9d`)
+
+| Command | Run | Passed | Failed | Skipped |
+| --- | ---: | ---: | ---: | ---: |
+| npm run acceptance:logic -- tests/acceptance/s08/ | 34 | 34 | 0 | 0 |
+| npx playwright test tests/acceptance/s08/ --project acceptance (wide font, final run) | 14 | 12 | 2 | 0 |
+| Picker fit recheck alone (wide font) | 4 | 4 | 0 | 0 |
+| sh tests/acceptance/s08/compare-size.sh | 1 | 1 | 0 | 0 |
+| npm run lint | 1 | 1 | 0 | 0 |
+| npm run typecheck | 1 | 0 | 1 | 0 |
+| npm test | 901 | 901 | 0 | 0 |
+| npm run test:coverage | 901 | 901 | 0 | 0 |
+| npm run trace | 1 | 1 | 0 | 0 |
+| npm run lessons (command exit) | 1 | 1 | 0 | 0 |
+| CI=true npm run -s test:acceptance -- --ids AC-M23-77 through AC-M23-91, individually listed | 0 | 0 | 0 | not run |
+| CI=true npm run -s test:acceptance -- --only M5,M14,M18 | 0 | 0 | 0 | not run |
+| CI=true npm run -s test:acceptance -- --only S1,S2 | 0 | 0 | 0 | not run |
+| CI=true npm run -s test:acceptance -- --only S4 | 0 | 0 | 0 | not run |
+| CI=true npm run -s test:acceptance -- --only S6 | 0 | 0 | 0 | not run |
+
+Coverage: **82.1% lines** (passes 80%). Every S8 logic test passes, including both campaign fingerprint files and all reference wins, all scenario and complete level hashes, both fixtures' repeated results, existing vehicle data and colour rules. The unit determinism test passes too. The full browser determinism and broader regression runs are deferred until the shared-code fixes are agreed. No M2 run yet (no input or camera changes in this build). AC-S8-07 is the user's laptop and real iPad play-test.
+
+Runtime notes: first browser run 8/14, with four title/HUD text bounds failures at the old environment font configuration; after restoring the previous session's fontconfig override to pin the wide font, all four fit tests pass, and the complete suite is 12/14. Chromium 153.0.8010.0 from the earlier session's @sparticuz/chromium cache. First unit run 897/901 (four calibration CLI tests failed because the tsx launcher could not bind its IPC socket, EPERM); a local node_modules launcher using node --import tsx resolved all four. The first coverage run was stopped to apply that workaround, then rerun successfully. No tracked setup edits. Typecheck first hit the same launcher error; with the workaround the two real TypeScript errors below remain. Trace and lessons exited zero. Single-command checks count exit statuses; no skipped test cases in the completed test suites.
+
+## Stop: the coordinator must agree three shared-code changes
+
+1. **AC-S8-04 replay framing.** `drawing.spec.ts:80`, `support.ts:15`: expected x >= -0.5, received -55.166666666666714 on replay (1024 × 768). Live framing, fallen truck and the Destroy it starter traffic test pass where exercised. `src/app.ts:153` frames `game.vehicleLevel` only in Destroy it, otherwise the base `game.level`, despite the sandbox choice being different. The likely fix is to frame the selected vehicle on sandbox Test/replay, retaining campaign framing and using the correct vehicle at replay start. Check `src/render/scene-of-interest.ts` if needed. Do not shrink or offset the truck to make the test pass. Requires main-lane approval to touch framing/app code; add M2 to regression checks.
+2. **AC-S8-05 Compare report.** `drawing.spec.ts:131` receives undefined for a compare drawing. `src/render/compare-view.ts:79` already draws the chosen vehicle with `vehiclesFromWheels`; `src/ui/compare-view.ts:285` passes the selected level. But `src/testing/test-hook.ts:291` returns the last main-canvas vehicles only from `src/render/design-renderer.ts`. Recommend sharing the actual player-pane vehicle draw records, in pane-local coordinates, through the hook when Compare is open; avoid a test-only fabricated record. This needs shared renderer/UI or hook changes.
+3. **Typecheck.** Two TS2345 errors in `tests/acceptance/m14/vehicles-drawn.test.ts:105,140`: the source DrawnVehicle type cannot be assigned to the old test-hook contract. `tests/support/hook-m14b.ts` has a hard-coded VehicleType without monster-truck and a pattern union without bolt. Recommend extending those two unions only; this is a shared approved test contract, not the vehicle unit test authorised in the prompt.
+
+No fix outside the authorised paths has been made. No test assertions were weakened. Next: get the main lane's agreement, fix the three blockers, check S8 again, re-run the mandated regressions and measure against the then-current merge base. Only add AC-S8-01 to 06 to the built list once they pass. The coordinator opens the PR; full CI is required for the core table. Keep the size limit; if the additional shared changes exceed it, ask rather than cut the design.
+
+Test cost: two S8 browser runs (30.0s and 19.9s), plus 9.3s fit recheck, 7.85s S8 logic, repository checks plus coverage. Lost time was browser font setup and the tsx IPC failure; no CI started. Slowest new logic case was the campaign fingerprint check (~3s); the first restricted-run coverage test took ~97s. Lesson: check the renderer's shared hook type and replay camera against the new vehicle choice before running broad regressions.
+
+---
+
+# Sandbox handoff · S7a tests · approved
+
+27 December 2026 · `codex/s7a-build` · ready for the coordinator's review and the user's play-test. No PR. S7 is in-progress; AC-S7-01 to 07 are built, and AC-S7-08 remains manual. S7 stays in acceptance group h.
+
+## Revisions
+
+Main was fetched with the coordinator's branch, and was still the original base; no merge was needed. The coordinator's approved patch was applied alone, unchanged. The user later authorised a source fix for the S4 read-only regression, with no test assertion change.
+
+| Revision | SHA (GitHub) |
+| --- | --- |
+| Starting main | `ebe7913fe2564d6a77a3e84722217f79e6cfe30d` |
+| Approved earlier-test patch | `f52584eb42f6fa2dfbb8c52faad79a2928df7201` |
+| Original build | `8dedd1568a738afb9936f0310472a5ce76007b04` |
+| Original blocked report | `5d8204d9cdd95d75ee807a2fd0ca1e1c5391024c` |
+| Approved six saved-design test fixes | `505ba1b1f81120a1b75446017a9f23043fc24665` |
+| Approved 5,000 byte allowance | `0c1e23ea126906aead3cbafd9aa301f69b2444fc` |
+| Single optimisation pass | `cabe29915984ae9c48f6aa72492aaf3b5eaa6f51` |
+| Unused import removed after approved patch | `56ec06695ec9988c8a7a8622416b17e835b898b8` |
+| Mark passing AC-S7-01 to 07 built | `21782ae3e21d963797d89a4ba3b2935b5b728b16` |
+| Read-only reason fix; final code SHA | `9f4e8046f04e6de1d177ae373704234e5fb4553b` |
+
+The direct git push failed with `fatal: could not read Username for 'https://github.com': No such device or address`. The GitHub connector published the commits on the requested branch; every published tree was verified equal to its local tree. The final code's local SHA is `9d029352c51c821d9d20652be77ea12fae847ab1`, with the same tree as the final code SHA above. The report is a separate final commit.
+
+## Size (AC-S7-07)
+
+Node v24.24.0, fresh archives and npm ci, both measured against the starting main. The user approved 5,000 bytes on 2026-12-27; the criteria carry the dated note and both size-script numbers were revised.
+
+| Build | Single file | Growth over main |
+| --- | ---: | ---: |
+| Main | 523,731 | 0 |
+| Original S7a (a605e745, identical tree to 8dedd156) | 528,153 | 4,422 |
+| Optimised (local c31272b9430b2d69fe375abc012d1ecd19469b65, identical tree to cabe2991) | 527,966 | 4,235 |
+| Final (local 9d029352c51c821d9d20652be77ea12fae847ab1, identical tree to 9f4e8046) | 527,981 | 4,250 |
+
+The optimisation saved 187 bytes: one copy-storage lookup and fallback, reuse of the existing button helper and labels, removal of redundant CSS selectors. No features, words or behaviours were cut. The read-only fix added 15 bytes (net saving 172). The final growth is 750 bytes within the new slice limit and 3,019 bytes within the overall 531,000 limit. Repeat after an S8 merge if main moves.
+
+## Checks
+
+Results below are the completed runs. All required acceptance groups passed; no input or camera files changed, so M2 was not required. Chromium 153 from @sparticuz/chromium ran the actual Playwright tests with the repository font configuration and fake clock. An untracked local tsx launcher used node --import tsx because the normal launcher cannot open its IPC socket in this environment; no tracked tooling files changed.
+
+| Command | Run | Passed | Failed | Skipped |
+| --- | ---: | ---: | ---: | ---: |
+| npm run acceptance:logic -- tests/acceptance/s07/ (final) | 40 | 40 | 0 | 0 |
+| npx playwright test tests/acceptance/s07/ --project acceptance (optimised) | 61 | 61 | 0 | 0 |
+| BRIDGE_SKIP_BUILD=1 npx playwright test tests/acceptance/s07/ --project acceptance (final, using the final S4 build) | 61 | 61 | 0 | 0 |
+| CI=true npm run -s test:acceptance -- --only S1,S2 | 434 | 434 | 0 | 0 |
+| CI=true npm run -s test:acceptance -- --only S4 (before fix) | 116 | 115 | 1 | 0 |
+| CI=true npm run -s test:acceptance -- --only S4 (final) | 156 | 156 | 0 | 0 |
+| CI=true npm run -s test:acceptance -- --only S5 (final) | 139 | 139 | 0 | 0 |
+| CI=true npm run -s test:acceptance -- --only S6 (final) | 143 | 143 | 0 | 0 |
+| CI=true npm run -s test:acceptance -- --only M21,M22 (final) | 285 | 285 | 0 | 0 |
+| npm run lint (final) | 1 | 1 | 0 | 0 |
+| npm run typecheck (final) | 1 | 1 | 0 | 0 |
+| npm test (initial concurrent run) | 901 | 899 | 2 | 0 |
+| npm test -- --maxWorkers=2 (retry) | 901 | 901 | 0 | 0 |
+| npm run test:coverage | 901 | 901 | 0 | 0 |
+| npm run trace | 1 | 1 | 0 | 0 |
+| npm run lessons | 1 | 1 | 0 | 0 |
+| sh tests/acceptance/s07/compare-size.sh (final) | 1 | 1 | 0 | 0 |
+
+Counts exclude the manual checklist. S1: 313 logic, 94 browser; S2: 27 browser. S4 final: 40 distinct logic and 76 browser; the direct runner also picked up 40 duplicate logic tests from the older frozen worktree, all passed (156 executions, 116 distinct). S5: 97 logic, 42 browser. S6: 26 logic, 117 browser. M21: 156 logic, 28 browser; M22: 87 logic, 14 browser. S1/S2, the unit and coverage runs and trace/lessons ran on the optimised tree before the 15-byte UI fix; S4, S5, S6, M21/M22, S7, typecheck, lint and size rechecked the final code. Regression groups other than the direct final S4 run used the repository's frozen runner in CI mode.
+
+The initial lint failed because the approved patch left an unused import; removed only that import in its own commit, no changed assertions. Lint then passed, including the final run. The two first unit failures were probe subprocesses timing out at three seconds while browser checks ran; the two-worker full retry passed. Coverage ran all 901 tests, **81.8% lines** (sandbox 91.54%). Trace reports S7 7/7 automated criteria and one manual. Lessons returned exit 0 and printed one failed verdict; no lesson, level or physics files changed, and no solutions are repeated here.
+
+**Read-only regression:** the original S4 test reproduced the coordinator's exact failure; a hidden copy-reason span on a saved bridge preceded its visible storage message. The fix sets a reason only when the starter's copy control is present. The unchanged S4 assertion passed on the final run, as did S7's read-only and unavailable-storage focus/description cases. No other source files were needed for the fix.
+
+## Main lane review and play-test
+
+The two authorised game.ts changes are adoptSave (changes place, name, picked vehicle, clears held starter and messages, emits change without navigation) and back (asks Destroy it first before navigating to Menu). navigate remains unguarded. No changes to shared files other than the authorised edited field in the test hook, nor to campaign, toolbar, physics, camera or input. The coordinator should review those two game.ts changes, the partial index-write case, and focus/status when saving in Edit. The automated checks do not replace the real iPad, Safari/Claude app and VoiceOver play-test (AC-S7-08). Do not mark it done without the user's approval.
+
+---

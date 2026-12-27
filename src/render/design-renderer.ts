@@ -21,6 +21,8 @@ import { drawEffects } from './effects-draw';
 import { flagWave, type Effect } from './effects';
 import { groundCamera } from './ground-shift';
 import { frameEffects, type FxContext } from './effects-frame';
+import { drawMonster, drawRing } from './monster';
+import { drawRocks } from './rocks';
 import { drawVehicle } from './vehicle-draw';
 import { drawnVehicles, type DrawnVehicle } from './vehicle-looks';
 
@@ -164,6 +166,13 @@ function drawDesignLayers(ctx: CanvasRenderingContext2D, still: Camera, game: Ga
   ctx.lineCap = 'round';
   // A level without a riverbed hides its piers below the water line; one with a riverbed draws them down to the bed first (M16b).
   const underwater = !!level.riverbed;
+  // Destroy it's monster (S5): its body and resting arm stand behind the whole bridge.
+  if (game.destroy) {
+    ctx.save();
+    clip();
+    drawMonster(ctx, camera, game, !!fx?.reducedMotion, false);
+    ctx.restore();
+  }
   if (!underwater) clip();
   drawPiersAndGoal(ctx, camera, game, ds, effects);
   // The solution guide (M8, decisions 14 and 17): its see-through piers go under the player's members, its dashed
@@ -175,7 +184,7 @@ function drawDesignLayers(ctx: CanvasRenderingContext2D, still: Camera, game: Ga
   if (underwater) clip();
 
   if (game.test) {
-    drawSimulation(ctx, camera, game, ds, effects);
+    drawSimulation(ctx, camera, game, ds, effects, !!fx?.reducedMotion);
     return;
   }
 
@@ -369,7 +378,7 @@ const HALO_PX = 8;
  * Test mode: the simulated bridge in live stress colours, broken members, anchors and vehicles. In the replay
  * (M7), the frame shown, with the first failure haloed and the vehicles' outlines at the moment of failure.
  */
-function drawSimulation(ctx: CanvasRenderingContext2D, camera: Camera, game: Game, ds: DrawnStructure, effects: readonly Effect[]): void {
+function drawSimulation(ctx: CanvasRenderingContext2D, camera: Camera, game: Game, ds: DrawnStructure, effects: readonly Effect[], reducedMotion: boolean): void {
   const replay = game.replay;
   const scene = game.resultScene?.player ? game.resultScene : null;
   const sim = replay?.player.sim ?? scene?.player?.sim ?? game.test!.sim;
@@ -398,8 +407,14 @@ function drawSimulation(ctx: CanvasRenderingContext2D, camera: Camera, game: Gam
     const r = jointRadiusPx(camera.zoom) + 5;
     for (const id of highlight.joints) circle(ctx, s(sim.position(id)), r, null, DESIGN_COLOURS.highlight, 3.5);
   }
+  // The monster's one striking arm comes over the bridge; the first break's outline and the ring go over that.
+  if (game.destroy) {
+    drawMonster(ctx, camera, game, reducedMotion, true);
+    drawRocks(ctx, camera, game, reducedMotion);
+  }
   drawEffectsLayer(ctx, effects);
   drawFixMarks(ctx, camera, game, ds);
+  if (game.destroy) drawRing(ctx, camera, game);
 }
 
 /** An outline round what Where marks: dark orange with a white edge, so it reads without colour. It stands still and follows its piece. */

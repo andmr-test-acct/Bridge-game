@@ -51,7 +51,9 @@ for (const fault of ['write', 'full'] as const) {
     await byTestId(page, 'lay-road').click();
     const edited = await design(page);
     expect(edited.members.length).toBeGreaterThan(0);
-    expect(await snapshot(page)).toEqual(data);
+    // Revised 2026-12-26 (S6: opening a saved bridge records it for Carry on, in one new key; the user agreed)
+    const { 'bridge-game.sandbox.last': _last, ...kept } = await snapshot(page);
+    expect(kept).toEqual(data);
     const warning = await announced(page, fault === 'write' ? blocked : full);
     await expect(warning).toContainText(/not saved|unsaved|sav(?:e|ing).*(?:fail|couldn.t|can.t)|(?:couldn.t|can.t|could not).*sav/i);
     await page.clock.fastForward(60_000);

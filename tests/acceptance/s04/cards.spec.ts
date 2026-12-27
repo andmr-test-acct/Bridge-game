@@ -4,7 +4,8 @@ import { card, d, press, scene, state } from './room';
 
 const build = useTestBuild();
 test.use({ deviceScaleFactor: 1 });
-const restore = 'Put it back', watch = 'Watch the closest call', why = 'Why did it break?';
+// Revised 2026-12-27 (S11: the cards' Put it back reads Reset; the user agreed)
+const restore = 'Reset', watch = 'Watch the closest call', why = 'Why did it break?';
 for (const [bridge, strength, traffic, ending, heading, actions] of [
   ['starter', 'severe', true, 'fell', 'Down it came!', [restore, 'Watch again', 'Edit', why]],
   ['cut', 'strong', false, 'cut', 'The road is cut', [restore, 'Watch again', 'Edit']],
@@ -18,7 +19,9 @@ for (const [bridge, strength, traffic, ending, heading, actions] of [
   test(`AC-S4-07: ${bridge} ${strength} traffic ${traffic} shows only the ${ending} card with its actions and result`, async ({ page }) => {
     await scene(page, build.url(), bridge);
     await card(page, strength, traffic);
+// Revised 2026-12-26 (S5: quake cards stay faceless; the user agreed)
     const result = d(page, 'card');
+    await expect(d(page, 'card-face')).toHaveCount(0);
     const run = (await state(page))!;
     expect(run.ending).toBe(ending);
     await expect(result).toHaveRole('region');

@@ -2,6 +2,8 @@
 // card, or Edit. The game draws the run as it draws any replay: the player here gives the frame to show. DOM-free.
 import type { EventStrength } from '../../core/event-plan';
 import type { Design } from '../../core/design';
+import { STARTER } from '../../sandbox/starter';
+import { edited, saveCopy } from '../../sandbox/save-copy';
 import type { Game } from '../../game';
 import type { Focus } from '../../learning/diagnosis';
 import type { Moment } from '../../learning/forces';
@@ -49,6 +51,43 @@ export class DestroyRoom {
   /** The starter with your edits, while another bridge is open. */
   private starter: Design | null = null;
   private pending = 0;
+  leaveTo: 'menu' | 'sandbox' | null = null;
+
+  get edited(): boolean {
+    const design = this.copyDesign;
+    return !!design && edited(design, STARTER.design);
+  }
+
+  private get copyDesign() {
+    return this.bridge.kind === 'starter' ? this.game.editor.design : this.starter;
+  }
+
+  clearStarter(): void {
+    this.starter = null;
+  }
+
+  save(name: string) {
+    const { game } = this;
+    const onShow = this.bridge.kind === 'starter';
+    const result = saveCopy(game.sandboxStore!, {
+      level: STARTER.level, packId: STARTER.packId, name, design: this.copyDesign!,
+      vehicle: onShow ? game.vehicleChoice : STARTER.vehicle,
+    });
+    if (result.ok) {
+      if (onShow) game.adoptSave(result.id, name.trim());
+      else this.clearStarter();
+    }
+    return result;
+  }
+
+  leave(to: 'menu' | 'sandbox'): boolean {
+    if (this.edited) {
+      this.leaveTo = to;
+      return true;
+    }
+    this.game.navigate(to);
+    return false;
+  }
 
   constructor(private readonly game: Game) {
     this.fresh();
@@ -84,8 +123,9 @@ export class DestroyRoom {
 
   /** The bridge as it's drawn in the editor now, whole and waiting. */
   private fresh(): void {
-    const { game } = this;
-    this.run = new DisasterRun(game.level, game.editor.design, { traffic: this.run?.traffic ?? true, vehicle: game.vehicleChoice });
+    const { game, run: old } = this;
+    this.run = new DisasterRun(game.level, game.editor.design, { traffic: old?.traffic ?? true, vehicle: game.vehicleChoice });
+    if (old) this.run.carry(old);
     this.show('live');
     this.attach();
   }
@@ -104,13 +144,20 @@ export class DestroyRoom {
     this.pending = 0;
   }
 
-  /** Shake it!, or Shake again. After a collapse the bridge is put back first. */
-  shake(strength = this.chosen): void {
-    this.chosen = strength;
+  /** The big button: the chosen disaster. After a collapse the bridge is put back first. `keep` holds the monster's spot. */
+  shake(strength = this.chosen, keep = false): void {
     const { run } = this;
+    if (run.visiting) return;
+    this.chosen = strength;
     if (run.ending === 'fell' || run.ending === 'cut') this.putBack();
     else this.show('live');
-    run.shake(strength);
+    run.call(strength, keep);
+  }
+
+  /** A card's Try button: the same disaster again, stronger, at the same spot. */
+  again(strength: EventStrength): void {
+    this.run.choose(this.run.lastKind);
+    this.shake(strength, true);
   }
 
   putBack(): void {
@@ -207,10 +254,10 @@ export class DestroyRoom {
     this.game.editDestroy(true);
   }
 
-  /** Back from Edit with your changes: whole, waiting, and shaken at once if asked. */
-  leaveEdit(shake = false): void {
+  /** Back from Edit with your changes: whole, waiting, and called at once if asked. A visit left behind ends with its run. */
+  leaveEdit(call = false): void {
     this.fresh();
-    if (shake) this.shake();
+    if (call) this.shake();
     this.game.editDestroy(false);
   }
 
@@ -223,6 +270,7 @@ export class DestroyRoom {
     if (room === this) return; // it couldn't be opened, and game.sandboxMessage says why
     room.chosen = chosen;
     room.starter = starter;
+    room.run.choose(this.run.disaster);
     if (saveId || !starter) return;
     game.editor.restore(starter);
     room.fresh();
@@ -234,8 +282,7 @@ export class DestroyRoom {
     else if (this.view === 'why' || this.view === 'replay') this.toCard();
     else if (this.view === 'card') this.show('live');
     else {
-      this.game.navigate('sandbox');
-      return false;
+      return this.leave('sandbox');
     }
     return true;
   }

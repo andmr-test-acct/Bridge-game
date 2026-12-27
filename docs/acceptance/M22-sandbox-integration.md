@@ -83,6 +83,7 @@
 ## The rest of the game
 
 - **AC-M22-05** `[Logic]` (Arch §13; AC-M6-21, AC-M5-20). **The default sandbox doesn't change.**
+  - *Revised 2026-12-27 (S12: ordinary free edits still write no sandbox key; only Save a copy makes a sandbox save (AC-S12-03, AC-S12-06); applies from the S12 build; the user agreed)*
   - An older save with a sandbox bridge opens it from the menu's Sandbox button. An edit is saved to the same record in `bridge-game.progress`, and writes no `bridge-game.sandbox.` key.
   - It has the same ID (`sandbox`), title, four materials and vehicles, starting on the car.
   - It and a sandbox save are different places: open one, then the other, and each shows its own bridge.

@@ -22,6 +22,7 @@ All eight as recommended. The criteria below say the final version.
 
 ## Where things are
 - **AC-M23-77** `[Browser]` (revises AC-M20-17, AC-M23-33). **Two rows at the top.**
+  - *Revised 2026-12-27 (S12: in the free build only, Save a copy (AC-S12-01) comes after the cost in row 1 and in the Tab order; applies from the S12 build; the user agreed)*
   - **Row 1, the puzzle:** Levels, the title, View, the budget; at the right, Help, Hint, Force Analysis, Speed, Test.
   - **Row 2, the bridge:** Undo, Redo, Clear; Build, Select and Erase as one group; the materials; Lay road, Mirror, Cancel's place.
   - Tab goes in that order and skips a hidden Cancel. Clear still asks first.
@@ -106,6 +107,7 @@ All eight as recommended. The criteria below say the final version.
 
 ## Budget and hints
 - **AC-M23-87** `[Logic]` + `[Browser]` (revises AC-M20-21). **The budget is in row 1.** Its numbers, bar and stripes stay. Past the budget it says "**Over by $11,111**". *("Over budget by" fits only at 1366.)* There's always a gap between the members and the cost.
+  - *Revised 2026-12-27 (S12: the free build shows the cost alone, as a named save does, with Save a copy beside it (AC-S12-01); campaign figures stay; applies from the S12 build; the user agreed)*
 
 - **AC-M23-88** `[Logic]` + `[Browser]` (revises AC-M23-16). **You can tell there are more hints.** *(From your play-test.)*
   - The button has a bulb and "4 left". While the game offers a hint it's pale yellow, with today's still outline kept, as the yellow alone is too faint to rely on. When none is left it says so, as today.

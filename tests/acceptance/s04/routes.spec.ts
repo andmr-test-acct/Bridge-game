@@ -13,11 +13,13 @@ test.use({ deviceScaleFactor: 1 });
 test('AC-S4-01: third choice explains the shake and opens a waiting temporary starter', async ({ page }) => {
   await boot(page, build.url(), seed(), cleared);
   await list(page);
-  await expect(enter(page)).toContainText('Shake a bridge until it breaks.');
+  // Revised 2026-12-27 (new door subtitles; the user agreed)
+  await expect(enter(page)).toContainText('Earthquakes, monsters and more!');
   await enter(page).click();
   expect(await screen(page)).toBe('destroy');
   await expect(d(page, 'top')).toContainText('Temporary copy');
-  await expect(d(page, 'top').getByRole('button')).toHaveText([/Back/, /Starter bridge/, /Menu/]);
+  // Revised 2026-12-26 (S7a: the starter's top bar gains Save a copy, AC-S7-03; the user agreed)
+  await expect(d(page, 'top').getByRole('button')).toHaveText([/Back/, /Starter bridge/, /Save a copy/, /Menu/]);
   const car = await drawnVehicles(page);
   expect(car.map(v => v.type)).toEqual(['car']);
   await page.clock.runFor(1200);
@@ -162,7 +164,11 @@ for (const exit of ['leave', 'reload']) {
     await step(page, 30);
     await press(page, 'restore');
     expect((await state(page))?.tally.pieces).toBe(25);
-    if (exit === 'leave') await press(page, 'back');
+    if (exit === 'leave') {
+      await press(page, 'back');
+      // Revised 2026-12-26 (S7a: leaving an edited starter asks first, so press Leave; the user agreed)
+      await press(page, 'leave-go');
+    }
     else { await reload(page); await list(page); }
     await enter(page).click();
     expect((await state(page))?.tally.pieces).toBe(24);

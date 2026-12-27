@@ -39,13 +39,14 @@ You open Destroy it from today's Sandbox screen, the starter bridge stands ready
 
 ### Getting there and choosing a bridge
 
-- **AC-S4-01** `[Browser]` **Into Destroy it, and back.** Today's Sandbox screen gains a third large choice, **Destroy it** (`sandbox-destroy`), after Free build and Remix a level, with the line "Shake a bridge until it breaks." *(check in play-test; replaced by S6's doors)*
+- **AC-S4-01** `[Browser]` **Into Destroy it, and back.** Today's Sandbox screen gains a third large choice, **Destroy it** (`sandbox-destroy`), after Free build and Remix a level, with the line "Shake a bridge until it breaks." *(check in play-test; replaced by S6's doors)* *Revised 2026-12-27 (the user asked): the line is "Earthquakes, monsters and more!".*
   - It opens Destroy it straight away, with the starter bridge standing, **Severe** chosen and Traffic on. The car waits at the start of its approach. **Nothing moves until your first press of Shake it.**
   - The top bar shows Back, the bridge's name (Starter bridge), the tag "Temporary copy", and Menu.
   - **Back**, Escape and the browser's Back close one layer at a time: Edit, a dialogue, the card, the replay, then Destroy it, which returns to the Sandbox screen with focus on Destroy it. **Menu** goes straight to the opening.
   - Without browser history (AC-S2-05's init script), the on-screen routes still work, with no wait for a history event.
   - Opening, shaking and leaving 10 times in a row leaves no stale layer, timer or animation frame running (the hook reports the run gone once you've left).
   - This touches approved S2 criteria: see "Approved criteria this touches" below.
+  - *Revised 2026-12-26 (S7a: leaving an edited starter asks first (AC-S7-05), and the starter’s top bar gains Save a copy; applies from the S7a build, whose tests are in `tests/s7a-updates/`; the user agreed)*
 
 - **AC-S4-02** `[Browser]` **Choose a bridge to shake; nothing is scored or written.** The bridge's name in the top bar opens a shelf (`destroy-shelf`): the Starter bridge first, then your readable saved bridges in S2's order (newest first).
   - Choosing one opens it in Destroy it, on its own level's site, with the vehicle it was saved with (or that level's own). The strength you had chosen stays. Cancel or Escape leaves the bridge you had.
@@ -53,6 +54,7 @@ You open Destroy it from today's Sandbox screen, the starter bridge stands ready
   - Your free build and campaign bridges are not on the shelf in S4 (question 12; campaign bridges come with S7).
   - **Edits to a saved bridge save to it**, as in Build (S1's automatic saving), with S1's refused-save and read-only messages. Damage is never saved. **Edits to the starter are kept only while you stay in Destroy it**; leaving or reloading loses them, and the starter always opens as built (question 10).
   - **Unscored:** no budget, cost limit, stars, badge, unlock, guide card, hints or Help me fix it reward anywhere in Destroy it. Across opening, shaking, editing, choosing and leaving, AC-S1-21's check holds: zero writes, removals or clears outside `bridge-game.sandbox.`, except Force Analysis's own `bridge-game.forces` (named in the test, and only when you change its view; question 5). Campaign progress is byte for byte the same.
+  - *Revised 2026-12-26 (S7a: leaving an edited starter asks first (AC-S7-05); Save a copy keeps the edits (AC-S7-03); reloading still loses them; applies from the S7a build, whose tests are in `tests/s7a-updates/`; the user agreed)*
 
 ### The shake
 
@@ -101,6 +103,7 @@ You open Destroy it from today's Sandbox screen, the starter bridge stands ready
   - **Guards:** Shake it ignores presses for 1 s after a press. The dock is hidden while the replay or a card shows.
   - The strip announces the first break and the ending once each, not every frame. It never covers the bridge or the vehicle.
   - Stripes over 90% follow the main lane's decision for the test view (AC-M23-66).
+  - *Revised 2026-12-27 (play-test; [S11-destroy-buttons.md](S11-destroy-buttons.md); the user agreed; applies from the S11 build):* the dock's order, groups and look are AC-S11-01 and 04, and "Put it back" reads "Reset" (AC-S11-03).
 
 ### Endings
 
@@ -132,6 +135,7 @@ You open Destroy it from today's Sandbox screen, the starter bridge stands ready
     - It's started by `mountCelebration` from `src/ui/sandbox/`, not through `intro-panel.ts`.
     - **The flag's small confetti (AC-M14) never plays in Destroy it** (question 2). With looping traffic it would burst at every crossing.
   - No card or confetti shows on a campaign level, and the campaign's own cards and celebrations are unchanged.
+  - *Revised 2026-12-27 (play-test; [S11-destroy-buttons.md](S11-destroy-buttons.md); the user agreed; applies from the S11 build):* the cards' "Put it back" button reads "Reset"; it does the same.
 
 ### Looking closer
 
@@ -177,6 +181,8 @@ You open Destroy it from today's Sandbox screen, the starter bridge stands ready
   - **Touch:** every target is at least 44 × 44 CSS px.
   - **Layouts:** iPad landscape 1024 × 768 and 1180 × 820 at DPR 2, and laptop 1280 × 800, 1366 × 768 and 1280 × 720, with S1's wide test font. Nothing overlaps, is clipped or scrolls sideways. The bridge, its supports and the vehicle are fully in view between the strip and the dock, for the starter and for a saved Wider gap remix (tall supports).
   - iPad portrait may need panning but mustn't break.
+  - *Revised 2026-12-26 (S7a: in the keyboard order Save a copy comes between the bridge’s name and Menu; applies from the S7a build, whose tests are in `tests/s7a-updates/`; the user agreed)*
+  - *Revised 2026-12-27 (play-test; [S11-destroy-buttons.md](S11-destroy-buttons.md); the user agreed; applies from the S11 build):* the keyboard order follows the dock's new visible order (AC-S11-05).
 
 - **AC-S4-10** `[Build]` **Small.** *Revised 2026-12-26 (the build measured +20,349; the user accepted it as it is, to reach play-test sooner, with a tightening pass afterwards): the limit is **20,500 bytes**, was 13,000.* This slice adds at most **20,500 bytes** to the single file over its merge base, measured as in AC-S3-10 (same Node, `npm ci`, `npm run build:single`, both SHAs recorded).
   - The file stays within the overall limit (531,000 once raised; AC-M14-27).

@@ -14,10 +14,10 @@ import { drawPierWater } from './pier-water';
 import { wholeMember } from './structure';
 import { drawAnchor, drawJoint, drawMember, drawPier } from './structure-draw';
 import { drawVehicle } from './vehicle-draw';
-import { splitLoad, vehiclesFromWheels } from './vehicle-looks';
+import { splitLoad, vehiclesFromWheels, type DrawnVehicle } from './vehicle-looks';
 import { levelVehicle } from '../physics/static/analyse';
 
-export function drawComparePane(ctx: CanvasRenderingContext2D, camera: Camera, level: LevelSpec, design: Design, figures: CompareFigures, dpr: number, highlighted: readonly string[] = []): void {
+export function drawComparePane(ctx: CanvasRenderingContext2D, camera: Camera, level: LevelSpec, design: Design, figures: CompareFigures, dpr: number, highlighted: readonly string[] = []): DrawnVehicle[] {
   // Each pane draws its own level's scenery, washed, with no grid and no crossings (AC-M14-23, 24); the main canvas's record is left alone.
   const env = sceneryEnv();
   drawScenery(ctx, camera, level, sceneryOf(level, camera, { look: 'compare', clock: env.clock, reducedMotion: env.reducedMotion, gridSize: 1, coarsePointer: env.coarsePointer }), dpr, { record: false });
@@ -76,5 +76,7 @@ export function drawComparePane(ctx: CanvasRenderingContext2D, camera: Camera, l
     ctx.lineWidth = 3;
     ctx.stroke();
   }
-  if (figures.vehicle) for (const v of vehiclesFromWheels(splitLoad(levelVehicle(level).id, figures.vehicle.wheels), camera, 'compare')) drawVehicle(ctx, v);
+  const vehicles = figures.vehicle ? vehiclesFromWheels(splitLoad(levelVehicle(level).id, figures.vehicle.wheels), camera, 'compare') : [];
+  for (const v of vehicles) drawVehicle(ctx, v);
+  return vehicles;
 }

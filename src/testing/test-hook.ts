@@ -19,6 +19,9 @@ import { setSceneryClock } from '../render/scenery-env';
 import { frameStatsOf, type FrameStatsInfo } from '../render/frame-stats';
 import { frameOf, type ReplayFrame } from '../replay/frame';
 import type { DestroyRoom } from '../ui/sandbox/destroy-room';
+import type { MonsterLook } from '../core/event-plan';
+import { monsterPose } from '../render/monster';
+import { rockPose } from '../render/rocks';
 import type { DisasterRun } from '../ui/sandbox/disaster-run';
 import type { ResultSceneInfo } from '../ui/result-scene';
 import type { ReplayInfo } from '../ui/replay-view';
@@ -27,6 +30,7 @@ import { mirrorAxisOf, parseLevelSpec, type LevelSpec } from '../core/level';
 import { loadLevel as loadLevelJson } from '../core/level-schema';
 import { serializeDesign } from '../core/design';
 import type { Game } from '../game';
+import { sandboxPictureLog } from '../ui/sandbox/bridge-picture';
 import { pictureLog } from '../ui/level-pictures';
 import { startState, type StartState } from '../ui/start-state';
 import type { GuideMark } from '../learning/guide';
@@ -196,11 +200,15 @@ export interface TestHook {
   /** M22: open a sandbox save that's in storage, as the sandbox's screens will. */
   openSandboxSave(saveId: string): void;
   /** M20c2: the level pictures drawn since the page loaded, in order. */
+  getSandboxPictures(): { drawn: string[]; ms: number[]; maxPerFrame: number };
   getLevelPictures(): { drawn: string[]; ms: number[]; maxPerFrame: number };
 }
 
-type DestroyState = Pick<DisasterRun, 'phase' | 'strength' | 'traffic' | 'frame' | 'firstBreak' | 'ending' | 'tally' | 'closest' | 'history'> & {
+type DestroyState = Pick<DisasterRun, 'phase' | 'strength' | 'traffic' | 'frame' | 'firstBreak' | 'ending' | 'tally' | 'closest' | 'history' | 'disaster' | 'spot' | 'look'> & {
   bridge: DestroyRoom['bridge'];
+  edited: boolean;
+  monster: ({ look: MonsterLook } & ReturnType<typeof monsterPose>) | null;
+  rocks: ReturnType<typeof rockPose>;
   replaying: boolean;
   still: number | null;
   cardButtons: string[];
@@ -226,7 +234,7 @@ export interface HookTarget {
   resetFrameStats?(): void;
   setSceneryCache?(on: boolean): void;
   /** The compare view's info, when the UI is mounted. */
-  compare?: { info(): CompareInfo | null } | null;
+  compare?: { info(): CompareInfo | null; drawnVehicles(): DrawnVehicle[] | null } | null;
 }
 
 /** The crossings of the current run, or of the replay up to the frame shown; none otherwise. Re-runs the simulation, so it's for tests only. */
@@ -285,7 +293,7 @@ export function createTestHook(app: HookTarget): TestHook {
     },
     getDrawnVehicles: () => {
       app.flushRender?.();
-      return getDrawnVehicles();
+      return structuredClone(app.compare?.drawnVehicles() ?? getDrawnVehicles());
     },
     getEffects: () => {
       app.flushRender?.();
@@ -362,9 +370,12 @@ export function createTestHook(app: HookTarget): TestHook {
     getDestroyState: () => {
       const room = app.game.destroy;
       if (!room) return null;
-      const { phase, strength, traffic, frame, firstBreak, ending, tally, closest, history } = room.run;
+      const { phase, strength, traffic, frame, firstBreak, ending, tally, closest, history, disaster, spot, look, span } = room.run;
+      // The monster as it's drawn: null when it isn't.
+      const visit = room.view === 'edit' ? undefined : app.game.replay?.player.current().event?.monster;
+      const monster = visit ? { look: visit.look, ...monsterPose(visit.since, visit.aim, span, app.game.reducedMotion()) } : null;
       const cardButtons = [...document.querySelectorAll('[data-testid=destroy-card] button')].map((b) => b.textContent ?? '');
-      return { phase, strength: phase === 'ready' ? room.chosen : strength, traffic, frame, firstBreak, ending, tally, closest, history: { frames: history.frames, firstBreak: history.firstBreak } as DisasterRun['history'], bridge: room.bridge, replaying: room.view === 'replay', still: room.clip?.still ?? null, cardButtons };
+      return { phase, strength: phase === 'ready' ? room.chosen : strength, traffic, frame, firstBreak, ending, tally, closest, history: { frames: history.frames, firstBreak: history.firstBreak } as DisasterRun['history'], bridge: room.bridge, edited: room.edited, replaying: room.view === 'replay', still: room.clip?.still ?? null, cardButtons, disaster, spot, look, monster, rocks: rockPose(app.game) };
     },
     stepDestroy: (frames) => {
       app.game.destroy?.step(frames);
@@ -452,6 +463,7 @@ export function createTestHook(app: HookTarget): TestHook {
     },
     getStartState: () => startState(app.game.progress),
     openSandboxSave: (saveId) => app.game.navigate('build', { kind: 'sandbox-save', saveId }),
+    getSandboxPictures: () => ({ ...sandboxPictureLog }),
     getLevelPictures: () => ({ drawn: [...pictureLog.drawn], ms: [...pictureLog.ms], maxPerFrame: pictureLog.maxPerFrame }),
   };
 }

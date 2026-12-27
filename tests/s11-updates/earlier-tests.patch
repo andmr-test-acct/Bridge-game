@@ -1,0 +1,185 @@
+diff --git a/tests/acceptance/s04/access.spec.ts b/tests/acceptance/s04/access.spec.ts
+index f37d772..71453cf 100644
+--- a/tests/acceptance/s04/access.spec.ts
++++ b/tests/acceptance/s04/access.spec.ts
+@@ -20,7 +20,8 @@ test('AC-S4-09: native controls follow visual order both ways, Space and shortcu
+   await scene(page, build.url());
+ // Revised 2026-12-26 (S5: Disaster enters the tab order; the user agreed)
+   // Revised 2026-12-26 (S7a: Save a copy is in the starter's top bar, between the bridge's name and Menu; the user agreed)
+-  const order = ['back','bridge','save-copy','menu','disaster','strong','severe','extreme','shake','traffic','edit','restore'];
++  // Revised 2026-12-27 (S11: the big button is last in the row's new order; the user agreed)
++  const order = ['back','bridge','save-copy','menu','disaster','strong','severe','extreme','traffic','edit','restore','shake'];
+   await d(page, 'back').focus();
+   for (const id of order.slice(1)) {
+     await page.keyboard.press('Tab');
+diff --git a/tests/acceptance/s04/cards.spec.ts b/tests/acceptance/s04/cards.spec.ts
+index a405c0a..dae68a6 100644
+--- a/tests/acceptance/s04/cards.spec.ts
++++ b/tests/acceptance/s04/cards.spec.ts
+@@ -4,7 +4,8 @@ import { card, d, press, scene, state } from './room';
+ 
+ const build = useTestBuild();
+ test.use({ deviceScaleFactor: 1 });
+-const restore = 'Put it back', watch = 'Watch the closest call', why = 'Why did it break?';
++// Revised 2026-12-27 (S11: the cards' Put it back reads Reset; the user agreed)
++const restore = 'Reset', watch = 'Watch the closest call', why = 'Why did it break?';
+ for (const [bridge, strength, traffic, ending, heading, actions] of [
+   ['starter', 'severe', true, 'fell', 'Down it came!', [restore, 'Watch again', 'Edit', why]],
+   ['cut', 'strong', false, 'cut', 'The road is cut', [restore, 'Watch again', 'Edit']],
+diff --git a/tests/acceptance/s04/shake.spec.ts b/tests/acceptance/s04/shake.spec.ts
+index 703b584..162e500 100644
+--- a/tests/acceptance/s04/shake.spec.ts
++++ b/tests/acceptance/s04/shake.spec.ts
+@@ -25,7 +25,8 @@ test('AC-S4-05: one chosen strength, one purple Shake it and the current and nex
+   await expect(status).toContainText(/Ready.*Severe earthquake/i);
+   await expect(dock).toContainText('Earthquake');
+ // Revised 2026-12-26 (S5: Disaster button leads the dock; the user agreed)
+-  await expect(dock.getByRole('button')).toHaveText([/Earthquake/, /Strong/, /Severe/, /Extreme/, /Shake it!/, /Traffic/, /Edit/, /Put it back/]);
++  // Revised 2026-12-27 (S11: the row in groups, the big button last, and Put it back is Reset; the user agreed)
++  await expect(dock.getByRole('button')).toHaveText([/Earthquake/, /Strong/, /Severe/, /Extreme/, /Traffic/, /Edit/, /Reset/, /Shake it!/]);
+   await expect(dock.locator('[aria-pressed=true]').filter({ hasText: /Strong|Severe|Extreme/ })).toHaveText('Severe');
+   expect(await dock.getByRole('button').evaluateAll(bs => bs.filter(b => getComputedStyle(b).backgroundColor === 'rgb(90, 45, 130)').map(b => b.id || b.textContent))).toHaveLength(1);
+   await expect(d(page, 'shake')).toHaveCSS('background-color', 'rgb(90, 45, 130)');
+diff --git a/tests/acceptance/s05/access.spec.ts b/tests/acceptance/s05/access.spec.ts
+index dccc123..9f1cb34 100644
+--- a/tests/acceptance/s05/access.spec.ts
++++ b/tests/acceptance/s05/access.spec.ts
+@@ -11,22 +11,28 @@ const build = useTestBuild();
+ test.use({ deviceScaleFactor: 1 });
+ test.beforeEach(() => test.setTimeout(35000));
+ 
+-async function dock(page: Page, middle: string[], again: boolean) {
++// Revised 2026-12-27 (S11: the row's new order, Random always shown, the slider above the pair and not in the row; the user agreed)
++async function dock(page: Page, slider: boolean, again: boolean) {
+   const root = d(page, 'dock');
+-  const ids = ['disaster', 'aim', ...middle, 'strong', 'severe', 'extreme', 'shake', 'traffic', 'edit', 'restore'];
++  const ids = ['disaster', 'strong', 'severe', 'extreme', 'aim', 'new-spot', 'traffic', 'edit', 'restore', 'shake'];
+   const boxes: Box[] = [];
+   for (const id of ids) {
+     const target = d(page, id);
+     await expect(target).toBeInViewport({ ratio: 0.99 });
+     const box = (await target.boundingBox())!;
+-    expect(box.height, id).toBeGreaterThanOrEqual(44);
+-    expect(box.width, id).toBeGreaterThanOrEqual(id === 'aim-slider' ? 96 : 44);
++    expect(Math.min(box.width, box.height), id).toBeGreaterThanOrEqual(44);
+     if (boxes.length) {
+       expect(box.x).toBeGreaterThanOrEqual(right(boxes.at(-1)!) - 0.5);
+       expect(Math.abs(box.y + box.height / 2 - boxes[0].y - boxes[0].height / 2)).toBeLessThan(5);
+     }
+     boxes.push(box);
+   }
++  if (slider) {
++    const box = (await d(page, 'aim-slider').boundingBox())!;
++    expect(box.height).toBeGreaterThanOrEqual(44);
++    expect(box.width).toBeGreaterThanOrEqual(96);
++    expect(bottom(box), 'above the row').toBeLessThanOrEqual(boxes[0].y + 1);
++  } else await expect(d(page, 'aim-slider')).toBeHidden();
+   expect(await root.evaluate(e => e.scrollWidth <= e.clientWidth + 1)).toBe(true);
+   await label(page, again);
+ }
+@@ -108,15 +114,16 @@ for (const [width, height, touch] of [[1024,768,true], [1024,768,false], [1180,8
+         await press(page, 'restore');
+       }
+     });
+-    if (width === 1024 || height === 720) test(`AC-S5-08: ${name} one row and 44 px targets for both calls, Aim and New spot`, async ({ page }) => {
++    if (width === 1024 || height === 720) test(`AC-S5-08: ${name} one row and 44 px targets for both calls, Aim and Random`, async ({ page }) => {
+       await start(page, build.url());
+-      await dock(page, [], false);
+-      await press(page, 'aim'); await dock(page, ['aim-slider'], false);
+-      await shake(page); await step(page, 5); await dock(page, ['aim-slider'], true);
+-      await press(page, 'aim'); await dock(page, [], true);
++      // Revised 2026-12-27 (S11: Random, not Aim again, turns aiming off; New spot is Random pressed again; the user agreed)
++      await dock(page, false, false);
++      await press(page, 'aim'); await dock(page, true, false);
++      await shake(page); await step(page, 5); await dock(page, true, true);
++      await press(page, 'new-spot'); await dock(page, false, true);
+       await step(page, 400); await page.clock.runFor(900); await press(page, 'skip'); await press(page, 'back');
+-      await dock(page, ['new-spot'], true);
+-      await press(page, 'restore'); await dock(page, ['new-spot'], false);
++      await dock(page, false, true);
++      await press(page, 'restore'); await dock(page, false, false);
+     });
+     if ((touch && width === 1024) || width === 1366 || height === 720) test(`AC-S5-11: ${name} Call it fits the widest Edit toolbar in Test's slot`, async ({ page }) => {
+       await boot(page, build.url(), seed([choices.arch])); await list(page);
+@@ -132,17 +139,18 @@ for (const [width, height, touch] of [[1024,768,true], [1024,768,false], [1180,8
+     });
+   });
+ }
+-test('AC-S5-12: keyboard follows visible order in both directions including slider and New spot', async ({ page }) => {
++test('AC-S5-12: keyboard follows visible order in both directions including slider and Random', async ({ page }) => {
+   await start(page, build.url());
+   await expect(page.getByTestId('scene-canvas')).toHaveAccessibleName('Bridge and the monster');
+-  for (const mid of ['aim-slider', 'new-spot']) {
+-    if (mid === 'aim-slider') await press(page, 'aim');
++  // Revised 2026-12-27 (S11: Aim and Random are both always there, the slider follows Random, the big button is last; the user agreed)
++  for (const slider of [true, false]) {
++    if (slider) await press(page, 'aim');
+     else {
+-      await press(page, 'aim'); await shake(page); await step(page, 500);
++      await press(page, 'new-spot'); await shake(page); await step(page, 500);
+       await page.clock.runFor(900); await press(page, 'skip'); await page.clock.runFor(550); await press(page, 'restore');
+     }
+     // Revised 2026-12-26 (S7a: Save a copy is in the starter's top bar, between the bridge's name and Menu; the user agreed)
+-    const ids = ['back','bridge','save-copy','menu','disaster','aim',mid,'strong','severe','extreme','shake','traffic','edit','restore'];
++    const ids = ['back','bridge','save-copy','menu','disaster','strong','severe','extreme','aim','new-spot',...(slider ? ['aim-slider'] : []),'traffic','edit','restore','shake'];
+     await d(page, 'back').focus();
+     for (const id of ids.slice(1)) { await page.keyboard.press('Tab'); await expect(d(page, id)).toBeFocused(); }
+     for (const id of ids.slice(0, -1).reverse()) { await page.keyboard.press('Shift+Tab'); await expect(d(page, id)).toBeFocused(); }
+diff --git a/tests/acceptance/s05/room.spec.ts b/tests/acceptance/s05/room.spec.ts
+index 10399a8..29cec2d 100644
+--- a/tests/acceptance/s05/room.spec.ts
++++ b/tests/acceptance/s05/room.spec.ts
+@@ -102,11 +102,15 @@ test('AC-S5-09: Aim exposes a native range with half-metre keys and real road en
+     await expect(slider).toHaveValue(String(at));
+     expect((await read(page)).spot).toMatchObject({ at, shown: true, aiming: true, seed: null });
+   }
++  // Revised 2026-12-27 (S11: pressing Aim again changes nothing; Random turns aiming off; the user agreed)
+   await press(page, 'aim');
++  await expect(slider).toBeVisible();
++  await press(page, 'new-spot');
+   await expect(slider).toBeHidden();
+   expect((await read(page)).spot.shown).toBe(false);
+ });
+-test('AC-S5-09: New spot advances a restored ring without firing and Earthquake hides it', async ({ page }) => {
++// Revised 2026-12-27 (S11: New spot is Random pressed while chosen; the user agreed)
++test('AC-S5-09: Random again advances a restored ring without firing and Earthquake hides it', async ({ page }) => {
+   await start(page, build.url());
+   await card(page); await page.clock.runFor(550); await press(page, 'restore');
+   await press(page, 'new-spot');
+@@ -279,6 +283,9 @@ test('AC-S5-04: closing a held card advances the next call, Edit preserves the l
+   await press(page, 'done-edit');
+   expect(await read(page)).toMatchObject({ frame: 0, disaster: 'monster', strength: 'strong',
+     tally: { pieces: 25, broken: 0 }, spot: { at: 8, moves: false, shown: true } });
++  // Revised 2026-12-27 (S11: Reset is greyed after Edit, so call first; the edits still come back with it; the user agreed)
++  await expect(d(page, 'restore')).toHaveAttribute('aria-disabled', 'true');
++  await press(page, 'shake'); await step(page, 30);
+   await press(page, 'restore');
+   expect((await read(page)).tally.pieces).toBe(25);
+ });
+diff --git a/tests/integration/sandbox/destroy-screen.test.ts b/tests/integration/sandbox/destroy-screen.test.ts
+index ea88557..50f3f41 100644
+--- a/tests/integration/sandbox/destroy-screen.test.ts
++++ b/tests/integration/sandbox/destroy-screen.test.ts
+@@ -104,7 +104,8 @@ function mount() {
+ describe('the dock and the chooser', () => {
+   it('switches disaster from the chooser, which Cancel and Escape close without firing', () => {
+     const { q, press, pick, game } = mount();
+-    expect(q('disaster').textContent).toBe('Earthquake');
++    // Revised 2026-12-27 (S11: the Disaster button may hold its down arrow as words; the user agreed)
++    expect(q('disaster').textContent).toContain('Earthquake');
+     expect([q('aim').hidden, q('disasters').hidden]).toEqual([true, true]);
+     press('disaster');
+     expect(q('pick-quake').attrs['aria-pressed']).toBe('true');
+@@ -147,8 +148,11 @@ describe('the dock and the chooser', () => {
+     expect(spot().at).toBe(5);
+     tap(9, 40);
+     expect(spot().at).toBe(5);
++    // Revised 2026-12-27 (S11: Aim again changes nothing; Random turns aiming off and stays shown; the user agreed)
+     press('aim');
+-    expect([q('aim-slider').hidden, spot().shown, q('new-spot').hidden]).toEqual([true, false, true]);
++    expect([q('aim-slider').hidden, spot().aiming]).toEqual([false, true]);
++    press('new-spot');
++    expect([q('aim-slider').hidden, spot().shown, q('new-spot').hidden]).toEqual([true, false, false]);
+   });
+ 
+   it('says what’s happening with traffic off, and while the monster is here shows the button as not ready', () => {

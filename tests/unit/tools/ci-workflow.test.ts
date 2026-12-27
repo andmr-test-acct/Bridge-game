@@ -85,12 +85,17 @@ describe('ci.yml', () => {
     expect(all.e2e).toContain('npm run build:single');
   });
 
-  it('runs the acceptance groups in parallel: eight, each with its own report, and one failing never cancels the others', () => {
-    expect(groups).toHaveLength(8);
-    expect(new Set(groups.map((g) => g.group)).size).toBe(8);
+  it('runs the acceptance groups in parallel: ten, each with its own report, and one failing never cancels the others', () => {
+    expect(groups).toHaveLength(10);
+    expect(new Set(groups.map((g) => g.group)).size).toBe(10);
     // S6 joined S4's group, then the shortest (2026-12-26).
     expect(groups.find(g => g.group === 'g')?.milestones).toEqual(['S4', 'S6']);
-    expect(groups.find(g => g.group === 'h')?.milestones).toEqual(['S5']);
+    // S7 joined S5's group, then the shortest (2026-12-26).
+    expect(groups.find(g => g.group === 'h')?.milestones).toEqual(['S5', 'S7']);
+    // S11 joined S8's group, the shortest (2026-12-27).
+    expect(groups.find(g => g.group === 'i')?.milestones).toEqual(['S8', 'S11']);
+    // S9 has its own group: the others are full (2026-12-27).
+    expect(groups.find(g => g.group === 'j')?.milestones).toEqual(['S9']);
     expect(all.acceptance).toMatch(/^ {6}fail-fast: false$/m);
     expect(all.acceptance).not.toContain('max-parallel');
     expect(all.acceptance).toContain('name: test-reports-acceptance-${{ matrix.group }}\n');

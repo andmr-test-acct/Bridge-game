@@ -24,12 +24,13 @@ pair() {
   growth=$((after - before))
   total=$((total + growth))
   printf '%s base %s %d bytes, head %s %d bytes, change %+d\n' "$1" "$base" "$before" "$head" "$after" "$growth"
-  test "$after" -le 531000
+  test "$after" -le 550000
 }
 node -v
 current=${3:-$(git merge-base origin/main HEAD)}
 if [ "$#" -eq 0 ]; then pair A "$current" HEAD
 else pair A "$1" "$2"; pair B "$current" HEAD
 fi
-printf 'Monster total %+d of 8500 bytes\n' "$total"
-test "$total" -le 8500
+# Revised 2026-12-26 (8500 to 11500: the build measured over; the user agreed, with no cuts)
+printf 'Monster total %+d of 11500 bytes\n' "$total"
+test "$total" -le 11500

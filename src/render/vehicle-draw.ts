@@ -169,6 +169,37 @@ function heavy(ctx: Ctx, l: VehicleLook, dv: DrawnVehicle, line: number): void {
   wheel(ctx, l, 6.5, line);
 }
 
+function monster(ctx: Ctx, l: VehicleLook, dv: DrawnVehicle, line: number): void {
+  // Raised pickup: crossed suspension links and angled shocks.
+  for (const [x, y] of [[1, 3.9], [4.5, 1.6]]) {
+    poly(ctx, [[x, 0.9], [x, 1.2], [y, 2.25], [y, 1.95]]);
+    body(ctx, l.trim, line);
+  }
+  for (const [x, d] of [[1, 1], [4.5, -1]]) {
+    poly(ctx, [[x, 1.25], [x + 0.3 * d, 1.25], [x + 0.65 * d, 2.2], [x + 0.35 * d, 2.2]]);
+    body(ctx, l.trim, line);
+  }
+  poly(ctx, [[0.05, 2.12], [0.05, 2.9], [2.15, 2.9], [2.35, 3.65], [3.55, 3.65], [4.25, 2.95], [5.15, 2.9], [5.45, 2.65], [5.45, 2.12]]);
+  body(ctx, dv.body, line);
+  poly(ctx, [[2.45, 3.48], [3.48, 3.48], [4, 2.98], [2.33, 2.98]]);
+  body(ctx, l.windows, line * 0.65);
+  poly(ctx, [[3.2, 2.94], [2.4, 2.53], [3.12, 2.59], [2.78, 2.17], [4.05, 2.72], [3.32, 2.64], [3.55, 2.94]]);
+  body(ctx, dv.pattern.colour, line * 0.5);
+  block(ctx, l.trim, 0.05, 2.12, 5.45, 2.26);
+  for (const x of [1, 4.5]) {
+    wheel(ctx, l, x, line);
+    // Broad tread marks within each tyre's radius, centred on the axle.
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 0.16;
+    for (let i = 0; i < 8; i++) {
+      const a = i * Math.PI / 4;
+      ctx.beginPath();
+      ctx.arc(x, -1, 0.87, a, a + 0.32);
+      ctx.stroke();
+    }
+  }
+}
+
 /** A filled box, with no outline. */
 function block(ctx: Ctx, colour: string, x0: number, y0: number, x1: number, y1: number): void {
   rect(ctx, x0, y0, x1, y1);
@@ -233,6 +264,7 @@ export function drawVehicle(ctx: Ctx, dv: DrawnVehicle): void {
   if (dv.type === 'car') car(ctx, l, dv, line);
   else if (dv.type === 'truck') truck(ctx, l, dv, line);
   else if (dv.type === 'heavy-truck') heavy(ctx, l, dv, line);
+  else if (dv.type === 'monster-truck') monster(ctx, l, dv, line);
   else if (dv.type === 'locomotive') locomotive(ctx, l, dv, line);
   else wagon(ctx, l, dv, line);
   ctx.restore();

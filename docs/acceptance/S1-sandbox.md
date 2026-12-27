@@ -47,6 +47,7 @@ From the [decision log](../sandbox/decisions.md) and [architecture note](../arch
 ### Criteria
 
 - **AC-S1-01** `[Logic]` (§6). **A version 1 save survives a round trip.** Create, serialise and read a save for each `start` value. Compare every field with the input and the injected clock.
+  - *Revised 2026-12-26 (S7a: `start` may also be `copy`, and `rules.vehicle` is written at creation when a vehicle is given; applies from the S7a build, whose tests are in `tests/s7a-updates/`; the user agreed)*
 
   | Field | Check |
   |---|---|
@@ -108,6 +109,7 @@ From the [decision log](../sandbox/decisions.md) and [architecture note](../arch
 - **AC-S1-08** `[Build]` (§12). *Revised 2026-12-25 (the user agreed): the overall limit is 531,000 bytes, was 470,000 (AC-M14-27).* *Revised 2026-12-24 (the user agreed): the overall limit is 470,000 bytes, was 430,000 (AC-M14-27).* *Revised 2026-12-23 (it measures the build output; the user agreed)* *Revised 2026-12-23 (the zero-growth check applied to the slice (a) build, which met it at 395,071 bytes on both revisions; from now on only the 430,000 overall limit applies, so other slices can grow the file within their own limits; the user agreed).* **The single file grows by at most 0 bytes** (question 1). Use the `main` commit the branch currently contains, given by `git merge-base HEAD origin/main` after the latest merge. Refresh the baseline whenever that commit changes.
   - Use the same Node version and run `npm ci` then `npm run build:single` on both revisions. Record each SHA and the byte length of its `dist-single/bridge-game.html` side by side. Check both files are non-empty, the slice meets the growth limit and the result stays within **430,000 bytes** (AC-M14-27).
   - For reference, **390,166 bytes** was measured on a tree identical to `main` at `c77f15d`.
+  - *Revised 2026-12-27 (the user agreed):* the overall limit is **550,000 bytes**, was 531,000 (AC-M14-27).
 
 ### Written by Claude
 
@@ -154,6 +156,7 @@ Run lint, typecheck, unit and integration tests, coverage (90% lines for sandbox
   - Confirming a valid name and start creates one save and opens it in Build. Check all four starts against what you chose, including distinct Best and Last. Show the trimmed save name. Cancelling before creation adds nothing.
 
 - **AC-S1-16** `[Browser]` **Build and test without a spending limit.** In a named save show the current cost, including after edits and undo. Hide the budget, fraction separator, bar, remaining amount and over-budget warnings, including from screen readers, even above the source budget. Keep the campaign budget display and original sandbox unchanged.
+  - *Revised 2026-12-27 (S12: the free build now shows the cost alone too, so the original sandbox no longer keeps the old budget display (AC-S12-01); applies from the S12 build; the user agreed)*
   - *Revised 2026-12-25 (M23, the toolbar H+ Light; the user agreed), [M23-toolbar.md](M23-toolbar.md), from the build of that slice:* the cost and the vehicle picker are in new places (AC-M23-77). What's shown stays.
   - Keep M22's Menu, vehicle picker, materials and save title. Check Stone on a Stone copy and its absence on an ordinary copy. During Test keep M20b's single row and the vehicle choice out of reach. On return to Build the choice remains. Results show the save name, outcome and cost. No stars, new best, Next, hint, guide, bridge card or campaign reward. Menu takes you back to the opening.
 

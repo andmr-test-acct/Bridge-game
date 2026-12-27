@@ -1,8 +1,27 @@
 # Build sessions: how the work is split
 
-## S5 PR A, the monster's engine and words: built on `claude/s5-build-a` (2026-12-26); no PR; the sandbox coordinator opens it
+## S11, Destroy it's buttons: built on `claude/s11-build` (2026-12-27), on `main` 93e89a5; not pushed, no PR
+- **What:** AC-S11-01 to 06. `destroy.ts`, `destroy.css` and `destroy-words.ts` only: no shared file. The row and strip reuse the toolbar's `.seg`, `.sep` and `.switch` from `styles.css`. `tests/s11-updates/earlier-tests.patch` is applied.
+- **Size:** 530,899 bytes, +1,419 on 529,480 (Node 22.24.0), so 101 under the 531,000 limit.
+- **Choices made:** Reset is greyed exactly while the run is waiting (`run.phase === 'ready'`); the slider has a small white halo, not a backing (Chromium paints none behind a native slider); the bridge's ▾ is CSS content with empty alternative text, so its accessible name is unchanged.
+- **Checks (2026-12-27, d9a3d0c):** S1 to S8 in CI mode, the S11 tests (20), 901 unit and integration, coverage 81.63% lines, lint, typecheck, trace and lessons all pass. **Not run here:** WebKit, a real iPad, a screen reader.
+- **Left:** the user's play-test (AC-S11-07), so S11 stays `in-progress`.
+
+## S5 PR B, the monster in Destroy it: built on `claude/s5-build-a` (2026-12-26), on `main` f0fa01d8; no PR; the sandbox coordinator opens it
+- **What:** AC-S5-04, 05 and 08 to 13. `src/sandbox/monster-spot.ts`; the spot, the visit and the ring's rules in `disaster-run.ts`; `destroy-room.ts` carries the disaster and spot through Edit; the dock, chooser, Aim, tap and card face in `destroy.ts`; `src/render/monster.ts` (both looks, pose, ring, face).
+- **Shared files, for the main lane to read:** `toolbar.ts` ("Call it!" only when `game.destroy` is set), `design-renderer.ts` (three hooks, each only when `game.destroy` is set), `test-hook.ts` (`getDestroyState`), `screens.ts` and `app.ts` (the camera passed in). No `game.ts`, `builder.ts`, `input.ts`, `hud.ts` or `styles.css`.
+- **Size** (`compare-size.sh 42b57b53 336cf4ec f0fa01d8`, head c74f4766): 518,746, +10,362 on `main`'s 508,384; with PR A's +976, 11,338 of **11,500** (162 spare). The user raised it from 8,500 on 2026-12-26, with no cuts.
+- **The user agreed (2026-12-26):** the raise; one test's frame, 331 to 330 (the car finishes at 331, after the monster has gone); and, after the main lane's review, that Edit's "Call it!" always takes a call (AC-S5-05 revised: a visit only moves on while the live view shows, so the button stayed not ready for good).
+- **Choices made:** below 1100 px the dock's button reads "Call it!"; "Next still" no longer waits 0.8 s (only Skip and cards do); the closest call is the last disaster's, and only quake after quake adds up; with Aim turned off during a visit that then cuts the road, the ring shows where it hit.
+- **Seen, not changed (S4's):** at 1024 wide on Heavy river, Edit's "Back to Destroy it" is partly under the rail's "Hide" button.
+- **Left:** the user's play-test (AC-S5-14), so S5 stays `in-progress`. Don't start S6: the user paused it in this lane.
+- **After the review (2026-12-26):** `nextSpot` gives up on a road with one spot; integration tests for the drawing and the screen (CI's coverage had fallen to 79.62%; it's 82.22%). **Run `npm run test:coverage` before calling a slice final:** browser tests don't count towards it. With the Edit fix: S4, S5, M23-77 to 91, coverage, lint and typecheck pass; 518,689 bytes (11,281 of 11,500).
+- **Checks (2026-12-26):** M7, M14, M19, M20, M23 (77 to 91 included), S1 and S2 on 8dfb537; S3 and determinism in Chromium on 12f765e7; S4 (40 logic, 76 browser), S5 (97 logic, 42 browser), 887 unit and integration, lint, typecheck and trace on c74f4766. Lessons: as `main` (no physics or level changed). **Not run here:** WebKit (not installed), the end-to-end tests, a real iPad, Safari, a screen reader.
+- **A stale frozen copy in `.test-cache/frozen/` is picked up by later logic runs** (as S3's old copy): remove it with `git worktree remove` if a run fails only on paths under `.test-cache/`.
+
+## S5 PR A, the monster's engine and words: built on `claude/s5-build-a` (2026-12-26); PR #144
 - **What:** AC-S5-01, 02, 03, 06 and 07. `src/physics/events/monster.ts` (the thumps), `aim` and `MonsterLook` in `event-plan.ts`, visits beside shakes in `engine.ts`, the push inside `if (this.events)` in `simulation.ts`, the monster's words in `context.ts` and `shared.ts` of `src/learning/diagnosis/`. `tests/s5-updates/s3.patch` is applied. No toolbar or S4 file changed.
-- **PR B (AC-S5-04, 05, 08 to 12) can start: S4 is merged.** `src/render/monster.ts` and `src/sandbox/monster-spot.ts` are still stubs; `s4.patch` is still to apply.
+- **PR B is above.**
 - **Size:** 474,217 bytes: +978 on 473,239 at 706284f8 (8,500 for PR A and B, so **7,522 left**). For PR B: `compare-size.sh <A base> <A head>`.
 - **`main` merged in** at 42b57b5 (S4 and the S6 tests). Growth over it is +976, so 7,524 left. Until the main lane's fix, run S3 and S4 separately: S3's old copy in `.test-cache` is picked up by later logic runs.
 - **`hashes-monster.json` is recorded, once:** the build's 40 checkpoints equal the design probe's, so only its note changed.
