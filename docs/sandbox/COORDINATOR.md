@@ -35,7 +35,7 @@ You coordinate the sandbox lane of the bridge game (`andmr-test-acct/Bridge-game
 - **`main` is `ebe7913`, at 523,731 bytes.** S4, S5 and S6 are merged, and all are "in-progress" for the user's play-tests.
 - **S6:** merged (andmr-test-acct/Bridge-game#146, +5,042 of 5,100). The main lane is told.
 - **S8 tests:** merged (andmr-test-acct/Bridge-game#147); the main lane is told.
-- **S8 build:** done, `codex/s8-build` at `c6173fd` (525,230 bytes, +1,499 of 1,500: 1 byte spare). Reviewed here; **with the main lane for review. Asked the user:** open a draft PR? Then full CI, and merge only with the user's yes.
+- **S8 build:** done, `codex/s8-build` at `c6173fd` (525,230 bytes, +1,499 of 1,500: 1 byte spare). Reviewed here; **the main lane passed it, no findings. Asked the user:** open a draft PR? Then full CI, and merge only with the user's yes.
 - **S7a tests:** merged (andmr-test-acct/Bridge-game#148); the main lane is told.
 - **S7a build:** `docs/sandbox/S7a-build-prompt.md` is ready for Codex (`codex/s7a-build`), given to the user.
 - **Next, for the user to choose from (asked, not yet answered):**
