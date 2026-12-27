@@ -40,7 +40,7 @@ You coordinate the sandbox lane of the bridge game (`andmr-test-acct/Bridge-game
 2. **#156, the S9 PR B tests** (head `9897cf9`; merge approved): marked ready. After #155 merges, update it from `main`, wait for the checks, merge. Tell the main lane.
 3. When #156 is merged, give the user this text for Codex:
    > Please build S9 PR B. Run `git fetch origin main claude/modest-babbage-mbzc29`, then read and follow `git show origin/claude/modest-babbage-mbzc29:docs/sandbox/S9b-build-prompt.md`. Push only to `codex/s9b-build`, open no PR, and give me the final SHA.
-4. **#157, the long broken ends** (`claude/stubs-fix`, head `5085cc2`, draft, 534,046 bytes, +131 on `main`): main lane asked to review. **Merging needs the user's yes.** It must merge before S9 PR B. Best after #155 and #156, so its full checks run once.
+4. **#157, the long broken ends** (`claude/stubs-fix`, head `5085cc2`, draft, 534,046 bytes, +131 on `main`): main lane asked to review. **Merge approved** (2026-12-27): after #155 and #156, update it from `main`, mark it ready, merge on a full pass with behind_by 0. It must merge before S9 PR B.
 
 **State**
 - `main` is `281029b`, 533,915 bytes; the limit is 550,000. S4 to S8 and S11 are merged and "in-progress" for the user's play-tests (AC-S7-08, AC-S8-07).
