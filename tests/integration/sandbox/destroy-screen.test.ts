@@ -104,7 +104,8 @@ function mount() {
 describe('the dock and the chooser', () => {
   it('switches disaster from the chooser, which Cancel and Escape close without firing', () => {
     const { q, press, pick, game } = mount();
-    expect(q('disaster').textContent).toBe('Earthquake');
+    // Revised 2026-12-27 (S11: the Disaster button may hold its down arrow as words; the user agreed)
+    expect(q('disaster').textContent).toContain('Earthquake');
     expect([q('aim').hidden, q('disasters').hidden]).toEqual([true, true]);
     press('disaster');
     expect(q('pick-quake').attrs['aria-pressed']).toBe('true');
@@ -147,8 +148,11 @@ describe('the dock and the chooser', () => {
     expect(spot().at).toBe(5);
     tap(9, 40);
     expect(spot().at).toBe(5);
+    // Revised 2026-12-27 (S11: Aim again changes nothing; Random turns aiming off and stays shown; the user agreed)
     press('aim');
-    expect([q('aim-slider').hidden, spot().shown, q('new-spot').hidden]).toEqual([true, false, true]);
+    expect([q('aim-slider').hidden, spot().aiming]).toEqual([false, true]);
+    press('new-spot');
+    expect([q('aim-slider').hidden, spot().shown, q('new-spot').hidden]).toEqual([true, false, false]);
   });
 
   it('says what’s happening with traffic off, and while the monster is here shows the button as not ready', () => {

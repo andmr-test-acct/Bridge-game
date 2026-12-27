@@ -102,11 +102,15 @@ test('AC-S5-09: Aim exposes a native range with half-metre keys and real road en
     await expect(slider).toHaveValue(String(at));
     expect((await read(page)).spot).toMatchObject({ at, shown: true, aiming: true, seed: null });
   }
+  // Revised 2026-12-27 (S11: pressing Aim again changes nothing; Random turns aiming off; the user agreed)
   await press(page, 'aim');
+  await expect(slider).toBeVisible();
+  await press(page, 'new-spot');
   await expect(slider).toBeHidden();
   expect((await read(page)).spot.shown).toBe(false);
 });
-test('AC-S5-09: New spot advances a restored ring without firing and Earthquake hides it', async ({ page }) => {
+// Revised 2026-12-27 (S11: New spot is Random pressed while chosen; the user agreed)
+test('AC-S5-09: Random again advances a restored ring without firing and Earthquake hides it', async ({ page }) => {
   await start(page, build.url());
   await card(page); await page.clock.runFor(550); await press(page, 'restore');
   await press(page, 'new-spot');
@@ -279,6 +283,9 @@ test('AC-S5-04: closing a held card advances the next call, Edit preserves the l
   await press(page, 'done-edit');
   expect(await read(page)).toMatchObject({ frame: 0, disaster: 'monster', strength: 'strong',
     tally: { pieces: 25, broken: 0 }, spot: { at: 8, moves: false, shown: true } });
+  // Revised 2026-12-27 (S11: Reset is greyed after Edit, so call first; the edits still come back with it; the user agreed)
+  await expect(d(page, 'restore')).toHaveAttribute('aria-disabled', 'true');
+  await press(page, 'shake'); await step(page, 30);
   await press(page, 'restore');
   expect((await read(page)).tally.pieces).toBe(25);
 });
