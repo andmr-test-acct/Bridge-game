@@ -83,7 +83,7 @@ export function stepBodies(bodies: Body[], since: number, h: number, top: TopAt)
     if (b.hit < 0) b.hit = since;
     // A stiff spring while it presses in; a quarter as stiff as it springs back, so it loses most of its bounce.
     const f = b.k * pen * (b.vy > 0 ? CONTACT.rebound : 1); // kN
-    const grip = f * Math.max(-CONTACT.grip, Math.min(CONTACT.grip, b.slope)); // a slanting hit drags the piece along, up to stone's grip
+    const grip = f * Math.max(-CONTACT.grip, Math.min(CONTACT.grip, b.slope)); // a slanting hit drags the piece along, up to rough rock's grip
     b.vy += (f * 1000 / b.mass) * h;
     if (b.meteor && b.vy >= 0) b.gone = true; // stopped: it shatters, and never bounces back up
     b.vx -= (grip * 1000 / b.mass) * h * 0.2; // most of its sideways speed carries on: it rolls
