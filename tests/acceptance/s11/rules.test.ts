@@ -89,7 +89,7 @@ describe('AC-S11-02: Aim and Random', () => {
   });
 
   for (const [choice, id, expected] of [['Aim', 'aim', AIM], ['Random', 'new-spot', RANDOM]] as const)
-    it(`AC-S11-02: ${choice} stays through Reset, Edit, a change of disaster and of bridge`, () => {
+    it(`AC-S11-02: ${choice} stays through Reset, Edit and a change of disaster, and a new bridge starts at Random`, () => {
       const m = monster();
       // Aim first, so that Random is a choice made and not only the start.
       m.press('aim');
@@ -107,8 +107,9 @@ describe('AC-S11-02: Aim and Random', () => {
       m.press('bridge');
       const starter = m.q('shelf').children.find((c) => c.textContent === 'Starter bridge')!;
       starter.dispatch('click');
-      expect(chosen(m), 'after a change of bridge').toEqual(expected);
-      expect(m.run().spot.aiming).toBe(id === 'aim');
+      // Revised 2026-12-27 (a new bridge starts afresh; the user agreed)
+      expect(chosen(m), 'after a change of bridge').toEqual(RANDOM);
+      expect(m.run().spot.aiming).toBe(false);
     });
 
   it('AC-S11-02: the choice goes back to Random when you leave Destroy it', () => {

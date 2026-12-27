@@ -19,7 +19,8 @@
   - The big button keeps its words and rules (S4, S5), including "Call it!" below 1100 px wide.
 
 - **AC-S11-02** `[Browser]` **Aim and Random.** A pair, with exactly one chosen (`aria-pressed`), named "Aiming" for screen readers. **Random** (accessible name "Random spot") takes New spot's place and test ID (`destroy-new-spot`).
-  - **Random is chosen when you open Destroy it,** before any call. Your choice stays through Reset, Edit, a change of disaster or bridge, and resets when you leave.
+  - **Random is chosen when you open Destroy it,** before any call. Your choice stays through Reset, Edit and a change of disaster. A new bridge starts at Random, and so does coming back after you leave.
+    - *Revised 2026-12-27 (your aim was a spot on the other bridge; as S5 and today's game, a new bridge starts afresh; the user agreed):* this replaces "stays through a change of bridge".
   - **Pressing Aim** turns aiming on, as today; pressing it again changes nothing. Tapping the scene still turns it on.
   - **Pressing Random while aiming** turns aiming off: the next spot is a surprise (S5's "turn Aim off").
   - **Pressing Random while it's chosen** moves the ring to the next different spot, if the ring shows (S5's New spot). If it doesn't, nothing changes: the spot is already a surprise. It never fires.

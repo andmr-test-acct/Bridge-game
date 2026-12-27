@@ -126,7 +126,7 @@ index dccc123..9f1cb34 100644
      for (const id of ids.slice(1)) { await page.keyboard.press('Tab'); await expect(d(page, id)).toBeFocused(); }
      for (const id of ids.slice(0, -1).reverse()) { await page.keyboard.press('Shift+Tab'); await expect(d(page, id)).toBeFocused(); }
 diff --git a/tests/acceptance/s05/room.spec.ts b/tests/acceptance/s05/room.spec.ts
-index 10399a8..df865b0 100644
+index 10399a8..29cec2d 100644
 --- a/tests/acceptance/s05/room.spec.ts
 +++ b/tests/acceptance/s05/room.spec.ts
 @@ -102,11 +102,15 @@ test('AC-S5-09: Aim exposes a native range with half-metre keys and real road en
@@ -146,18 +146,7 @@ index 10399a8..df865b0 100644
    await start(page, build.url());
    await card(page); await page.clock.runFor(550); await press(page, 'restore');
    await press(page, 'new-spot');
-@@ -250,7 +254,9 @@ test('AC-S5-11: Edit calls at the retained aim, and shelf changes keep Monster b
-   expect(await read(page)).toMatchObject({ disaster: 'monster', strength: 'extreme', monster: { x: 3, look: 'rift' } });
-   await press(page, 'restore');
-   await choose(page, 'Starter bridge');
--  expect(await read(page)).toMatchObject({ disaster: 'monster', spot: { shown: false, at: 7, seed: 1 } });
-+  // Revised 2026-12-27 (S11: your choice of Aim stays through a change of bridge, so the new bridge is aimed; the user agreed)
-+  await expect(d(page, 'aim')).toHaveAttribute('aria-pressed', 'true');
-+  expect(await read(page)).toMatchObject({ disaster: 'monster', spot: { shown: true, aiming: true } });
- });
- 
- // Revised 2026-12-26 (the user agreed: in Edit, Call it! always works)
-@@ -279,6 +285,9 @@ test('AC-S5-04: closing a held card advances the next call, Edit preserves the l
+@@ -279,6 +283,9 @@ test('AC-S5-04: closing a held card advances the next call, Edit preserves the l
    await press(page, 'done-edit');
    expect(await read(page)).toMatchObject({ frame: 0, disaster: 'monster', strength: 'strong',
      tally: { pieces: 25, broken: 0 }, spot: { at: 8, moves: false, shown: true } });
