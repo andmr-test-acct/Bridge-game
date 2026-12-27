@@ -80,6 +80,7 @@
   width: 76px;
 }
 #ui .toolbar select { width: 112px; }
+#ui .toolbar [data-testid='vehicle-picker'] { width: 190px; }
 
 /* Fit view, then the grid's sizes. */
 #ui .grid-menu {
@@ -217,6 +218,7 @@
 
 /* 44 px rows with touch, or in a window under 1200 px wide (AC-M20-19). */
 @media (any-pointer: coarse), (max-width: 1199.98px) {
+  #ui .toolbar [data-testid='vehicle-picker'] { width: 172px; }
   #ui .toolbar button,
   #ui .sim-bar button,
   #ui .toolbar select {

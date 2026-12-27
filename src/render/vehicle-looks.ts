@@ -7,7 +7,7 @@ import type { Camera } from './camera';
 import { INK } from './looks';
 import type { SceneryLook } from './scenery';
 
-export type VehiclePatternKind = 'dots' | 'two-tone' | 'hatch';
+export type VehiclePatternKind = 'dots' | 'two-tone' | 'hatch' | 'bolt';
 
 export interface VehicleLook {
   /** The body colour of rule C4. */
@@ -37,6 +37,7 @@ export const VEHICLE_LOOKS: Record<VehicleId, VehicleLook> = {
   'heavy-truck': { body: '#0e9f9a', pattern: { kind: 'hatch', colour: '#0b827e' }, ...DETAILS, lengthM: 7.25, heightM: 2.6, frontOverhangM: 0.75, wheelRadiusM: 0.5 },
   locomotive: { ...RAIL, lengthM: 9, heightM: 2.4, frontOverhangM: 0.5 },
   wagon: { ...RAIL, lengthM: 9.4, heightM: 2.2, frontOverhangM: 0.9 },
+  'monster-truck': { body: '#72ffb6', pattern: { kind: 'bolt', colour: '#f6ffcc' }, ...DETAILS, lengthM: 5.5, heightM: 3.65, frontOverhangM: 1, wheelRadiusM: 1 },
 };
 
 export type VehicleDrawLook = 'test' | 'ghost' | 'fa' | 'compare';
