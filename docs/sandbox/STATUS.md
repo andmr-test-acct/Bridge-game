@@ -1,3 +1,16 @@
+# Sandbox handoff · S12 criteria
+
+27 December 2026 · `codex/sb-s12-criteria` · Approved.
+
+- **Approved by the user on 27 December 2026** at `4422eaa` (all six questions as recommended), after two coordinator reviews. Next: the tests phase.
+- Started from main `01a7abd2f0da5f3086b4f3088ef84ac3b4484bd4` after #158 merged. No S12 approval yet.
+- Latest criteria commit `71f749524ca169d17afe40b159be4d8375dfd1dd`. The [branch head](https://github.com/andmr-test-acct/Bridge-game/commits/codex/sb-s12-criteria) adds this handoff only. Review that exact head.
+- [S12 · Save your free build](../acceptance/S12-save-free-build.md) covers AC-S12-01 to 09. Proposed behaviour keeps you in the free build and puts an independent named copy with your chosen vehicle in Your bridges and on the shelf.
+- Open questions 1 to 6 cover the shelf, where you stay, toolbar space, empty sites, name and vehicle, earlier criteria and size. The proposed 3,000-byte limit is unmeasured. Check the cost-only layout with the wide font and the main lane before sign-off.
+- Next, coordinator review, fixes and recheck, then user approval. Tests follow in a separate phase after the approved criteria merge. No code, tests or approved criteria changed. GitHub connector used because there was no local checkout. No npm checks or play-test run.
+
+---
+
 # Sandbox handoff · S9 PR B · rock-fall screen and drawing
 
 **Follow-up · 27 December 2026 · solid meteor at impact.** On `codex/s9b-build` from `4f4bdc4a1d2dda3a75026b6c6709a130495043cd`, `src/render/rocks.ts` now draws the meteor's fill and outline at full opacity above the strike flash for as long as the existing pose shows it; `strikeLook` returns meteor opacity 1. Flash, its timing, body visibility limits, falling rocks and physics are unchanged. No tests or criteria changed. The 32-case local canvas-call probe passed; lint, typecheck, trace, unit/integration (905/905), coverage (905/905, 81.40% lines) and S9 logic acceptance (139/139) passed. Full `CI=true npm run -s test:acceptance -- --only S9` exited 1: all 43 browser cases failed at launch because the Chromium headless-shell executable is missing; no browser assertions ran. `npm run build:single` measured **540,063 bytes** (was 540,121; −58 bytes), on Node v24.24.0. Main was still `ac7e63a95c5fc0f5defd4dca363c02b21e99e232`; no merge needed. Browser/visual confirmation remains for the coordinator. No PR.
