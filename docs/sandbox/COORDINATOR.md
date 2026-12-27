@@ -36,7 +36,7 @@ You coordinate the sandbox lane of the bridge game (`andmr-test-acct/Bridge-game
 **Coordinator:** `session_017SqYsc4K8NcNBBGYAFTV4a`; watching no PR. #158 (`01a7abd`, rock fall), #155 (`6f530b4`), #157 (broken ends, `aa5ab25`) and #156 (`ac7e63a`) are merged; play-test file sent.
 
 **First, do these.**
-1. **S12 build:** `f56ffd6` reviewed (`reviews/s12-build-review-1.md`): code passes, main lane passed, +2,356 (542,251). Three S12 tests are wrong: the user is asked to agree the fixes, then pastes the text to Codex. Recheck, then ask for a PR and merge (it publishes the game). Play-test file sent.
+1. **S12 build:** `88f9963` passed the recheck (`reviews/s12-build-review-2.md`). The user is asked for a PR and merge (it publishes the game). AC-S12-09 not played.
 2. Door subtitles merged (#159). S10 stays reserved.
 
 **Every merge to `main` now publishes the game** (GitHub Pages, `deploy.yml`) to the user's friends (main lane, 2026-12-27; deploy runs seen succeeding). Merge only what's fit for testers, and say so when you ask to merge.
