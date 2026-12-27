@@ -12,7 +12,7 @@
 #ui .destroy > *, #ui .destroy-editbar { pointer-events: auto; }
 #ui :is(.destroy, .destroy-editbar) button { min-width: 44px; min-height: 44px; }
 #ui :is(.destroy, .destroy-editbar) :focus-visible { outline: 3px solid #6542ac; outline-offset: 2px; }
-.destroy-top, .destroy-dock, .destroy-dock > div, .destroy-actions, .destroy-replay, #ui .destroy-editbar {
+.destroy-top, .destroy-dock, .destroy-actions, .destroy-replay, #ui .destroy-editbar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -24,7 +24,7 @@
   top: 0;
   padding: 6px 12px;
   background: var(--panel);
-  border-bottom: 2px solid var(--ink);
+  border-bottom: 2px solid #d5dbe5;
 }
 .destroy-tag { margin-right: auto; }
 .destroy-dock {
@@ -32,8 +32,21 @@
   bottom: 0;
   justify-content: center;
   padding: 8px 12px;
-  border-width: 2px 0 0;
+  border: 0;
+  gap: 4px;
+  background: #f3f3f9;
+  box-shadow: inset 0 1px #dcdce8;
 }
+/* The top strip's and the row's buttons look like the top toolbar's: pale, no outline or lip. Its groups, lines and switch are the
+   toolbar's own (.seg, .sep, .switch). */
+#ui .destroy :is(.destroy-top, .destroy-dock) button { border: 0; border-radius: 8px; padding: 2px 8px; font-size: 13px; font-weight: 600; white-space: nowrap; }
+#ui .destroy :is(.destroy-top, .destroy-dock) button:not(.primary) { background: none; box-shadow: none; color: var(--ink); }
+#ui .destroy button.destroy-pale[type] { background: #f0f0f7; }
+#ui .destroy .destroy-dock button.primary { min-width: 88px; font-size: 14px; }
+@media (max-width: 1199.98px) {
+  #ui .destroy :is(.destroy-top, .destroy-dock) button { padding: 2px 5px; font-size: 12px; }
+}
+.destroy-more::after { content: '▾' / ''; }
 .destroy-status {
   position: absolute;
   top: 60px;
@@ -70,7 +83,9 @@
 #ui .destroy [aria-disabled='true'] { opacity: var(--off); box-shadow: none; cursor: not-allowed; }
 .destroy [aria-hidden] { display: inline-flex; }
 .destroy svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2; }
-.destroy-aim-slider { width: 130px; height: 44px; margin: 0; accent-color: var(--grape); }
+.destroy-dock .seg { position: relative; }
+/* Above the Aim and Random pair, so nothing in the row moves. */
+.destroy-aim-slider { position: absolute; bottom: 100%; width: 100%; height: 44px; margin: 0; accent-color: var(--grape); filter: drop-shadow(0 0 2px #fff); }
 #ui .destroy-disasters {
   position: absolute;
   bottom: 80px;
@@ -106,6 +121,10 @@
 }
 .destroy-shelf h2, .destroy-shelf p { margin: 0 0 8px; font-size: 16px; }
 #ui .destroy-shelf button { display: block; width: 100%; margin-bottom: 8px; text-align: left; overflow-wrap: anywhere; }
+@media (forced-colors: active) {
+  #ui .destroy :is(.destroy-top, .destroy-dock) button { border: 1px solid; }
+  #ui .destroy .seg button[type][aria-pressed='true'] { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+}
 .destroy-copy-reason { display: none; }
 #ui .destroy-editbar [hidden] { display: none; }
 #ui [data-testid=destroy-save-copy]:focus + .destroy-copy-reason { display: inline; }
