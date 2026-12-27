@@ -157,6 +157,7 @@ The project owner's decisions on the expanded sandbox, newest last. Kept by a Cl
 | 2026-12-27 | The user | **Sandbox door subtitles:** Build it "Your free build, Unlimited spending, Experiment!" (always), Destroy it "Earthquakes, monsters and more!" |
 | 2026-12-27 | The user | **S12 criteria approved, all six as recommended** ("Yes to all"): only the named copy on the shelf; stay in Build it after saving; the button beside the cost, so the free build loses the budget figures; one piece needed to save; "Free build copy 1" with the picked vehicle; the dated revisions and 3,000 bytes. PR and merge approved (#160) |
 | 2026-12-27 | The user | **AC-M20-19 may ignore Save a copy** in its list of toolbar controls ("Agreed to the change"); every geometry check stays. Codex adds it to S12's earlier-tests patch; the coordinator adds the dated notes on merge |
+| 2026-12-27 | The user | **S12 tests approved** at `51b5478` ("Yes approved"), with a PR and merge when ready (#161) |
 
 ## Still open
 - Nothing to decide now.
