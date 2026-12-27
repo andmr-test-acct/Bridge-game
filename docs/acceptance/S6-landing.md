@@ -65,8 +65,8 @@ You press Sandbox and see two big doors, **Build it** and **Destroy it**, with *
 - **AC-S6-01** `[Browser]` **Two doors, then your bridges.** Sandbox (`menu-sandbox`) opens the full screen headed **Sandbox**, in all three opening states, as AC-S2-01 requires (never skipped). From top to bottom:
   - **The top bar:** Back, the heading, and Carry on at the right when it shows (AC-S6-04).
   - **Two doors side by side, centred:** **Build it** (`sandbox-free`) on the left and **Destroy it** (`sandbox-destroy`) on the right. Each is one native button holding a picture, its name and one line.
-    - Build it's line: "Start on an empty site · unlimited spending" when your free build has no pieces, "Your free build · unlimited spending" when it has (question 4) *(check in play-test)*. Reading your free build writes nothing.
-    - Destroy it's line stays S4's "Shake a bridge until it breaks." *(check in play-test)*, so AC-S4-01's test is unchanged.
+    - Build it's line: "Start on an empty site · unlimited spending" when your free build has no pieces, "Your free build · unlimited spending" when it has (question 4) *(check in play-test)*. Reading your free build writes nothing. *Revised 2026-12-27 (the user asked for a new subtitle): the line is **"Your free build, Unlimited spending, Experiment!"**, whatever your free build holds.*
+    - Destroy it's line stays S4's "Shake a bridge until it breaks." *(check in play-test)*, so AC-S4-01's test is unchanged. *Revised 2026-12-27 (the user asked): the line is **"Earthquakes, monsters and more!"**.*
     - The pictures are decorative (hidden from screen readers), drawn by the game's code (no image file, web font or network request), and don't move.
   - **"Your bridges"** (an `h2`), with **Remix a level** (`sandbox-remix`) at the right of the same line, and the order label "Most recently changed first" beside the heading when there are saves.
     - Remix a level keeps AC-S2-03 whole: the line "A level you've cleared. Your campaign stays unchanged." (associated with the button), disabled with "Earn a star first. Help counts too." when no level is eligible, the chooser, the form and every message.

@@ -110,13 +110,12 @@ test('AC-S6-01: opening the screen with its door pictures makes no network reque
   expect(requests.filter(u => !u.startsWith('data:'))).toEqual([]);
 });
 
+// Revised 2026-12-27 (new door subtitles; the user agreed)
 for (const [what, campaign] of [['nothing saved', PROFILES.fresh], ['an empty saved free build', profile({}, { sandbox: EMPTY })]] as const) {
-  test(`AC-S6-01: with ${what}, Build it says you start on an empty site with unlimited spending`, async ({ page }) => {
+  test(`AC-S6-01: with ${what}, Build it’s line is the same`, async ({ page }) => {
     await boot(page, build.url(), seedSaves(), campaign);
     await list(page);
-    await expect(buildDoor(page)).toContainText(/empty/i);
-    await expect(buildDoor(page)).toContainText(/unlimited/i);
-    await expect(buildDoor(page)).not.toContainText(/your free build/i);
+    await expect(buildDoor(page)).toContainText('Your free build, Unlimited spending, Experiment!');
   });
 }
 
@@ -128,10 +127,11 @@ test('AC-S6-01: with pieces in your free build, Build it says it is your free bu
   await expect(buildDoor(page)).not.toContainText(/empty/i);
 });
 
-test('AC-S6-01: Build it’s line changes once you have built something and come back', async ({ page }) => {
+// Revised 2026-12-27 (new door subtitles; the user agreed)
+test('AC-S6-01: Build it’s line is there before and after you build something', async ({ page }) => {
   await boot(page, build.url(), seedSaves(), PROFILES.fresh);
   await list(page);
-  await expect(buildDoor(page)).toContainText(/empty/i);
+  await expect(buildDoor(page)).toContainText('Your free build, Unlimited spending, Experiment!');
   await buildDoor(page).click();
   await page.getByTestId('lay-road').click();
   await menu(page);
@@ -151,11 +151,12 @@ test('AC-S6-01: reading your free build for Build it’s line writes nothing', a
   expect(await page.evaluate(k => localStorage.getItem(k), PROGRESS_KEY)).toBe(before);
 });
 
-test('AC-S6-01: Destroy it’s line is still "Shake a bridge until it breaks."', async ({ page }) => {
+// Revised 2026-12-27 (new door subtitles; the user agreed)
+test('AC-S6-01: Destroy it’s line is "Earthquakes, monsters and more!"', async ({ page }) => {
   await boot(page, build.url());
   await list(page);
   await expect(buildDoor(page)).toHaveAccessibleName(/^Build it\b/);
-  await expect(destroyDoor(page)).toContainText('Shake a bridge until it breaks.');
+  await expect(destroyDoor(page)).toContainText('Earthquakes, monsters and more!');
 });
 
 test('AC-S6-01: Your bridges is a level 2 heading with Remix a level at the right of the same line', async ({ page }) => {

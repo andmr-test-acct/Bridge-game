@@ -41,8 +41,7 @@ export function mountRemixes(root: HTMLElement, game: Game, closeLayer: () => bo
   const pictures = bridgePictures();
   const header = el('div', { class: 'sandbox-heading' });
   const free = button('sandbox-free', 'Build it', () => { returnTo = free; game.openSandbox(); }, 'primary');
-  const freeLine = el('span');
-  free.append(freeLine, doorPicture(false));
+  free.append(el('span', {}, 'Your free build, Unlimited spending, Experiment!'), doorPicture(false));
   const remix = action('Remix a level', choose);
   remix.setAttribute('data-testid', 'sandbox-remix');
   const eligibility = el('p', { id: 'remix-eligibility' });
@@ -233,8 +232,6 @@ export function mountRemixes(root: HTMLElement, game: Game, closeLayer: () => bo
     remix.setAttribute('aria-describedby', locked ? warning.id : eligibility.id);
     setText(eligibility, 'A level you’ve cleared. Your campaign stays unchanged.' +
       (!locked && !eligible ? ' Earn a star first. Help counts too.' : ''));
-    const design = game.progress.last('sandbox');
-    setText(freeLine, (design && (design.joints.length || design.members.length || design.piers?.length) ? 'Your free build' : 'Start on an empty site') + ' · unlimited spending');
     try { last = readCarryOn(localStorage, saves); } catch { last = null; }
     carry.remove();
     if (last) {

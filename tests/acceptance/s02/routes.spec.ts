@@ -14,7 +14,8 @@ const build = useTestBuild();
 test.use({ hasTouch: true, viewport: { width: 1024, height: 768 }, deviceScaleFactor: 2 });
 // Revised 2026-12-26 (S6: "Your bridges"; Build it's own line replaces the fixed one; the user agreed)
 const yours = (p: Page) => sandbox(p).getByRole('heading', { name: 'Your bridges', exact: true });
-const explanation = /(?:Start on an empty site|Your free build) · unlimited spending/;
+// Revised 2026-12-27 (new door subtitles; the user agreed)
+const explanation = /Your free build, Unlimited spending, Experiment!/;
 
 for (const state of ['fresh', 'main4', 'all31Helped2'] as const) {
   test(`AC-S2-01: ${state} has one Sandbox destination on entry, return and reload`, async ({ page }) => {
