@@ -146,6 +146,7 @@ The project owner's decisions on the expanded sandbox, newest last. Kept by a Cl
 | 2026-12-27 | The user | **"Temporary copy" at the buttons' size; #154 marked ready and merged if the full checks pass** |
 | 2026-12-27 | The user | **Monster look chosen: Rumble A (the playful giant) and Rift B2 (heavy tail, smaller knee)**, from `codex/monster-redraw-pictures` (7e3f6ed, `redraw/shortlist.md`). This picks the pictures; the size change to AC-S5-10 that they need is still to be agreed |
 | 2026-12-27 | The user | **Monster redraw at the pictured size** ("Yes to both"): AC-S5-10 revised to about 6 m (Rumble) and 6.2 m (Rift) tall, fists about 2.4 and 2.8 m, the hit still 1 m; Rift B2 replaces Rift 3.1. **Codex builds it** (`codex/monster-redraw-build`, `monster-build-prompt.md`; the dated notes are `monster-size-revision.patch`) |
+| 2026-12-27 | The user | **Rock fall: no new pictures for now; the rocks are brown** (`#5e4222`, was slate `#5c7a7a`; seen on a recoloured design picture). The S9 PR B tests start (AC-S9-07 to 12, `claude/s9b-tests`, the test-writer agent) |
 
 ## Still open
 - Nothing to decide now.

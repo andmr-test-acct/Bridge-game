@@ -35,7 +35,7 @@ You coordinate the sandbox lane of the bridge game (`andmr-test-acct/Bridge-game
 - **`main` is `e4af85e`, at 532,453 bytes; the limit is 550,000** (the user, 2026-12-27). S4 to S8 are merged and "in-progress" for the user's play-tests (AC-S7-08, AC-S8-07).
 - **S11, Destroy it's buttons:** criteria approved, tests merged (#152). **Build in draft #154** (`claude/s11-build`, `main` merged in): 533,872 bytes; lint, types, 903 unit, trace, S11 (12 logic, 20 browser), S9 logic and both size tests pass. Text-size change pushed; **approved: ready, then merge on a full pass**; then tell the main lane (SHA and size) and offer a play-test file.
 - **Monster redraw:** Rumble A and Rift B2 at the pictured size, approved. **Codex builds it** on `codex/monster-redraw-build` from `monster-build-prompt.md` (with `monster-size-revision.patch`); await the SHA, then review, show the user its pictures and ask before a draft PR.
-- **S9 rock fall:** PR A merged (#153, engine, with the new limit). **PR B** (screen and drawing) is still to be built. It uses S11's row (the S9 doc's note).
+- **S9 rock fall:** PR A merged (#153). **PR B tests** (AC-S9-07 to 12) being written by the test-writer on `claude/s9b-tests` (local, `/home/user/Bridge-game-s11`); review, then ask before pushing. No new rock or meteor pictures for now; rocks brown `#5e4222` (criteria revised on that branch).
 - **Order:** S11, the monster redraw, then S9 PR B.
 - **Open with the user:** two trucks zoom the view out in Destroy it (as agreed for S8; they expected no zoom). Recommended: decide at the camera revisit after S9.
 - **Backlog from the play-test:** save a free build and use it in Destroy it.
