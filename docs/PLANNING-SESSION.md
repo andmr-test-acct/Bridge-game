@@ -6,10 +6,10 @@ The main campaign's coordinator chat reads this first. It settles decisions with
 
 **Branch:** `claude/modest-pasteur-46ep1k`; push only there. If a session is given another branch, say so and ask.
 
-**`main`:** ebe7913 (2026-12-26), 523,731 bytes, limit 531,000. In it: M1 to M16, M17a, M19 to M23, the H+ Light toolbar (#140), the "Coming soon" cards (#141), and the sandbox's S1 to S4, the monster's engine (#144), the monster (S5, #145), landing (S6, #146), S8's tests (#147) and S7a's (#148). On this branch only: docs, and `tools/vitest.acceptance.config.ts` leaving out `.test-cache` (goes in with the next PR).
+**`main`:** 62ae4bf (2026-12-27), 525,230 bytes, limit 531,000. In it: M1 to M16, M17a, M19 to M23, the H+ Light toolbar (#140), the "Coming soon" cards (#141), and the sandbox's S1 to S4, the monster's engine (#144), the monster (S5, #145), landing (S6, #146), S8's tests (#147), S7a's (#148) and the monster truck (S8, #149). On this branch only: docs, and `tools/vitest.acceptance.config.ts` leaving out `.test-cache` (goes in with the next PR).
 
 **Next here:**
-0. **S8 (#149): read and passed at bcf911c** (2026-12-27; size 525,230; the last commit only moves AC-M12-13 and 17 to the real Free build, with the user's yes). The sandbox chat merges it with the user's yes, on a full green run; nothing more to read unless its head changes. Framing as agreed: the train as before, the convoy by its first truck (Destroy it unchanged, to judge at the play-test). **S7a: read and passed at 4e7665b** (`codex/s7a-build`, +4,250, the user raised its share to 5,000; 529,480 with S8, limit 531,000); merges after #149.
+0. **S7a: read and passed at 4e7665b** (`codex/s7a-build`, +4,250, the user raised its share to 5,000; 529,480 with S8, limit 531,000); merges after #149.
 1. **The new players' game file, only when the user asks** (the user, 2026-12-26: "don't send me a new file just yet"). Then update `docs/ideas/2026-12-player-observation-sheet.md` for the new toolbar first.
 2. **The size raise,** one figure for the user, once S9 and S10 are both measured. See `docs/ideas/2026-12-size-plan.md`.
 3. **After S9 or S10** (the user, 2026-12-26): making the file smaller, and splitting M23's tests into about three CI jobs (M23 alone took 18 min 39 s of a 24-minute run on #144; it changes `ci.yml` and AC-M10-15's test). Not before.
@@ -24,8 +24,8 @@ The main campaign's coordinator chat reads this first. It settles decisions with
 
 ## The sandbox lane
 Coordinator: session_017SqYseUawQXsDyAsau69Gq (took over 2026-12-26), branch `claude/modest-babbage-mbzc29` (`docs/sandbox/STATUS.md` there). It leads the disasters, and its criteria are approved in that chat. **We review** anything touching shared physics, replay, Force Analysis, the toolbar or the result panel. Merges take turns.
-- **Order:** S7a (Save a copy), S8 (monster truck), S9 (rock fall and meteor), S10 (snowstorm, not yet measured). S7b later.
-- **S8 also widens the vehicle picker** to 172 px on touch and 190 on a laptop (agreed by the user; AC-S8-04): re-run AC-M23-77 to 91, check that every name fits in the wide test font, and look on a real iPad.
+- **Order:** S7a (Save a copy), S9 (rock fall and meteor), S10 (snowstorm, not yet measured). S7b later.
+- **Owed at play-test (S8):** every vehicle name fits the wider picker on a real iPad; the truck stays in view; the convoy is framed by its first truck (does Destroy it want the same?).
 - **Conditions for S5 PR B's shared files:** nothing drawn or changed outside Destroy it; a tap to aim never pans or edits.
 
 ## Build order (current)
