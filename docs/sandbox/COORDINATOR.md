@@ -36,8 +36,7 @@ You coordinate the sandbox lane of the bridge game (`andmr-test-acct/Bridge-game
 **Coordinator:** `session_017SqYsc4K8NcNBBGYAFTV4a`; watching no PR. #155 (`6f530b4`), #157 (broken ends, `aa5ab25`) and #156 (`ac7e63a`) are merged; play-test file sent.
 
 **First, do these.**
-1. **Wait for Codex's S9 PR B.** #156 is merged (`ac7e63a`) and the user has been given this text for Codex:
-   > Please build S9 PR B. Run `git fetch origin main claude/modest-babbage-mbzc29`, then read and follow `git show origin/claude/modest-babbage-mbzc29:docs/sandbox/S9b-build-prompt.md`. Push only to `codex/s9b-build`, open no PR, and give me the final SHA.
+1. **Review Codex's S9 PR B**: `codex/s9b-build`, `4f4bdc4`, 540,121 bytes. Lint, typecheck, coverage and trace pass here; pictures taken (middle and bank aims on the longest bridge are right); browser tests running. **No PR until the user has seen it.** For the user: PR B adds 4,358, so S9 is +7,331, 831 over its 6,500 share; the meteor is faint in its strike flash.
 
 **State**
 - `main` is `aa5ab25`, 535,763 bytes; the limit is 550,000. S4 to S8 and S11 are merged and "in-progress" for the user's play-tests (AC-S7-08, AC-S8-07).
