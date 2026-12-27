@@ -56,6 +56,12 @@ describe('the monster in the scene', () => {
     }
   });
 
+  it('shows the body below the road only in the gap', () => {
+    const { calls } = visit('severe', 70, 6);
+    // The road runs from x = 200 to 800 on this camera: the clip goes down (to y = 1e5) only between them.
+    expect(calls.filter((c) => c.op === 'lineTo' && c.args[1] === 1e5).map((c) => c.args[0])).toEqual([800, 200]);
+  });
+
   it('draws Rift at Extreme, with its plates, eye and raised elbow', () => {
     const { colours, calls } = visit('extreme', 70);
     for (const colour of [rift.body, rift.plate, rift.eye, rift.throat]) expect(colours).toContain(colour);
