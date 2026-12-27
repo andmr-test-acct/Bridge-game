@@ -39,6 +39,7 @@ You coordinate the sandbox lane of the bridge game (`andmr-test-acct/Bridge-game
 1. **#156, the S9 PR B tests** (head `5702932`, updated from `main`, full checks running; merge approved): on a full pass with behind_by 0, merge with `sha` and tell the main lane.
 2. When #156 is merged, give the user this text for Codex:
    > Please build S9 PR B. Run `git fetch origin main claude/modest-babbage-mbzc29`, then read and follow `git show origin/claude/modest-babbage-mbzc29:docs/sandbox/S9b-build-prompt.md`. Push only to `codex/s9b-build`, open no PR, and give me the final SHA.
+
 **State**
 - `main` is `aa5ab25`, 535,763 bytes; the limit is 550,000. S4 to S8 and S11 are merged and "in-progress" for the user's play-tests (AC-S7-08, AC-S8-07).
 - **S9 rock fall:** PR A merged (#153). PR B: tests in #156, **Codex builds it**. Rock fall's share may run a few hundred bytes over 6,500: the user decides then. When Codex reports: review, **check the pictures at a middle aim and on a long bridge** (the monster build missed the middle), show the user, then ask before a PR. The main lane reviews shared files.
