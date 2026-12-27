@@ -1,3 +1,16 @@
+# Rift B — giant lizard studies
+
+![Rift B with a broad stance and with a heavy tail, at impact and with the fist raised](rift-b-giants.jpg)
+
+Both retain the long snout, stern eye, crest and striking arm from Rift B. The chest now widens into a deep belly and weight-bearing hind legs.
+
+- **B1 · Broad stance.** The upright body and wide-set legs give Rift a solid base. The simpler outline keeps the bridge easy to read.
+- **B2 · Heavy tail.** A forward belly, large near thigh and thick swept tail give Rift a dinosaur profile. My pick for the stronger silhouette. Check tail clearance near the banks if this goes into the game.
+
+These are canvas studies in the real Destroy it room on the starter at 1024 × 768, Extreme, with traffic on. Both use the same 9.5 m aim. The top row shows frame 97 and the bottom row frame 80. I chose this target to give the tail room. The scale remains exploratory. These stills cover one target and two poses only. No game code, tests or criteria changed. Earlier studies follow below.
+
+---
+
 # Monster redraw — round two
 
 The first trial raised both faces clear of the truss, but the straight lower bodies and dangling arms made the monsters look stiff. Here are two alternatives for each. Each column follows the same character from the raised fist to first contact.
