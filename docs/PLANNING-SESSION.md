@@ -6,10 +6,9 @@ The main campaign's coordinator chat reads this first. It settles decisions with
 
 **Branch:** `claude/modest-pasteur-46ep1k`; push only there. If a session is given another branch, say so and ask.
 
-**`main`:** 93e89a5 (2026-12-27), 529,480 bytes, limit 531,000. In it: M1 to M16, M17a, M19 to M23, the H+ Light toolbar (#140), the "Coming soon" cards (#141), and the sandbox's S1 to S4, the monster's engine (#144), the monster (S5, #145), landing (S6, #146), S8's tests (#147), S7a's (#148), the monster truck (S8, #149), Save a copy (S7a, #150), S9's tests (#151) and S11's (#152). On this branch only: docs, and `tools/vitest.acceptance.config.ts` leaving out `.test-cache` (goes in with the next PR).
+**`main`:** e4af85e (2026-12-27), 532,453 bytes, limit 550,000. In it: M1 to M16, M17a, M19 to M23, the H+ Light toolbar (#140), the "Coming soon" cards (#141), and the sandbox's S1 to S4, the monster's engine (#144), the monster (S5, #145), landing (S6, #146), S8's tests (#147), S7a's (#148), the monster truck (S8, #149), Save a copy (S7a, #150), S9's tests (#151), S11's (#152) and the rock-fall engine (S9 PR A, #153). On this branch only: docs, and `tools/vitest.acceptance.config.ts` leaving out `.test-cache` (goes in with the next PR).
 
 **Next here:**
-0. **The size limit is 550,000 (the user, 2026-12-27).** It goes in with S9 PR A, done by the sandbox chat (`tests/support/size.ts`, notes on AC-M14-27 and AC-S1-08). **S9 PR A: read and passed at 1aa00d9** (now d2c498a, words only; 532,408, +2,928; only `destroy-words.ts` wording may still change).
 1. **The new players' game file, only when the user asks** (the user, 2026-12-26: "don't send me a new file just yet"). Then update `docs/ideas/2026-12-player-observation-sheet.md` for the new toolbar first.
 2. **After S9 or S10** (the user, 2026-12-26): making the file smaller, and splitting M23's tests into about three CI jobs (M23 alone took 18 min 39 s of a 24-minute run on #144; it changes `ci.yml` and AC-M10-15's test). Not before.
 3. **After S9, revisit how the view frames the chosen vehicle** (the user, 2026-12-26): framing it in the sandbox was dropped because the train made the bridge look tiny; perhaps an exception for the train. A later release.

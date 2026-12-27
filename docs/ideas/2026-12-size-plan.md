@@ -2,7 +2,7 @@
 
 **Proposal, 2026-12-25. Kept by the campaign coordinator; refreshed after every merge.** Bytes of the single offline file. Refreshed 2026-12-26: `main` is 508,384 (f0fa01d), with the toolbar, the "Coming soon" cards, S4 and S5 PR A in. **With every share used in full, M18c would reach 532,413, which is 1,413 over 531,000, and about 4,500 over with the monster at 8,500 (400 more of it from phase 1) (the user, in the sandbox chat, 2026-12-26): look again before M18c (the user agreed).** From row 7 on, the totals below are the old ones.
 
-> **Raise agreed (the user, 2026-12-27): the limit goes to 550,000,** with S9 PR A. S9 (6,500) and S11 (+2,300 to +2,550) come to about 538,550 on 529,480, leaving about 11,500 for the monster redraw and S10. S7b and M17b may need another look.
+> **Raise agreed (the user, 2026-12-27): the limit goes to 550,000,** with S9 PR A (merged: #153, `main` e4af85e, 532,453). S9 (6,500) and S11 (+2,300 to +2,550) come to about 538,550 on 529,480, leaving about 11,500 for the monster redraw and S10. S7b and M17b may need another look.
 >
 > **Latest, 2026-12-27:** `main` 529,480 (66ce242, S7a and S8 merged), 1,520 under 531,000. S9 at 6,500 would make about 535,980, **4,980 over**: a raise is needed before S9's build merges. S10, S7b and M17b are not measured.
 >
