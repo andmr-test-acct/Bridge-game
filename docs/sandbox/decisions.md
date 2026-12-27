@@ -159,6 +159,7 @@ The project owner's decisions on the expanded sandbox, newest last. Kept by a Cl
 | 2026-12-27 | The user | **AC-M20-19 may ignore Save a copy** in its list of toolbar controls ("Agreed to the change"); every geometry check stays. Codex adds it to S12's earlier-tests patch; the coordinator adds the dated notes on merge |
 | 2026-12-27 | The user | **S12 tests approved** at `51b5478` ("Yes approved"), with a PR and merge when ready (#161) |
 | 2026-12-27 | The user | **S12 test fixes agreed** (by passing the fix text to Codex): saved-list order not asserted; compare joints and members; the long cost set and measured in one go |
+| 2026-12-27 | The user | **S12 build PR and merge approved**, before their play-test |
 
 ## Still open
 - Nothing to decide now.
