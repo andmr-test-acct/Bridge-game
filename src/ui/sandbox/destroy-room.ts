@@ -156,7 +156,7 @@ export class DestroyRoom {
 
   /** A card's Try button: the same disaster again, stronger, at the same spot. */
   again(strength: EventStrength): void {
-    this.run.choose(this.run.look ? 'monster' : 'quake');
+    this.run.choose(this.run.lastKind);
     this.shake(strength, true);
   }
 

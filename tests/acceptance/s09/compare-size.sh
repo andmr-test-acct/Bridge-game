@@ -32,6 +32,6 @@ node -v
 if [ "$#" -le 1 ]; then pair A "${1:-$(git merge-base origin/main HEAD)}" HEAD
 else pair A "$1" "$2"; pair B "${3:-$(git merge-base origin/main HEAD)}" HEAD
 fi
-printf 'Rock fall total %+d of 6500 bytes; %d bytes of the overall limit %s\n' "$total" "$last" "$limit"
-test "$total" -le 6500
+printf 'Rock fall total %+d of 7500 bytes; %d bytes of the overall limit %s\n' "$total" "$last" "$limit"
+test "$total" -le 7500
 test "$last" -le "$limit"

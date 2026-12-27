@@ -21,6 +21,7 @@ import { frameOf, type ReplayFrame } from '../replay/frame';
 import type { DestroyRoom } from '../ui/sandbox/destroy-room';
 import type { MonsterLook } from '../core/event-plan';
 import { monsterPose } from '../render/monster';
+import { rockPose } from '../render/rocks';
 import type { DisasterRun } from '../ui/sandbox/disaster-run';
 import type { ResultSceneInfo } from '../ui/result-scene';
 import type { ReplayInfo } from '../ui/replay-view';
@@ -207,6 +208,7 @@ type DestroyState = Pick<DisasterRun, 'phase' | 'strength' | 'traffic' | 'frame'
   bridge: DestroyRoom['bridge'];
   edited: boolean;
   monster: ({ look: MonsterLook } & ReturnType<typeof monsterPose>) | null;
+  rocks: ReturnType<typeof rockPose>;
   replaying: boolean;
   still: number | null;
   cardButtons: string[];
@@ -373,7 +375,7 @@ export function createTestHook(app: HookTarget): TestHook {
       const visit = room.view === 'edit' ? undefined : app.game.replay?.player.current().event?.monster;
       const monster = visit ? { look: visit.look, ...monsterPose(visit.since, visit.aim, span, app.game.reducedMotion()) } : null;
       const cardButtons = [...document.querySelectorAll('[data-testid=destroy-card] button')].map((b) => b.textContent ?? '');
-      return { phase, strength: phase === 'ready' ? room.chosen : strength, traffic, frame, firstBreak, ending, tally, closest, history: { frames: history.frames, firstBreak: history.firstBreak } as DisasterRun['history'], bridge: room.bridge, edited: room.edited, replaying: room.view === 'replay', still: room.clip?.still ?? null, cardButtons, disaster, spot, look, monster };
+      return { phase, strength: phase === 'ready' ? room.chosen : strength, traffic, frame, firstBreak, ending, tally, closest, history: { frames: history.frames, firstBreak: history.firstBreak } as DisasterRun['history'], bridge: room.bridge, edited: room.edited, replaying: room.view === 'replay', still: room.clip?.still ?? null, cardButtons, disaster, spot, look, monster, rocks: rockPose(app.game) };
     },
     stepDestroy: (frames) => {
       app.game.destroy?.step(frames);

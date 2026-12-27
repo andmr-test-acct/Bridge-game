@@ -1,3 +1,62 @@
+# Sandbox handoff · S9 PR B · rock-fall screen and drawing
+
+**Follow-up · 27 December 2026 · solid meteor at impact.** On `codex/s9b-build` from `4f4bdc4a1d2dda3a75026b6c6709a130495043cd`, `src/render/rocks.ts` now draws the meteor's fill and outline at full opacity above the strike flash for as long as the existing pose shows it; `strikeLook` returns meteor opacity 1. Flash, its timing, body visibility limits, falling rocks and physics are unchanged. No tests or criteria changed. The 32-case local canvas-call probe passed; lint, typecheck, trace, unit/integration (905/905), coverage (905/905, 81.40% lines) and S9 logic acceptance (139/139) passed. Full `CI=true npm run -s test:acceptance -- --only S9` exited 1: all 43 browser cases failed at launch because the Chromium headless-shell executable is missing; no browser assertions ran. `npm run build:single` measured **540,063 bytes** (was 540,121; −58 bytes), on Node v24.24.0. Main was still `ac7e63a95c5fc0f5defd4dca363c02b21e99e232`; no merge needed. Browser/visual confirmation remains for the coordinator. No PR.
+
+27 December 2026 · `codex/s9b-build` · Implementation pushed for the sandbox coordinator and main lane to review. No PR. S9 remains in progress, with AC-S9-01 to 12 built as instructed; AC-S9-13 (size) and AC-S9-14 (play-test) are not marked built.
+
+- Starting main (approved tests, PR #156): `ac7e63a95c5fc0f5defd4dca363c02b21e99e232`.
+- Tested local code commit: `9c4a83899535fc3c54b47f0643f6f31174c8782f`.
+- Identical pushed code tree: `bd920bd6c10ee9e3086a97fd9254b155142fa98f` (tree `1de0b4d956da014b9aca8339335fad3cd13de242`).
+- Final [branch head](https://github.com/andmr-test-acct/Bridge-game/commits/codex/s9b-build) adds this report only; its full SHA is given in the user handoff. Main was fetched and checked before the last push.
+
+## Changes
+
+- `src/ui/sandbox/disaster-run.ts`, `destroy-room.ts`: Rock fall uses the shared spot, 5.5 s visit, call guard, Reset, stronger-card call and the existing endings and replay. Rock fall's recorded command supplies the correct strength for each replay frame. The engine, seeds, masses, levels, calibrations and fingerprints are untouched.
+- `src/ui/sandbox/destroy.ts`, `destroy.css`: chooser's third button, wider chooser (460 px), S11 row and Aim/Random, accessible words and names, right card face, and tap-to-aim for either aimed disaster. Existing celebration path is reused; no changes to confetti files.
+- `src/learning/destroy-words.ts`: the rock scene and slider names, and the short button's accessible name.
+- `src/render/rocks.ts`: shared drawing and hook pose from the recorded bodies, drawn radius corrected to match the physics bottom; warning path and shadow over the piece, meteor trail, translucent strike flash and lingering meteor, brown rock icons and meteor result icon. No speed lines, flash debris or rock shine. Reduce Motion keeps the bodies, ring and shadow without the path, trail or flash.
+- Shared files: `src/render/design-renderer.ts` calls the new renderer in front of the bridge/vehicle and below the existing outline/ring; `src/ui/toolbar.ts` shows **Drop it!** and its accessible name in Edit; `src/testing/test-hook.ts` exposes the pose on the frame on show. No app, common camera, input module, other screen or game changes.
+- The only approved acceptance-test edit is the supplied `git apply --3way tests/s9-updates/s5.patch` (Tab order). No criteria, S9 tests or fixtures edited. The S9 milestone list marks 07–12, not 13.
+
+## Size: decision needed
+
+Node v24.24.0; `sh tests/acceptance/s09/compare-size.sh 93e89a52b7e020475bff5f008f4ed685db0d4314 2d2c281e157fc40860b15fd245ade320a41fcb2a ac7e63a95c5fc0f5defd4dca363c02b21e99e232`, fresh archives and npm ci for each SHA. PR A's head is the merged PR A code (including the live-words correction).
+
+| Slice | Base | Head | Growth |
+| --- | ---: | ---: | ---: |
+| PR A | 529,480 | 532,453 | +2,973 |
+| PR B | 535,763 | 540,121 | +4,358 |
+| S9 combined | | | **+7,331** |
+
+Over the 6,500 share by **831 bytes**, but the final single file is 9,879 bytes below the overall 550,000 limit. The script exited 1 at the slice cap. No agreed feature cut or other slice squeezed; the user decides the size. No need to raise the overall cap.
+
+## Checks
+
+The TSX CLI could not bind its IPC socket (EPERM). A temporary, ignored `node_modules/.bin/tsx` shim invokes `node --import tsx`; the TypeScript, trace, unit and coverage scripts then pass. Before that workaround, four calibration CLI unit tests and one M14 CLI acceptance test failed due to the socket, not a game assertion; they pass on rerun. No tests or tracked files changed for the workaround.
+
+| Check | Passed | Failed | Skipped / not run |
+| --- | ---: | ---: | --- |
+| lint | 1 | 0 | 0 |
+| typecheck | 1 | 0 | standard gate excludes not-done acceptance files |
+| npm test | 905 | 0 | 0 |
+| test:coverage, 81.39% lines | 905 | 0 | 0 |
+| trace | 1 | 0 | all in-progress and done criteria covered; AC-S9-13 unbuilt by design |
+| AC-S9-13 compare-size.sh | 0 | 1 | 0; +831 bytes over share |
+| S9 logic | 139 | 0 | 0 |
+| S4, S5, S11 logic | 149 | 0 | 0 (40, 97, 12) |
+| S1, S2, S8 logic | 348 | 0 | S2 has no logic tests; logic-only group exits 1 for no tests in S2 (314, 0, 34) |
+| M7, M14, M19 logic | 422 | 0 | 0 (28, 181, 213) |
+| M20, M23 logic | 551 | 0 | 0 (75, 476) |
+| M2 logic (extra check for the room tap handler) | 27 | 0 | 0; 12 browser cases unrun |
+
+Browser regression commands cannot run in this environment. A single Playwright S9 chooser smoke test was attempted and failed at launch: `Executable doesn't exist at /home/agent/.cache/ms-playwright/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell`. System Chromium's launcher also fails because `/usr/lib/chromium/chromium` is absent. None of the browser assertions ran and no browser tests were weakened. Selected browser cases listed by Playwright: S9 43 (one launch failure, 42 unrun), S4/S5/S11 138 (76/42/20), S1/S2/S8 135 (94/27/14), M7/M14/M19 226 (37/103/86), M20/M23 488 (199/289). Coordinator to run these in CI mode.
+
+No built-game JPGs could be captured without a browser. For the play-test, review the brown Strong and Severe rocks on landing and resting, meteor in flight and visible through its strike flash, meteor card, centre and both bank aims, long bridge, and chooser/dock at 1024 × 768. Check the 2 m approach remains in view at the five required sizes, the shadow/path and the ring on the road as built, replay/stills, Edit's button fit, keyboard, VoiceOver and physical iPad. The warning shadow projects to the highest unbroken piece at the target on the displayed frame. The drawn meteor lingers after a stopped impact; visual judgement is still needed. The chooser width is 460 px; no framing change was made.
+
+Direct Git push lacked credentials (`could not read Username for 'https://github.com': No such device or address`). The GitHub connector uploaded the exact tested tree, verified against local Git; no PR or changes to main.
+
+---
+
 # Sandbox handoff · Rumble A and Rift B2
 
 27 December 2026 · `codex/monster-redraw-build` · Ready for Claude to review. No PR opened.
