@@ -6,7 +6,7 @@ The main campaign's coordinator chat reads this first. It settles decisions with
 
 **Branch:** `claude/modest-pasteur-46ep1k`; push only there. If a session is given another branch, say so and ask.
 
-**`main`:** 66ce242 (2026-12-27), 529,480 bytes, limit 531,000. In it: M1 to M16, M17a, M19 to M23, the H+ Light toolbar (#140), the "Coming soon" cards (#141), and the sandbox's S1 to S4, the monster's engine (#144), the monster (S5, #145), landing (S6, #146), S8's tests (#147), S7a's (#148), the monster truck (S8, #149) and Save a copy (S7a, #150). On this branch only: docs, and `tools/vitest.acceptance.config.ts` leaving out `.test-cache` (goes in with the next PR).
+**`main`:** e8bb3c1 (2026-12-27), 529,480 bytes, limit 531,000. In it: M1 to M16, M17a, M19 to M23, the H+ Light toolbar (#140), the "Coming soon" cards (#141), and the sandbox's S1 to S4, the monster's engine (#144), the monster (S5, #145), landing (S6, #146), S8's tests (#147), S7a's (#148), the monster truck (S8, #149), Save a copy (S7a, #150) and S9's tests (#151). On this branch only: docs, and `tools/vitest.acceptance.config.ts` leaving out `.test-cache` (goes in with the next PR).
 
 **Next here:**
 0. **The size raise comes next:** 1,520 bytes are left and S9 is planned at 6,500, so its build can't merge without one. Get the user's yes; aim for one figure that covers S10 too.
