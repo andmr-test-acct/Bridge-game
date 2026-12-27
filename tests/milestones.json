@@ -31,9 +31,17 @@
     "S7": "in-progress",
     "S8": "in-progress",
     "S9": "in-progress",
-    "S11": "planned"
+    "S11": "in-progress"
   },
   "built": {
+    "S11": [
+      "AC-S11-01",
+      "AC-S11-02",
+      "AC-S11-03",
+      "AC-S11-04",
+      "AC-S11-05",
+      "AC-S11-06"
+    ],
     "S9": [
       "AC-S9-01",
       "AC-S9-02",

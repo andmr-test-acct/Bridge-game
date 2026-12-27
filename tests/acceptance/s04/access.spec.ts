@@ -20,7 +20,8 @@ test('AC-S4-09: native controls follow visual order both ways, Space and shortcu
   await scene(page, build.url());
 // Revised 2026-12-26 (S5: Disaster enters the tab order; the user agreed)
   // Revised 2026-12-26 (S7a: Save a copy is in the starter's top bar, between the bridge's name and Menu; the user agreed)
-  const order = ['back','bridge','save-copy','menu','disaster','strong','severe','extreme','shake','traffic','edit','restore'];
+  // Revised 2026-12-27 (S11: the big button is last in the row's new order; the user agreed)
+  const order = ['back','bridge','save-copy','menu','disaster','strong','severe','extreme','traffic','edit','restore','shake'];
   await d(page, 'back').focus();
   for (const id of order.slice(1)) {
     await page.keyboard.press('Tab');

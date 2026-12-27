@@ -56,12 +56,12 @@ export function mountDestroy(root: HTMLElement, game: Game, camera: Camera) {
 
   const section = el('section', { class: 'destroy', 'data-testid': 'destroy-room', 'aria-label': W.name });
   const top = div('top');
-  const name = act('bridge', '', openShelf);
+  const name = act('bridge', '', openShelf, 'destroy-more');
   const tag = el('span', { class: 'destroy-tag' });
   // One Back: it moves to Edit's bar and home again.
-  const backButton = button('destroy-back', W.back, goBack);
-  const save = btn('save-copy', copyTitle, () => { if (!reason.textContent) openCopy(); });
-  const menu = btn('menu', W.menu, () => { game.destroy?.leave('menu'); update(); });
+  const backButton = btn('back', W.back, goBack, 'destroy-pale');
+  const save = btn('save-copy', copyTitle, () => { if (!reason.textContent) openCopy(); }, 'destroy-pale');
+  const menu = btn('menu', W.menu, () => { game.destroy?.leave('menu'); update(); }, 'destroy-pale');
   const reason = el('span', { id: 'destroy-copy-reason', class: 'destroy-copy-reason' });
   save.setAttribute('aria-describedby', reason.id);
   top.append(backButton, name, tag, save, reason, menu);
@@ -76,22 +76,39 @@ export function mountDestroy(root: HTMLElement, game: Game, camera: Camera) {
   replayBar.append(nextStill, skip);
 
   const dock = div('dock');
-  const disaster = act('disaster', '', openChooser);
+  const disaster = act('disaster', '', openChooser, 'destroy-more destroy-pale');
   disaster.setAttribute('aria-haspopup', 'dialog');
-  const aim = act('aim', W.aim, ({ run }) => (run.aiming ? run.aimOff() : run.aim(run.spot.at)));
+  // Aim and Random, one of them chosen. Pressing Aim again changes nothing: its spot is already where it is.
+  const aim = act('aim', W.aim, ({ run }) => run.aim(run.spot.at));
   // A native slider: touch, arrow keys and screen readers all move the spot.
   const slider = el('input', { type: 'range', step: '0.5', 'data-testid': 'destroy-aim-slider', class: 'destroy-aim-slider', 'aria-label': W.aimLabel });
   slider.addEventListener('input', () => {
     game.destroy?.run.aim(Number(slider.value));
     update();
   });
-  const newSpot = act('new-spot', W.newSpot, ({ run }) => run.newSpot());
-  const strengths = el('div', { role: 'group' });
+  // Random turns aiming off; pressed again, it moves a ring that shows. It never fires.
+  const random = act('new-spot', W.random, ({ run }) => {
+    if (run.aiming) run.aimOff();
+    else if (run.spot.shown) run.newSpot();
+  });
+  random.setAttribute('aria-label', W.randomName);
+  const seg = (attrs: Record<string, string> = {}) => el('span', { role: 'group', class: 'seg', ...attrs });
+  const aiming = seg({ 'aria-label': W.aiming });
+  // The slider is last, for Tab; it sits above the pair.
+  aiming.append(aim, random, slider);
+  const strengths = seg();
   const picks = STRENGTHS.map((s) => act(s, STRENGTH_NAMES[s], (room) => { room.chosen = s; }));
   strengths.append(...picks);
   const shake = act('shake', W.shake, (room) => room.shake(), 'primary');
-  const traffic = act('traffic', '', (room) => room.setTraffic(!room.run.traffic));
-  dock.append(disaster, aim, slider, newSpot, strengths, shake, traffic, act('edit', W.edit, (room) => room.edit()), act('restore', W.restore, (room) => room.putBack()));
+  const traffic = act('traffic', W.traffic, (room) => room.setTraffic(!room.run.traffic));
+  traffic.append(el('i', { class: 'switch' }));
+  // Waiting, there's nothing to reset.
+  const reset = act('restore', W.restore, (room) => {
+    if (room.run.phase !== 'ready') room.putBack();
+  });
+  const sep = () => el('span', { class: 'sep', 'aria-hidden': 'true' });
+  const aimSep = sep();
+  dock.append(disaster, strengths, aimSep, aiming, sep(), traffic, sep(), act('edit', W.edit, (room) => room.edit()), reset, sep(), shake);
 
   const card = div('card', { role: 'region' });
   const whyCard = div('why-card', { role: 'region', 'aria-label': W.why });
@@ -420,9 +437,9 @@ export function mountDestroy(root: HTMLElement, game: Game, camera: Camera) {
     whyCard.hidden = view !== 'why';
     picks.forEach((b, i) => b.setAttribute('aria-pressed', String(STRENGTHS[i] === room.chosen)));
     updateMonster(run);
-    setText(traffic, W.traffic(run.traffic));
     traffic.setAttribute('aria-pressed', String(run.traffic));
     traffic.disabled = run.phase !== 'ready';
+    reset.setAttribute('aria-disabled', String(run.phase === 'ready'));
 
     const now = `${view} ${clip?.began ?? ''}`;
     let said = words(room);
@@ -461,10 +478,10 @@ export function mountDestroy(root: HTMLElement, game: Game, camera: Camera) {
       disaster.replaceChildren(...named(kind));
       strengths.setAttribute('aria-label', DISASTER_NAMES[kind]);
     }
-    aim.hidden = !monster;
+    aimSep.hidden = aiming.hidden = aim.hidden = random.hidden = !monster;
     aim.setAttribute('aria-pressed', String(run.aiming));
+    random.setAttribute('aria-pressed', String(!run.aiming));
     slider.hidden = !monster || !run.aiming;
-    newSpot.hidden = !monster || run.aiming || !spot.shown;
     if (!slider.hidden) {
       const { start, end } = span;
       slider.min = String(start.x);

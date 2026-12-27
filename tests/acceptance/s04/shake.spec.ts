@@ -25,7 +25,8 @@ test('AC-S4-05: one chosen strength, one purple Shake it and the current and nex
   await expect(status).toContainText(/Ready.*Severe earthquake/i);
   await expect(dock).toContainText('Earthquake');
 // Revised 2026-12-26 (S5: Disaster button leads the dock; the user agreed)
-  await expect(dock.getByRole('button')).toHaveText([/Earthquake/, /Strong/, /Severe/, /Extreme/, /Shake it!/, /Traffic/, /Edit/, /Put it back/]);
+  // Revised 2026-12-27 (S11: the row in groups, the big button last, and Put it back is Reset; the user agreed)
+  await expect(dock.getByRole('button')).toHaveText([/Earthquake/, /Strong/, /Severe/, /Extreme/, /Traffic/, /Edit/, /Reset/, /Shake it!/]);
   await expect(dock.locator('[aria-pressed=true]').filter({ hasText: /Strong|Severe|Extreme/ })).toHaveText('Severe');
   expect(await dock.getByRole('button').evaluateAll(bs => bs.filter(b => getComputedStyle(b).backgroundColor === 'rgb(90, 45, 130)').map(b => b.id || b.textContent))).toHaveLength(1);
   await expect(d(page, 'shake')).toHaveCSS('background-color', 'rgb(90, 45, 130)');
