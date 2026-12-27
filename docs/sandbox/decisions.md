@@ -135,12 +135,15 @@ The project owner's decisions on the expanded sandbox, newest last. Kept by a Cl
 | 2026-12-27 | The user | **andmr-test-acct/Bridge-game#150 (S7a build) may merge** (merged, `66ce242`) |
 | 2026-12-27 | The user | **andmr-test-acct/Bridge-game#151 (S9 PR A tests) may merge** once brought level with `main` and its CI passes |
 | 2026-12-27 | The user | **Play-test:** free build bridges should be saveable and usable in Destroy it (added to the backlog) |
+| 2026-12-27 | The user | **Play-test:** the disaster button should show there are more choices; the monsters' drawings need redoing (the action is good). Both added to the backlog; when and how not yet decided |
 
 ## Still open
 - Nothing to decide now.
 
 ## Backlog (ideas for later, not in phase 1)
 
+- **The disaster button should show there are more disasters** (the user, 2026-12-27, play-test), for example as a drop-down button. Today it reads "Earthquake" and looks like any other button.
+- **Redo the monsters' drawings** (the user, 2026-12-27, play-test): "the visuals for the monsters are very bad and need to be redone. The action itself is good. But the monsters as built don't do justice to the mockups". Keep the thumps and timing. Seen against the shortlist mock-ups (`codex/monster-look-handoff`): the body narrows to a stalk, the monster and its head are much smaller, the arms read as tubes, and the face is behind the truss and the car.
 - **Save a free build, and use it in Destroy it** (the user, 2026-12-27, from the play-test): "we should be able to build a bridge in free build, save it, and then use that in destroy it mode". Today only the starter's Save a copy and remixes make saved bridges, and S4 left free build off the shelf. Needs criteria, tests and a build; size not yet measured.
 - **AC-M2-07 flake (Space and left drag), main lane's input.ts:** failed on #133, #138 and #145, off by the whole drag (134 px), each passing on a re-run; 800 local runs found no failure. A real fix (Space forgotten on blur, or never seen) belongs to the main lane, after S9 or S10.
 
