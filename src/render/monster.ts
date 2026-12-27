@@ -212,6 +212,16 @@ function artist(c: C) {
 }
 const roadY = ({ start, end }: Road, x: number) => start.y! + ((end.y! - start.y!) * (x - start.x)) / (end.x - start.x);
 
+/** Below the road, the body shows only in the gap, so near a bank it stands behind it. */
+function clipToGap(ctx: C, camera: Camera, { start, end }: Road) {
+  const a = camera.worldToScreen({ x: start.x, y: start.y! }), b = camera.worldToScreen({ x: end.x, y: end.y! });
+  const far = 1e5;
+  ctx.beginPath();
+  ctx.moveTo(-far, -far);
+  for (const [x, y] of [[far, -far], [far, b.y], [b.x, b.y], [b.x, far], [a.x, far], [a.x, a.y], [-far, a.y]]) ctx.lineTo(x, y);
+  ctx.clip();
+}
+
 /** The monster on Destroy it's frame on show, if it's there: its body, or in `front` its striking arm. */
 export function drawMonster(ctx: C, camera: Camera, game: Game, reduceMotion: boolean, front: boolean): void {
   const visit = game.replay?.player.current().event?.monster;
@@ -221,6 +231,7 @@ export function drawMonster(ctx: C, camera: Camera, game: Game, reduceMotion: bo
   const side = facing === 'left' ? 1 : -1;
   const at = camera.worldToScreen({ x, y: roadY(road, x) });
   ctx.save();
+  if (!front) clipToGap(ctx, camera, road);
   ctx.translate(at.x, at.y);
   ctx.scale(side * camera.zoom, camera.zoom);
   ctx.translate(0, (1 - up) * DEPTH);
@@ -264,10 +275,12 @@ export function monsterFace(look: MonsterLook, size: number): HTMLCanvasElement 
   canvas.setAttribute('aria-hidden', 'true');
   const ctx = canvas.getContext('2d')!;
   const rift = look === 'rift';
-  const scale = size / (rift ? 160 : 126);
+  const scale = size / (rift ? 168 : 126);
   ctx.translate(size, size);
   ctx.scale(scale, scale);
   if (rift) ctx.scale(1, 0.94 / 1.08);
+  // Rift's head and plates sit right of its origin: shift it, or the back plate is cut off.
+  if (rift) ctx.translate(-18, 0);
   ctx.lineCap = ctx.lineJoin = 'round';
   const brush = artist(ctx);
   if (rift) brush.riftHead();
