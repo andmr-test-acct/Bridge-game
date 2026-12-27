@@ -32,14 +32,14 @@ You coordinate the sandbox lane of the bridge game (`andmr-test-acct/Bridge-game
   - Keep messages short; put long output in files.
 
 ## Now (26 December 2026)
-- **`main` is `66ce242`, at 529,480 bytes** (1,520 under 531,000). S4 to S8 are merged and "in-progress" for the user's play-tests.
+- **`main` is `e8bb3c1`, at 529,480 bytes** (1,520 under 531,000). S4 to S8 are merged and "in-progress" for the user's play-tests (the user is play-testing the sandbox).
 - **S6:** merged (andmr-test-acct/Bridge-game#146, +5,042 of 5,100). The main lane is told.
 - **S8 tests:** merged (andmr-test-acct/Bridge-game#147); the main lane is told.
 - **S8 build:** merged (#149, `62ae4bf`), 525,230 bytes. AC-S8-07 is the user's play-test.
 - **S7a tests:** merged (andmr-test-acct/Bridge-game#148); the main lane is told.
 - **S7a build:** merged (#150). AC-S7-08 is the user's play-test.
 - **Next, for the user to choose from (asked, not yet answered):**
-  1. S9 PR A tests: #151, `main` merged in (`3933ef8`). **The user said yes to merging** once CI passes: quick check, mark ready, full CI, merge. Then Codex builds S9 PR A; **it can't merge until 531,000 is raised** (about 535,980; main lane's to propose).
+  1. S9 PR A tests: merged (#151). Next: **Codex builds S9 PR A** (write the build prompt when the user asks). **It can't merge until 531,000 is raised** (about 535,980; main lane's to propose).
 - **Later:** the S8 build; the S9 build (its measured size feeds the 531,000 raise); the snowstorm (after everything else); the play-test; S7b.
 - **Deferred until after S9 or S10:** size work, the CI trim and the M23 split (`docs/architecture/ci-trim.md`), and the AC-M2-07 flake.
 - **Sessions:**
