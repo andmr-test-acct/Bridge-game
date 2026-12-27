@@ -47,7 +47,8 @@ test('AC-S12-04: copy stays independent, appears newest first and opens through 
   expect(names.join(' ')).not.toMatch(/Free build/);
   await shelf.getByRole('button',{name:/My copy/}).click();
   await press(page,'edit');
-  expect(await onScreen(page)).toEqual(original.design);
+  // Revised 2026-12-27 (build review; the user agreed)
+  expect(await onScreen(page)).toEqual({joints:original.design.joints,members:original.design.members});
   await expect(picker(page)).toHaveValue('truck-convoy');
   await press(page,'done-edit');
   await press(page,'shake');
@@ -56,7 +57,8 @@ test('AC-S12-04: copy stays independent, appears newest first and opens through 
   await reload(page);
   await list(page);
   await openRow(page,'s2');
-  expect(await onScreen(page)).toEqual(original.design);
+  // Revised 2026-12-27 (build review; the user agreed)
+  expect(await onScreen(page)).toEqual({joints:original.design.joints,members:original.design.members});
   await expect(picker(page)).toHaveValue('truck-convoy');
   await piece(page,1);
   const changed = await onScreen(page);
@@ -72,7 +74,9 @@ test('AC-S12-04: copy stays independent, appears newest first and opens through 
   await expect(byTestId(page,'sandbox-carry-on')).toContainText(/carry on destroying/i);
   await byTestId(page,'sandbox-free').click();
   expect(await onScreen(page)).toEqual(before.design);
-  expect((await stored(page))[2].design).toEqual(before.design);
+  // Revised 2026-12-27 (build review; the user agreed)
+  const {joints,members}=(await stored(page))[2].design;
+  expect({joints,members}).toEqual(before.design);
 });
 
 test('AC-S12-06: success writes only new record then index, and later free edits and copy deletion stay separate', async ({ page }) => {

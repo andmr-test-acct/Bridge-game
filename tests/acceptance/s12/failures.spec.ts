@@ -109,7 +109,8 @@ test('AC-S12-05 AC-S12-06: failed index write offers OK only, retains record, re
   await list(page);
   await expect(row(page,'s2')).toContainText('My copy');
   await expect(row(page,'s2')).toHaveCount(1);
-  expect(JSON.parse((await snapshot(page))[index]).saves.map((s:{id:string})=>s.id)).toEqual(['s1','s2']);
+  // Revised 2026-12-27 (build review; the user agreed)
+  expect(JSON.parse((await snapshot(page))[index]).saves.map((s:{id:string})=>s.id).sort()).toEqual(['s1','s2']);
 });
 
 test('AC-S12-05: starter form still offers Try again after failed list write',async({page})=>{

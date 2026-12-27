@@ -43,9 +43,29 @@ for (const view of views) test.describe(view.name,()=>{
     expect(options).toEqual(['car','truck','heavy-truck','monster-truck','truck-convoy','train']);
     for(const vehicle of options){
       await picker(page).selectOption(vehicle);
-      // Vehicle selection redraws the real cost, so set the long label after each selection.
-      await page.getByTestId('hud-cost').evaluate(e=>{e.textContent='$99,999';});
-      await expect(page.getByTestId('hud-cost')).toHaveText('$99,999');
+      // Revised 2026-12-27 (build review; the user agreed)
+      // Measure the long label in the same frame as setting it, before the real cost is redrawn.
+      const longCost=await page.evaluate(()=>{
+        const box=(id:string)=>document.querySelector(`[data-testid="${id}"]`)!.getBoundingClientRect();
+        const cost=document.querySelector('[data-testid="hud-cost"]')!;
+        const original=cost.textContent;
+        cost.textContent='$99,999';
+        const range=document.createRange();
+        range.selectNodeContents(cost);
+        const text=range.getBoundingClientRect();
+        const hud=cost.closest('.hud')!.getBoundingClientRect();
+        const view=box('grid-size'), save=box('free-save-copy'), analysis=box('analysis-toggle');
+        const result={left:text.left,right:text.right,width:text.width,hudLeft:hud.left,hudRight:hud.right,
+          viewRight:view.right,saveLeft:save.left,saveRight:save.right,analysisLeft:analysis.left};
+        cost.textContent=original;
+        return result;
+      });
+      expect(longCost.width).toBeGreaterThan(0);
+      expect(longCost.left).toBeGreaterThanOrEqual(longCost.viewRight-0.5);
+      expect(longCost.left).toBeGreaterThanOrEqual(longCost.hudLeft-0.5);
+      expect(longCost.right).toBeLessThanOrEqual(longCost.hudRight+0.5);
+      expect(longCost.right).toBeLessThanOrEqual(longCost.saveLeft+0.5);
+      expect(longCost.analysisLeft-longCost.saveRight).toBeGreaterThanOrEqual(20);
       await fits();
       // Chromium's native select text box excludes the arrow and padding.
       const session=await page.context().newCDPSession(page);
