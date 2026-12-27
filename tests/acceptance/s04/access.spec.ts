@@ -19,7 +19,8 @@ async function ring(button: Locator) {
 test('AC-S4-09: native controls follow visual order both ways, Space and shortcuts leave the run alone, Enter starts it', async ({ page }) => {
   await scene(page, build.url());
 // Revised 2026-12-26 (S5: Disaster enters the tab order; the user agreed)
-  const order = ['back','bridge','menu','disaster','strong','severe','extreme','shake','traffic','edit','restore'];
+  // Revised 2026-12-26 (S7a: Save a copy is in the starter's top bar, between the bridge's name and Menu; the user agreed)
+  const order = ['back','bridge','save-copy','menu','disaster','strong','severe','extreme','shake','traffic','edit','restore'];
   await d(page, 'back').focus();
   for (const id of order.slice(1)) {
     await page.keyboard.press('Tab');
