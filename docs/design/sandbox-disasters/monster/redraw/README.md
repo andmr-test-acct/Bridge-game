@@ -1,3 +1,11 @@
+# Rift B2 · Heavy tail with a smaller knee
+
+The near knee sits slightly lower and further back, revealing more of the purple chest. Both frames use the same 9.5 m target as the B2 study below. Only the knee contour changed.
+
+![Revised B2 at first contact and with fist raised](rift-b2-knee.jpg)
+
+---
+
 # Rift B — giant lizard studies
 
 ![Rift B with a broad stance and with a heavy tail, at impact and with the fist raised](rift-b-giants.jpg)
