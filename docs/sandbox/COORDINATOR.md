@@ -37,7 +37,7 @@ You coordinate the sandbox lane of the bridge game (`andmr-test-acct/Bridge-game
 - **S8 tests:** merged (andmr-test-acct/Bridge-game#147); the main lane is told.
 - **S8 build:** draft PR andmr-test-acct/Bridge-game#149 (`c6173fd`, 525,230 bytes; reviewed here and by the main lane). Quick check, mark ready, full CI, then merge (**the user has said yes**).
 - **S7a tests:** merged (andmr-test-acct/Bridge-game#148); the main lane is told.
-- **S7a build:** `codex/s7a-build` at `5d8204d`, +4,422. **The user:** limit 5,000, fix the six tests (`docs/sandbox/s7a-test-fix.patch`), one optimisation pass. The user has the text for Codex. Then review, the main lane reviews `src/game.ts`, and a PR. S9 will need a raise of 531,000.
+- **S7a build:** `codex/s7a-build` at `5d8204d`, +4,422. **The user:** limit 5,000, fix the six tests (`docs/sandbox/s7a-test-fix.patch`), one optimisation pass. The user has the text for Codex. Then review, the main lane reviews `src/game.ts`, and a PR. S9 will need a raise of 531,000. **Also found here on `5d8204d`:** `s04/routes.spec.ts` "read-only save keeps the readable record" fails (passes on main): the new hidden `#destroy-copy-reason` holds the read-only text first in the page. A build fix, no test change; the user has the text for Codex. S1, S2, S5, S6 otherwise pass; coverage 81.75%.
 - **Next, for the user to choose from (asked, not yet answered):**
   1. The S9 rock fall tests for PR A, with the test-writer agent. Nothing blocks them.
 - **Later:** the S8 build; the S9 build (its measured size feeds the 531,000 raise); the snowstorm (after everything else); the play-test; S7b.
