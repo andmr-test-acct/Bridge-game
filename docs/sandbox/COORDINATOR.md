@@ -36,8 +36,7 @@ You coordinate the sandbox lane of the bridge game (`andmr-test-acct/Bridge-game
 **Coordinator:** `session_017SqYsc4K8NcNBBGYAFTV4a`; watching no PR. #155 (`6f530b4`), #157 (broken ends, `aa5ab25`) and #156 (`ac7e63a`) are merged; play-test file sent.
 
 **First, do these.**
-1. **Wait for Codex's meteor fix** on `codex/s9b-build` (from `4f4bdc4`, 540,121 bytes), then re-run the S9 checks and show the user the strike.
-2. **Don't open the S9 PR B PR: the user said to hold.** Size is accepted. When the PR goes ahead, AC-S9-13's share needs a dated note (ask the user). Everything else passed at `4f4bdc4` (lint, typecheck, coverage, trace, 1,042 browser tests; main lane passed the shared files).
+1. **Don't open the S9 PR B PR: the user said to hold.** It's `codex/s9b-build` at `3defc34` (solid meteor, 540,063 bytes); lint, typecheck, coverage and S9's tests pass on it. The full 1,042 browser tests and the main lane's review were at `4f4bdc4` (only `rocks.ts` changed since). The user has the play-test file. Size is accepted; when the PR goes ahead, AC-S9-13's share needs a dated note (ask the user).
 
 **State**
 - `main` is `aa5ab25`, 535,763 bytes; the limit is 550,000. S4 to S8 and S11 are merged and "in-progress" for the user's play-tests (AC-S7-08, AC-S8-07).
