@@ -127,6 +127,7 @@ The project owner's decisions on the expanded sandbox, newest last. Kept by a Cl
 | 2026-12-27 | The user | **S7a's size limit becomes 5,000 bytes** (measured +4,422), nothing cut (AC-S7-07 revised, dated; compare-size.sh 2500 → 5000). **One optimisation pass on S7a only** is allowed (an exception to the no-shrinking rule): Codex may save bytes without cutting or changing behaviour or touching other code |
 | 2026-12-27 | The user | **Six S7a tests are fixed** (`docs/sandbox/s7a-test-fix.patch`): they compare a save with what a save holds, not with the hook's extra `origin` and `length` |
 | 2026-12-27 | The user | **A draft PR for S8** (andmr-test-acct/Bridge-game#149); merging needs its own yes |
+| 2026-12-27 | The user | **andmr-test-acct/Bridge-game#149 (S8 build) may merge** once the full CI passes |
 
 ## Still open
 - Nothing to decide now.
