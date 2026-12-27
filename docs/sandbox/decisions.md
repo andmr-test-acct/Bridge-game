@@ -151,6 +151,7 @@ The project owner's decisions on the expanded sandbox, newest last. Kept by a Cl
 | 2026-12-27 | The user | **Broken pieces stretch far beyond their length as they fall** (play-test, with a screenshot): fix it, queued after S9 PR B |
 | 2026-12-27 | The user | **"Yes to all"** to 1a (Edit's "Drop it!" always takes a call during a rock fall, as the monster's; dated note on AC-S9-07), 2 (push `claude/s9b-tests`, draft PR #156, merge if the full checks pass) and 3 (**Codex builds S9 PR B**, `S9b-build-prompt.md`). Then a new coordinator chat takes over |
 | 2026-12-27 | The user | **The long broken ends are fixed now, before S9 PR B merges** (relayed by the main lane, confirmed here; replaces "queued after S9 PR B"). The coordinator built it on `claude/stubs-fix` (draft PR andmr-test-acct/Bridge-game#157, 534,046 bytes; dated note on AC-M14-04); the main lane reviews. **Merge approved** once its full checks pass and it is level with `main` (the main lane passed the review) |
+| 2026-12-27 | The user | **S9 PR B:** rock fall's size is **accepted** (S9 +7,331, 831 over its 6,500 share; 540,121 bytes in all). **The meteor is drawn solid when it strikes**; Codex makes the change (`codex/s9b-build`). **The PR is held** until the user says |
 
 ## Still open
 - Nothing to decide now.
