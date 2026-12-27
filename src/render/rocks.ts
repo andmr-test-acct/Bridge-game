@@ -12,7 +12,7 @@ const fall = Math.sqrt(2 * ROCK.drop / 9.81);
 const radii = { strong: launch('strong', 0, 1)[0].r, severe: launch('severe', 0, 1)[0].r, extreme: launch('extreme', 0, 1)[0].r };
 
 export function strikeLook(sinceHit: number, reduceMotion: boolean) {
-  return { meteor: Math.max(0, 1 - sinceHit * 2), flash: reduceMotion ? 0 : Math.max(0, 0.75 * (1 - sinceHit * 2)) };
+  return { meteor: 1, flash: reduceMotion ? 0 : Math.max(0, 0.75 * (1 - sinceHit * 2)) };
 }
 
 /** The same pose for drawing and the test hook, live or replaying. */
@@ -114,10 +114,9 @@ export function drawRocks(ctx: C, camera: Camera, game: Game, reduced: boolean) 
           ctx.globalAlpha = look.flash;
           ctx.beginPath(); ctx.arc(0, 0, (0.6 + b.hit * 4) * z, 0, 7);
           ctx.fillStyle = glow; ctx.fill(); ctx.strokeStyle = trail; ctx.lineWidth = 6; ctx.stroke();
-          ctx.globalAlpha = 1;
         }
-        // A stopped meteor lingers briefly on the piece rather than vanishing in the flash.
-        if (b.hit <= 0.5) ctx.globalAlpha = Math.max(look.meteor, 0.5);
+        // Draw the meteor solid over the strike flash for as long as the pose shows it.
+        ctx.globalAlpha = look.meteor;
       }
       stone(ctx, r, pose.meteor ? meteor : rock, visit.bodies[i].spin);
     }
