@@ -98,7 +98,7 @@ jobs:
           - { group: f, milestones: 'M5,M11,M13,M23' }
           - { group: g, milestones: 'S4,S6' }
           - { group: h, milestones: 'S5,S7' }
-          - { group: i, milestones: 'S8' }
+          - { group: i, milestones: 'S8,S11' }
           - { group: j, milestones: 'S9' }
     runs-on: ubuntu-latest
     timeout-minutes: 30
