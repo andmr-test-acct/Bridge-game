@@ -1,5 +1,12 @@
 # Build sessions: how the work is split
 
+## S11, Destroy it's buttons: built on `claude/s11-build` (2026-12-27), on `main` 93e89a5; not pushed, no PR
+- **What:** AC-S11-01 to 06. `destroy.ts`, `destroy.css` and `destroy-words.ts` only: no shared file. The row and strip reuse the toolbar's `.seg`, `.sep` and `.switch` from `styles.css`. `tests/s11-updates/earlier-tests.patch` is applied.
+- **Size:** 530,899 bytes, +1,419 on 529,480 (Node 22.24.0), so 101 under the 531,000 limit.
+- **Choices made:** Reset is greyed exactly while the run is waiting (`run.phase === 'ready'`); the slider has a small white halo, not a backing (Chromium paints none behind a native slider); the bridge's ▾ is CSS content with empty alternative text, so its accessible name is unchanged.
+- **Checks (2026-12-27, d9a3d0c):** S1 to S8 in CI mode, the S11 tests (20), 901 unit and integration, coverage 81.63% lines, lint, typecheck, trace and lessons all pass. **Not run here:** WebKit, a real iPad, a screen reader.
+- **Left:** the user's play-test (AC-S11-07), so S11 stays `in-progress`.
+
 ## S5 PR B, the monster in Destroy it: built on `claude/s5-build-a` (2026-12-26), on `main` f0fa01d8; no PR; the sandbox coordinator opens it
 - **What:** AC-S5-04, 05 and 08 to 13. `src/sandbox/monster-spot.ts`; the spot, the visit and the ring's rules in `disaster-run.ts`; `destroy-room.ts` carries the disaster and spot through Edit; the dock, chooser, Aim, tap and card face in `destroy.ts`; `src/render/monster.ts` (both looks, pose, ring, face).
 - **Shared files, for the main lane to read:** `toolbar.ts` ("Call it!" only when `game.destroy` is set), `design-renderer.ts` (three hooks, each only when `game.destroy` is set), `test-hook.ts` (`getDestroyState`), `screens.ts` and `app.ts` (the camera passed in). No `game.ts`, `builder.ts`, `input.ts`, `hud.ts` or `styles.css`.
