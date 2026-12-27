@@ -6,14 +6,13 @@ The main campaign's coordinator chat reads this first. It settles decisions with
 
 **Branch:** `claude/modest-pasteur-46ep1k`; push only there. If a session is given another branch, say so and ask.
 
-**`main`:** 62ae4bf (2026-12-27), 525,230 bytes, limit 531,000. In it: M1 to M16, M17a, M19 to M23, the H+ Light toolbar (#140), the "Coming soon" cards (#141), and the sandbox's S1 to S4, the monster's engine (#144), the monster (S5, #145), landing (S6, #146), S8's tests (#147), S7a's (#148) and the monster truck (S8, #149). On this branch only: docs, and `tools/vitest.acceptance.config.ts` leaving out `.test-cache` (goes in with the next PR).
+**`main`:** 66ce242 (2026-12-27), 529,480 bytes, limit 531,000. In it: M1 to M16, M17a, M19 to M23, the H+ Light toolbar (#140), the "Coming soon" cards (#141), and the sandbox's S1 to S4, the monster's engine (#144), the monster (S5, #145), landing (S6, #146), S8's tests (#147), S7a's (#148), the monster truck (S8, #149) and Save a copy (S7a, #150). On this branch only: docs, and `tools/vitest.acceptance.config.ts` leaving out `.test-cache` (goes in with the next PR).
 
 **Next here:**
-0. **S7a: read and passed at 4e7665b** (`codex/s7a-build`, +4,250, the user raised its share to 5,000; 529,480 with S8, limit 531,000); merges after #149.
+0. **The size raise comes next:** 1,520 bytes are left and S9 is planned at 6,500, so its build can't merge without one. Get the user's yes; aim for one figure that covers S10 too.
 1. **The new players' game file, only when the user asks** (the user, 2026-12-26: "don't send me a new file just yet"). Then update `docs/ideas/2026-12-player-observation-sheet.md` for the new toolbar first.
-2. **The size raise,** one figure for the user, once S9 and S10 are both measured. See `docs/ideas/2026-12-size-plan.md`.
-3. **After S9 or S10** (the user, 2026-12-26): making the file smaller, and splitting M23's tests into about three CI jobs (M23 alone took 18 min 39 s of a 24-minute run on #144; it changes `ci.yml` and AC-M10-15's test). Not before.
-4. **After S9, revisit how the view frames the chosen vehicle** (the user, 2026-12-26): framing it in the sandbox was dropped because the train made the bridge look tiny; perhaps an exception for the train. A later release.
+2. **After S9 or S10** (the user, 2026-12-26): making the file smaller, and splitting M23's tests into about three CI jobs (M23 alone took 18 min 39 s of a 24-minute run on #144; it changes `ci.yml` and AC-M10-15's test). Not before.
+3. **After S9, revisit how the view frames the chosen vehicle** (the user, 2026-12-26): framing it in the sandbox was dropped because the train made the bridge look tiny; perhaps an exception for the train. A later release.
 
 ## Decisions in force
 - **PRs and merges need the user's yes, each time.** Merge only when every check has passed and `behind_by` is 0.
@@ -24,7 +23,7 @@ The main campaign's coordinator chat reads this first. It settles decisions with
 
 ## The sandbox lane
 Coordinator: session_017SqYseUawQXsDyAsau69Gq (took over 2026-12-26), branch `claude/modest-babbage-mbzc29` (`docs/sandbox/STATUS.md` there). It leads the disasters, and its criteria are approved in that chat. **We review** anything touching shared physics, replay, Force Analysis, the toolbar or the result panel. Merges take turns.
-- **Order:** S7a (Save a copy), S9 (rock fall and meteor), S10 (snowstorm, not yet measured). S7b later.
+- **Order:** S9 (rock fall and meteor), S10 (snowstorm, not yet measured). S7b later.
 - **Owed at play-test (S8):** every vehicle name fits the wider picker on a real iPad; the truck stays in view; the convoy is framed by its first truck (does Destroy it want the same?).
 - **Conditions for S5 PR B's shared files:** nothing drawn or changed outside Destroy it; a tap to aim never pans or edits.
 
