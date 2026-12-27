@@ -138,7 +138,7 @@ You can now keep a bridge you made from the starter. In Destroy it, **Save a cop
   - **Layouts:** iPad landscape 1024 × 768 and 1180 × 820 at DPR 2, and laptop 1280 × 800, 1366 × 768 and 1280 × 720, with S1's wide test font. The top bar fits Back, "Starter bridge", "Temporary copy", Save a copy and Menu in one row; Edit's bar fits Back, Back to Destroy it and Save a copy without covering the toolbar; both dialogs fit with a 40-character name and the longest message. Nothing overlaps, is clipped or scrolls sideways. *To be measured:* S4's top bar has not been measured with a fifth control.
   - iPad portrait may need panning, but nothing is cut off or unreachable.
 
-- **AC-S7-07** `[Build]` **Small.** This slice adds at most **2,500 bytes** to the single file over its merge base (question 6), measured as in AC-S3-10 (same Node, `npm ci`, `npm run build:single`, both SHAs recorded).
+- **AC-S7-07** `[Build]` **Small.** This slice adds at most **5,000 bytes** to the single file over its merge base (question 6), measured as in AC-S3-10 (same Node, `npm ci`, `npm run build:single`, both SHAs recorded). *Revised 2026-12-27 (the build measured 4,422; the user agreed)*
   - The file stays within the overall limit in force when it merges (531,000, or the raised figure agreed with the main lane).
   - **Evidence:** the prototype's "campaign route, save and leave dialogues" measured **5,339** together (`docs/sandbox/prototype-size.md` on `codex/sb-prototype`). S7a has the save form, the leave question and the store change, but not the victory-screen button, the return route or the result restore; about 40 to 50% of it, so 2,100 to 2,700 (*estimate*). The architect estimated the store part at 60 to 120 and the button and name form at 400 to 800.
 

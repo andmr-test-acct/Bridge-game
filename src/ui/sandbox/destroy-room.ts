@@ -2,6 +2,8 @@
 // card, or Edit. The game draws the run as it draws any replay: the player here gives the frame to show. DOM-free.
 import type { EventStrength } from '../../core/event-plan';
 import type { Design } from '../../core/design';
+import { STARTER } from '../../sandbox/starter';
+import { edited, saveCopy } from '../../sandbox/save-copy';
 import type { Game } from '../../game';
 import type { Focus } from '../../learning/diagnosis';
 import type { Moment } from '../../learning/forces';
@@ -49,6 +51,43 @@ export class DestroyRoom {
   /** The starter with your edits, while another bridge is open. */
   private starter: Design | null = null;
   private pending = 0;
+  leaveTo: 'menu' | 'sandbox' | null = null;
+
+  get edited(): boolean {
+    const design = this.copyDesign;
+    return !!design && edited(design, STARTER.design);
+  }
+
+  private get copyDesign() {
+    return this.bridge.kind === 'starter' ? this.game.editor.design : this.starter;
+  }
+
+  clearStarter(): void {
+    this.starter = null;
+  }
+
+  save(name: string) {
+    const { game } = this;
+    const onShow = this.bridge.kind === 'starter';
+    const result = saveCopy(game.sandboxStore!, {
+      level: STARTER.level, packId: STARTER.packId, name, design: this.copyDesign!,
+      vehicle: onShow ? game.vehicleChoice : STARTER.vehicle,
+    });
+    if (result.ok) {
+      if (onShow) game.adoptSave(result.id, name.trim());
+      else this.clearStarter();
+    }
+    return result;
+  }
+
+  leave(to: 'menu' | 'sandbox'): boolean {
+    if (this.edited) {
+      this.leaveTo = to;
+      return true;
+    }
+    this.game.navigate(to);
+    return false;
+  }
 
   constructor(private readonly game: Game) {
     this.fresh();
@@ -243,8 +282,7 @@ export class DestroyRoom {
     else if (this.view === 'why' || this.view === 'replay') this.toCard();
     else if (this.view === 'card') this.show('live');
     else {
-      this.game.navigate('sandbox');
-      return false;
+      return this.leave('sandbox');
     }
     return true;
   }

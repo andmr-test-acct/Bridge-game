@@ -263,7 +263,7 @@ export function mountRemixes(root: HTMLElement, game: Game, closeLayer: () => bo
     }
     const example = el('div', { role: 'group', 'aria-label': STARTER.name });
     example.append(pictures.get(STARTER.id, STARTER.level, STARTER.design),
-      el('strong', {}, 'Starter bridge · Ready-made example'), el('span', {}, "A bridge to shake. Changes aren’t kept."), starter);
+      el('strong', {}, 'Starter bridge · Ready-made example'), el('span', {}, "A bridge to shake. Save a copy to keep your changes."), starter);
     list.append(example);
     pictures.start([...saves.map(s => s.id), STARTER.id]);
   }
