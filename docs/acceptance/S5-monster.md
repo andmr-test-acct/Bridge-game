@@ -125,6 +125,7 @@ In Destroy it you open the **Disaster** chooser, pick the monster, and call it. 
   - "Next different spot" skips any seed that gives the same half metre: seeds 8 and 9 both give 3.5 m on the starter, so a new spot never looks like the old one.
   - The quake's own seeds (AC-S4-03) are untouched by any of this.
   - *Probed 2026-12-26:* round 2's `surprise(seed)` from [round2-trial.patch](../design/sandbox-disasters/monster/src/round2-trial.patch), run in Node: starter seeds 1 to 10 give 7, 8, 7.5, 9, 7.5, 6, 2.5, 3.5, 3.5 and 6 m; an 8 m road gives 4.5 m for seed 1. The build uses the same function, so these hold.
+  - *Revised 2026-12-27 (play-test; [S11-destroy-buttons.md](S11-destroy-buttons.md); the user agreed; applies from the S11 build):* "New spot" is pressing Random while it is chosen (AC-S11-02); the rules in the table are unchanged.
 
 - **AC-S5-05** `[Logic]` **How a monster run ends.** S4's endings (AC-S4-04) apply, with these changes:
   - **The run never ends before the monster has gone,** 5.5 s after the last call. S4's "1.5 s after the last break" and "at most 5 s after the cut" still apply, but not before then. So the second and third thumps are always seen.
@@ -150,6 +151,7 @@ In Destroy it you open the **Disaster** chooser, pick the monster, and call it. 
   - **Fit:** the dock is one row, with every target at least 44 × 44 px, at 1024 × 768 (touch, DPR 2) and 1280 × 720, with S1's wide test font, with Aim off and on, with New spot showing, and with "Call the monster!" and "Call it again".
     - *Measured 2026-12-26* (the round 3 trial on `codex/sb-prototype`, DejaVu Sans confirmed through Chromium's font report; script [s5-dock-fit.cjs](../design/sandbox-disasters/monster/src/s5-dock-fit.cjs)): at 1024 × 768 with Aim on and "Call the monster!", one row; the last button ends at 1,006 px, so **18 px spare**. Every target is at least 44 px high and 49 px wide. With Aim off it ends at 935 px. At 1180, 1280 and 1366 there's 96 px or more spare. New spot wasn't in the trial; it takes the slider's place (130 px), so it should fit.
     - **Fallback** if the build's dock is wider than the trial's: below 1100 px wide, the big button reads "Call it!" (as in Edit's toolbar), with the accessible name "Call it! Call the monster", which saves about 70 px. If that isn't enough, the slider narrows to no less than 96 px.
+  - *Revised 2026-12-27 (play-test; [S11-destroy-buttons.md](S11-destroy-buttons.md); the user agreed; applies from the S11 build):* the dock's order is AC-S11-01's, and the Aim and Random pair replaces "Aim, then the slider or New spot".
 
 - **AC-S5-09** `[Browser]` **Aim, the ring and New spot** *(check in play-test)*.
   - **The ring** (a ring and a cross) marks `spot.at` on the road whenever `spot.shown` is true (AC-S5-04's rules). It's never shown before the first call on a bridge.
@@ -159,6 +161,7 @@ In Destroy it you open the **Disaster** chooser, pick the monster, and call it. 
   - **Tapping or clicking the scene** while the monster is chosen and the dock shows turns Aim on and moves the aim to that point along the road, to the half metre. During a visit, it sets the next call; the thumps already under way don't move. During the replay or a card, a tap does nothing (AC-S4-06).
   - **New spot** (`destroy-new-spot`) shows with the ring when Aim is off, in the slider's place. It moves the ring to the next different spot, and fires nothing.
   - With Earthquake chosen, Aim, the slider, New spot and the ring are hidden, and taps on the scene do nothing (as S4).
+  - *Revised 2026-12-27 (play-test; [S11-destroy-buttons.md](S11-destroy-buttons.md); the user agreed; applies from the S11 build):* pressing Aim again no longer turns aiming off (Random does); Random is always shown with the monster and takes New spot's place and test ID; the slider sits above the pair (AC-S11-02).
 
 - **AC-S5-10** `[Logic]` + `[Browser]` **Rumble and Rift are drawn.**
   - **Which one:** Rumble for Strong and Severe; Rift for Extreme. The hook's `look` and `monster.look` say which.
@@ -188,6 +191,7 @@ In Destroy it you open the **Disaster** chooser, pick the monster, and call it. 
   - The status strip announces the call, the first break and the ending once each, not every frame. The thumps aren't announced one by one.
   - **Layouts:** iPad landscape 1024 × 768 and 1180 × 820 at DPR 2, and laptop 1280 × 800, 1366 × 768 and 1280 × 720, with the wide font: the chooser fits without scrolling, and nothing overlaps, is clipped or scrolls sideways. The bridge, its supports and the vehicle stay in view between the strip and the dock, for the starter and a saved Wider gap remix. iPad portrait may need panning but mustn't break.
   - *Revised 2026-12-26 (S7a: in the keyboard order Save a copy comes between the bridge’s name and Menu; applies from the S7a build, whose tests are in `tests/s7a-updates/`; the user agreed)*
+  - *Revised 2026-12-27 (play-test; [S11-destroy-buttons.md](S11-destroy-buttons.md); the user agreed; applies from the S11 build):* the keyboard order follows the dock's new visible order (AC-S11-05).
 
 ### Size, and you
 

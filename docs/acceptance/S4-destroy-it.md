@@ -103,6 +103,7 @@ You open Destroy it from today's Sandbox screen, the starter bridge stands ready
   - **Guards:** Shake it ignores presses for 1 s after a press. The dock is hidden while the replay or a card shows.
   - The strip announces the first break and the ending once each, not every frame. It never covers the bridge or the vehicle.
   - Stripes over 90% follow the main lane's decision for the test view (AC-M23-66).
+  - *Revised 2026-12-27 (play-test; [S11-destroy-buttons.md](S11-destroy-buttons.md); the user agreed; applies from the S11 build):* the dock's order, groups and look are AC-S11-01 and 04, and "Put it back" reads "Reset" (AC-S11-03).
 
 ### Endings
 
@@ -134,6 +135,7 @@ You open Destroy it from today's Sandbox screen, the starter bridge stands ready
     - It's started by `mountCelebration` from `src/ui/sandbox/`, not through `intro-panel.ts`.
     - **The flag's small confetti (AC-M14) never plays in Destroy it** (question 2). With looping traffic it would burst at every crossing.
   - No card or confetti shows on a campaign level, and the campaign's own cards and celebrations are unchanged.
+  - *Revised 2026-12-27 (play-test; [S11-destroy-buttons.md](S11-destroy-buttons.md); the user agreed; applies from the S11 build):* the cards' "Put it back" button reads "Reset"; it does the same.
 
 ### Looking closer
 
@@ -180,6 +182,7 @@ You open Destroy it from today's Sandbox screen, the starter bridge stands ready
   - **Layouts:** iPad landscape 1024 × 768 and 1180 × 820 at DPR 2, and laptop 1280 × 800, 1366 × 768 and 1280 × 720, with S1's wide test font. Nothing overlaps, is clipped or scrolls sideways. The bridge, its supports and the vehicle are fully in view between the strip and the dock, for the starter and for a saved Wider gap remix (tall supports).
   - iPad portrait may need panning but mustn't break.
   - *Revised 2026-12-26 (S7a: in the keyboard order Save a copy comes between the bridge’s name and Menu; applies from the S7a build, whose tests are in `tests/s7a-updates/`; the user agreed)*
+  - *Revised 2026-12-27 (play-test; [S11-destroy-buttons.md](S11-destroy-buttons.md); the user agreed; applies from the S11 build):* the keyboard order follows the dock's new visible order (AC-S11-05).
 
 - **AC-S4-10** `[Build]` **Small.** *Revised 2026-12-26 (the build measured +20,349; the user accepted it as it is, to reach play-test sooner, with a tightening pass afterwards): the limit is **20,500 bytes**, was 13,000.* This slice adds at most **20,500 bytes** to the single file over its merge base, measured as in AC-S3-10 (same Node, `npm ci`, `npm run build:single`, both SHAs recorded).
   - The file stays within the overall limit (531,000 once raised; AC-M14-27).
