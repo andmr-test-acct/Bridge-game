@@ -1,11 +1,53 @@
-# Sandbox handoff · S7a tests · approved
+# Sandbox handoff · S7a build · blocked by size
 
-26 December 2026 · `claude/s7a-tests` · approved by the user. Written by the Claude test-writer agent; no implementation. The milestone ID is `S7`.
+27 December 2026 · `codex/s7a-build` · **Not ready for review as a completed build or for merge.** No PR. The prompt requires stopping if the size exceeds 2,500 bytes; no features have been cut and no other code has been squeezed. S7 remains planned (AC-S7-08 is still a play-test).
 
-- Tests: `tests/acceptance/s07/`, hook contract `tests/support/hook-s07.ts`, stub `src/sandbox/save-copy.ts` (the build replaces it).
-- Earlier-test changes: `tests/s7a-updates/earlier-tests.patch`, applied by the build in its own commit.
-- Before the merge of S8's tests: S7 logic 36 failed, 4 guards passed; the 61 browser tests failed; the patched earlier tests failed only the five revised ones; S1, S4 and S6 passed (666 of 666).
-- Next: the S7a build (Codex).
+| Revision | SHA |
+| --- | --- |
+| Starting main | `ebe7913fe2564d6a77a3e84722217f79e6cfe30d` |
+| Approved earlier-test patch, local | `a8f85837a98518bea50678a8669ebc368a0e8c4b` |
+| Approved earlier-test patch, GitHub | `f52584eb42f6fa2dfbb8c52faad79a2928df7201` |
+| Candidate measured, local | `a605e745c777f74c425f2f80f80d0f91eff4fde3` |
+| Candidate, GitHub (identical tree) | `8dedd1568a738afb9936f0310472a5ce76007b04` |
+
+Direct git push failed with `fatal: could not read Username for 'https://github.com': No such device or address`. The GitHub connector published the two commits on the requested branch, with identical tree hashes. The report is a separate final commit.
+
+## Size (AC-S7-07)
+
+Node v24.24.0; fresh archives and npm ci for both revisions, as required.
+
+| Base | Candidate | Added | Limit | Over |
+| ---: | ---: | ---: | ---: | ---: |
+| 523,731 | 528,153 | 4,422 | 2,500 | 1,922 |
+
+The overall limit is 531,000 bytes (2,847 bytes spare). The slice limit fails. Ask the user whether to raise the slice allowance or authorise a smaller approach; adding S8 later may require another overall measurement. No changes to the size tests.
+
+## Candidate and checks
+
+The candidate extends the store and copy helpers, adds Save a copy and the leave question in Destroy it and Edit, and changes the starter row line. The earlier tests patch was applied unchanged and its folder removed in the first commit. No other approved tests were edited. The two authorised game.ts edits are adoptSave (changes place, name, picked vehicle, clears held starter and messages, emits change without navigation) and back (asks Destroy it before going to Menu). navigate remains unguarded. No other shared files were changed except the authorised edited test hook field. The candidate reuses the existing remix dialog styling.
+
+| Command | Run | Passed | Failed | Skipped |
+| --- | ---: | ---: | ---: | ---: |
+| npm run acceptance:logic -- tests/acceptance/s07/ | 40 | 40 | 0 | 0 |
+| npm run lint | 1 | 1 | 0 | 0 |
+| npm run typecheck | 1 | 0 | 1 | 0 |
+| node --import tsx tools/typecheck.ts (socket workaround) | 1 | 1 | 0 | 0 |
+| npm test | 901 | 897 | 4 | 0 |
+| npm run build:single | 1 | 1 | 0 | 0 |
+| sh tests/acceptance/s07/compare-size.sh | 1 | 0 | 1 | 0 |
+| npx playwright test tests/acceptance/s07/ --project acceptance | 0 | 0 | 0 | not run |
+| CI=true npm run -s test:acceptance -- --only S1,S2 | 0 | 0 | 0 | not run |
+| CI=true npm run -s test:acceptance -- --only S4 | 0 | 0 | 0 | not run |
+| CI=true npm run -s test:acceptance -- --only S5 | 0 | 0 | 0 | not run |
+| CI=true npm run -s test:acceptance -- --only S6 | 0 | 0 | 0 | not run |
+| CI=true npm run -s test:acceptance -- --only M21,M22 | 0 | 0 | 0 | not run |
+| npm run test:coverage | 0 | 0 | 0 | not run |
+| npm run trace | 0 | 0 | 0 | not run |
+| npm run lessons | 0 | 0 | 0 | not run |
+
+Typecheck's ordinary tsx launcher failed with EPERM listening on /tmp/tsx-1000/20.pipe. The direct Node import completed using the repository typecheck, which excludes planned milestones. The four unit failures are in tests/unit/tools/calibrate-check.test.ts (empty output or incorrect command exit; suspected same launcher issue, not confirmed). No Chromium executable was available from the standard installation; browser tests and remaining checks were not started after the size stop. No input or camera files changed.
+
+**Coordinator checks before any merge:** test all browser interactions (including modal keyboard, focus and status on saving from Edit, history, read-only, refusals and the partial index-write case), exact design comparison including ordering of restored pieces, and run the remaining regressions and coverage. The candidate is unverified in the browser. Do not mark the built IDs or merge until the size decision and checks are complete.
 
 ---
 
