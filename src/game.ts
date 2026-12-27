@@ -626,8 +626,25 @@ export class Game {
     this.emit('change');
   }
 
+  /** Adopt a saved copy without leaving the room or resetting its editor. */
+  adoptSave(saveId: string, name: string): boolean {
+    if (this.place.kind !== 'sandbox-copy') return false;
+    this.place = { kind: 'sandbox-save', saveId };
+    this.level.name = name;
+    this.picked = this.vehicleChoice;
+    this.unsaved = this.sandboxMessage = '';
+    this.destroy?.clearStarter();
+    this.emit('change');
+    return true;
+  }
+
   /** One screen back: Build → level select (or menu from the sandbox), level select → menu. */
   back(): void {
+    if (this.destroy) {
+      this.destroy.leave('menu');
+      this.emit('change');
+      return;
+    }
     if (this.screen === 'levels' || this.screen === 'sandbox') this.navigate('menu');
     else if (this.screen === 'build') this.navigate(inSandbox(this.place) ? 'menu' : 'levels');
   }

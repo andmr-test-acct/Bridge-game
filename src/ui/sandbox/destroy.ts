@@ -5,6 +5,7 @@ import { anchorsWithPiers } from '../../core/level';
 import { positionsOf } from '../../core/design';
 import { roadLevel } from '../../core/ground';
 import { vehicleWord } from '../../core/vehicles';
+import { copyName } from '../../sandbox/save-copy';
 import type { Game } from '../../game';
 import { DESTROY_WORDS as W, DISASTER_NAMES, STRENGTH_NAMES, STRENGTHS } from '../../learning/destroy-words';
 import { diagnose } from '../../learning/diagnosis';
@@ -44,6 +45,7 @@ export function mountDestroy(root: HTMLElement, game: Game, camera: Camera) {
     button(`destroy-${id}`, label, () => {
       const room = game.destroy;
       if (!room || performance.now() - since < guard) return;
+      saved = null;
       run(room);
       update();
     }, cls);
@@ -55,7 +57,11 @@ export function mountDestroy(root: HTMLElement, game: Game, camera: Camera) {
   const tag = el('span', { class: 'destroy-tag' });
   // One Back: it moves to Edit's bar and home again.
   const backButton = button('destroy-back', W.back, goBack);
-  top.append(backButton, name, tag, button('destroy-menu', W.menu, () => game.navigate('menu')));
+  const save = button('destroy-save-copy', 'Save a copy', () => { if (!reason.textContent) openCopy(); });
+  const menu = button('destroy-menu', W.menu, () => { game.destroy?.leave('menu'); update(); });
+  const reason = el('span', { id: 'destroy-copy-reason', class: 'destroy-copy-reason' });
+  save.setAttribute('aria-describedby', reason.id);
+  top.append(backButton, name, tag, save, reason, menu);
   const skip = act('skip', W.skip, (room) => room.toCard());
   // Only Skip and a card's buttons wait before they take a press: each still is meant to be stepped past.
   const nextStill = button('destroy-next-still', W.nextStill, () => {
@@ -98,7 +104,91 @@ export function mountDestroy(root: HTMLElement, game: Game, camera: Camera) {
   const shelf = div('shelf', { role: 'dialog', 'aria-label': W.shelf });
   shelf.hidden = true;
   top.after(shelf);
-  root.append(section, editBar);
+  const dialog = el('dialog', { class: 'remixes destroy-dialog' });
+  root.append(section, editBar, dialog);
+  let saved: DestroyRoom | null = null;
+  let checked: DestroyRoom | null = null;
+  const btn = (id: string, label: string, run: () => void, cls = '') => button('destroy-' + id, label, run, cls);
+
+  function display(id: string, title: string, role: string, ...content: HTMLElement[]) {
+    dialog.dataset.testid = 'destroy-' + id;
+    dialog.setAttribute('role', role);
+    dialog.setAttribute('aria-label', title);
+    dialog.replaceChildren(el('h2', {}, title), ...content);
+    if (!dialog.open) dialog.showModal();
+  }
+
+  function cancelDialog() {
+    const room = game.destroy!;
+    if (dialog.dataset.testid === 'destroy-copy-form' && room.leaveTo) return askLeave(room);
+    dialog.close();
+    const target = room.leaveTo === 'menu' ? (room.view === 'edit' ? root.querySelector<HTMLElement>('[data-testid=levels-button]') : menu) : room.leaveTo ? backButton : save;
+    room.leaveTo = null;
+    target?.focus();
+  }
+
+  function leave(room: DestroyRoom) {
+    dialog.close();
+    game.navigate(room.leaveTo!);
+  }
+
+  function askLeave(room: DestroyRoom) {
+    const stay = btn('leave-stay', 'Stay', cancelDialog);
+    display('leave', 'Leave your changes?', 'alertdialog',
+      el('p', {}, "You changed the starter bridge and haven't saved it."), stay,
+      btn('leave-go', 'Leave', () => leave(room)),
+      btn('leave-save', 'Save a copy', openCopy, 'primary'));
+    stay.focus();
+  }
+
+  function openCopy() {
+    const room = game.destroy!;
+    const { saves, reason } = game.sandboxStore?.load(false) ?? { saves: [], reason: "Sandbox saves can't be used here." };
+    if (saves.length >= 100 || reason) {
+      const ok = btn('copy-cancel', 'OK', cancelDialog);
+      display('copy-form', 'Save a copy', 'dialog', el('p', {}, reason ?? 'You have 100 saved bridges, the most there can be. Delete one in Sandbox, then save this copy.'), ok);
+      ok.focus();
+      return;
+    }
+    const field = el('input', { type: 'text', 'data-testid': 'destroy-copy-name' });
+    field.value = copyName(saves, 'Starter bridge');
+    const label = el('label', {}, 'Name');
+    label.append(field);
+    const error = el('p', { role: 'alert', 'data-testid': 'destroy-copy-error' });
+    const confirm = btn('copy-save', 'Save', () => {
+      const result = room.save(field.value);
+      if (!result.ok) {
+        setText(error, result.reason);
+        setText(confirm, 'Try again');
+        return;
+      }
+      saved = room;
+      if (room.leaveTo) return leave(room);
+      dialog.close();
+      update();
+      name.focus();
+    }, 'primary');
+    field.onkeydown = e => {
+      if (e.key === 'Enter' && !e.repeat && !e.isComposing) { e.preventDefault(); confirm.click(); }
+    };
+    display('copy-form', 'Save a copy', 'dialog', el('p', {}, 'It joins your bridges in Sandbox. Changes to it then save by themselves.'), label, error, btn('copy-cancel', 'Cancel', cancelDialog), confirm);
+    field.focus();
+    field.select();
+  }
+
+  dialog.oncancel = e => { e.preventDefault(); cancelDialog(); };
+  dialog.onkeydown = e => {
+    e.stopPropagation();
+    if (e.code === 'Space' && e.target instanceof HTMLButtonElement) e.preventDefault();
+    if (e.key === 'Tab') {
+      const tabs = dialog.querySelectorAll<HTMLElement>('input,button');
+      const end = tabs[e.shiftKey ? 0 : tabs.length - 1];
+      if (e.target === end) {
+        e.preventDefault();
+        tabs[e.shiftKey ? tabs.length - 1 : 0].focus();
+      }
+    }
+  };
   const celebrate = mountCelebration(root);
   const canvas = document.querySelector('[data-testid=scene-canvas]');
 
@@ -161,7 +251,8 @@ export function mountDestroy(root: HTMLElement, game: Game, camera: Camera) {
 
   /** One layer back; false once Destroy it has closed. */
   function back(): boolean {
-    if (!shelf.hidden) closeShelf();
+    if (dialog.open) cancelDialog();
+    else if (!shelf.hidden) closeShelf();
     else if (!chooser.hidden) closeChooser();
     else if (!game.destroy?.back()) return false;
     update();
@@ -171,6 +262,14 @@ export function mountDestroy(root: HTMLElement, game: Game, camera: Camera) {
   const onKey = (e: KeyboardEvent) => {
     const room = game.destroy;
     if (!room) return;
+    if (dialog.open) {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        if (!e.repeat) cancelDialog();
+      }
+      return;
+    }
     if (e.code === 'Space' && room.view !== 'edit') e.preventDefault(); // it pans; it never presses a button
     if (e.key !== 'Escape' || e.repeat) return;
     // In Edit it first does what it always does there.
@@ -276,9 +375,15 @@ export function mountDestroy(root: HTMLElement, game: Game, camera: Camera) {
     if (inRoom) canvas?.setAttribute('aria-label', room.run.disaster === 'monster' ? W.monsterScene : W.scene);
     editBar.hidden = view !== 'edit' || game.screen !== 'build';
     const bar = editBar.hidden ? top : editBar;
-    if (backButton.parentElement !== bar) bar.prepend(backButton);
+    if (backButton.parentElement !== bar) {
+      bar.prepend(backButton);
+      if (bar === top) tag.after(save, reason);
+      else bar.append(save, reason);
+    }
     if (!editBar.hidden) editBar.style.top = `${(root.querySelector('.top-bar')?.getBoundingClientRect().bottom ?? 0) + 8}px`;
     if (!room) {
+      if (dialog.open) dialog.close();
+      checked = saved = null;
       if (shown) celebrate(null);
       if (!shelf.hidden) closeShelf();
       closeChooser(false);
@@ -286,6 +391,14 @@ export function mountDestroy(root: HTMLElement, game: Game, camera: Camera) {
       rained = null;
       return;
     }
+    save.hidden = room.bridge.kind !== 'starter';
+    if (checked !== room) {
+      checked = room;
+      const why = game.sandboxStore ? game.sandboxStore.load(false).reason : "Sandbox saves can't be used here.";
+      setText(reason, why ?? '');
+      save.setAttribute('aria-disabled', String(!!why));
+    }
+    if (room.leaveTo && !dialog.open) askLeave(room);
     if (!inRoom) {
       if (shown !== view) celebrate(null);
       shown = view;
@@ -326,6 +439,7 @@ export function mountDestroy(root: HTMLElement, game: Game, camera: Camera) {
       focus?.focus();
     }
     strip.classList.toggle('sr', view === 'card' || view === 'why');
+    if (saved === room) said = 'Saved to your bridges. Changes now save by themselves.';
     setText(strip, said);
     if (!dock.hidden) {
       const y = strip.getBoundingClientRect().bottom;
@@ -375,6 +489,7 @@ export function mountDestroy(root: HTMLElement, game: Game, camera: Camera) {
       canvas?.removeEventListener('pointerdown', onDown);
       canvas?.removeEventListener('pointerup', onUp);
       celebrate(null);
+      dialog.remove();
       section.remove();
       editBar.remove();
     },

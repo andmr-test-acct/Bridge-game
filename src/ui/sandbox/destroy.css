@@ -106,3 +106,7 @@
 }
 .destroy-shelf h2, .destroy-shelf p { margin: 0 0 8px; font-size: 16px; }
 #ui .destroy-shelf button { display: block; width: 100%; margin-bottom: 8px; text-align: left; overflow-wrap: anywhere; }
+.destroy-copy-reason:empty, .destroy-copy-reason { display: none; }
+#ui .destroy-save-copy[hidden], #ui .destroy-editbar [hidden] { display: none; }
+#ui [data-testid=destroy-save-copy]:focus + .destroy-copy-reason { display: inline; }
+.destroy-dialog h2 { margin-top: 0; }

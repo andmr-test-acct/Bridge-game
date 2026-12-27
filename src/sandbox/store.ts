@@ -25,7 +25,8 @@ export interface Remix {
   level: LevelSpec;
   packId: string;
   name: string;
-  start: 'empty' | 'road' | 'best' | 'last';
+  start: 'empty' | 'road' | 'best' | 'last' | 'copy';
+  vehicle?: VehicleChoice;
   design: Design;
 }
 
@@ -121,7 +122,7 @@ export class SandboxStore {
       }
       return { id, status: record.status, reason: record.status === 'newer' ? record.reason : unreadable };
     });
-    if (!repairIndex) return { saves };
+    if (!repairIndex) return { saves, reason: scan.index.locked ? readOnly : undefined };
     const repair = scan.index.write();
     return repair.ok ? { saves } : { saves, reason: repair.reason };
   }
