@@ -143,6 +143,7 @@ The project owner's decisions on the expanded sandbox, newest last. Kept by a Cl
 | 2026-12-27 | The user | **Merge #152 once its full checks pass**, then a Sonnet build agent builds S11; after review, push `claude/s11-build` and open a draft PR |
 | 2026-12-27 | The user | **The overall size limit is 550,000** (was 531,000; confirmed here after the main lane relayed it). The change and the S3/S5 dated notes go in with S9 PR A: draft PR #153 |
 | 2026-12-27 | The user | **Watch #153, mark it ready after the quick check and merge it if the full checks pass** |
+| 2026-12-27 | The user | **"Temporary copy" at the buttons' size; #154 marked ready and merged if the full checks pass** |
 
 ## Still open
 - Nothing to decide now.
