@@ -749,6 +749,7 @@ Agreed 2026-12-20 (the user: "1b, 2c, 3a, 4 as recommended, 5 yes, M18b3 as sugg
 
 #### The train
 - **AC-M18-22** `[Logic]` (§5, §7; M5; D7). **A locomotive and two wagons, as a convoy.**
+  - *Revised 2026-12-26 (S8: the monster truck; applies from the S8 build, whose tests are in `tests/s8-updates/`; the user agreed)*: `VEHICLE_IDS` ends with `monster-truck`; `ROAD_VEHICLE_IDS` is unchanged.
   - `VEHICLES.locomotive` and `VEHICLES.wagon` hold exactly the entries in Conventions; shares sum to 1; `wheelbase` 8 m each.
   - `levelVehicle` of a level with the train is `combinedVehicle`'s train: id `train`, name "Train", 28,000 kg, 12 axles at 0, 1.5, 6.5, 8, 11, 12.5, 17.5, 19, 22, 23.5, 28.5 and 30 m, with the labels in Conventions.
   - **Static:** the envelope sweeps all 12 axles across the road, as for any convoy. **Simulation:** three carriages, each a rigid body, following at the convoy gap; the run is won when all three are past the goal.
@@ -757,6 +758,7 @@ Agreed 2026-12-20 (the user: "1b, 2c, 3a, 4 as recommended, 5 yes, M18b3 as sugg
     - *Probed 2026-12-18* (scratch worktree with both vehicles added): reference envelope **63 to 70 ms**; simulation **18.67 s simulated in 746 to 782 ms (0.67 to 0.70 ms a frame)**, against the truck on the same bridge 10.0 s in 271 ms (0.45 ms a frame); run twice → identical. (Three optimiser runs were running alongside, so these are upper values.)
   - Main levels: no main level lists a locomotive or wagon; their fingerprints don't change (they don't use the new entries).
 - **AC-M18-23** `[Logic]` (§5, §9; M5, M9, M13). **"The train" in what you read, and the sandbox choice.**
+  - *Revised 2026-12-26 (S8: the monster truck; applies from the S8 build, whose tests are in `tests/s8-updates/`; the user agreed)*: The sandbox choices are car, truck, heavy-truck, monster-truck, truck-convoy, train; the train is still last.
   - The result's `vehicle` is "train"; banners read "The train fell into the gap." and "The train was left hanging off the edge."; the margin message reads "the train fell into the gap (…)"; the diagnosis card's sentences say "the train" (*probed 2026-12-18:* today they say "the locomotive" in the margin message and "the vehicle's front wheels" in the card).
   - Axle labels in cards and Force Analysis name the carriage: "Wagon 2, rear axle".
   - the sandbox picker offers "Train (28.0 t)" last; choosing it puts the three carriages on the road; `vehicleChoiceOf(['locomotive', 'wagon', 'wagon'])` is `'train'`; a lone locomotive or wagon is no choice (null).

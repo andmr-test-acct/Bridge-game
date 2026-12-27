@@ -150,7 +150,11 @@ export function startApp(canvas: HTMLCanvasElement, opts: AppOptions = {}): App 
   // The bottom edge of a level's card (M23), or 0.
   let lastCover = 0;
   const cover = () => layoutCtl?.current().cover ?? 0;
-  const sceneBounds = () => sceneOfInterest(game.screen === 'destroy' ? game.vehicleLevel : game.level);
+  const sceneBounds = () => sceneOfInterest(
+    game.screen === 'destroy' ? game.vehicleLevel
+      : game.vehicleChoice === 'train' ? game.level
+      : game.canChooseVehicle && game.vehicleChoice === 'truck-convoy' ? { ...game.level, vehicles: ['truck'] }
+      : game.vehicleLevel);
   const freeRect = (): ScreenRect => game.screen === 'destroy' && screens ? screens.destroyFree() : layoutCtl?.current().freeRect ?? { x: 0, y: 0, width: camera.viewport.width, height: camera.viewport.height };
   const sameRect = (a: ScreenRect, b: ScreenRect) => a.x === b.x && a.y === b.y && a.width === b.width && a.height === b.height;
   // The camera and free rectangle from before the free rectangle last changed, and the camera after we adjusted it.
@@ -447,6 +451,7 @@ export function startApp(canvas: HTMLCanvasElement, opts: AppOptions = {}): App 
     history.replaceState(historyState(), '');
     window.addEventListener('popstate', onPop);
   }
+  let lastChoice = game.vehicleChoice;
   const offGame = game.subscribe((kind) => {
     // Keep the DOM panels in step at once (they are cheap); the canvas redraws on the next frame.
     if (kind === 'change') {
@@ -465,6 +470,11 @@ export function startApp(canvas: HTMLCanvasElement, opts: AppOptions = {}): App 
       if (JSON.stringify(cur) !== JSON.stringify(historyState())) history.pushState(historyState(), '');
     }
     if (kind === 'level') needsFit = true;
+    if (lastChoice !== game.vehicleChoice) {
+      lastChoice = game.vehicleChoice;
+      // Fit the selected vehicle before Test, but preserve the player's own view.
+      if (!game.test && autoFrame && framed && camera.center.x === framed.x && camera.center.y === framed.y && camera.zoom === framed.zoom) needsFit = true;
+    }
     refreshAll();
     dirty = true;
   });

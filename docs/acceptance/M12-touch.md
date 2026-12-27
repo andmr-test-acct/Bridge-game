@@ -45,6 +45,7 @@
 
 ## Layout and browser behaviour
 - **AC-M12-13** `[Browser]`. **iPad layout.** At 1024 × 768 and 768 × 1024 (DPR 2):
+  - *Revised 2026-12-27 (from the S8 build; the user agreed):* this is checked on the real Free build. S8's wider vehicle picker doesn't fit beside the Hint button, which only the earlier made-up test level showed together with the picker; Free build hides Hint.
   - *Revised 2026-12-23 (M20a; the user agreed), from the build of M20a ([M20a-toolbar.md](M20a-toolbar.md)):* the toolbar's buttons and the cost display share a row, so the rule is that no toolbar button overlaps the cost display (AC-M20-19).
   - *Revised by AC-M13-01 and AC-M13-03 (2026-11-30):* the toolbar, HUD and panels now have fixed places.
   - *Revised 2026-12-07 (the user's agreement, from the M13b build; portrait isn't a target, M9 decision 10 and AC-M13-01):* in portrait (768 × 1024) only the overlap check below is dropped; "nothing is cut off" and the 44 × 44 px rule still apply in both orientations. The M13b top bar can't fit the toolbar beside the cost display at 768 px wide within its height cap, so the cost display floats below it under 900 px.
@@ -66,6 +67,7 @@
 
 ## Test mode and Force Analysis by touch (added 2026-11-21, after M5)
 - **AC-M12-17** `[Browser]`. **Test mode by touch.**
+  - *Revised 2026-12-27 (from the S8 build; the user agreed):* this is checked on the real Free build. S8's wider vehicle picker doesn't fit beside the Hint button, which only the earlier made-up test level showed together with the picker; Free build hides Hint.
   - *Revised 2026-12-23 (M20b; the user agreed), from the build of M20b ([M20b-test-and-results.md](M20b-test-and-results.md)):* the Test bar's buttons are Fit view, Pause or Play, Slow-mo and Back to build. Under 1000 px wide its row wraps (AC-M20-29).
   - In both iPad orientations, the Test button, the Speed toggle, the Vehicle picker and the Test bar's Pause, Play, Slow-mo and Reset buttons meet the 44 × 44 px rule, and none is cut off.
   - During a test, two-finger pan and pinch zoom still work, and taps on the bridge don't edit the design.

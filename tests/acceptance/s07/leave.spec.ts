@@ -1,4 +1,6 @@
 // S7a: ask before you leave an edited copy (AC-S7-05). Contract: see ./support.ts.
+// Revised 2026-12-27 (from the S7a build: a save holds no `origin` or `length`, which the hook's getDesign adds, so saves are compared
+// with the screen through `onScreen`; the user agreed)
 import { expect, test, type Page } from '@playwright/test';
 import { design as pieces, useTestBuild } from '../../support/game';
 import { destroyEdited } from '../../support/hook-s07';

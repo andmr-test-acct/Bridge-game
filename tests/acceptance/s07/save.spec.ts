@@ -1,6 +1,8 @@
 // S7a: Save a copy of the starter (AC-S7-03). Contract: see ./support.ts.
 //   After Save: destroy-bridge shows the new name, the top bar's tag reads "Saves as you edit", destroy-save-copy goes, and the
 //   status strip says it was saved (words checked in play-test).
+// Revised 2026-12-27 (from the S7a build: a save holds no `origin` or `length`, which the hook's getDesign adds, so saves are compared
+// with the screen through `onScreen`; the user agreed)
 import { expect, test, type Page } from '@playwright/test';
 import { useTestBuild } from '../../support/game';
 import { drawnVehicles } from '../../support/hook-m14b';
