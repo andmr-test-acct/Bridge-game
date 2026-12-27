@@ -39,7 +39,7 @@ You coordinate the sandbox lane of the bridge game (`andmr-test-acct/Bridge-game
 - **S7a tests:** merged (andmr-test-acct/Bridge-game#148); the main lane is told.
 - **S7a build:** draft PR andmr-test-acct/Bridge-game#150 (`ddb05b1`, `main` merged in, 529,480 bytes, +4,250 of 5,000; main lane passed the shared files). Quick check, mark ready, full CI, then **ask the user to merge**. AC-S7-08 is the user's play-test.
 - **Next, for the user to choose from (asked, not yet answered):**
-  1. S9 PR A tests: **written, reviewed and pushed** (`claude/s9-tests`; 68 logic tests fail as expected, lint/types/901 unit/trace pass; trial scripts left off that branch). **Asked the user** to approve the assumptions (seed counter, CI group j) and a draft PR. The S9 build needs a raise of 531,000 first (about 535,980 with S7a and S8 measured; main lane's to propose).
+  1. S9 PR A tests: **approved by the user**, draft PR #151 (`a6798e8`). Quick check, mark ready, full CI, then ask to merge. Whichever of #150 and #151 merges second needs `main` merged in (`milestones.json`). Then Codex builds S9 PR A; the S9 build needs a raise of 531,000 first (about 535,980 with S7a and S8 measured; main lane's to propose).
 - **Later:** the S8 build; the S9 build (its measured size feeds the 531,000 raise); the snowstorm (after everything else); the play-test; S7b.
 - **Deferred until after S9 or S10:** size work, the CI trim and the M23 split (`docs/architecture/ci-trim.md`), and the AC-M2-07 flake.
 - **Sessions:**

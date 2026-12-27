@@ -90,6 +90,7 @@ All on S3's engine with the design's spot rule: `aim = monsterSpot(road, s)` and
   - The ground doesn't move (`ground(t)` is still), and no thump is pushed (`push(t)` is empty).
   - `acting` is true from the call until 5.5 s after it, at every strength. **In the engine**, a command during a visit starts a new visit at once and removes the old bodies; a quake or monster called during a rock visit takes over, and the other way round (S3's and S5's rule: the latest command replaces). `cause(t).kind` follows the latest call. Destroy it doesn't send a call during a visit (AC-S9-07).
   - **Seeds:** each call's bodies use `plan.seed` plus the number of calls before it in the run, the same counter as the quake's (AC-S3-03). The same plan and commands give the same bodies, and seeds 1 to 1,000 give slants all within 0.3 to 1.0, from both sides.
+    - *Revised 2026-12-27 (on `main` only quakes move that counter; monster visits use no seed; the user agreed):* earlier quakes and rock falls count, monster visits don't, so a quake behaves as it does today.
   - **Determinism:** the same plan and commands give identical checkpoints in Node, Chromium and WebKit, from a new fixture, `tests/fixtures/determinism/hashes-rocks.json`. **The build records it once** (the user's rule from S5), with a dated note of the date and the implementation's commit, and never regenerates it afterwards. Cases: the starter at seed 1 (7 m) at Strong, Severe and Extreme with the car waiting; F7's Railway truss at seed 1, Extreme, waiting; F8's Heavy river, Extreme, traffic off.
   - **WebKit:** `tests/determinism/determinism-rocks.spec.ts` compares those cases with the fixture in Chromium and WebKit, as `determinism-events.spec.ts` does for the quake, so the determinism workflow checks Safari's engine.
 
@@ -246,6 +247,8 @@ All on S3's engine with the design's spot rule: `aim = monsterSpot(road, s)` and
 - **Build:** AC-S9-13, the size script.
 
 *CI time budget:* about **6 minutes** of new tests: about 14 browser tests at 15–30 s, and about a minute of logic (the strength fixtures). **S9 gets its own acceptance group, i**: S5's group h is about 7 minutes, so sharing it would make about 13. When S9's failing tests land, `tests/milestones.json` gains `"S9": "planned"` and `ci.yml` gains `{ group: i, milestones: 'S9' }` in the same commit, with `ci-workflow.test.ts` checking nine groups and i as `['S9']`. PR A's merge marks AC-S9-01 to 06 built; PR B's adds 07 to 13.
+
+*Revised 2026-12-27 (S8 took group i; the user agreed):* S9's group is **j**: `ci.yml` gains `{ group: j, milestones: 'S9' }`, and `ci-workflow.test.ts` checks ten groups and j as `['S9']`.
 
 ## Re-tests
 
