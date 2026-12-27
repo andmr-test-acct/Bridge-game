@@ -26,7 +26,7 @@
   background: var(--panel);
   border-bottom: 2px solid #d5dbe5;
 }
-.destroy-tag { margin-right: auto; }
+.destroy-tag { margin-right: auto; font-size: 13px; }
 .destroy-dock {
   top: auto;
   bottom: 0;
@@ -45,6 +45,7 @@
 #ui .destroy .destroy-dock button.primary { min-width: 88px; font-size: 14px; }
 @media (max-width: 1199.98px) {
   #ui .destroy :is(.destroy-top, .destroy-dock) button { padding: 2px 5px; font-size: 12px; }
+  .destroy-tag { font-size: 12px; }
 }
 .destroy-more::after { content: '▾' / ''; }
 .destroy-status {
