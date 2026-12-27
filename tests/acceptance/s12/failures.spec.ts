@@ -111,3 +111,18 @@ test('AC-S12-05 AC-S12-06: failed index write offers OK only, retains record, re
   await expect(row(page,'s2')).toHaveCount(1);
   expect(JSON.parse((await snapshot(page))[index]).saves.map((s:{id:string})=>s.id)).toEqual(['s1','s2']);
 });
+
+test('AC-S12-05: starter form still offers Try again after failed list write',async({page})=>{
+  const { openForm: starterForm, d }=await import('../s07/support');
+  const { landing }=await import('./support');
+  await free(page,build.url());
+  await landing(page);
+  await page.getByTestId('sandbox-destroy').click();
+  await starterForm(page);
+  await page.evaluate(()=>{sessionStorage.fault='index';});
+  await d(page,'copy-save').click();
+  await expect(d(page,'copy-error')).toContainText(/could not save the list/i);
+  await expect(d(page,'copy-save')).toHaveText(/try again/i);
+  await expect(d(page,'copy-name')).toBeVisible();
+  expect((await stored(page)).map(s=>s.name)).toEqual(['Starter bridge copy 1']);
+});

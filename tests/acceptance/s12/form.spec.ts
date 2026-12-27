@@ -120,12 +120,14 @@ test('AC-S12-02: blank and 41 chars are refused; same-site match wins over other
   await piece(page);
   await openForm(page);
   const before = await snapshot(page);
+  const writes = await watch(page);
   for (const name of ['   ', 'a'.repeat(41), ' Both ']) {
     await nameField(page).fill(name);
     await field(page,'save').click();
     await expect(field(page,'error')).toContainText(name.trim() === 'Both' ? 'This level already has a remix with that name.' : 'Choose a name of 1 to 40 characters.');
     await expect(nameField(page)).toHaveValue(name);
     expect(await snapshot(page)).toEqual(before);
+    expect(await writes()).toEqual([]);
   }
   await nameField(page).fill(' Other ');
   await expect(form(page).getByText(/another (site|level)|different (site|level)|other (site|level)/i)).toBeVisible();
@@ -138,6 +140,7 @@ test('AC-S12-02: blank and 41 chars are refused; same-site match wins over other
   await page.keyboard.up('Enter');
   await expect(form(page)).toBeHidden();
   expect((await stored(page)).map(s => s.name)).toEqual(['Both','Both','Other','Other']);
+  expect(await writes()).toEqual([['set','bridge-game.sandbox.save.s4'],['set','bridge-game.sandbox.index']]);
 });
 
 for (const length of [1,40]) {
@@ -180,11 +183,8 @@ test('AC-S12-01: campaign and a custom editor never offer the free copy button',
   await startLevel(page,1);
   await expect(byTestId(page,'test-start')).toBeVisible();
   await expect(button(page)).toBeHidden();
-  await page.evaluate(() => window.__bridgeTest!.loadLevel({
-    schemaVersion:1,id:'s12-custom',name:'Custom site',gridSpacing:1,
-    terrain:{banks:[]},anchors:[{id:'A1',x:0,y:0,type:'rock',support:'pin'},{id:'A2',x:4,y:0,type:'rock',support:'roller'}],
-    buildArea:{minX:0,minY:-2,maxX:4,maxY:2}, materials:['road','wood'],budget:1000,
-  }));
+  const { DEFAULT_LEVEL } = await import('../../../src/core/level');
+  await page.evaluate(level => window.__bridgeTest!.loadLevel(level), { ...DEFAULT_LEVEL, id:'s12-custom', name:'Custom site' });
   await expect(byTestId(page,'level-title')).toHaveText('Custom site');
   await expect(button(page)).toBeHidden();
 });

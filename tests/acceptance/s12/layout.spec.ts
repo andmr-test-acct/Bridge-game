@@ -124,8 +124,9 @@ test.describe('touch keyboard space',()=>{
 test.describe('1024 × 768 comparison',()=>{
   test.use({...contextOf(IPAD_VIEW),deviceScaleFactor:1});
   test('AC-S12-01: cost and Save share the former HUD slot; other controls and row 2 stay put',async({page})=>{
-    const { seeds, landing }=await import('./support');
-    const { openRow }=await import('../s01/ui');
+    const { seeds }=await import('./support');
+    const { openRow, menu }=await import('../s01/ui');
+    const { startLevel }=await import('../../support/loop');
     await free(page,build.url(),seeds([{name:'Named baseline'}]));
     await expect(button(page)).toBeVisible();
     await picker(page).selectOption('car');
@@ -136,17 +137,30 @@ test.describe('1024 × 768 comparison',()=>{
     expect(freeHud.x).toBeGreaterThanOrEqual(right(freeBoxes['grid-size'])-0.5);
     expect(save.x).toBeGreaterThanOrEqual(right(freeHud)-0.5);
     expect(await page.locator('.toolbar button.primary:visible').evaluateAll(es=>es.map(e=>e.getAttribute('data-testid')))).toEqual(['test-start']);
-    await landing(page);
+    // The old 1024px toolbar's budget slot was 200 CSS px (M20-19 / M23).
+    // Campaign Build retains that budget slot and the original left / row 2 geometry.
+    await menu(page);
+    await startLevel(page,1);
+    const campaign=await controlBoxes(page);
+    const budget=await hudBox(page);
+    expect(budget.width).toBeCloseTo(200,0);
+    expect(freeHud.x).toBeCloseTo(budget.x,0);
+    expect(right(save)).toBeCloseTo(right(budget),0);
+    const left=['levels-button','grid-size','undo','redo','clear-design','tool-build','tool-select','tool-erase','material-road','material-wood','material-steel','material-cable','lay-road','mirror-toggle','cancel-placement'];
+    const select=(boxes:Boxes,ids:string[])=>Object.fromEntries(ids.map(id=>[id,boxes[id]]));
+    // Levels and Menu use the same fixed slot.
+    expectSame(select(freeBoxes,left),select(campaign,left),'original left and second row');
+    const campaignTitle=(await byTestId(page,'level-title').boundingBox())!;
+    expect(title.x).toBeCloseTo(campaignTitle.x,0);
+    expect(title.width).toBeCloseTo(campaignTitle.width,0);
+    // Named Build retains the original sandbox right group, but has a smaller HUD.
+    await byTestId(page,'levels-button').click();
+    await byTestId(page,'level-select-back').click();
+    await byTestId(page,'menu-sandbox').click();
     await openRow(page,'s1');
     await picker(page).selectOption('car');
     const baseline=await controlBoxes(page);
-    const hud=await hudBox(page);
-    // Named Build retains the old, unsplit budget slot and the same vehicle/right group.
-    const { 'free-save-copy': _save, ...rest }=freeBoxes;
-    expectSame(rest,baseline,'all original controls');
-    expect(freeHud.x).toBeCloseTo(hud.x,0);
-    expect(right(save)).toBeCloseTo(right(hud),0);
-    const now=(await byTestId(page,'level-title').boundingBox())!;
-    expectSame({title},{title:now},'title');
+    const rightGroup=['analysis-toggle','vehicle-picker','test-speed','test-start'];
+    expectSame(select(freeBoxes,rightGroup),select(baseline,rightGroup),'original sandbox right group');
   });
 });
