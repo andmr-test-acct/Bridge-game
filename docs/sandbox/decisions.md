@@ -130,6 +130,7 @@ The project owner's decisions on the expanded sandbox, newest last. Kept by a Cl
 | 2026-12-27 | The user | **andmr-test-acct/Bridge-game#149 (S8 build) may merge** once the full CI passes |
 | 2026-12-27 | The user | **AC-M12-13 and -17 use the real Free build** (S8's wider picker overflows only on M12's made-up level, which shows the picker and Hint together). If that doesn't work, discuss options |
 | 2026-12-27 | The user | **After S8 merges:** the coordinator may merge `main` into `codex/s7a-build`, add the dated revision note to the S7a test edits, push and **open a draft PR for S7a**; merging it needs its own yes |
+| 2026-12-27 | The user | **Start the S9 rock-fall tests for AC-S9-01 to 06** with the test-writer agent, on `claude/s9-tests` from `main` after #149 merges; push once the coordinator has reviewed them |
 
 ## Still open
 - Nothing to decide now.

@@ -39,7 +39,7 @@ You coordinate the sandbox lane of the bridge game (`andmr-test-acct/Bridge-game
 - **S7a tests:** merged (andmr-test-acct/Bridge-game#148); the main lane is told.
 - **S7a build:** `codex/s7a-build` at `4e7665b`, +4,250 of 5,000 (527,981; 529,480 with S8). All checks pass here (S7, S1-S6, M12, M13, M20-M22). **The main lane passed the shared files.** Before merge: add a dated revision note to the `onScreen` / `toMatchObject` edits in `tests/acceptance/s07` (the user agreed the edits); no re-read unless `src/` changes beyond the merge of `main`. **The user said yes:** after #149 merges, merge `main` in, add the note, push, open a draft PR. Asked the user: a draft PR once S8 has merged? Merge `main` in first (`milestones.json`, `STATUS.md` conflict with S8). S9 will need a raise of 531,000.
 - **Next, for the user to choose from (asked, not yet answered):**
-  1. The S9 rock fall tests for PR A, with the test-writer agent. Nothing blocks them.
+  1. The S9 rock fall tests for PR A (AC-S9-01 to 06): **the user said yes**; start the test-writer on `claude/s9-tests` once #149 has merged. S8 took CI group i, so S9 needs group j. The S9 build needs a raise of 531,000 first (about 535,980 with S7a and S8 measured; main lane's to propose).
 - **Later:** the S8 build; the S9 build (its measured size feeds the 531,000 raise); the snowstorm (after everything else); the play-test; S7b.
 - **Deferred until after S9 or S10:** size work, the CI trim and the M23 split (`docs/architecture/ci-trim.md`), and the AC-M2-07 flake.
 - **Sessions:**
