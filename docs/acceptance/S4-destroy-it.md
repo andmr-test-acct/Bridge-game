@@ -39,7 +39,7 @@ You open Destroy it from today's Sandbox screen, the starter bridge stands ready
 
 ### Getting there and choosing a bridge
 
-- **AC-S4-01** `[Browser]` **Into Destroy it, and back.** Today's Sandbox screen gains a third large choice, **Destroy it** (`sandbox-destroy`), after Free build and Remix a level, with the line "Shake a bridge until it breaks." *(check in play-test; replaced by S6's doors)*
+- **AC-S4-01** `[Browser]` **Into Destroy it, and back.** Today's Sandbox screen gains a third large choice, **Destroy it** (`sandbox-destroy`), after Free build and Remix a level, with the line "Shake a bridge until it breaks." *(check in play-test; replaced by S6's doors)* *Revised 2026-12-27 (the user asked): the line is "Earthquakes, monsters and more!".*
   - It opens Destroy it straight away, with the starter bridge standing, **Severe** chosen and Traffic on. The car waits at the start of its approach. **Nothing moves until your first press of Shake it.**
   - The top bar shows Back, the bridge's name (Starter bridge), the tag "Temporary copy", and Menu.
   - **Back**, Escape and the browser's Back close one layer at a time: Edit, a dialogue, the card, the replay, then Destroy it, which returns to the Sandbox screen with focus on Destroy it. **Menu** goes straight to the opening.

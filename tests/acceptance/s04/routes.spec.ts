@@ -13,7 +13,8 @@ test.use({ deviceScaleFactor: 1 });
 test('AC-S4-01: third choice explains the shake and opens a waiting temporary starter', async ({ page }) => {
   await boot(page, build.url(), seed(), cleared);
   await list(page);
-  await expect(enter(page)).toContainText('Shake a bridge until it breaks.');
+  // Revised 2026-12-27 (new door subtitles; the user agreed)
+  await expect(enter(page)).toContainText('Earthquakes, monsters and more!');
   await enter(page).click();
   expect(await screen(page)).toBe('destroy');
   await expect(d(page, 'top')).toContainText('Temporary copy');
