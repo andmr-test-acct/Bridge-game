@@ -136,6 +136,7 @@ The project owner's decisions on the expanded sandbox, newest last. Kept by a Cl
 | 2026-12-27 | The user | **andmr-test-acct/Bridge-game#151 (S9 PR A tests) may merge** once brought level with `main` and its CI passes |
 | 2026-12-27 | The user | **Play-test:** free build bridges should be saveable and usable in Destroy it (added to the backlog) |
 | 2026-12-27 | The user | **Play-test:** the disaster button should show there are more choices; the monsters' drawings need redoing (the action is good). Both added to the backlog; when and how not yet decided |
+| 2026-12-27 | The user | **The disaster button gets a down arrow, in S9 PR B** (AC-S9-08 note). **The monsters are redrawn:** first a pictures-only round (`docs/sandbox/monster-pictures-prompt.md`), approved before anything is built; its size goes into the 531,000 raise |
 
 ## Still open
 - Nothing to decide now.

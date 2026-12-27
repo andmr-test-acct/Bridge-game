@@ -42,6 +42,8 @@ You coordinate the sandbox lane of the bridge game (`andmr-test-acct/Bridge-game
   1. S9 PR A tests: merged (#151). **S9 PR A build:** `docs/sandbox/S9a-build-prompt.md` given to the user for Codex (`codex/s9a-build`); await the SHA. **It can't merge until 531,000 is raised** (main at 529,480; main lane's to propose).
 
 **Play-test findings so far (2026-12-27):** (1) save a free build and use it in Destroy it (backlog). (2) Two trucks zoom out in Destroy it: as agreed for S8 (Destroy it framing unchanged), but the user had expected no zoom-out; **asked** whether to change it. (3) Show that the disaster button holds more choices (recommended: in S9 PR B; **asked**). (4) Redo the monsters' drawings, action kept (recommended: a pictures-only round first, then criteria and build; needs size; **asked**).
+
+**Agreed for (3) and (4):** the arrow goes in S9 PR B (AC-S9-08 note, on this branch: **carry it to `main` with PR B's tests**). Monster pictures: the user has `docs/sandbox/monster-pictures-prompt.md` for Codex (`codex/monster-redraw-pictures`). **Order asked:** recommended monster build before S9 PR B; not yet confirmed.
 - **Later:** the S8 build; the S9 build (its measured size feeds the 531,000 raise); the snowstorm (after everything else); the play-test; S7b.
 - **Deferred until after S9 or S10:** size work, the CI trim and the M23 split (`docs/architecture/ci-trim.md`), and the AC-M2-07 flake.
 - **Sessions:**

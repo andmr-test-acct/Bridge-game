@@ -154,6 +154,7 @@ All on S3's engine with the design's spot rule: `aim = monsterSpot(road, s)` and
 
 - **AC-S9-08** `[Browser]` **The chooser, the dock and the words.**
   - **The chooser** lists Earthquake, Monster and **Rock fall** (`destroy-pick-rock`), in that order, each a button with an icon and a name. Rock fall's icon is three slate rocks, **never the meteor**, at every strength and after you've seen one. Choosing it closes the dialog, changes the Disaster button to "Disaster: Rock fall" and fires nothing.
+    - *Revised 2026-12-27 (play-test: nothing showed that the button holds other disasters; the user agreed; built in PR B):* the dock's Disaster button shows a small down arrow (▾) after its name, whichever disaster is chosen. The arrow is decoration: the accessible name stays "Disaster: <name>". The fit check below includes it.
   - **The dock** with rock fall chosen is S5's: Disaster, Aim, the slider or New spot, the strengths, the big button, Traffic, Edit, Put it back.
   - **The big button** (`destroy-shake`) reads **"Drop the rocks!"**, then **"More rocks"** from the first press until Put it back, at every strength *(check in play-test)*. It never mentions the meteor.
   - **The status strip** *(check in play-test)*: "Ready · Severe rock fall"; "Severe rock fall · Look out above" (and "Extreme rock fall · Look out above": the live strip never says "meteor"); "Now: Severe · Next: Extreme"; "Rock fall over · Waiting for the car to cross"; with traffic off, "Traffic off." alone; "First break: " with its name, as S4.
