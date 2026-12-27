@@ -134,12 +134,14 @@ The project owner's decisions on the expanded sandbox, newest last. Kept by a Cl
 | 2026-12-27 | The user | **S9 PR A tests approved** with: quakes and rock falls move the seed counter, monster visits don't; CI group **j** (S8 took i); the test-writer's smaller choices. A draft PR (andmr-test-acct/Bridge-game#151) |
 | 2026-12-27 | The user | **andmr-test-acct/Bridge-game#150 (S7a build) may merge** (merged, `66ce242`) |
 | 2026-12-27 | The user | **andmr-test-acct/Bridge-game#151 (S9 PR A tests) may merge** once brought level with `main` and its CI passes |
+| 2026-12-27 | The user | **Play-test:** free build bridges should be saveable and usable in Destroy it (added to the backlog) |
 
 ## Still open
 - Nothing to decide now.
 
 ## Backlog (ideas for later, not in phase 1)
 
+- **Save a free build, and use it in Destroy it** (the user, 2026-12-27, from the play-test): "we should be able to build a bridge in free build, save it, and then use that in destroy it mode". Today only the starter's Save a copy and remixes make saved bridges, and S4 left free build off the shelf. Needs criteria, tests and a build; size not yet measured.
 - **AC-M2-07 flake (Space and left drag), main lane's input.ts:** failed on #133, #138 and #145, off by the whole drag (134 px), each passing on a re-run; 800 local runs found no failure. A real fix (Space forgotten on blur, or never seen) belongs to the main lane, after S9 or S10.
 
 - **S4 overlap (found in the S5 PR B build, 2026-12-26):** at 1024 px on Heavy river, Edit's "Back to Destroy it" is partly under the rail's "Hide" button. Check it in a later S4 follow-up or at the play-test.

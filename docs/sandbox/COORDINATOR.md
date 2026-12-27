@@ -40,6 +40,8 @@ You coordinate the sandbox lane of the bridge game (`andmr-test-acct/Bridge-game
 - **S7a build:** merged (#150). AC-S7-08 is the user's play-test.
 - **Next, for the user to choose from (asked, not yet answered):**
   1. S9 PR A tests: merged (#151). Next: **Codex builds S9 PR A** (write the build prompt when the user asks). **It can't merge until 531,000 is raised** (about 535,980; main lane's to propose).
+
+**Play-test findings so far (2026-12-27):** (1) save a free build and use it in Destroy it (backlog). (2) Two trucks zoom out in Destroy it: as agreed for S8 (Destroy it framing unchanged), but the user had expected no zoom-out; **asked** whether to change it.
 - **Later:** the S8 build; the S9 build (its measured size feeds the 531,000 raise); the snowstorm (after everything else); the play-test; S7b.
 - **Deferred until after S9 or S10:** size work, the CI trim and the M23 split (`docs/architecture/ci-trim.md`), and the AC-M2-07 flake.
 - **Sessions:**
