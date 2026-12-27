@@ -36,7 +36,7 @@ You coordinate the sandbox lane of the bridge game (`andmr-test-acct/Bridge-game
 **Coordinator:** `session_017SqYsc4K8NcNBBGYAFTV4a`; watching no PR. #155 (`6f530b4`), #157 (broken ends, `aa5ab25`) and #156 (`ac7e63a`) are merged; play-test file sent.
 
 **First, do these.**
-1. **S9 PR B is andmr-test-acct/Bridge-game#158** (`claude/friendly-gates-f1wa0x`, `d60dc16`, 540,063 bytes; this chat's branch, on top of Codex's `3defc34`). Draft: after the quick check, mark ready. **Merging needs the user's yes.** Then tell the main lane.
+1. **S9 PR B is andmr-test-acct/Bridge-game#158** (`claude/friendly-gates-f1wa0x`, `d60dc16`, 540,063 bytes; this chat's branch, on top of Codex's `3defc34`). **Merge approved** (2026-12-27): mark ready after the quick check, merge on a full pass with behind_by 0, then tell the main lane and send the user a play-test file.
 
 **State**
 - `main` is `aa5ab25`, 535,763 bytes; the limit is 550,000. S4 to S8 and S11 are merged and "in-progress" for the user's play-tests (AC-S7-08, AC-S8-07).
