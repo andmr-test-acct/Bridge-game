@@ -36,7 +36,7 @@ You coordinate the sandbox lane of the bridge game (`andmr-test-acct/Bridge-game
 **Coordinator:** `session_017SqYsc4K8NcNBBGYAFTV4a`; watching no PR. #158 (`01a7abd`, rock fall), #155 (`6f530b4`), #157 (broken ends, `aa5ab25`) and #156 (`ac7e63a`) are merged; play-test file sent.
 
 **First, do these.**
-1. **S12 criteria:** reviewed `1b710f0` (`reviews/s12-criteria-review-1.md`); the user has the fix text for Codex. Recheck its new SHA, then put the file's six questions to the user. On their yes, merge the criteria to `main`, then write the tests prompt.
+1. **S12 criteria:** `4422eaa` passed the recheck (`reviews/s12-criteria-review-2.md`). The user has the six questions, with a yes asked for a PR to merge the criteria. On their yes: add the approval line, merge to `main`, allocate S12 in `tests/milestones.json` and CI for the tests phase, write the tests prompt.
 2. Door subtitles merged (#159). S10 stays reserved.
 
 **State**
