@@ -1,6 +1,6 @@
 # S11: Destroy it's buttons
 
-**Status: draft, waiting for your yes.** From your play-test of 2026-12-27. You approved the direction and the mock-up; this is the exact wording.
+**Approved by the user, 2026-12-27.** From the play-test of the same day.
 
 **In:** the bottom row's order, groups and look; the top strip's look; Aim and Random; Reset.
 **Out:** the chooser, the bridge shelf, the cards, the status strip, the replay's Skip and Edit's screen keep their look and behaviour. No physics, seeds or saves change.
@@ -48,7 +48,7 @@
 
 ## Changes to approved criteria and tests
 
-Each gets a dated "Revised" note when you say yes. IDs don't change.
+Each has a dated "Revised" note. IDs don't change.
 
 | Criterion | What changes |
 |---|---|
