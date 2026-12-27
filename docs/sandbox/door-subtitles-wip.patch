@@ -1,0 +1,145 @@
+diff --git a/docs/acceptance/S4-destroy-it.md b/docs/acceptance/S4-destroy-it.md
+index be84e97..2303d17 100644
+--- a/docs/acceptance/S4-destroy-it.md
++++ b/docs/acceptance/S4-destroy-it.md
+@@ -39,7 +39,7 @@ You open Destroy it from today's Sandbox screen, the starter bridge stands ready
+ 
+ ### Getting there and choosing a bridge
+ 
+-- **AC-S4-01** `[Browser]` **Into Destroy it, and back.** Today's Sandbox screen gains a third large choice, **Destroy it** (`sandbox-destroy`), after Free build and Remix a level, with the line "Shake a bridge until it breaks." *(check in play-test; replaced by S6's doors)*
++- **AC-S4-01** `[Browser]` **Into Destroy it, and back.** Today's Sandbox screen gains a third large choice, **Destroy it** (`sandbox-destroy`), after Free build and Remix a level, with the line "Shake a bridge until it breaks." *(check in play-test; replaced by S6's doors)* *Revised 2026-12-27 (the user asked): the line is "Earthquakes, monsters and more!".*
+   - It opens Destroy it straight away, with the starter bridge standing, **Severe** chosen and Traffic on. The car waits at the start of its approach. **Nothing moves until your first press of Shake it.**
+   - The top bar shows Back, the bridge's name (Starter bridge), the tag "Temporary copy", and Menu.
+   - **Back**, Escape and the browser's Back close one layer at a time: Edit, a dialogue, the card, the replay, then Destroy it, which returns to the Sandbox screen with focus on Destroy it. **Menu** goes straight to the opening.
+diff --git a/docs/acceptance/S6-landing.md b/docs/acceptance/S6-landing.md
+index b7bec06..87c54f3 100644
+--- a/docs/acceptance/S6-landing.md
++++ b/docs/acceptance/S6-landing.md
+@@ -65,8 +65,8 @@ You press Sandbox and see two big doors, **Build it** and **Destroy it**, with *
+ - **AC-S6-01** `[Browser]` **Two doors, then your bridges.** Sandbox (`menu-sandbox`) opens the full screen headed **Sandbox**, in all three opening states, as AC-S2-01 requires (never skipped). From top to bottom:
+   - **The top bar:** Back, the heading, and Carry on at the right when it shows (AC-S6-04).
+   - **Two doors side by side, centred:** **Build it** (`sandbox-free`) on the left and **Destroy it** (`sandbox-destroy`) on the right. Each is one native button holding a picture, its name and one line.
+-    - Build it's line: "Start on an empty site · unlimited spending" when your free build has no pieces, "Your free build · unlimited spending" when it has (question 4) *(check in play-test)*. Reading your free build writes nothing.
+-    - Destroy it's line stays S4's "Shake a bridge until it breaks." *(check in play-test)*, so AC-S4-01's test is unchanged.
++    - Build it's line: "Start on an empty site · unlimited spending" when your free build has no pieces, "Your free build · unlimited spending" when it has (question 4) *(check in play-test)*. Reading your free build writes nothing. *Revised 2026-12-27 (the user asked for new subtitles): the line is **"Build anything. Test cars, trucks and trains."**, whatever your free build holds. It no longer says "unlimited spending" (AC-S2-01 and AC-S2-02 as this screen revised them).*
++    - Destroy it's line stays S4's "Shake a bridge until it breaks." *(check in play-test)*, so AC-S4-01's test is unchanged. *Revised 2026-12-27 (the user asked): the line is **"Earthquakes, monsters and more!"**.*
+     - The pictures are decorative (hidden from screen readers), drawn by the game's code (no image file, web font or network request), and don't move.
+   - **"Your bridges"** (an `h2`), with **Remix a level** (`sandbox-remix`) at the right of the same line, and the order label "Most recently changed first" beside the heading when there are saves.
+     - Remix a level keeps AC-S2-03 whole: the line "A level you've cleared. Your campaign stays unchanged." (associated with the button), disabled with "Earn a star first. Help counts too." when no level is eligible, the chooser, the form and every message.
+diff --git a/src/learning/destroy-words.ts b/src/learning/destroy-words.ts
+index 96d63f9..8b40447 100644
+--- a/src/learning/destroy-words.ts
++++ b/src/learning/destroy-words.ts
+@@ -9,7 +9,7 @@ const what = (s: EventStrength, kind: EventKind) => `${STRENGTH_NAMES[s]} ${kind
+ 
+ export const DESTROY_WORDS = {
+   name: 'Destroy it',
+-  entry: 'Shake a bridge until it breaks.',
++  entry: 'Earthquakes, monsters and more!',
+   scene: 'Bridge in the earthquake',
+   back: 'Back',
+   menu: 'Menu',
+diff --git a/tests/acceptance/s02/routes.spec.ts b/tests/acceptance/s02/routes.spec.ts
+index cb40840..d11066c 100644
+--- a/tests/acceptance/s02/routes.spec.ts
++++ b/tests/acceptance/s02/routes.spec.ts
+@@ -14,7 +14,8 @@ const build = useTestBuild();
+ test.use({ hasTouch: true, viewport: { width: 1024, height: 768 }, deviceScaleFactor: 2 });
+ // Revised 2026-12-26 (S6: "Your bridges"; Build it's own line replaces the fixed one; the user agreed)
+ const yours = (p: Page) => sandbox(p).getByRole('heading', { name: 'Your bridges', exact: true });
+-const explanation = /(?:Start on an empty site|Your free build) · unlimited spending/;
++// Revised 2026-12-27 (new door subtitles; the user agreed)
++const explanation = /Build anything\. Test cars, trucks and trains\./;
+ 
+ for (const state of ['fresh', 'main4', 'all31Helped2'] as const) {
+   test(`AC-S2-01: ${state} has one Sandbox destination on entry, return and reload`, async ({ page }) => {
+@@ -39,7 +40,8 @@ for (const state of ['fresh', 'main4', 'all31Helped2'] as const) {
+       // Revised 2026-12-26 (S4: third Sandbox choice; the user agreed)
+       await expect(page.getByTestId('sandbox-destroy')).toHaveAccessibleName(/^Destroy it\b/);
+       await expect(yours(page)).toBeVisible();
+-      await expect(sandbox(page)).toContainText(/unlimited|no (spending )?limit|no budget/i);
++      // Revised 2026-12-27 (new door subtitles; the user agreed)
++      await expect(sandbox(page)).toContainText(explanation);
+       await expect(sandbox(page)).toContainText(/campaign.*(?:alone|unchanged|safe)|(?:won.t|never|without|doesn.t).*campaign/i);
+       await back(page).tap();
+       await expect(entry(page)).toBeFocused();
+diff --git a/tests/acceptance/s04/routes.spec.ts b/tests/acceptance/s04/routes.spec.ts
+index c2f9e1b..3378029 100644
+--- a/tests/acceptance/s04/routes.spec.ts
++++ b/tests/acceptance/s04/routes.spec.ts
+@@ -13,7 +13,8 @@ test.use({ deviceScaleFactor: 1 });
+ test('AC-S4-01: third choice explains the shake and opens a waiting temporary starter', async ({ page }) => {
+   await boot(page, build.url(), seed(), cleared);
+   await list(page);
+-  await expect(enter(page)).toContainText('Shake a bridge until it breaks.');
++  // Revised 2026-12-27 (new door subtitles; the user agreed)
++  await expect(enter(page)).toContainText('Earthquakes, monsters and more!');
+   await enter(page).click();
+   expect(await screen(page)).toBe('destroy');
+   await expect(d(page, 'top')).toContainText('Temporary copy');
+diff --git a/tests/acceptance/s06/screen.spec.ts b/tests/acceptance/s06/screen.spec.ts
+index 3c7640f..1678832 100644
+--- a/tests/acceptance/s06/screen.spec.ts
++++ b/tests/acceptance/s06/screen.spec.ts
+@@ -110,52 +110,34 @@ test('AC-S6-01: opening the screen with its door pictures makes no network reque
+   expect(requests.filter(u => !u.startsWith('data:'))).toEqual([]);
+ });
+ 
+-for (const [what, campaign] of [['nothing saved', PROFILES.fresh], ['an empty saved free build', profile({}, { sandbox: EMPTY })]] as const) {
+-  test(`AC-S6-01: with ${what}, Build it says you start on an empty site with unlimited spending`, async ({ page }) => {
++// Revised 2026-12-27 (new door subtitles; the user agreed)
++const BUILD_LINE = 'Build anything. Test cars, trucks and trains.';
++for (const [what, campaign] of [['nothing saved', PROFILES.fresh], ['pieces in your free build', built]] as const) {
++  test(`AC-S6-01: with ${what}, Build it’s line says what you can do there`, async ({ page }) => {
+     await boot(page, build.url(), seedSaves(), campaign);
+     await list(page);
+-    await expect(buildDoor(page)).toContainText(/empty/i);
+-    await expect(buildDoor(page)).toContainText(/unlimited/i);
+-    await expect(buildDoor(page)).not.toContainText(/your free build/i);
++    await expect(buildDoor(page)).toContainText(BUILD_LINE);
+   });
+ }
+ 
+-test('AC-S6-01: with pieces in your free build, Build it says it is your free build with unlimited spending', async ({ page }) => {
+-  await boot(page, build.url(), seedSaves(), built);
+-  await list(page);
+-  await expect(buildDoor(page)).toContainText(/your free build/i);
+-  await expect(buildDoor(page)).toContainText(/unlimited/i);
+-  await expect(buildDoor(page)).not.toContainText(/empty/i);
+-});
+-
+-test('AC-S6-01: Build it’s line changes once you have built something and come back', async ({ page }) => {
+-  await boot(page, build.url(), seedSaves(), PROFILES.fresh);
+-  await list(page);
+-  await expect(buildDoor(page)).toContainText(/empty/i);
+-  await buildDoor(page).click();
+-  await page.getByTestId('lay-road').click();
+-  await menu(page);
+-  await list(page);
+-  await expect(buildDoor(page)).toContainText(/your free build/i);
+-});
+-
+ test('AC-S6-01: reading your free build for Build it’s line writes nothing', async ({ page }) => {
+   // A save, so that the list's index is already there and listing it has nothing to repair.
+   await boot(page, build.url(), seedSaves([{ name: 'Arch' }]), built);
+   const writes = await recordWrites(page);
+   const before = await page.evaluate(k => localStorage.getItem(k), PROGRESS_KEY);
+   await list(page);
+-  await expect(buildDoor(page)).toContainText(/your free build/i);
++  await expect(buildDoor(page)).toContainText(BUILD_LINE);
+   await back(page).click();
+   expect(await writes()).toEqual([]);
+   expect(await page.evaluate(k => localStorage.getItem(k), PROGRESS_KEY)).toBe(before);
+ });
+ 
+-test('AC-S6-01: Destroy it’s line is still "Shake a bridge until it breaks."', async ({ page }) => {
++// Revised 2026-12-27 (new door subtitles; the user agreed)
++test('AC-S6-01: Destroy it’s line is "Earthquakes, monsters and more!"', async ({ page }) => {
+   await boot(page, build.url());
+   await list(page);
+   await expect(buildDoor(page)).toHaveAccessibleName(/^Build it\b/);
+-  await expect(destroyDoor(page)).toContainText('Shake a bridge until it breaks.');
++  await expect(destroyDoor(page)).toContainText('Earthquakes, monsters and more!');
+ });
+ 
+ test('AC-S6-01: Your bridges is a level 2 heading with Remix a level at the right of the same line', async ({ page }) => {
