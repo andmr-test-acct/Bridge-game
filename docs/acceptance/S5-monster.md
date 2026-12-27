@@ -58,6 +58,7 @@ In Destroy it you open the **Disaster** chooser, pick the monster, and call it. 
   - The push code sits behind the existing `if (this.events)` guard, and adds no term to any expression on the ordinary path (AC-S3-07). `src/physics/events/` and `src/core/event-plan.ts` stay DOM-free.
   - The engine uses no `Math.random`, `Date`, `Math.hypot` or `**`; the thump's shape uses `src/core/trig.ts`.
   - *Probed 2026-12-26:* the round 1 note in the README §4 says S3's 7 engine tests still passed with [s3-monster.patch](../design/sandbox-disasters/monster/src/s3-monster.patch); it applied cleanly to `main` at `97d4178` for this probe.
+  - *Revised 2026-12-27 (rock fall, [S9-rock-fall.md](S9-rock-fall.md), approved by the user; from the S9 PR A build):* `EventKind` adds `'rock'`; `hashes-monster.json` is also unchanged.
 
 - **AC-S5-02** `[Logic]` **Three thumps, the same every time.** After a `thump` command takes effect (at the start of the next 1/60 s frame, recorded with its frame number, as AC-S3-03):
   - Each thump starts at 1.6, 2.6 and 3.6 s and lasts 0.3 s. Its push rises and falls as a half sine, peaking at the strength's kN (6, 20 or 48). There's no push outside those three windows.
@@ -66,6 +67,7 @@ In Destroy it you open the **Disaster** chooser, pick the monster, and call it. 
   - `acting` is true from the call until 5.5 s after it. **In the engine,** a command during a visit starts a new visit at once, at the new strength and spot, and a quake called during a visit takes over, and the other way round (as S3's engine, where the latest command replaces a shake). `cause(t).kind` follows the latest call. Destroy it doesn't send a call during a visit (AC-S5-05); the engine rule stays general for later plans, such as Survive it.
   - The same plan and commands give identical checkpoints in Node, Chromium and WebKit, from a new fixture, `tests/fixtures/determinism/hashes-monster.json` (*Revised 2026-12-26 (the tests' values came from a throwaway probe; the user agreed): the build records this fixture once, with a dated note, as earlier builds did*): the starter at its seed-1 spot (7 m) at each strength, and Heavy river's reference at its seed-1 spot (11.5 m) at Extreme.
   - *Probed 2026-12-26* ([s5-probe.test.ts](../design/sandbox-disasters/monster/src/s5-probe.test.ts), output [s5-probe.txt](../design/sandbox-disasters/monster/src/s5-probe.txt); `npm run probe` can't model events): the starter's first break is during the first thump, at 1.66 to 1.71 s, at every probed strength and spot that breaks it.
+  - *Revised 2026-12-27 (rock fall, [S9-rock-fall.md](S9-rock-fall.md), approved by the user; from the S9 PR A build):* a rock command during a monster visit takes over in the engine, and the other way round. The thumps are unchanged.
 
 - **AC-S5-03** `[Logic]` **The strength rule holds.** With the car waiting at the left and the call at frame 0, traffic looping:
   - **The starter:** Strong breaks nothing, with traffic on or off, at every half metre from 2.5 to 9.5 m. Severe and Extreme cut its road at every one of those spots.

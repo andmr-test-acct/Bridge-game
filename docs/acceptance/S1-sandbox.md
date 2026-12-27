@@ -109,6 +109,7 @@ From the [decision log](../sandbox/decisions.md) and [architecture note](../arch
 - **AC-S1-08** `[Build]` (§12). *Revised 2026-12-25 (the user agreed): the overall limit is 531,000 bytes, was 470,000 (AC-M14-27).* *Revised 2026-12-24 (the user agreed): the overall limit is 470,000 bytes, was 430,000 (AC-M14-27).* *Revised 2026-12-23 (it measures the build output; the user agreed)* *Revised 2026-12-23 (the zero-growth check applied to the slice (a) build, which met it at 395,071 bytes on both revisions; from now on only the 430,000 overall limit applies, so other slices can grow the file within their own limits; the user agreed).* **The single file grows by at most 0 bytes** (question 1). Use the `main` commit the branch currently contains, given by `git merge-base HEAD origin/main` after the latest merge. Refresh the baseline whenever that commit changes.
   - Use the same Node version and run `npm ci` then `npm run build:single` on both revisions. Record each SHA and the byte length of its `dist-single/bridge-game.html` side by side. Check both files are non-empty, the slice meets the growth limit and the result stays within **430,000 bytes** (AC-M14-27).
   - For reference, **390,166 bytes** was measured on a tree identical to `main` at `c77f15d`.
+  - *Revised 2026-12-27 (the user agreed):* the overall limit is **550,000 bytes**, was 531,000 (AC-M14-27).
 
 ### Written by Claude
 

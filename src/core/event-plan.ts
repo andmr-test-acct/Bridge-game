@@ -1,6 +1,6 @@
 // A disaster, as plain data (S3): what happens, how strong, when and with which seed. JSON-safe, so a level, a challenge
 // or a saved session can hold one, and the same plan always gives the same run. DOM-free.
-export type EventKind = 'quake' | 'monster';
+export type EventKind = 'quake' | 'monster' | 'rock';
 export type EventStrength = 'strong' | 'severe' | 'extreme';
 
 /** Rumble the ape or, at Extreme, Rift the reptile (S5). */
@@ -13,7 +13,7 @@ export interface EventPlan {
   /** The 1/60 s frame it starts at, counted from the start of the run. */
   startFrame: number;
   seed: number;
-  /** Where the monster thumps (m along x): always there for 'monster', never for 'quake'. */
+  /** The disaster's spot (m along x): always there for monster and rock fall, never for quake. */
   aim?: number;
 }
 
@@ -26,6 +26,8 @@ export interface EventMoment {
   acting: boolean;
   /** Only while the monster is drawn (S5): seconds since the call, its spot (m) and which monster it is. */
   monster?: { since: number; aim: number; look: MonsterLook };
+  /** Only during a rock-fall visit (S9); hit is seconds since first contact. */
+  rocks?: { since: number; aim: number; meteor: boolean; bodies: { x: number; y: number; spin: number; hit: number | null }[] };
 }
 
 /** What a failure in a run with events carries. */
@@ -45,12 +47,12 @@ export function parseEventPlan(raw: unknown): { ok: true; plan: EventPlan } | { 
   const { version, kind, strength, startFrame, seed, aim } = (raw ?? {}) as Record<keyof EventPlan, unknown>;
   const no = (what: string) => ({ ok: false as const, reason: `Unknown or missing ${what}` });
   if (version !== 1) return no('version');
-  if (kind !== 'quake' && kind !== 'monster') return no('kind');
+  if (kind !== 'quake' && kind !== 'monster' && kind !== 'rock') return no('kind');
   if (strength !== 'strong' && strength !== 'severe' && strength !== 'extreme') return no('strength');
   if (!whole(startFrame)) return no('start frame');
   if (!whole(seed)) return no('seed');
   const plan = { version, kind, strength, startFrame, seed } as const;
-  if (kind === 'monster') return Number.isFinite(aim) ? { ok: true, plan: { ...plan, aim: aim as number } } : no('spot');
+  if (kind !== 'quake') return Number.isFinite(aim) ? { ok: true, plan: { ...plan, aim: aim as number } } : no('spot');
   if ('aim' in (raw as object)) return { ok: false, reason: 'An earthquake has no spot' };
   return { ok: true, plan };
 }
