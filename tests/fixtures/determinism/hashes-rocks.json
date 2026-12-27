@@ -1,0 +1,80 @@
+{
+  "note": "Recorded once 2026-12-27 from engine commit 25c9b29743cab5f34d27cfa2bf5a5086cd05fe78",
+  "runs": {
+    "starter/strong": {
+      "frames": 600,
+      "checkpoints": [
+        "e9ddaac7f8a477e6",
+        "0e386ecbe34e8f28",
+        "bf0ab7b10323f2c4",
+        "2045b7a835c1803a",
+        "53971cbf7d0d0dcb",
+        "d48b142f09532547",
+        "e3830c971030385f",
+        "c9461892fcc8dd0b",
+        "d0369e004f94d3ce",
+        "fcb564ba9468565e"
+      ]
+    },
+    "starter/severe": {
+      "frames": 600,
+      "checkpoints": [
+        "e9ddaac7f8a477e6",
+        "e4c81dfe12295672",
+        "a5d40154e8f4afa9",
+        "223807a37b516c02",
+        "8b264f5e626e614e",
+        "6dd571b38ebb43d9",
+        "506aa6330766c948",
+        "d28ffcb235d1fd25",
+        "9ba8bfeddd18fff2",
+        "e1019c6435c4aa55"
+      ]
+    },
+    "starter/extreme": {
+      "frames": 600,
+      "checkpoints": [
+        "e9ddaac7f8a477e6",
+        "fb7d385b10f8af0d",
+        "4da6885d14fb4dd6",
+        "68446d4668c66cdd",
+        "954d62ef91fdcbac",
+        "610fec69f3516ac7",
+        "5488fdc4eb3a4aca",
+        "9191cfc6e4bbc742",
+        "53a2de03a9f56786",
+        "7e38f7760f5abd59"
+      ]
+    },
+    "railway-truss/extreme": {
+      "frames": 600,
+      "checkpoints": [
+        "a706cc3b754640c5",
+        "4a22b7ebd3347b3b",
+        "f15e1a3259b09cde",
+        "5cf528414c950f52",
+        "a8d37ed17706bf2d",
+        "cddcc4880884e000",
+        "84912667130a500b",
+        "0ee07285db354190",
+        "312f37fd3d7b1d78",
+        "c9342d08892ea417"
+      ]
+    },
+    "heavy-river/extreme/traffic-off": {
+      "frames": 600,
+      "checkpoints": [
+        "416a3241c50c7fff",
+        "2d4bac23ab98e424",
+        "b35b93273ecbc914",
+        "d82fdfebdcc79122",
+        "c68af1df8657ddbf",
+        "2d4f82d3c718654e",
+        "7dfb2edc278bb21a",
+        "48f82d152c7fa54a",
+        "9cd10c5c543d2aaa",
+        "514f2c7b5ae22900"
+      ]
+    }
+  }
+}

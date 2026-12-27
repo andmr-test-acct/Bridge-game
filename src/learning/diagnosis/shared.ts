@@ -77,6 +77,7 @@ export function offEnding(state: string | undefined): string {
 /** The why and the physics of a run with events, once a disaster has started (AC-S3-06, AC-S5-06): the rules' own explain ordinary loads. No advice. */
 export function eventWhy({ result, lead }: Context): string {
   const carrying = result.failure ? result.failure.loadCase === 'vehicle' : result.leftRoad;
+  if (result.event?.kind === 'rock') return `${result.event.strength === 'extreme' ? 'A meteor hit the bridge' : 'Falling rocks hit the bridge'}${carrying ? ` while it was carrying the ${lead.name}` : ''}. A bridge that is fine for ordinary traffic can still break when it's hit this hard.`;
   const [did, how] =
     result.event?.kind === 'monster'
       ? ['The monster thumped the road', "it's hit this hard"]
