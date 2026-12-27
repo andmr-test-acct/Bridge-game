@@ -1,37 +1,57 @@
-# Sandbox handoff · S12 tests
+# Sandbox handoff · S12 build · ready for coordinator browser review
 
-**Approved by the user on 27 December 2026** at `51b5478`, after two coordinator reviews. Next: the build phase.
+27 December 2026 · `codex/sb-s12-build` · No PR. Start: `94c657578507a462b46d463cd9ffac690da69fb1` (PR #161 merged; S12 criteria and tests approved). Latest main fetched and merged before handoff; already up to date.
 
-27 December 2026 · `codex/sb-s12-tests` · Review 1 fixes made; awaiting coordinator recheck and user approval. No implementation or PR.
+- Approved S12 criteria (reviewed at `4422eaa`, agreed 27 December) and tests (review fixes at `51b5478`) are unchanged, except the four earlier tests changed by the supplied `tests/s12-updates/earlier-tests.patch`, applied cleanly with `git apply --3way`. No new or weakened acceptance tests.
+- Tested local code: `e74788ff5ecc026e4489500d9462727debd58fe4`. GitHub code commit: `19bd0a37ee7dc952e4bd47f1c5e12a2042e982c5` (identical tree `cb25e95ed555533cebf5028ecfa6690e8efcfbcd`; connector used because CLI push cannot authenticate). Final branch SHA is the handoff commit containing this record.
+- S12 is in-progress; AC-S12-01 to 08 are marked built as requested. AC-S12-09 is manual and not yet played. Browser verification is outstanding, not signed off.
 
-- Approved S12 criteria are on main at `e0e44efa9269be4eade21beece7f35eeadfda150` (starting SHA). User approved all six questions on 27 December after review at `4422eaa`.
-- Tested local code SHA `a04bec6e7e707cb357fb1e2c49e70d248f2f05a6`; identical remote test tree `f42436e3c811dc71fdf4cd738b8a08b8e4ba1729`, remote commit `c94f6c69ec1b9aac0f376cbbe9d3ad10c9b8b1c2`. The final branch head adds this handoff.
-- AC-S12-01–08: tests in `tests/acceptance/s12/` (13 logic, 29 browser, one build spec). AC-S12-09: manual checklist, not played. S12 is planned, in CI group h with S5 and S7; CI matrix unit assertions for other groups unchanged.
-- New build contract: `free-save-copy`; reuse `destroy-copy-form/name/save/cancel/error`; failed record/index result distinguishes `recordWritten: true` only after record success. No new hooks or stubs.
-- `tests/s12-updates/earlier-tests.patch` applies cleanly: M20-17/M23-77 free toolbar order, S1-16 free cost alone. Earlier files are untouched. Existing Tab assertions for campaign still stand; actual free Tab order is in S12. Other dated criteria's existing tests cover ordinary free edits, campaign budget or starter form only.
-- **Review 1 (user agreed 27 December):** coordinator reviewed `da565814f88b635cc8bc4c26843fe69198a7764b` with Chromium: 28 browser failures for the missing feature and 2 passing guards, and 905/905 unit/integration. All three findings fixed at local test commit `73fe9942865533a4a9dd86cea20e68394835e7ee`: (1) Save ends within the old budget slot (0.5 px tolerance), preserving its left edge and the 20 px clearance; (2) set and assert the long cost after each vehicle selection; (3) the deferred M20-19 patch excludes only `free-save-copy` from the old sandbox control-set comparison, preserving every existing geometry check. The earlier test itself stays untouched until build. Coordinator owns the corresponding criteria notes.
-- **Review-fix recheck:** lint passes; typecheck and trace pass via `node --import tsx` (the ordinary CLI still fails with IPC EPERM), direct S12 tsc passes. Both normal and 3-way patch checks pass. S12 logic 11 passed, 2 expected failures for missing `recordWritten`. Targeted layout Playwright: 2 launch failures, 7 not run; Chromium still missing, so no browser assertions executed for these fixes. Unit/integration 901 passed, 4 existing calibrate-check CLI failures, as before. No implementation or criteria changes. The coordinator should recheck the three fixes with Chromium.
+## Changes
 
-## Checks on the tests branch
+- Only the free Build editor shows Save a copy beside the cost. It stays focusable when unavailable, explains an empty bridge or blocked storage, and leaves the toolbar DOM in other places and modes.
+- Both places share the native copy dialogue. Free Build suggests the lowest unused Free build copy number, warns for another site's name, and stays in Build after saving the original design and current vehicle. Cancel, Escape and retries retain the working bridge. The starter still changes place after success and still offers Try again on index failure.
+- The store tells the caller when a record was written before its list write failed. Free Build then offers OK instead of a second create. No save-format, physics, levels or campaign progress changes.
 
-| Check | Passed | Failed | Not run / notes |
+## Shared files (main-lane review)
+
+- `src/ui/toolbar.ts`: mount/remove free copy control, and show cost alone for free Build.
+- `src/ui/styles.css`: split the free budget space with fixed cost/button widths; keep the campaign and named toolbar sizing rules.
+- `src/game.ts`: include the free copy dialogue in the existing modal-open guard. No other shared source files changed.
+- Sandbox files: `src/sandbox/store.ts`, `src/sandbox/save-index.ts`, `src/ui/sandbox/copy-form.ts`, `src/ui/sandbox/free-copy.ts`, `src/ui/sandbox/destroy.ts`. The held patch changes M20 toolbar-fit/places, M23 toolbar-places and S1 ui-build only.
+
+## Checks on the tested code
+
+| Check | Passed | Failed | Skipped / notes |
 |---|---:|---:|---|
-| S12 logic | 11 | 2 | 0 skipped; both assertion failures: missing recordWritten true on saveCopy and store.create after record success/index failure; record readability and old index checks passed first |
-| S12 Playwright | 0 | 2 launch failures | 28 unrun due to early stop; no browser assertions executed |
-| S12 size spec, separately | 0 | 1 expected | Missing S12 success message in the existing single file (assertion, not launch error); counted among 30 selected above |
-| S7 and affected M22/M20/M23 logic | 55 | 0 | 0 skipped |
-| Older M20/M23 toolbar-places and S1 ui-build browser | 0 | 2 launch failures | 13 unrun; no assertions executed |
-| Unit/integration | 901 | 4 | All four calibrate-check CLI tests; optimize-level CLI reproduces tsx IPC EPERM in this environment. CI workflow unit 9/9 passed. |
-| Lint | pass | | |
-| Typecheck | pass (alternative invocation) | | npm script blocked by tsx IPC EPERM; node --import tsx tools/typecheck.ts passed; direct tsc including S12 and src/env.d.ts also passed |
-| Trace | pass | | node --import tsx tools/trace.ts; S12 8/8 automated, one manual |
-| AC-S12-08 growth script | pass | | Base e0e44ef and tests-only head 101cd1e6 each 539,895 bytes (Node v24.24.0), +0, under 3,000 and 550,000; implementation remains to be measured |
+| Lint | pass | 0 | |
+| Typecheck | pass | 0 | Normal milestone gating; pending acceptance folders excluded |
+| Unit and integration | 905 | 0 | 0 |
+| Coverage | 905 | 0 | 81.02% lines (floor 80%) |
+| Trace | pass | 0 | S12 8/8 automated criteria covered; one manual |
+| S12 logic | 13 | 0 | 0 |
+| S1, S4, S6, S7 logic | 314 / 40 / 26 / 40 | 0 | 0 selected skips |
+| S8 logic | 34 | 0 | 0 selected skips |
+| M20, M23 logic | 75 / 476 | 0 | 0 selected skips |
+| M13 logic | 58 | 0 | 0 selected skips |
+| S12 size spec | 1 | 0 | 0 |
+| S12 browser | 0 | 1 launch failure | 28 not run; no browser assertions executed |
+| S1/S4/S6/S7, S8, M20/M23, M13 browser | 0 | 0 | all not run (no working Chromium) |
+| S12 manual | 0 | 0 | laptop and real iPad/new player checks outstanding |
 
-Browser run used BRIDGE_FAST_FAIL=1, stopped after two launch failures. Missing Playwright Chromium headless shell at chromium_headless_shell-1243; system Chromium binary missing, installation HTTP 403. Browser red assertions and older regression confirmation are for the coordinator on a browser-enabled machine; no result inferred. New browser tests select 1 DPR except S12-07 touch layout (2). Manual checklist remains to be played.
+The CI-mode acceptance runner used `--runners vitest` for each requested group after confirming Chromium was missing. The targeted S12 browser launch fails with executable missing at `chromium_headless_shell-1243`; system Chromium is missing too and Playwright install was denied with HTTP 403. The coordinator must run the browser suites and check the five toolbar sizes. Initial tsx CLI runs failed with IPC EPERM (901/905 unit tests, 4 launcher-related failures); locally replacing only the ignored node_modules launcher with `node --import tsx` restored the regular npm commands and all subsequent checks passed. No dependency or script changes committed.
 
-Passing logic guards were challenged in throwaway changes, restored before the final run: wrong vehicle for each choice, incorrectly flagged record-write failure, one extra character in the per-save and total caps, and allowing 101 or refusing 100 saves. Every previously passing logic case caught its respective violation. No mutation committed.
+## Size (AC-S12-08)
 
-Git CLI push rejected for missing credentials; GitHub connector created only the requested branch, with tree SHAs checked against the local commits. Next: coordinator rechecks the review fixes on the final branch head with Chromium, then user approval and merge tests before build.
+`sh tests/acceptance/s12/compare-size.sh`, Node v24.24.0, measured both builds with the same tools:
+- Main/base `94c65757`: **539,895 bytes**.
+- Final code `e74788ff`: **542,251 bytes**, **+2,356** (limit +3,000; 644 spare).
+- Overall limit 550,000 (7,749 spare). Size spec also passed.
+
+## Test cost and next steps
+
+- Local checks: roughly 4 minutes of test execution, including repeated checks. About 20 seconds lost to the first IPC-related unit failure; browser installation was blocked promptly. CI time: none, no PR.
+- Slowest new tests: the browser suite is unmeasured; all S12 logic tests ran in under a second. Lesson: use the loader without IPC on this environment and verify browser availability before the browser tiers.
+- Coordinator: review these exact files, run all requested browser groups, and inspect the cost/Save button at the five sizes, focus on unavailable buttons, repeated Enter, the recovery dialogue and the starter's leave flow. User: AC-S12-09 laptop and iPad play-test, including an on-screen keyboard. No visual or browser sign-off claimed.
 
 ---
 
