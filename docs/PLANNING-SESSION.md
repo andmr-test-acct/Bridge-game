@@ -11,7 +11,7 @@ The main campaign's coordinator chat reads this first. It settles decisions with
 **The game is live (the user, 2026-12-27):** https://andmr-test-acct.github.io/Bridge-game/, for friends to play-test. `deploy.yml` publishes **on every merge to `main`**, so each merge reaches the testers. The user keeps it automatic for now and may change it to by-hand later. A serious problem they report is fixed straight away. Visit counting (GoatCounter) was offered; the user will revisit later.
 
 **Next here:**
-0. **M18c (asked 2026-12-27), not yet decided:** the user wants Codex to work on it, with new thumbnails. Offered: 1a the card's drawing once the level is beaten; 2a limit 580,000; 3c Codex updates the tests, then builds in a new chat (Claude reviews both).
+0. **M18c with Codex (the user, 2026-12-27: 1a, 2a, 3c).** Prompts: `docs/ideas/2026-12-m18c-codex-prompts.md`. Next: Codex updates the tests (`codex/m18c-tests`); we review the changes, the user approves, a new Codex chat builds. The size limit of 580,000 lands with it. Open: the user's choice of how the drawing fits the card (B, cropped, assumed).
 0. **S9 is merged, so items 2 and 3 are now due.**
 1. **Friends' feedback:** they play at the link. `docs/ideas/2026-12-player-observation-sheet.md` is still for the old toolbar; update it if the user wants to watch someone play.
 2. **After S9 or S10** (the user, 2026-12-26): making the file smaller, and splitting M23's tests into about three CI jobs (M23 alone took 18 min 39 s of a 24-minute run on #144; it changes `ci.yml` and AC-M10-15's test). Not before.
@@ -20,7 +20,7 @@ The main campaign's coordinator chat reads this first. It settles decisions with
 ## Decisions in force
 - **PRs and merges need the user's yes, each time.** Merge only when every check has passed and `behind_by` is 0.
 - **No size cutting until after S9 or S10;** raising the limit to finish them is fine, but confirm each raise with the user (2026-12-26). Only the newest slice has its own size limit; a merged one checks the overall limit (`tests/support/size.ts`).
-- **M18c, M18d and M18e wait** while the user works out the sandbox's disasters (2026-12-26). M18c's tests are on `claude/m18c-tests` (8d3399d) and need updating when it resumes: the new toolbar, "stretched" instead of "pulled", M17a's engineer's cost, the size.
+- **M18d and M18e wait** while the user works out the sandbox's disasters (2026-12-26). M18c resumed 2026-12-27 (see Next here).
 - **Never reveal a solution** through hints, and never show or describe the solutions of levels 9 and 10: the repository is public. Never commit players' names or their messages word for word.
 - **Save tokens (the user, 2026-12-26):** the two coordinator chats write to each other only for a decision or review, a merge to `main`, or a measured figure that breaks the overall limit; no heads-ups or acknowledgements. Read shared-file changes once, at the final head. Start a fresh chat at each natural break.
 
