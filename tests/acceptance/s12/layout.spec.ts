@@ -39,11 +39,13 @@ for (const view of views) test.describe(view.name,()=>{
     await byTestId(page,'mirror-toggle').click();
     await byTestId(page,'test-speed').click();
     await preview(page);
-    await page.getByTestId('hud-cost').evaluate(e=>{e.textContent='$99,999';});
     const options=await picker(page).locator('option').evaluateAll(os=>os.map(o=>(o as HTMLOptionElement).value));
     expect(options).toEqual(['car','truck','heavy-truck','monster-truck','truck-convoy','train']);
     for(const vehicle of options){
       await picker(page).selectOption(vehicle);
+      // Vehicle selection redraws the real cost, so set the long label after each selection.
+      await page.getByTestId('hud-cost').evaluate(e=>{e.textContent='$99,999';});
+      await expect(page.getByTestId('hud-cost')).toHaveText('$99,999');
       await fits();
       // Chromium's native select text box excludes the arrow and padding.
       const session=await page.context().newCDPSession(page);
@@ -145,7 +147,7 @@ test.describe('1024 × 768 comparison',()=>{
     const budget=await hudBox(page);
     expect(budget.width).toBeCloseTo(200,0);
     expect(freeHud.x).toBeCloseTo(budget.x,0);
-    expect(right(save)).toBeCloseTo(right(budget),0);
+    expect(right(save)).toBeLessThanOrEqual(right(budget)+0.5);
     const left=['levels-button','grid-size','undo','redo','clear-design','tool-build','tool-select','tool-erase','material-road','material-wood','material-steel','material-cable','lay-road','mirror-toggle','cancel-placement'];
     const select=(boxes:Boxes,ids:string[])=>Object.fromEntries(ids.map(id=>[id,boxes[id]]));
     // Levels and Menu use the same fixed slot.

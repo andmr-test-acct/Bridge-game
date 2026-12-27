@@ -1,13 +1,14 @@
 # Sandbox handoff · S12 tests
 
-27 December 2026 · `codex/sb-s12-tests` · Tests written, awaiting coordinator review and user approval. No implementation or PR.
+27 December 2026 · `codex/sb-s12-tests` · Review 1 fixes made; awaiting coordinator recheck and user approval. No implementation or PR.
 
 - Approved S12 criteria are on main at `e0e44efa9269be4eade21beece7f35eeadfda150` (starting SHA). User approved all six questions on 27 December after review at `4422eaa`.
 - Tested local code SHA `a04bec6e7e707cb357fb1e2c49e70d248f2f05a6`; identical remote test tree `f42436e3c811dc71fdf4cd738b8a08b8e4ba1729`, remote commit `c94f6c69ec1b9aac0f376cbbe9d3ad10c9b8b1c2`. The final branch head adds this handoff.
 - AC-S12-01–08: tests in `tests/acceptance/s12/` (13 logic, 29 browser, one build spec). AC-S12-09: manual checklist, not played. S12 is planned, in CI group h with S5 and S7; CI matrix unit assertions for other groups unchanged.
 - New build contract: `free-save-copy`; reuse `destroy-copy-form/name/save/cancel/error`; failed record/index result distinguishes `recordWritten: true` only after record success. No new hooks or stubs.
 - `tests/s12-updates/earlier-tests.patch` applies cleanly: M20-17/M23-77 free toolbar order, S1-16 free cost alone. Earlier files are untouched. Existing Tab assertions for campaign still stand; actual free Tab order is in S12. Other dated criteria's existing tests cover ordinary free edits, campaign budget or starter form only.
-- **Open issue for coordinator:** AC-M20-19 was explicitly to stay unchanged. Its sandbox comparison in m20/toolbar-fit.spec.ts filters the old control sets then uses expectSame, which first asserts the keys are identical. The new free-save-copy control will be an extra key. Kept that approved test untouched; ask for approval to exclude only the new button from that legacy comparison while retaining every geometry assertion, or clarify the intended arrangement. S12 separately compares the left/row 2 and the 200px old budget slot against the campaign toolbar, and the unchanged right group against named Build. A pre-build screenshot/geometry capture on actual original Free Build is still needed to confirm this oracle at 1024 × 768.
+- **Review 1 (user agreed 27 December):** coordinator reviewed `da565814f88b635cc8bc4c26843fe69198a7764b` with Chromium: 28 browser failures for the missing feature and 2 passing guards, and 905/905 unit/integration. All three findings fixed at local test commit `73fe9942865533a4a9dd86cea20e68394835e7ee`: (1) Save ends within the old budget slot (0.5 px tolerance), preserving its left edge and the 20 px clearance; (2) set and assert the long cost after each vehicle selection; (3) the deferred M20-19 patch excludes only `free-save-copy` from the old sandbox control-set comparison, preserving every existing geometry check. The earlier test itself stays untouched until build. Coordinator owns the corresponding criteria notes.
+- **Review-fix recheck:** lint passes; typecheck and trace pass via `node --import tsx` (the ordinary CLI still fails with IPC EPERM), direct S12 tsc passes. Both normal and 3-way patch checks pass. S12 logic 11 passed, 2 expected failures for missing `recordWritten`. Targeted layout Playwright: 2 launch failures, 7 not run; Chromium still missing, so no browser assertions executed for these fixes. Unit/integration 901 passed, 4 existing calibrate-check CLI failures, as before. No implementation or criteria changes. The coordinator should recheck the three fixes with Chromium.
 
 ## Checks on the tests branch
 
@@ -28,7 +29,7 @@ Browser run used BRIDGE_FAST_FAIL=1, stopped after two launch failures. Missing 
 
 Passing logic guards were challenged in throwaway changes, restored before the final run: wrong vehicle for each choice, incorrectly flagged record-write failure, one extra character in the per-save and total caps, and allowing 101 or refusing 100 saves. Every previously passing logic case caught its respective violation. No mutation committed.
 
-Git CLI push rejected for missing credentials; GitHub connector created only the requested branch, with tree SHAs checked against the local commits. Next: coordinator checks this exact final head (especially browser cases and the M20-19 conflict), fixes/recheck, user approval, merge tests before build.
+Git CLI push rejected for missing credentials; GitHub connector created only the requested branch, with tree SHAs checked against the local commits. Next: coordinator rechecks the review fixes on the final branch head with Chromium, then user approval and merge tests before build.
 
 ---
 
