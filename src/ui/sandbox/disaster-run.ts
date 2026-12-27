@@ -10,6 +10,7 @@ import { choiceVehicles, vehicleWord, type VehicleChoice } from '../../core/vehi
 import { createSimulation, levelRoad, type Simulation } from '../../physics/dynamic/simulation';
 import { createEvents, type SimEvents } from '../../physics/events/engine';
 import { MONSTER_SECONDS } from '../../physics/events/monster';
+import { ROCK_SECONDS } from '../../physics/events/rock';
 import { EventHistory } from '../../replay/event-history';
 import type { ReplayFrame } from '../../replay/frame';
 import { monsterSpot, nextSpot } from '../../sandbox/monster-spot';
@@ -46,7 +47,7 @@ export class DisasterRun {
   /** What the next call sets off. */
   disaster: EventKind = 'quake';
   /** The monster of the last call: null before one, and after an earthquake. */
-  look: MonsterLook | null = null;
+  look: MonsterLook | 'rocks' | 'meteor' | null = null;
   /** The monster's spot (m): the last hit, until a call or a button moves it. `aiming`: you chose it, not the seed. */
   aiming = false;
   private at!: number;
@@ -117,13 +118,24 @@ export class DisasterRun {
   get spot(): { at: number; moves: boolean; shown: boolean; seed: number | null; aiming: boolean } {
     const { at, aiming, ring, cut } = this;
     const hit = !aiming && ring === 'hit';
-    const shown = this.disaster === 'monster' && (aiming || ring === 'shown' || (hit && cut !== null));
-    return { at, moves: hit && cut === null, shown, seed: aiming ? null : this.seed, aiming };
+    const falling = this.lastKind === 'rock' && this.visiting;
+    const shown = this.disaster !== 'quake' && (falling || aiming || ring === 'shown' || (hit && cut !== null));
+    return { at, moves: !falling && hit && cut === null, shown, seed: aiming ? null : this.seed, aiming };
   }
 
-  /** Is the monster still here? */
+  /** The last disaster, even when the next choice is different. */
+  get lastKind(): EventKind {
+    return this.look === 'rocks' || this.look === 'meteor' ? 'rock' : this.look ? 'monster' : 'quake';
+  }
+
+  /** The call that produced a recorded frame, even in an earlier first-break replay. */
+  strengthAt(frame: number): EventStrength {
+    return this.events.commands.findLast((c) => c.frame < frame)?.command.strength ?? this.strength!;
+  }
+
+  /** Is an aimed disaster still here? */
   get visiting(): boolean {
-    return this.look !== null && this.frame - this.pressed < VISIT_FRAMES;
+    return this.look !== null && this.frame - this.pressed < (this.lastKind === 'rock' ? ROCK_SECONDS * 60 : VISIT_FRAMES);
   }
 
   /** Would a call now be taken? */
@@ -143,20 +155,21 @@ export class DisasterRun {
   /** Sets off the chosen disaster on the bridge as it stands, damage and all, also after it has held. `keep` holds the spot. */
   call(strength: EventStrength, keep = false): void {
     if (!this.ready) return;
-    const monster = this.disaster === 'monster';
-    if (monster && !keep && this.spot.moves) this.move();
+    const aimed = this.disaster !== 'quake';
+    const rock = this.disaster === 'rock';
+    if (aimed && !keep && this.spot.moves) this.move();
     // The closest call is the last disaster's: only earthquake after earthquake adds up (S4).
-    if (monster || this.look) this.forget();
+    if (aimed || this.look) this.forget();
     this.pressed = this.frame;
     this.strength = strength;
     this.phase = 'shaking';
     this.ending = this.stopped = null;
-    this.look = monster ? (strength === 'extreme' ? 'rift' : 'rumble') : null;
-    if (monster) {
+    this.look = rock ? (strength === 'extreme' ? 'meteor' : 'rocks') : aimed ? (strength === 'extreme' ? 'rift' : 'rumble') : null;
+    if (aimed) {
       this.ring = 'hit';
       this.called = true;
       this.struck = { at: this.at, seed: this.seed };
-      this.events.command({ type: 'thump', strength, aim: this.at });
+      this.events.command({ type: rock ? 'rocks' : 'thump', strength, aim: this.at });
     } else this.events.command({ type: 'shake', strength });
     if (this.cut === null && !this.joined()) this.cut = this.frame;
   }

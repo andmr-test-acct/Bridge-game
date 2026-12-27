@@ -11,6 +11,7 @@ import { DESTROY_WORDS as W, DISASTER_NAMES, STRENGTH_NAMES, STRENGTHS } from '.
 import { diagnose } from '../../learning/diagnosis';
 import type { Camera } from '../../render/camera';
 import { monsterFace } from '../../render/monster';
+import { rockIcon } from '../../render/rocks';
 import { pieceName } from '../../scoring/banner';
 import { mountCelebration } from '../celebration';
 import { button, el } from '../dom';
@@ -26,11 +27,12 @@ const CARD_GUARD = 500;
 const TAP_PX = 10;
 /** Below this width the dock has no room for the monster's full words. */
 const NARROW = 1100;
-const KINDS: readonly EventKind[] = ['quake', 'monster'];
+const KINDS: readonly EventKind[] = ['quake', 'monster', 'rock'];
 
 /** A disaster's icon and name. The monster's is always Rumble, so Rift stays a surprise. */
 function named(kind: EventKind): (Node | string)[] {
   if (kind === 'monster') return [monsterFace('rumble', 32), DISASTER_NAMES[kind]];
+  if (kind === 'rock') return [rockIcon(false, 32), DISASTER_NAMES[kind]];
   const icon = el('span', { 'aria-hidden': 'true' });
   icon.innerHTML = '<svg viewBox="0 0 26 26"><path d="M2 17h6l3-9 4 12 3-10 2 7h6"/></svg>';
   return [icon, DISASTER_NAMES[kind]];
@@ -312,7 +314,7 @@ export function mountDestroy(root: HTMLElement, game: Game, camera: Camera) {
     const room = game.destroy;
     const still = tap?.pointerId === pointerId && Math.hypot(clientX - tap.clientX, clientY - tap.clientY) < TAP_PX;
     tap = null;
-    if (!still || !room || room.view !== 'live' || room.run.disaster !== 'monster' || dock.hidden || !chooser.hidden) return;
+    if (!still || !room || room.view !== 'live' || room.run.disaster === 'quake' || dock.hidden || !chooser.hidden) return;
     room.run.aim(camera.screenToWorld({ x: clientX - canvas!.getBoundingClientRect().left, y: clientY - canvas!.getBoundingClientRect().top }).x);
     update();
   };
@@ -323,7 +325,7 @@ export function mountDestroy(root: HTMLElement, game: Game, camera: Camera) {
   function fillCard(room: DestroyRoom) {
     const { run } = room;
     const { ending, strength } = run;
-    const kind: EventKind = run.look ? 'monster' : 'quake';
+    const kind: EventKind = run.lastKind;
     const next: EventStrength | null = ending === 'damaged' ? (strength === 'extreme' ? null : 'extreme') : strength === 'strong' ? 'severe' : strength === 'severe' ? 'extreme' : null;
     const restore = act('restore', W.restore, (r) => r.putBack());
     const stronger = next && act('stronger', W.stronger(next), (r) => r.again(next));
@@ -345,11 +347,11 @@ export function mountDestroy(root: HTMLElement, game: Game, camera: Camera) {
     const heading = el('h2', held ? { class: 'destroy-stamp' } : {}, W.endings[ending!]);
     // The face of the monster that came: this is where Rift's surprise lands.
     if (run.look) {
-      const face = monsterFace(run.look, 48);
+      const face = run.look === 'rocks' || run.look === 'meteor' ? rockIcon(run.look === 'meteor', 48) : monsterFace(run.look, 48);
       face.dataset.testid = 'destroy-card-face';
       heading.prepend(face);
     }
-    card.setAttribute('aria-label', W.name);
+    card.setAttribute('aria-label', kind === 'rock' ? (run.look === 'meteor' ? 'Meteor result' : 'Rock fall result') : W.name);
     card.replaceChildren(heading, el('p', {}, line), actions);
     return `${W.endings[ending!]} ${line}`;
   }
@@ -374,9 +376,9 @@ export function mountDestroy(root: HTMLElement, game: Game, camera: Camera) {
     if (view !== 'live') return strip.textContent!;
     const parts: string[] = [];
     // Waiting, it's the disaster you've chosen; once called, the one that came.
-    const kind: EventKind = run.phase === 'ready' ? run.disaster : run.look ? 'monster' : 'quake';
+    const kind: EventKind = run.phase === 'ready' ? run.disaster : run.lastKind;
     if (run.ending) parts.push(W.endings[run.ending]);
-    else if (!run.traffic) parts.push(kind === 'monster' ? W.trafficOffMonster : W.trafficOff);
+    else if (!run.traffic) parts.push(kind !== 'quake' ? W.trafficOffMonster : W.trafficOff);
     else if (run.phase === 'ready') parts.push(W.ready(chosen, kind));
     else if (!run.firstBreak) parts.push(run.phase === 'shaking' ? W.shaking(run.strength!, chosen, kind) : W.waiting(vehicleWord(run.sim.vehicles[0].id), kind));
     if (run.firstBreak && !run.ending) parts.push(W.firstBreak(run.firstBreak.name));
@@ -391,7 +393,7 @@ export function mountDestroy(root: HTMLElement, game: Game, camera: Camera) {
       section.hidden = !inRoom;
       if (!inRoom) canvas?.removeAttribute('aria-label');
     }
-    if (inRoom) canvas?.setAttribute('aria-label', room.run.disaster === 'monster' ? W.monsterScene : W.scene);
+    if (inRoom) canvas?.setAttribute('aria-label', room.run.disaster === 'rock' ? W.rockScene : room.run.disaster === 'monster' ? W.monsterScene : W.scene);
     editBar.hidden = view !== 'edit' || game.screen !== 'build';
     const bar = editBar.hidden ? top : editBar;
     if (backButton.parentElement !== bar) {
@@ -436,7 +438,7 @@ export function mountDestroy(root: HTMLElement, game: Game, camera: Camera) {
     card.hidden = view !== 'card';
     whyCard.hidden = view !== 'why';
     picks.forEach((b, i) => b.setAttribute('aria-pressed', String(STRENGTHS[i] === room.chosen)));
-    updateMonster(run);
+    updateDisaster(run);
     traffic.setAttribute('aria-pressed', String(run.traffic));
     traffic.disabled = run.phase !== 'ready';
     reset.setAttribute('aria-disabled', String(run.phase === 'ready'));
@@ -469,19 +471,21 @@ export function mountDestroy(root: HTMLElement, game: Game, camera: Camera) {
   }
 
   /** The dock's parts that follow the disaster. */
-  function updateMonster(run: DisasterRun) {
+  function updateDisaster(run: DisasterRun) {
     const { disaster: kind, spot, span } = run;
-    const monster = kind === 'monster';
+    const aimed = kind !== 'quake';
+    const rock = kind === 'rock';
     if (disaster.dataset.kind !== kind) {
       disaster.dataset.kind = kind;
       disaster.setAttribute('aria-label', W.disaster(kind));
       disaster.replaceChildren(...named(kind));
       strengths.setAttribute('aria-label', DISASTER_NAMES[kind]);
+      slider.setAttribute('aria-label', rock ? W.rockAimLabel : W.aimLabel);
     }
-    aimSep.hidden = aiming.hidden = aim.hidden = random.hidden = !monster;
+    aimSep.hidden = aiming.hidden = aim.hidden = random.hidden = !aimed;
     aim.setAttribute('aria-pressed', String(run.aiming));
     random.setAttribute('aria-pressed', String(!run.aiming));
-    slider.hidden = !monster || !run.aiming;
+    slider.hidden = !aimed || !run.aiming;
     if (!slider.hidden) {
       const { start, end } = span;
       slider.min = String(start.x);
@@ -490,9 +494,9 @@ export function mountDestroy(root: HTMLElement, game: Game, camera: Camera) {
       slider.setAttribute('aria-valuetext', W.aimAt(spot.at - start.x, end.x - start.x));
     }
     const first = run.phase === 'ready';
-    const short = monster && window.innerWidth < NARROW;
-    setText(shake, short ? W.callShort : monster ? (first ? W.call : W.callAgain) : first ? W.shake : W.again);
-    if (short) shake.setAttribute('aria-label', W.callName);
+    const short = aimed && window.innerWidth < NARROW;
+    setText(shake, rock ? (short ? W.dropShort : first ? W.drop : W.dropAgain) : short ? W.callShort : aimed ? (first ? W.call : W.callAgain) : first ? W.shake : W.again);
+    if (short) shake.setAttribute('aria-label', rock ? W.dropName : W.callName);
     else shake.removeAttribute('aria-label');
     // Not ready while the monster is here: it looks it, and takes no press, but keeps the focus.
     if (run.visiting) shake.setAttribute('aria-disabled', 'true');

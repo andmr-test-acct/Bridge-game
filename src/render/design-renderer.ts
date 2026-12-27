@@ -22,6 +22,7 @@ import { flagWave, type Effect } from './effects';
 import { groundCamera } from './ground-shift';
 import { frameEffects, type FxContext } from './effects-frame';
 import { drawMonster, drawRing } from './monster';
+import { drawRocks } from './rocks';
 import { drawVehicle } from './vehicle-draw';
 import { drawnVehicles, type DrawnVehicle } from './vehicle-looks';
 
@@ -407,7 +408,10 @@ function drawSimulation(ctx: CanvasRenderingContext2D, camera: Camera, game: Gam
     for (const id of highlight.joints) circle(ctx, s(sim.position(id)), r, null, DESIGN_COLOURS.highlight, 3.5);
   }
   // The monster's one striking arm comes over the bridge; the first break's outline and the ring go over that.
-  if (game.destroy) drawMonster(ctx, camera, game, reducedMotion, true);
+  if (game.destroy) {
+    drawMonster(ctx, camera, game, reducedMotion, true);
+    drawRocks(ctx, camera, game, reducedMotion);
+  }
   drawEffectsLayer(ctx, effects);
   drawFixMarks(ctx, camera, game, ds);
   if (game.destroy) drawRing(ctx, camera, game);

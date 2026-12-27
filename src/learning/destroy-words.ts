@@ -18,8 +18,10 @@ export const DESTROY_WORDS = {
   choose: 'Choose a disaster',
   disaster: (kind: EventKind) => `Disaster: ${DISASTER_NAMES[kind]}`,
   monsterScene: 'Bridge and the monster',
+  rockScene: 'Bridge and the rock fall',
   aim: 'Aim',
   aimLabel: 'Where the monster thumps',
+  rockAimLabel: 'Where the rocks fall',
   aimAt: (at: number, of: number) => `${at} of ${of} metres along the road`,
   aiming: 'Aiming',
   random: 'Random',
@@ -29,6 +31,7 @@ export const DESTROY_WORDS = {
   drop: 'Drop the rocks!',
   dropAgain: 'More rocks',
   dropShort: 'Drop it!',
+  dropName: 'Drop it! Drop the rocks',
   call: 'Call the monster!',
   callAgain: 'Call it again',
   /** Where the dock or the toolbar has no room for the full words. */
