@@ -36,7 +36,7 @@ You coordinate the sandbox lane of the bridge game (`andmr-test-acct/Bridge-game
 **Coordinator:** `session_017SqYsc4K8NcNBBGYAFTV4a`; watching no PR. #158 (`01a7abd`, rock fall), #155 (`6f530b4`), #157 (broken ends, `aa5ab25`) and #156 (`ac7e63a`) are merged; play-test file sent.
 
 **First, do these.**
-1. **S12 criteria approved** ("Yes to all", 2026-12-27). PR andmr-test-acct/Bridge-game#160 (`cff634f`, documents only): **merge approved** once checks pass and it's level with `main`. Then write the S12 tests prompt for Codex (it sets S12 `planned` in `tests/milestones.json` with its CI group, as S8's did; earlier-test changes held in `tests/s12-updates/`).
+1. **S12:** criteria merged (#160, `e0e44ef`). The user was given the tests prompt (`S12-tests-prompt.md`). Review Codex's tests SHA (run the browser tests here if Codex had no Chromium), ask the user, merge, then write the build prompt.
 2. Door subtitles merged (#159). S10 stays reserved.
 
 **State**
