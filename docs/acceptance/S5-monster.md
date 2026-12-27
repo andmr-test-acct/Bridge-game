@@ -23,7 +23,7 @@ In Destroy it you open the **Disaster** chooser, pick the monster, and call it. 
 - **Extreme confetti counts with traffic off** for the monster (unlike the quake: it hits an empty road just as hard).
 - **Switching disaster needs no Put it back,** and the damage stays.
 - **Edit's toolbar** reads "Call it!" when the monster is chosen.
-- **The look:** Rumble at Strong and Severe; Rift 3.1 at Extreme, as an Easter egg. The chooser always shows Rumble. The end card shows the face of the monster that came. A stern brow is allowed for Rift only. The handoff's hex colours. Keep every detail. True scale on long bridges (judged in play-test). One polish pass: broader shoulders, and an arm that rises smoothly with the body instead of appearing.
+- **The look:** Rumble at Strong and Severe; Rift 3.1 at Extreme, as an Easter egg. The chooser always shows Rumble. The end card shows the face of the monster that came. A stern brow is allowed for Rift only. The handoff's hex colours. Keep every detail. True scale on long bridges (judged in play-test). One polish pass: broader shoulders, and an arm that rises smoothly with the body instead of appearing. *Revised 2026-12-27 (play-test: the drawings didn't do the mock-ups justice; the user chose new ones): Rumble is drawn as Rumble A and Rift as Rift B2, from `codex/monster-redraw-pictures` (`7e3f6ed`, `redraw/shortlist.md`). Rift B2 replaces the Rift 3.1 look. The stern brow is still for Rift only.*
 - **Size:** the monster and the chooser together are locked at **8,500 bytes** (measured 8,135). 5,400 of it was agreed earlier (4,000 for the monster plus 1,400 from phase 1's 30,000); the other 3,100 fits within 531,000 now that M18c, M18d and M18e wait; the review happens when those bridges come back.
 
 ## Conventions (the interfaces the tests rely on)
@@ -167,7 +167,7 @@ In Destroy it you open the **Disaster** chooser, pick the monster, and call it. 
 
 - **AC-S5-10** `[Logic]` + `[Browser]` **Rumble and Rift are drawn.**
   - **Which one:** Rumble for Strong and Severe; Rift for Extreme. The hook's `look` and `monster.look` say which.
-  - **`[Logic]` the pose** (`monsterPose`): it rises over the first 1.1 s and sinks over the last 0.8 s of its 5.5 s. The fist is raised before each thump, on the road during it (`lift` 0 from 1.6 to 1.9 s, and so on), and fully raised again 0.75 s after each thump starts. The body stays over the gap, between the road ends, and faces the spot from either side. With Reduce Motion, `up` is 1 from the start to the end, and only `lift` changes.
+  - **`[Logic]` the pose** (`monsterPose`): it rises over the first 1.1 s and sinks over the last 0.8 s of its 5.5 s. The fist is raised before each thump, on the road during it (`lift` 0 from 1.6 to 1.9 s, and so on), and fully raised again 0.75 s after each thump starts. The body stays over the gap, between the road ends, and faces the spot from either side. *Revised 2026-12-27 (the bigger drawings; the user agreed): below the road, the body shows only in the gap, so near a bank it stands behind it. Above the road it may reach over a bank.* With Reduce Motion, `up` is 1 from the start to the end, and only `lift` changes.
   - **`[Logic]` the colours:** `MONSTER_COLOURS` holds exactly the handoff's values: Rumble body `#724D80`, muzzle and knuckles `#D6A9E8`; Rift body `#444249`, throat `#724D80`, plates `#C496D7`, eye `#D8EDB0`; ink `#1E1B2E` and white for eye details. Each fill is at least ΔE2000 18 from every physics colour in the brief's §1.1 table (the three stress colours, broken, slack, highlight, the old selection amber `#ffb300`, and both ramps at 101 steps).
     - *Probed 2026-12-26* (`deltaE2000` from `src/render/looks.ts`): the closest is `#D6A9E8` at 19.79 from a tension-ramp step; the others are 20.2 to 22.2. Three colours are closer, and are **exempt because they never show with the monster** (it isn't drawn in Edit or in Force Analysis):
       - the member arrows `#6a1b9a`: 14.1 from `#724D80`;
@@ -175,7 +175,7 @@ In Destroy it you open the **Disaster** chooser, pick the monster, and call it. 
       - **the picked-piece purple** of the toolbar slice (AC-M23-81, the grape `#5a2d82`): 11.1 from `#724D80`.
     - Tests check that the monster is drawn neither in Edit nor in Force Analysis, and that **nothing is drawn as picked in Destroy it outside Edit** (no picked piece while the run, the replay or a card shows).
   - **`[Browser]` in the game:** after a call, the hook shows the monster rising, the fist at the spot on each thump, and `monster` back to `null` by 5.5 s after the call. The replay of the first break shows the same `monster` values for the same frame, each time, and in each of the three Reduce Motion stills.
-  - **Scale:** about 4 m tall above the road, with a fist about 1.1 m across, in world metres, on every bridge (no scaling up on long bridges).
+  - **Scale:** above the road, Rumble is about 6 m tall and Rift about 6.2 m with its crest. Rumble's fist is about 2.4 m across and Rift's about 2.8 m. All in world metres, on every bridge (no scaling up on long bridges). The hit stays 1 m wide. *Revised 2026-12-27 (play-test; the user agreed; it was about 4 m, with a fist about 1.1 m).*
 
 - **AC-S5-11** `[Browser]` **Cards, confetti and Edit.**
   - **The cards** are S4's (AC-S4-07), with these changes *(check in play-test)*:
