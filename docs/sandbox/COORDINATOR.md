@@ -34,9 +34,9 @@ You coordinate the sandbox lane of the bridge game (`andmr-test-acct/Bridge-game
 ## Now (27 December 2026)
 - **`main` is `281029b`, at 533,915 bytes; the limit is 550,000** (the user, 2026-12-27). S4 to S8 and S11 are merged and "in-progress" for the user's play-tests (AC-S7-08, AC-S8-07).
 - **S11, Destroy it's buttons:** merged (#154). The main lane is told; the user has the play-test file `bridge-game-play-test-281029b.html`.
-- **Monster redraw:** Codex built it (`codex/monster-redraw-build` 216f178). Review: at middle aims the body stood over the cliff (AC-S5-10), and Rift's card face was clipped. Fix held locally (`claude/monster-review` 41274ac, `main` merged in; lint, types, 903 unit, S5 and S11 pass; 535,632 bytes). **Waiting for the user:** the fix, its dated note on AC-S5-10, push to Codex's branch, draft PR and merge.
+- **Monster redraw:** **draft #155** (`codex/monster-redraw-build` 8be65fc, with the review fix and the AC-S5-10 note). **Approved:** ready after the quick check, merge on a full pass with `behind_by` 0; then tell the main lane (SHA and size) and give the user a play-test file.
 - **S9 rock fall:** PR A merged (#153). **PR B tests** (AC-S9-07 to 12) being written by the test-writer on `claude/s9b-tests` (local, `/home/user/Bridge-game-s11`); review, then ask before pushing. No new rock or meteor pictures for now; rocks brown `#5e4222` (criteria revised on that branch).
-- **Order:** the monster redraw and S9 PR B's tests (both under way), then S9 PR B.
+- **Order:** #155 and S9 PR B's tests (both under way), then S9 PR B, then the stretching-pieces fix (backlog).
 - **Open with the user:** two trucks zoom the view out in Destroy it (as agreed for S8; they expected no zoom). Recommended: decide at the camera revisit after S9.
 - **Backlog from the play-test:** save a free build and use it in Destroy it.
 - **Later:** the snowstorm (after everything else); S7b.
