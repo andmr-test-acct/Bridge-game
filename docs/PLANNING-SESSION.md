@@ -21,7 +21,7 @@ The main campaign's coordinator chat reads this first. It settles decisions with
 - **Save tokens (the user, 2026-12-26):** the two coordinator chats write to each other only for a decision or review, a merge to `main`, or a measured figure that breaks the overall limit; no heads-ups or acknowledgements. Read shared-file changes once, at the final head. Start a fresh chat at each natural break.
 
 ## The sandbox lane
-Coordinator: session_017SqYseUawQXsDyAsau69Gq (took over 2026-12-26), branch `claude/modest-babbage-mbzc29` (`docs/sandbox/STATUS.md` there). It leads the disasters, and its criteria are approved in that chat. **We review** anything touching shared physics, replay, Force Analysis, the toolbar or the result panel. Merges take turns.
+Coordinator: session_017SqYsc4K8NcNBBGYAFTV4a (took over 2026-12-27), branch `claude/modest-babbage-mbzc29` (`docs/sandbox/STATUS.md` there). It leads the disasters, and its criteria are approved in that chat. **We review** anything touching shared physics, replay, Force Analysis, the toolbar or the result panel. Merges take turns.
 - **Order:** S9 (rock fall and meteor), S10 (snowstorm, not yet measured). S7b later.
 - **Owed at play-test (S8):** every vehicle name fits the wider picker on a real iPad; the truck stays in view; the convoy is framed by its first truck (does Destroy it want the same?).
 - **Conditions for S5 PR B's shared files:** nothing drawn or changed outside Destroy it; a tap to aim never pans or edits.
