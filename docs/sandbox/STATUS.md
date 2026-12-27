@@ -1,5 +1,7 @@
 # Sandbox handoff · S9 PR B · rock-fall screen and drawing
 
+**Follow-up · 27 December 2026 · solid meteor at impact.** On `codex/s9b-build` from `4f4bdc4a1d2dda3a75026b6c6709a130495043cd`, `src/render/rocks.ts` now draws the meteor's fill and outline at full opacity above the strike flash for as long as the existing pose shows it; `strikeLook` returns meteor opacity 1. Flash, its timing, body visibility limits, falling rocks and physics are unchanged. No tests or criteria changed. The 32-case local canvas-call probe passed; lint, typecheck, trace, unit/integration (905/905), coverage (905/905, 81.40% lines) and S9 logic acceptance (139/139) passed. Full `CI=true npm run -s test:acceptance -- --only S9` exited 1: all 43 browser cases failed at launch because the Chromium headless-shell executable is missing; no browser assertions ran. `npm run build:single` measured **540,063 bytes** (was 540,121; −58 bytes), on Node v24.24.0. Main was still `ac7e63a95c5fc0f5defd4dca363c02b21e99e232`; no merge needed. Browser/visual confirmation remains for the coordinator. No PR.
+
 27 December 2026 · `codex/s9b-build` · Implementation pushed for the sandbox coordinator and main lane to review. No PR. S9 remains in progress, with AC-S9-01 to 12 built as instructed; AC-S9-13 (size) and AC-S9-14 (play-test) are not marked built.
 
 - Starting main (approved tests, PR #156): `ac7e63a95c5fc0f5defd4dca363c02b21e99e232`.
