@@ -140,6 +140,7 @@ The project owner's decisions on the expanded sandbox, newest last. Kept by a Cl
 | 2026-12-27 | The user | **Destroy it's buttons ("Yes to all"):** the mock-up row; the top strip restyled too; written up as one small slice (S11, `docs/acceptance/S11-destroy-buttons.md`), ahead of the monster redraw and S9 PR B. Wording not yet approved |
 | 2026-12-27 | The user | **S11 criteria approved** ("Yes to both"), with the slider above the pair, ▾ on the bridge's name and Aim no longer toggling off; the dated notes on S4, S5 and S9; the test writer starts (`claude/s11-tests`) |
 | 2026-12-27 | The user | **S11: a new bridge starts at Random** ("Yes to both"; AC-S11-02 revised), and `claude/s11-tests` pushed with a draft PR (#152) |
+| 2026-12-27 | The user | **Merge #152 once its full checks pass**, then a Sonnet build agent builds S11; after review, push `claude/s11-build` and open a draft PR |
 
 ## Still open
 - Nothing to decide now.
