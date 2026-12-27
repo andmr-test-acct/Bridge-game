@@ -36,7 +36,7 @@ You coordinate the sandbox lane of the bridge game (`andmr-test-acct/Bridge-game
 **Coordinator:** `session_017SqYsc4K8NcNBBGYAFTV4a`; watching no PR. #158 (`01a7abd`, rock fall), #155 (`6f530b4`), #157 (broken ends, `aa5ab25`) and #156 (`ac7e63a`) are merged; play-test file sent.
 
 **First, do these.**
-1. **S12 tests:** reviewed `da56581` (`reviews/s12-tests-review-1.md`). The user is asked to agree the `AC-M20-19` one-word change; then they paste the fix text to Codex. Recheck, ask the user to approve the tests, merge, write the build prompt (with the review's two build notes).
+1. **S12 tests:** reviewed `da56581` (`reviews/s12-tests-review-1.md`). The user agreed the `AC-M20-19` change and is pasting the fix text to Codex. On merge, add dated notes on `AC-M20-19` and S12's "unchanged" list. Recheck, ask the user to approve the tests, merge, write the build prompt (with the review's two build notes).
 2. Door subtitles merged (#159). S10 stays reserved.
 
 **Every merge to `main` now publishes the game** (GitHub Pages, `deploy.yml`) to the user's friends (main lane, 2026-12-27; deploy runs seen succeeding). Merge only what's fit for testers, and say so when you ask to merge.
