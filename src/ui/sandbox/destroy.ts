@@ -396,7 +396,9 @@ export function mountDestroy(root: HTMLElement, game: Game, camera: Camera) {
     save.hidden = room.bridge.kind !== 'starter';
     if (checked !== room) {
       checked = room;
-      const { reason: why } = copyEntries();
+      // Only a starter has a Save a copy control. Don't leave a hidden reason
+      // in a saved bridge's Edit, where its own storage message explains refusals.
+      const why = save.hidden ? undefined : copyEntries().reason;
       setText(reason, why ?? '');
       save.setAttribute('aria-disabled', String(!!why));
     }
