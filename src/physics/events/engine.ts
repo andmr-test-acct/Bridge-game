@@ -4,10 +4,11 @@
 import type { EventCause, EventMoment, EventPlan, EventStrength } from '../../core/event-plan';
 import { FRAME_SECONDS } from '../dynamic/simulation';
 import { MONSTER_SECONDS, thumpLoads } from './monster';
+import { launch, ROCK_SECONDS, stepBodies, type Body, type BodyLoad, type TopAt } from './rock';
 import { quake, QUAKE_SECONDS, type Shake } from './quake';
 
-/** `aim`: the monster's spot (m along x). */
-export type EventCommand = { type: 'shake'; strength: EventStrength } | { type: 'thump'; strength: EventStrength; aim: number };
+/** `aim`: the disaster's spot (m along x). */
+export type EventCommand = { type: 'shake'; strength: EventStrength } | { type: 'thump'; strength: EventStrength; aim: number } | { type: 'rocks'; strength: EventStrength; aim: number };
 
 export interface SimEvents {
   /** The simulation is about to step this frame: start what is due. */
@@ -16,6 +17,9 @@ export interface SimEvents {
   ground(t: number): { ax: number; ay: number };
   /** The pushes on the road at time t (s): where (m along x) and how hard (kN, y up). */
   push(t: number): { x: number; fy: number }[];
+  /** Rock bodies and their pushes on the bridge during a substep. */
+  readonly bodies: readonly Body[];
+  contact(t: number, h: number, top: TopAt): BodyLoad[];
   /** What a replay's frame records of the ground, and of the monster, at time t. */
   moment(t: number): EventMoment;
   /** What to record on a failure or a result at time t. */
@@ -35,37 +39,42 @@ const EPS = 1e-9;
 export function createEvents(plan: EventPlan): SimEvents {
   const queue: EventCommand[] = [];
   const commands: { frame: number; command: EventCommand }[] = [];
-  // The latest call takes over from one still going, of either kind: a shake, or a visit to the monster's spot.
+  // The latest call takes over from one still going, of either kind: a shake, a monster visit or a rock fall.
   let shake: Shake | null = null;
   let aim: number | null = null;
   let { kind, strength } = plan;
-  let shakes = 0;
+  let calls = 0;
+  let bodies: Body[] = [];
   let start = 0;
 
   /** A shake or, with a spot, a visit. */
-  const begin = (s: EventStrength, frame: number, spot: number | null) => {
+  const begin = (s: EventStrength, frame: number, spot: number | null, disaster: EventPlan['kind']) => {
     strength = s;
     aim = spot;
-    kind = spot === null ? 'quake' : 'monster';
-    // Each shake of a run is different, and the first is the plan's seed, whoever starts it. Visits use no seeds.
-    shake = spot === null ? quake(s, plan.seed + shakes++) : null;
+    kind = disaster;
+    // Quakes and rock falls share the seed counter. Monster visits use no seeds.
+    shake = kind === 'quake' ? quake(s, plan.seed + calls++) : null;
+    bodies = kind === 'rock' ? launch(s, spot!, plan.seed + calls++) : [];
     start = frame * FRAME_SECONDS;
   };
   const shaking = (t: number) => shake !== null && t >= start && t - start < QUAKE_SECONDS;
-  const visiting = (t: number) => aim !== null && t >= start && t - start < MONSTER_SECONDS - EPS;
-  const acting = (t: number) => shaking(t) || visiting(t);
+  const visiting = (t: number) => kind === 'monster' && aim !== null && t >= start && t - start < MONSTER_SECONDS - EPS;
+  const falling = (t: number) => bodies.length > 0 && t >= start && t - start < ROCK_SECONDS - EPS;
+  const acting = (t: number) => shaking(t) || visiting(t) || falling(t);
 
   const ground = (t: number) => (shaking(t) ? shake!.ground(t - start) : STILL);
 
   return {
     beginFrame(frame) {
-      if (frame === plan.startFrame) begin(plan.strength, frame, plan.kind === 'monster' ? plan.aim! : null);
+      if (frame === plan.startFrame) begin(plan.strength, frame, plan.kind === 'quake' ? null : plan.aim!, plan.kind);
       for (const command of queue.splice(0)) {
         commands.push({ frame, command });
-        begin(command.strength, frame, command.type === 'thump' ? command.aim : null);
+        begin(command.strength, frame, command.type === 'shake' ? null : command.aim, command.type === 'shake' ? 'quake' : command.type === 'thump' ? 'monster' : 'rock');
       }
     },
     ground,
+    get bodies() { return bodies; },
+    contact: (t, h, top) => falling(t) ? stepBodies(bodies, t - start, h, top) : [],
     push: (t) => (visiting(t) ? thumpLoads(strength, aim!, t - start) : []),
     moment: (t) => {
       const { ax, ay } = ground(t);
@@ -73,6 +82,7 @@ export function createEvents(plan: EventPlan): SimEvents {
         offset: shaking(t) ? shake!.offset(t - start) : { x: 0, y: 0 },
         acceleration: { x: ax, y: ay },
         acting: acting(t),
+        ...(falling(t) ? { rocks: { since: t - start, aim: aim!, meteor: strength === 'extreme', bodies: bodies.map((b) => ({ x: b.x, y: b.y, spin: b.spin, hit: b.hit < 0 ? null : t - start - b.hit })) } } : {}),
         ...(visiting(t) ? { monster: { since: t - start, aim: aim!, look: strength === 'extreme' ? 'rift' : 'rumble' } } : {}),
       };
     },

@@ -3,9 +3,9 @@ import type { EventKind, EventStrength } from '../core/event-plan';
 
 export const STRENGTHS: readonly EventStrength[] = ['strong', 'severe', 'extreme'];
 export const STRENGTH_NAMES: Record<EventStrength, string> = { strong: 'Strong', severe: 'Severe', extreme: 'Extreme' };
-export const DISASTER_NAMES: Record<EventKind, string> = { quake: 'Earthquake', monster: 'Monster' };
+export const DISASTER_NAMES: Record<EventKind, string> = { quake: 'Earthquake', monster: 'Monster', rock: 'Rock fall' };
 /** "Severe earthquake", "Severe monster". */
-const what = (s: EventStrength, kind: EventKind) => `${STRENGTH_NAMES[s]} ${DISASTER_NAMES[kind].toLowerCase()}`;
+const what = (s: EventStrength, kind: EventKind) => `${STRENGTH_NAMES[s]} ${kind === 'rock' && s === 'extreme' ? 'meteor' : DISASTER_NAMES[kind].toLowerCase()}`;
 
 export const DESTROY_WORDS = {
   name: 'Destroy it',
@@ -24,6 +24,9 @@ export const DESTROY_WORDS = {
   newSpot: 'New spot',
   shake: 'Shake it!',
   again: 'Shake again',
+  drop: 'Drop the rocks!',
+  dropAgain: 'More rocks',
+  dropShort: 'Drop it!',
   call: 'Call the monster!',
   callAgain: 'Call it again',
   /** Where the dock or the toolbar has no room for the full words. */
@@ -35,10 +38,10 @@ export const DESTROY_WORDS = {
   done: 'Back to Destroy it',
   skip: 'Skip',
   nextStill: 'Next still',
-  ready: (s: EventStrength, kind: EventKind) => `Ready · ${what(s, kind)}`,
+  ready: (s: EventStrength, kind: EventKind) => `Ready · ${kind === 'rock' && s === 'extreme' ? 'Extreme rock fall' : what(s, kind)}`,
   shaking: (s: EventStrength, next: EventStrength, kind: EventKind) =>
-    s === next ? `${what(s, kind)} · ${kind === 'monster' ? 'Thumping' : 'Shaking'}` : `Now: ${STRENGTH_NAMES[s]} · Next: ${STRENGTH_NAMES[next]}`,
-  waiting: (vehicle: string, kind: EventKind) => `${kind === 'monster' ? 'Monster gone' : 'Shaking stopped'} · Waiting for the ${vehicle} to cross`,
+    s === next ? `${what(s, kind)} · ${kind === 'rock' ? 'Look out above' : kind === 'monster' ? 'Thumping' : 'Shaking'}` : `Now: ${STRENGTH_NAMES[s]} · Next: ${STRENGTH_NAMES[next]}`,
+  waiting: (vehicle: string, kind: EventKind) => `${kind === 'rock' ? 'Rock fall ended' : kind === 'monster' ? 'Monster gone' : 'Shaking stopped'} · Waiting for the ${vehicle} to cross`,
   trafficOff: 'Traffic off. A quake does much less to an empty road.',
   /** The monster hits an empty road just as hard. */
   trafficOffMonster: 'Traffic off.',

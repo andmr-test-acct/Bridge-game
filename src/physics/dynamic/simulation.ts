@@ -548,6 +548,25 @@ export class Simulation {
         fy[this.ma[top.segment]] += push * KN * (1 - top.t);
         fy[this.mb[top.segment]] += push * KN * top.t;
       }
+      // Rocks and meteors (S9): they hit the highest unbroken piece under them, whatever it is.
+      const top = (x: number, below: number) => {
+        let best: { segment: number; u: number; y: number } | null = null;
+        for (let i = 0; i < this.ma.length; i++) {
+          if (this.broken[i]) continue;
+          const a = this.ma[i], b = this.mb[i], dx = px[b] - px[a];
+          if (Math.abs(dx) < 0.05) continue;
+          const u = (x - px[a]) / dx;
+          if (u < 0 || u > 1) continue;
+          const y = py[a] + u * (py[b] - py[a]);
+          if (y <= below && (!best || y > best.y)) best = { segment: i, u, y };
+        }
+        return best;
+      };
+      for (const l of this.events.contact(t, h, top)) {
+        const a = this.ma[l.segment], b = this.mb[l.segment];
+        fx[a] += l.fx * KN * (1 - l.u); fx[b] += l.fx * KN * l.u;
+        fy[a] += l.fy * KN * (1 - l.u); fy[b] += l.fy * KN * l.u;
+      }
     }
     if (ground) {
       for (let i = 0; i < n; i++) {
