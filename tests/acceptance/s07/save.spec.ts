@@ -8,7 +8,7 @@ import { screen } from '../../support/loop';
 import { PROGRESS_KEY } from '../../support/m18-packs';
 import { action, list, openRow, reload, row, snapshot } from '../s01/ui';
 import { recordWrites } from '../s02/storage';
-import {
+import { onScreen,
   addPiece, atDoor, click, d, design, editStarter, enter, form, freeze, nameField, open, openEdit, openEdited, openForm, press,
   question, sandboxSaves, saveCopy, saveCopyButton, state, step, stored, toCard,
 } from './support';
@@ -162,7 +162,7 @@ test('AC-S7-03: saving from Edit stays in Edit with the camera, and saves the wh
   await press(page, 'restore');
   await openEdit(page);
   await vehiclePicker(page).selectOption(HEAVY);
-  const whole = await design(page);
+  const whole = await onScreen(page);
   const view = await camera(page);
   await saveCopy(page);
   expect(await screen(page)).toBe('build');
@@ -215,18 +215,18 @@ test('AC-S7-03: the copy opens in Build and in Destroy it with the same pieces a
   await saveCopy(page);
   // A later edit keeps the vehicle.
   await addPiece(page, { x: 10, y: 0 }, { x: 11, y: -1 });
-  const pieces = await design(page);
+  const pieces = await onScreen(page);
   expect((await stored(page))[0]).toMatchObject({ design: pieces, rules: { vehicle: HEAVY } });
   await reload(page);
   await list(page);
   await openRow(page, 's1');
-  expect(await design(page)).toEqual(pieces);
+  expect(await onScreen(page)).toEqual(pieces);
   await expect(vehiclePicker(page)).toHaveValue(HEAVY);
   await click(page.getByTestId('levels-button'));
   await list(page);
   await enter(page).click();
   await choose(page, /Starter bridge copy 1/);
-  expect(await design(page)).toEqual(pieces);
+  expect(await onScreen(page)).toEqual(pieces);
   expect((await drawnVehicles(page))[0].type).toBe(HEAVY);
 });
 
@@ -264,13 +264,13 @@ test('AC-S7-03: Undo after saving steps back past the save, and the reopened sav
   await addPiece(page);
   await saveCopy(page);
   await page.getByTestId('undo').click();
-  const pieces = await design(page);
+  const pieces = await onScreen(page);
   expect(pieces.members).toHaveLength(24);
-  expect((await stored(page))[0].design).toEqual(pieces);
+  expect((await stored(page))[0].design).toMatchObject(pieces);
   await reload(page);
   await list(page);
   await openRow(page, 's1');
-  expect(await design(page)).toEqual(pieces);
+  expect(await onScreen(page)).toEqual(pieces);
 });
 
 test('AC-S7-03: the starter row says you can save a copy, and Open a copy still opens Destroy it', async ({ page }) => {

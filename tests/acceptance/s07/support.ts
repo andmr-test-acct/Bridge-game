@@ -24,6 +24,12 @@ export const form = (p: Page) => d(p, 'copy-form');
 export const nameField = (p: Page) => d(p, 'copy-name');
 export const question = (p: Page) => d(p, 'leave');
 
+/** The on-screen bridge as a save holds it: the hook's getDesign also reports `origin` and each piece's `length`, which saves don't. */
+export async function onScreen(p: Page) {
+  const { joints, members } = await design(p);
+  return { joints, members: members.map(({ id, a, b, material }) => ({ id, a, b, material })) };
+}
+
 /** Click only once the control is there, so a missing one fails on an assertion, not a timeout. */
 export async function click(l: Locator) {
   await expect(l).toBeVisible();

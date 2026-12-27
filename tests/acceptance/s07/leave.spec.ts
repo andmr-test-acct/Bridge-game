@@ -6,7 +6,7 @@ import { screen } from '../../support/loop';
 import { raw, reload, snapshot } from '../s01/ui';
 import { recordWrites } from '../s02/storage';
 import {
-  addPiece, atDoor, atMenu, click, d, editStarter, enter, form, freeze, nameField, noHistory, open, openEdit, openEdited, press,
+  addPiece, atDoor, atMenu, click, d, editStarter, enter, form, freeze, nameField, noHistory, onScreen, open, openEdit, openEdited, press,
   question, reopenAsBuilt, sandboxSaves, saveCopy, state, stored, STRONG, toCard,
 } from './support';
 
@@ -233,7 +233,7 @@ for (const [from, go, arrive] of [
 ] as const) {
   test(`AC-S7-05: Save a copy from the question after ${from} saves your edits, then goes where you were going`, async ({ page }) => {
     await openEdited(page, build.url());
-    const edited = await pieces(page);
+    const edited = await onScreen(page);
     await go(page);
     await click(d(page, 'leave-save'));
     await expect(form(page)).toBeVisible();
@@ -270,7 +270,7 @@ test('AC-S7-05: from your bridge, Save a copy saves the held starter with the ca
   await openEdit(page);
   await addPiece(page);
   await page.getByTestId('vehicle-picker').selectOption('heavy-truck');
-  const held = await pieces(page);
+  const held = await onScreen(page);
   await press(page, 'done-edit');
   await choose(page, /Mine/);
   const before = await raw(page, 's1');
