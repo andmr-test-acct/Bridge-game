@@ -32,14 +32,14 @@ You coordinate the sandbox lane of the bridge game (`andmr-test-acct/Bridge-game
   - Keep messages short; put long output in files.
 
 ## Now (26 December 2026)
-- **`main` is `ebe7913`, at 523,731 bytes.** S4, S5 and S6 are merged, and all are "in-progress" for the user's play-tests.
+- **`main` is `62ae4bf`, at 525,230 bytes.** S4, S5, S6 and S8 are merged, and all are "in-progress" for the user's play-tests.
 - **S6:** merged (andmr-test-acct/Bridge-game#146, +5,042 of 5,100). The main lane is told.
 - **S8 tests:** merged (andmr-test-acct/Bridge-game#147); the main lane is told.
-- **S8 build:** draft PR andmr-test-acct/Bridge-game#149 (`c6173fd`, 525,230 bytes; reviewed here and by the main lane). Quick check, mark ready, full CI, then merge (**the user has said yes**). Full CI failed AC-M12-13 and -17; **the user agreed to point them at the real Free build** (pushed; M12 20/20 locally). Back to draft: quick check, mark ready, full CI, merge.
+- **S8 build:** merged (#149, `62ae4bf`), 525,230 bytes. AC-S8-07 is the user's play-test.
 - **S7a tests:** merged (andmr-test-acct/Bridge-game#148); the main lane is told.
 - **S7a build:** `codex/s7a-build` at `4e7665b`, +4,250 of 5,000 (527,981; 529,480 with S8). All checks pass here (S7, S1-S6, M12, M13, M20-M22). **The main lane passed the shared files.** Before merge: add a dated revision note to the `onScreen` / `toMatchObject` edits in `tests/acceptance/s07` (the user agreed the edits); no re-read unless `src/` changes beyond the merge of `main`. **The user said yes:** after #149 merges, merge `main` in, add the note, push, open a draft PR. Asked the user: a draft PR once S8 has merged? Merge `main` in first (`milestones.json`, `STATUS.md` conflict with S8). S9 will need a raise of 531,000.
 - **Next, for the user to choose from (asked, not yet answered):**
-  1. The S9 rock fall tests for PR A (AC-S9-01 to 06): **the user said yes**; start the test-writer on `claude/s9-tests` once #149 has merged. S8 took CI group i, so S9 needs group j. The S9 build needs a raise of 531,000 first (about 535,980 with S7a and S8 measured; main lane's to propose).
+  1. The S9 rock fall tests for PR A (AC-S9-01 to 06): **test-writer running** in `claude/s9-tests` (local until reviewed; CI group j). The S9 build needs a raise of 531,000 first (about 535,980 with S7a and S8 measured; main lane's to propose).
 - **Later:** the S8 build; the S9 build (its measured size feeds the 531,000 raise); the snowstorm (after everything else); the play-test; S7b.
 - **Deferred until after S9 or S10:** size work, the CI trim and the M23 split (`docs/architecture/ci-trim.md`), and the AC-M2-07 flake.
 - **Sessions:**
