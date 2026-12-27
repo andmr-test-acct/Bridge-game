@@ -38,6 +38,7 @@ You coordinate the sandbox lane of the bridge game (`andmr-test-acct/Bridge-game
 - **S8 build:** merged (#149, `62ae4bf`), 525,230 bytes. AC-S8-07 is the user's play-test.
 - **S7a tests:** merged (andmr-test-acct/Bridge-game#148); the main lane is told.
 - **S7a build:** merged (#150). AC-S7-08 is the user's play-test.
+- **S9 PR A build:** `codex/s9a-build` at `1aa00d9`, reviewed 2026-12-27: lint, types, 902 unit, trace, 120 S9 logic and Chromium determinism pass; 532,408 bytes (+2,928), **1,408 over 531,000**. **Two wording fixes sent for Codex** (AC-S9-08: "Extreme rock fall · Look out above", "Rock fall over · …"). Main lane asked to review and to put the raise to the user. Still owed by the coordinator before the PR: the dated notes on AC-S3-02, 05, 06, 08 and AC-S5-01, 02. No PR yet (needs the user's yes).
 - **Next, for the user to choose from (asked, not yet answered):**
   1. S9 PR A tests: merged (#151). **S9 PR A build:** `docs/sandbox/S9a-build-prompt.md` given to the user for Codex (`codex/s9a-build`); await the SHA. **It can't merge until 531,000 is raised** (main at 529,480; main lane's to propose).
 
