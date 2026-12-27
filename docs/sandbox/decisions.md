@@ -149,6 +149,7 @@ The project owner's decisions on the expanded sandbox, newest last. Kept by a Cl
 | 2026-12-27 | The user | **Rock fall: no new pictures for now; the rocks are brown** (`#5e4222`, was slate `#5c7a7a`; seen on a recoloured design picture). The S9 PR B tests start (AC-S9-07 to 12, `claude/s9b-tests`, the test-writer agent) |
 | 2026-12-27 | The user | **Monster build: "yes to all"** to 1a (the coordinator's fix: below the road the body shows only in the gap; above it, it may reach over a bank; dated note on AC-S5-10) and 2 (push to `codex/monster-redraw-build`, draft PR #155, merge if the full checks pass) |
 | 2026-12-27 | The user | **Broken pieces stretch far beyond their length as they fall** (play-test, with a screenshot): fix it, queued after S9 PR B |
+| 2026-12-27 | The user | **"Yes to all"** to 1a (Edit's "Drop it!" always takes a call during a rock fall, as the monster's; dated note on AC-S9-07), 2 (push `claude/s9b-tests`, draft PR #156, merge if the full checks pass) and 3 (**Codex builds S9 PR B**, `S9b-build-prompt.md`). Then a new coordinator chat takes over |
 
 ## Still open
 - Nothing to decide now.
