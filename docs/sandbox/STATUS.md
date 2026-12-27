@@ -9,8 +9,9 @@
 | Starting main, PR #151 (approved S9 tests) | `e8bb3c18270a31e52c202bc36845ea80547fdea0` |
 | Engine and words, including seed-counter unit test | `25c9b29743cab5f34d27cfa2bf5a5086cd05fe78` |
 | Record fingerprints once and gate AC-S9-01 to 06 (tested head) | `3110418164c550a8fc44e90f442fb9fa4ac79687` |
+| Interim report during calibration | `7507baf656245fb18b3a7ac289004a72e8d9da05` |
 
-The note in `tests/fixtures/determinism/hashes-rocks.json` names the engine commit above and today's date. Its five runs were recorded once; the file has not been regenerated. The final branch head is the report-only commit on the tested head; its full SHA is in the user handoff. Direct Git push failed (`could not read Username for 'https://github.com': No such device or address`); the connected GitHub API created identical trees and fast-forwarded only this branch. The engine and gate trees were then fetched and compared byte for byte with the tested local trees.
+The note in `tests/fixtures/determinism/hashes-rocks.json` names the engine commit above and today's date. Its five runs were recorded once; the file has not been regenerated. The final branch head contains only report changes on top of the tested head; its full SHA is in the user handoff. Direct Git push failed (`could not read Username for 'https://github.com': No such device or address`); the connected GitHub API created identical trees and fast-forwarded only this branch. The engine and gate trees were then fetched and compared byte for byte with the tested local trees.
 
 ## Scope and changes
 
@@ -48,8 +49,10 @@ The first plan run on main failed all five assertions as expected. The first imp
 | `CI=true npm run -s test:acceptance -- --only M5,M7,M9 --runners vitest` | 169 | 169 | 0 | 116 selected browser tests not run |
 | `CI=true npm run -s test:acceptance -- --only M13,M14,M23 --runners vitest` | 715 | 715 | 0 | 471 selected browser tests not run |
 | `CI=true npm run -s test:acceptance -- --only S3,S5 --runners vitest` | 217 | 217 | 0 | 48 selected browser tests not run |
-| `npm run test:frozen -- calibrate-check` | 1 started | Pending | 0 so far | Still running; 22 completed results green at last check (frozen tested head) |
+| `npm run test:frozen -- calibrate-check` | 1 | 1 | 0 | Exit 0, 17m 01s; 27 result lines, no drift (frozen tested head) |
 | `sh tests/acceptance/s09/compare-size.sh` | 2 checks | 1 | 1 | Overall cap only |
+
+Test cost: about 25 minutes locally including the 17-minute calibration. About one minute was spent on the initial red/word-fix run; browser launch errors were immediate. No CI run or PR. The slowest new logic file was strength (about 27–30 seconds). Lesson: run the exact strength fixtures before recording fingerprints; check browser installation before browser re-tests.
 
 The earlier-milestone browser counts were obtained with Playwright's list command, using the same built-criterion filter. The coordinator should run the three full CI-mode commands and browser determinism in Chromium and WebKit. The main lane should review the contact seam, replay ownership and diagnosis before any merge. PR B still owns the screen, drawing, run control, warning and play-test.
 
