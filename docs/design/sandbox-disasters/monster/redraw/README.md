@@ -1,3 +1,19 @@
+# Monster redraw — round two
+
+The first trial raised both faces clear of the truss, but the straight lower bodies and dangling arms made the monsters look stiff. Here are two alternatives for each. Each column follows the same character from the raised fist to first contact.
+
+![Rumble options](rumble-round-two.jpg)
+
+**Rumble A** keeps the crooked grin and gives him a broad stance, a continuous shoulder curve and a curled resting hand. **B** hunches the shoulders around the head and adds a scowl. I favour A because the eyes follow the target and the smile sets him apart from Rift. B would need approval for a stern brow on Rumble.
+
+![Rift options](rift-round-two.jpg)
+
+**Rift A** has planted feet and a hooked tail. **B** coils down into the river with a longer snout and a second row of plates. I favour B for the distinct silhouette, though A stays closer to the shortlisted reptile. The raised forearm still comes close to the chin on B.
+
+These are crops from a temporary canvas trial in the real game, starter bridge, 1024 × 768 touch viewport, aim 8.5 m, frames 80 and 97. The game supplied the pose, timing, traffic and physics. The art uses the existing fills. The larger proportions are exploratory, including a roughly 2.4–2.8 m drawn fist over the original 1 m physical load spread. They would need a scale decision under AC-S5-10. This pass covers the two poses shown. It has no production size measurement, motion review or long-bridge check. The measurements and other screenshots below apply only to round one.
+
+---
+
 # Monster redraw — pictures for review
 
 27 December 2026 · Proposal only · base `e8bb3c18270a31e52c202bc36845ea80547fdea0`
