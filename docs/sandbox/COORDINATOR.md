@@ -39,6 +39,8 @@ You coordinate the sandbox lane of the bridge game (`andmr-test-acct/Bridge-game
 1. **S12:** criteria merged (#160, `e0e44ef`). The user was given the tests prompt (`S12-tests-prompt.md`). Review Codex's tests SHA (run the browser tests here if Codex had no Chromium), ask the user, merge, then write the build prompt.
 2. Door subtitles merged (#159). S10 stays reserved.
 
+**Every merge to `main` now publishes the game** (GitHub Pages, `deploy.yml`) to the user's friends (main lane, 2026-12-27; deploy runs seen succeeding). Merge only what's fit for testers, and say so when you ask to merge.
+
 **State**
 - `main` has #159 (door subtitles) on top of #158 (rock fall), 539,895 bytes; the limit is 550,000. S4 to S8 and S11 are merged and "in-progress" for the user's play-tests (AC-S7-08, AC-S8-07).
 - **S9 rock fall:** PR A merged (#153). PR B: tests merged (#156), **Codex builds it**. Rock fall's share may run a few hundred bytes over 6,500: the user decides then. When Codex reports: review, **check the pictures at a middle aim and on a long bridge** (the monster build missed the middle), show the user, then ask before a PR. The main lane reviews shared files.
