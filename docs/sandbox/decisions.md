@@ -153,6 +153,7 @@ The project owner's decisions on the expanded sandbox, newest last. Kept by a Cl
 | 2026-12-27 | The user | **The long broken ends are fixed now, before S9 PR B merges** (relayed by the main lane, confirmed here; replaces "queued after S9 PR B"). The coordinator built it on `claude/stubs-fix` (draft PR andmr-test-acct/Bridge-game#157, 534,046 bytes; dated note on AC-M14-04); the main lane reviews. **Merge approved** once its full checks pass and it is level with `main` (the main lane passed the review) |
 | 2026-12-27 | The user | **S9 PR B:** rock fall's size is **accepted** (S9 +7,331, 831 over its 6,500 share; 540,121 bytes in all). **The meteor is drawn solid when it strikes**; Codex makes the change (`codex/s9b-build`). **The PR is held** until the user says |
 | 2026-12-27 | The user | **Open the S9 PR B pull request** (andmr-test-acct/Bridge-game#158), and **yes to the larger rock-fall size rule**: AC-S9-13 is now 7,500 bytes (dated note; measured +7,273). The coordinator added a size test so AC-S9-13 counts as built. **Merge approved** once the full checks pass and it is level with `main` |
+| 2026-12-27 | The user | **Save a free build for Destroy it is S12, done entirely by Codex**, one chat per phase (criteria, tests, build), reviewed by the coordinator; read as option (a), Save a copy in Build it. **The Sandbox door subtitles** are built by the coordinator, after #158 |
 
 ## Still open
 - Nothing to decide now.

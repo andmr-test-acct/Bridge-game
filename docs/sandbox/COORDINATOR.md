@@ -38,6 +38,9 @@ You coordinate the sandbox lane of the bridge game (`andmr-test-acct/Bridge-game
 **First, do these.**
 1. **S9 PR B is andmr-test-acct/Bridge-game#158** (`claude/friendly-gates-f1wa0x`, `d60dc16`, 540,063 bytes; this chat's branch, on top of Codex's `3defc34`). **Merge approved** (2026-12-27): mark ready after the quick check, merge on a full pass with behind_by 0, then tell the main lane and send the user a play-test file.
 
+2. **S12 (save a free build):** Codex does all phases; the user was given the criteria prompt (`S12-criteria-prompt.md`). Review its SHA, then write the tests prompt. S10 stays reserved; S12 is the next free ID.
+3. **Door subtitles** (yours to build, after #158): Build it "Build anything. Test cars, trucks and trains." Destroy it "Earthquakes, monsters and more!" Ask before a PR.
+
 **State**
 - `main` is `aa5ab25`, 535,763 bytes; the limit is 550,000. S4 to S8 and S11 are merged and "in-progress" for the user's play-tests (AC-S7-08, AC-S8-07).
 - **S9 rock fall:** PR A merged (#153). PR B: tests merged (#156), **Codex builds it**. Rock fall's share may run a few hundred bytes over 6,500: the user decides then. When Codex reports: review, **check the pictures at a middle aim and on a long bridge** (the monster build missed the middle), show the user, then ask before a PR. The main lane reviews shared files.
