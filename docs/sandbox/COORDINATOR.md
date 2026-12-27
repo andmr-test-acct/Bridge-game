@@ -36,13 +36,13 @@ You coordinate the sandbox lane of the bridge game (`andmr-test-acct/Bridge-game
 **Coordinator:** `session_017SqYsc4K8NcNBBGYAFTV4a`; watching no PR. #158 (`01a7abd`, rock fall), #155 (`6f530b4`), #157 (broken ends, `aa5ab25`) and #156 (`ac7e63a`) are merged; play-test file sent.
 
 **First, do these.**
-1. **S12 tests approved** (2026-12-27). PR andmr-test-acct/Bridge-game#161 (`557d1f6`): **merge approved** once the full checks pass and it's level with `main`. Then write the S12 build prompt (review 1's two build notes; apply `tests/s12-updates/`; size 3,000; the build ticks `built` in `tests/milestones.json`; main lane reviews the toolbar and styles).
+1. **S12 tests merged** (#161, `94c6575`; one re-run for the AC-M2-07 flake). The user was given the build prompt (`S12-build-prompt.md`). Review Codex's build SHA: run the browser tests here, check size and shared files, ask the main lane to review the toolbar and styles, then ask the user for a PR and merge (it publishes the game). Send a play-test file.
 2. Door subtitles merged (#159). S10 stays reserved.
 
 **Every merge to `main` now publishes the game** (GitHub Pages, `deploy.yml`) to the user's friends (main lane, 2026-12-27; deploy runs seen succeeding). Merge only what's fit for testers, and say so when you ask to merge.
 
 **State**
-- `main` has #159 (door subtitles) on top of #158 (rock fall), 539,895 bytes; the limit is 550,000. S4 to S8 and S11 are merged and "in-progress" for the user's play-tests (AC-S7-08, AC-S8-07).
+- `main` has #159 (door subtitles) on top of #158 (rock fall), 539,895 bytes (S12 tests since, `94c6575`); the limit is 550,000. S4 to S8 and S11 are merged and "in-progress" for the user's play-tests (AC-S7-08, AC-S8-07).
 - **S9 rock fall:** PR A merged (#153). PR B: tests merged (#156), **Codex builds it**. Rock fall's share may run a few hundred bytes over 6,500: the user decides then. When Codex reports: review, **check the pictures at a middle aim and on a long bridge** (the monster build missed the middle), show the user, then ask before a PR. The main lane reviews shared files.
 - **Order:** S9 PR B (Codex), then its review and PR.
 - **Open with the user:** two trucks zoom the view out in Destroy it (as agreed for S8; they expected no zoom). Recommended: decide at the camera revisit after S9.
