@@ -54,6 +54,7 @@ AC-M20-17, 18, 22, 23, 24 and 25 say what that changes. Where older text says "t
 ## The toolbar
 
 - **AC-M20-17** `[Browser]` (agreed 1, 3; revises AC-M19-06, 08). *Revised 2026-12-25 (Help; the user agreed): row 1 has Help before Force Analysis (AC-M23-33).* **Where everything is.**
+  - *Revised 2026-12-27 (S12: in the free build only, Save a copy (AC-S12-01) comes after the cost in row 1 and in the Tab order; applies from the S12 build; the user agreed)*
   - *Revised 2026-12-25 (M23, the toolbar H+ Light; the user agreed), [M23-toolbar.md](M23-toolbar.md), from the build of that slice:* the new order of both rows (AC-M23-77): Hint is between Help and Force Analysis, the budget is in row 1, and Undo, Redo and Clear start row 2.
   - *Revised 2026-12-23 (M20b; the user agreed), from the build of M20b ([M20b-test-and-results.md](M20b-test-and-results.md)):* this is for Build. During a test, on the result panel and in the replay, AC-M20-28 says what's shown.
   - **Row 1:** Levels, the level's title, Undo, Redo, Clear, Fit view with the grid arrow joined to it; then, at the right, Force Analysis, Hint, Speed, Test.
@@ -98,6 +99,7 @@ AC-M20-17, 18, 22, 23, 24 and 25 say what that changes. Where older text says "t
 ## The budget
 
 - **AC-M20-21** `[Logic]` + `[Browser]` (agreed 2, 4; revises AC-M3-11, AC-M13-03). **The budget and its bar.**
+  - *Revised 2026-12-27 (S12: the free build shows the cost alone, as a named save does (AC-S12-01); campaign figures stay; applies from the S12 build; the user agreed)*
   - *Revised 2026-12-25 (M23, the toolbar H+ Light; the user agreed), [M23-toolbar.md](M23-toolbar.md), from the build of that slice:* the budget is in row 1, and past it the words are "Over by $11,111", not "Over budget by $11,111" (AC-M23-87). Its numbers, bar and stripes stay.
   - **`[Logic]`** `hudModel`:
 
