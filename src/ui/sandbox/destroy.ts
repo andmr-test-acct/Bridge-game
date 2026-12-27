@@ -50,6 +50,9 @@ export function mountDestroy(root: HTMLElement, game: Game, camera: Camera) {
       update();
     }, cls);
   const goBack = () => void back();
+  const btn = (id: string, label: string, run: () => void, cls = '') => button('destroy-' + id, label, run, cls);
+  const copyTitle = 'Save a copy';
+  const copyEntries = () => game.sandboxStore?.load(false) ?? { saves: [], reason: "Sandbox saves can't be used here." };
 
   const section = el('section', { class: 'destroy', 'data-testid': 'destroy-room', 'aria-label': W.name });
   const top = div('top');
@@ -57,8 +60,8 @@ export function mountDestroy(root: HTMLElement, game: Game, camera: Camera) {
   const tag = el('span', { class: 'destroy-tag' });
   // One Back: it moves to Edit's bar and home again.
   const backButton = button('destroy-back', W.back, goBack);
-  const save = button('destroy-save-copy', 'Save a copy', () => { if (!reason.textContent) openCopy(); });
-  const menu = button('destroy-menu', W.menu, () => { game.destroy?.leave('menu'); update(); });
+  const save = btn('save-copy', copyTitle, () => { if (!reason.textContent) openCopy(); });
+  const menu = btn('menu', W.menu, () => { game.destroy?.leave('menu'); update(); });
   const reason = el('span', { id: 'destroy-copy-reason', class: 'destroy-copy-reason' });
   save.setAttribute('aria-describedby', reason.id);
   top.append(backButton, name, tag, save, reason, menu);
@@ -108,7 +111,6 @@ export function mountDestroy(root: HTMLElement, game: Game, camera: Camera) {
   root.append(section, editBar, dialog);
   let saved: DestroyRoom | null = null;
   let checked: DestroyRoom | null = null;
-  const btn = (id: string, label: string, run: () => void, cls = '') => button('destroy-' + id, label, run, cls);
 
   function display(id: string, title: string, role: string, ...content: HTMLElement[]) {
     dialog.dataset.testid = 'destroy-' + id;
@@ -137,16 +139,16 @@ export function mountDestroy(root: HTMLElement, game: Game, camera: Camera) {
     display('leave', 'Leave your changes?', 'alertdialog',
       el('p', {}, "You changed the starter bridge and haven't saved it."), stay,
       btn('leave-go', 'Leave', () => leave(room)),
-      btn('leave-save', 'Save a copy', openCopy, 'primary'));
+      btn('leave-save', copyTitle, openCopy, 'primary'));
     stay.focus();
   }
 
   function openCopy() {
     const room = game.destroy!;
-    const { saves, reason } = game.sandboxStore?.load(false) ?? { saves: [], reason: "Sandbox saves can't be used here." };
+    const { saves, reason } = copyEntries();
     if (saves.length >= 100 || reason) {
       const ok = btn('copy-cancel', 'OK', cancelDialog);
-      display('copy-form', 'Save a copy', 'dialog', el('p', {}, reason ?? 'You have 100 saved bridges, the most there can be. Delete one in Sandbox, then save this copy.'), ok);
+      display('copy-form', copyTitle, 'dialog', el('p', {}, reason ?? 'You have 100 saved bridges, the most there can be. Delete one in Sandbox, then save this copy.'), ok);
       ok.focus();
       return;
     }
@@ -171,7 +173,7 @@ export function mountDestroy(root: HTMLElement, game: Game, camera: Camera) {
     field.onkeydown = e => {
       if (e.key === 'Enter' && !e.repeat && !e.isComposing) { e.preventDefault(); confirm.click(); }
     };
-    display('copy-form', 'Save a copy', 'dialog', el('p', {}, 'It joins your bridges in Sandbox. Changes to it then save by themselves.'), label, error, btn('copy-cancel', 'Cancel', cancelDialog), confirm);
+    display('copy-form', copyTitle, 'dialog', el('p', {}, 'It joins your bridges in Sandbox. Changes to it then save by themselves.'), label, error, btn('copy-cancel', W.cancel, cancelDialog), confirm);
     field.focus();
     field.select();
   }
@@ -394,7 +396,7 @@ export function mountDestroy(root: HTMLElement, game: Game, camera: Camera) {
     save.hidden = room.bridge.kind !== 'starter';
     if (checked !== room) {
       checked = room;
-      const why = game.sandboxStore ? game.sandboxStore.load(false).reason : "Sandbox saves can't be used here.";
+      const { reason: why } = copyEntries();
       setText(reason, why ?? '');
       save.setAttribute('aria-disabled', String(!!why));
     }
