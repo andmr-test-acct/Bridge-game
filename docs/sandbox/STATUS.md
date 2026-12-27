@@ -1,5 +1,7 @@
 # Sandbox handoff · S12 tests
 
+**Approved by the user on 27 December 2026** at `51b5478`, after two coordinator reviews. Next: the build phase.
+
 27 December 2026 · `codex/sb-s12-tests` · Review 1 fixes made; awaiting coordinator recheck and user approval. No implementation or PR.
 
 - Approved S12 criteria are on main at `e0e44efa9269be4eade21beece7f35eeadfda150` (starting SHA). User approved all six questions on 27 December after review at `4422eaa`.
