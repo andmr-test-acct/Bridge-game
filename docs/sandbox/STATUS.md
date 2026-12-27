@@ -1,53 +1,72 @@
-# Sandbox handoff · S7a build · blocked by size
+# Sandbox handoff · S7a build · automated checks passed
 
-27 December 2026 · `codex/s7a-build` · **Not ready for review as a completed build or for merge.** No PR. The prompt requires stopping if the size exceeds 2,500 bytes; no features have been cut and no other code has been squeezed. S7 remains planned (AC-S7-08 is still a play-test).
+27 December 2026 · `codex/s7a-build` · ready for the coordinator's review and the user's play-test. No PR. S7 is in-progress; AC-S7-01 to 07 are built, and AC-S7-08 remains manual. S7 stays in acceptance group h.
 
-| Revision | SHA |
+## Revisions
+
+Main was fetched with the coordinator's branch, and was still the original base; no merge was needed. The coordinator's approved patch was applied alone, unchanged. The user later authorised a source fix for the S4 read-only regression, with no test assertion change.
+
+| Revision | SHA (GitHub) |
 | --- | --- |
 | Starting main | `ebe7913fe2564d6a77a3e84722217f79e6cfe30d` |
-| Approved earlier-test patch, local | `a8f85837a98518bea50678a8669ebc368a0e8c4b` |
-| Approved earlier-test patch, GitHub | `f52584eb42f6fa2dfbb8c52faad79a2928df7201` |
-| Candidate measured, local | `a605e745c777f74c425f2f80f80d0f91eff4fde3` |
-| Candidate, GitHub (identical tree) | `8dedd1568a738afb9936f0310472a5ce76007b04` |
+| Approved earlier-test patch | `f52584eb42f6fa2dfbb8c52faad79a2928df7201` |
+| Original build | `8dedd1568a738afb9936f0310472a5ce76007b04` |
+| Original blocked report | `5d8204d9cdd95d75ee807a2fd0ca1e1c5391024c` |
+| Approved six saved-design test fixes | `505ba1b1f81120a1b75446017a9f23043fc24665` |
+| Approved 5,000 byte allowance | `0c1e23ea126906aead3cbafd9aa301f69b2444fc` |
+| Single optimisation pass | `cabe29915984ae9c48f6aa72492aaf3b5eaa6f51` |
+| Unused import removed after approved patch | `56ec06695ec9988c8a7a8622416b17e835b898b8` |
+| Mark passing AC-S7-01 to 07 built | `21782ae3e21d963797d89a4ba3b2935b5b728b16` |
+| Read-only reason fix; final code SHA | `9f4e8046f04e6de1d177ae373704234e5fb4553b` |
 
-Direct git push failed with `fatal: could not read Username for 'https://github.com': No such device or address`. The GitHub connector published the two commits on the requested branch, with identical tree hashes. The report is a separate final commit.
+The direct git push failed with `fatal: could not read Username for 'https://github.com': No such device or address`. The GitHub connector published the commits on the requested branch; every published tree was verified equal to its local tree. The final code's local SHA is `9d029352c51c821d9d20652be77ea12fae847ab1`, with the same tree as the final code SHA above. The report is a separate final commit.
 
 ## Size (AC-S7-07)
 
-Node v24.24.0; fresh archives and npm ci for both revisions, as required.
+Node v24.24.0, fresh archives and npm ci, both measured against the starting main. The user approved 5,000 bytes on 2026-12-27; the criteria carry the dated note and both size-script numbers were revised.
 
-| Base | Candidate | Added | Limit | Over |
-| ---: | ---: | ---: | ---: | ---: |
-| 523,731 | 528,153 | 4,422 | 2,500 | 1,922 |
+| Build | Single file | Growth over main |
+| --- | ---: | ---: |
+| Main | 523,731 | 0 |
+| Original S7a (a605e745, identical tree to 8dedd156) | 528,153 | 4,422 |
+| Optimised (local c31272b9430b2d69fe375abc012d1ecd19469b65, identical tree to cabe2991) | 527,966 | 4,235 |
+| Final (local 9d029352c51c821d9d20652be77ea12fae847ab1, identical tree to 9f4e8046) | 527,981 | 4,250 |
 
-The overall limit is 531,000 bytes (2,847 bytes spare). The slice limit fails. Ask the user whether to raise the slice allowance or authorise a smaller approach; adding S8 later may require another overall measurement. No changes to the size tests.
+The optimisation saved 187 bytes: one copy-storage lookup and fallback, reuse of the existing button helper and labels, removal of redundant CSS selectors. No features, words or behaviours were cut. The read-only fix added 15 bytes (net saving 172). The final growth is 750 bytes within the new slice limit and 3,019 bytes within the overall 531,000 limit. Repeat after an S8 merge if main moves.
 
-## Candidate and checks
+## Checks
 
-The candidate extends the store and copy helpers, adds Save a copy and the leave question in Destroy it and Edit, and changes the starter row line. The earlier tests patch was applied unchanged and its folder removed in the first commit. No other approved tests were edited. The two authorised game.ts edits are adoptSave (changes place, name, picked vehicle, clears held starter and messages, emits change without navigation) and back (asks Destroy it before going to Menu). navigate remains unguarded. No other shared files were changed except the authorised edited test hook field. The candidate reuses the existing remix dialog styling.
+Results below are the completed runs. All required acceptance groups passed; no input or camera files changed, so M2 was not required. Chromium 153 from @sparticuz/chromium ran the actual Playwright tests with the repository font configuration and fake clock. An untracked local tsx launcher used node --import tsx because the normal launcher cannot open its IPC socket in this environment; no tracked tooling files changed.
 
 | Command | Run | Passed | Failed | Skipped |
 | --- | ---: | ---: | ---: | ---: |
-| npm run acceptance:logic -- tests/acceptance/s07/ | 40 | 40 | 0 | 0 |
-| npm run lint | 1 | 1 | 0 | 0 |
-| npm run typecheck | 1 | 0 | 1 | 0 |
-| node --import tsx tools/typecheck.ts (socket workaround) | 1 | 1 | 0 | 0 |
-| npm test | 901 | 897 | 4 | 0 |
-| npm run build:single | 1 | 1 | 0 | 0 |
-| sh tests/acceptance/s07/compare-size.sh | 1 | 0 | 1 | 0 |
-| npx playwright test tests/acceptance/s07/ --project acceptance | 0 | 0 | 0 | not run |
-| CI=true npm run -s test:acceptance -- --only S1,S2 | 0 | 0 | 0 | not run |
-| CI=true npm run -s test:acceptance -- --only S4 | 0 | 0 | 0 | not run |
-| CI=true npm run -s test:acceptance -- --only S5 | 0 | 0 | 0 | not run |
-| CI=true npm run -s test:acceptance -- --only S6 | 0 | 0 | 0 | not run |
-| CI=true npm run -s test:acceptance -- --only M21,M22 | 0 | 0 | 0 | not run |
-| npm run test:coverage | 0 | 0 | 0 | not run |
-| npm run trace | 0 | 0 | 0 | not run |
-| npm run lessons | 0 | 0 | 0 | not run |
+| npm run acceptance:logic -- tests/acceptance/s07/ (final) | 40 | 40 | 0 | 0 |
+| npx playwright test tests/acceptance/s07/ --project acceptance (optimised) | 61 | 61 | 0 | 0 |
+| BRIDGE_SKIP_BUILD=1 npx playwright test tests/acceptance/s07/ --project acceptance (final, using the final S4 build) | 61 | 61 | 0 | 0 |
+| CI=true npm run -s test:acceptance -- --only S1,S2 | 434 | 434 | 0 | 0 |
+| CI=true npm run -s test:acceptance -- --only S4 (before fix) | 116 | 115 | 1 | 0 |
+| CI=true npm run -s test:acceptance -- --only S4 (final) | 156 | 156 | 0 | 0 |
+| CI=true npm run -s test:acceptance -- --only S5 (final) | 139 | 139 | 0 | 0 |
+| CI=true npm run -s test:acceptance -- --only S6 (final) | 143 | 143 | 0 | 0 |
+| CI=true npm run -s test:acceptance -- --only M21,M22 (final) | 285 | 285 | 0 | 0 |
+| npm run lint (final) | 1 | 1 | 0 | 0 |
+| npm run typecheck (final) | 1 | 1 | 0 | 0 |
+| npm test (initial concurrent run) | 901 | 899 | 2 | 0 |
+| npm test -- --maxWorkers=2 (retry) | 901 | 901 | 0 | 0 |
+| npm run test:coverage | 901 | 901 | 0 | 0 |
+| npm run trace | 1 | 1 | 0 | 0 |
+| npm run lessons | 1 | 1 | 0 | 0 |
+| sh tests/acceptance/s07/compare-size.sh (final) | 1 | 1 | 0 | 0 |
 
-Typecheck's ordinary tsx launcher failed with EPERM listening on /tmp/tsx-1000/20.pipe. The direct Node import completed using the repository typecheck, which excludes planned milestones. The four unit failures are in tests/unit/tools/calibrate-check.test.ts (empty output or incorrect command exit; suspected same launcher issue, not confirmed). No Chromium executable was available from the standard installation; browser tests and remaining checks were not started after the size stop. No input or camera files changed.
+Counts exclude the manual checklist. S1: 313 logic, 94 browser; S2: 27 browser. S4 final: 40 distinct logic and 76 browser; the direct runner also picked up 40 duplicate logic tests from the older frozen worktree, all passed (156 executions, 116 distinct). S5: 97 logic, 42 browser. S6: 26 logic, 117 browser. M21: 156 logic, 28 browser; M22: 87 logic, 14 browser. S1/S2, the unit and coverage runs and trace/lessons ran on the optimised tree before the 15-byte UI fix; S4, S5, S6, M21/M22, S7, typecheck, lint and size rechecked the final code. Regression groups other than the direct final S4 run used the repository's frozen runner in CI mode.
 
-**Coordinator checks before any merge:** test all browser interactions (including modal keyboard, focus and status on saving from Edit, history, read-only, refusals and the partial index-write case), exact design comparison including ordering of restored pieces, and run the remaining regressions and coverage. The candidate is unverified in the browser. Do not mark the built IDs or merge until the size decision and checks are complete.
+The initial lint failed because the approved patch left an unused import; removed only that import in its own commit, no changed assertions. Lint then passed, including the final run. The two first unit failures were probe subprocesses timing out at three seconds while browser checks ran; the two-worker full retry passed. Coverage ran all 901 tests, **81.8% lines** (sandbox 91.54%). Trace reports S7 7/7 automated criteria and one manual. Lessons returned exit 0 and printed one failed verdict; no lesson, level or physics files changed, and no solutions are repeated here.
+
+**Read-only regression:** the original S4 test reproduced the coordinator's exact failure; a hidden copy-reason span on a saved bridge preceded its visible storage message. The fix sets a reason only when the starter's copy control is present. The unchanged S4 assertion passed on the final run, as did S7's read-only and unavailable-storage focus/description cases. No other source files were needed for the fix.
+
+## Main lane review and play-test
+
+The two authorised game.ts changes are adoptSave (changes place, name, picked vehicle, clears held starter and messages, emits change without navigation) and back (asks Destroy it first before navigating to Menu). navigate remains unguarded. No changes to shared files other than the authorised edited field in the test hook, nor to campaign, toolbar, physics, camera or input. The coordinator should review those two game.ts changes, the partial index-write case, and focus/status when saving in Edit. The automated checks do not replace the real iPad, Safari/Claude app and VoiceOver play-test (AC-S7-08). Do not mark it done without the user's approval.
 
 ---
 
