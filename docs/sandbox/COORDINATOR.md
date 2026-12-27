@@ -37,7 +37,7 @@ You coordinate the sandbox lane of the bridge game (`andmr-test-acct/Bridge-game
 - **S8 tests:** merged (andmr-test-acct/Bridge-game#147); the main lane is told.
 - **S8 build:** done, `codex/s8-build` at `c6173fd` (525,230 bytes, +1,499 of 1,500: 1 byte spare). Reviewed here; **the main lane passed it, no findings. Asked the user:** open a draft PR? Then full CI, and merge only with the user's yes.
 - **S7a tests:** merged (andmr-test-acct/Bridge-game#148); the main lane is told.
-- **S7a build:** `docs/sandbox/S7a-build-prompt.md` is ready for Codex (`codex/s7a-build`), given to the user.
+- **S7a build:** `codex/s7a-build` at `5d8204d`, **stopped on size: 528,153, +4,422 against 2,500** (measured here). With S8 it is 529,650 (measured), under 531,000; S9 will not fit. Lint, types, unit and S7 logic pass; 55 of 61 browser tests pass. The other 6 are **errors in the approved tests** (they compare a save with the hook's `origin` and `length`): with `docs/sandbox/s7a-test-fix.patch` all pass. **Asked the user:** the size allowance, and the test fix.
 - **Next, for the user to choose from (asked, not yet answered):**
   1. The S9 rock fall tests for PR A, with the test-writer agent. Nothing blocks them.
 - **Later:** the S8 build; the S9 build (its measured size feeds the 531,000 raise); the snowstorm (after everything else); the play-test; S7b.
