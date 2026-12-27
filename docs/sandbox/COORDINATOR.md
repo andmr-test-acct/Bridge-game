@@ -18,7 +18,7 @@ You coordinate the sandbox lane of the bridge game (`andmr-test-acct/Bridge-game
   3. Mark it ready: `gh api -X POST repos/andmr-test-acct/Bridge-game/pulls/N/ccr/ready_for_review`.
   4. Merge on a full pass with behind_by 0: `gh api -X PUT .../pulls/N/merge -f merge_method=merge -f sha=<head>`.
   - Re-run a failed job at most once. AC-M2-07 (Space and left drag) is a known flake: re-run it once.
-- **Size:** no shrinking work until after S9 or S10. A slice that measures over its share stops and reports the figure; the user decides. The overall 531,000 raise is put to the user by the main lane, with measured trials of S9 and S10.
+- **Size:** no shrinking work until after S9 or S10. A slice that measures over its share stops and reports the figure; the user decides. The overall 550,000 (was 531,000) raise is put to the user by the main lane, with measured trials of S9 and S10.
 - **The main-lane coordinator** is `session_017SqYsbz58ubzcrBR2j44oC`. Message it only for:
   - a decision or review you need from it (shared files: toolbar, renderer, app, screens, game, input, styles);
   - a merge to `main`, in one line with the SHA and size;
@@ -39,6 +39,7 @@ You coordinate the sandbox lane of the bridge game (`andmr-test-acct/Bridge-game
 - **S7a tests:** merged (andmr-test-acct/Bridge-game#148); the main lane is told.
 - **S7a build:** merged (#150). AC-S7-08 is the user's play-test.
 - **S9 PR A build:** `codex/s9a-build` at `1aa00d9`, reviewed 2026-12-27: lint, types, 902 unit, trace, 120 S9 logic and Chromium determinism pass; 532,408 bytes (+2,928), **1,408 over 531,000**. **Wording fixes done** (`d2c498a`, checked: 903 unit, 120 S9 logic). Main lane reviewed `1aa00d9`: no findings (a words-only change needs no re-read). It will send the new limit once the user decides. Still owed by the coordinator before the PR: the dated notes on AC-S3-02, 05, 06, 08 and AC-S5-01, 02. No PR yet (needs the user's yes).
+- **#153 (draft), S9 PR A + the limit of 550,000** (`a481d5a`, 532,453 bytes): quick check, ready, merge with the user's yes; then tell the main lane (SHA and size).
 - **Next, for the user to choose from (asked, not yet answered):**
   1. S9 PR A tests: merged (#151). **S9 PR A build:** `docs/sandbox/S9a-build-prompt.md` given to the user for Codex (`codex/s9a-build`); await the SHA. **It can't merge until 531,000 is raised** (main at 529,480; main lane's to propose).
 
