@@ -1,3 +1,61 @@
+# Sandbox handoff · S9 PR A · rock-fall engine
+
+27 December 2026 · `codex/s9a-build`. Engine, strength rule, diagnosis words and replay data built; no screen or drawing. AC-S9-01 to 06 are on the built list; S9 stays in progress, CI group j. No PR opened. The coordinator and main lane review the engine; the overall size limit blocks merging until the user decides. Browser checks are still owed.
+
+## Revisions
+
+| Revision | Full SHA (GitHub) |
+| --- | --- |
+| Starting main, PR #151 (approved S9 tests) | `e8bb3c18270a31e52c202bc36845ea80547fdea0` |
+| Engine and words, including seed-counter unit test | `25c9b29743cab5f34d27cfa2bf5a5086cd05fe78` |
+| Record fingerprints once and gate AC-S9-01 to 06 (tested head) | `3110418164c550a8fc44e90f442fb9fa4ac79687` |
+
+The note in `tests/fixtures/determinism/hashes-rocks.json` names the engine commit above and today's date. Its five runs were recorded once; the file has not been regenerated. The final branch head is the report-only commit on the tested head; its full SHA is in the user handoff. Direct Git push failed (`could not read Username for 'https://github.com': No such device or address`); the connected GitHub API created identical trees and fast-forwarded only this branch. The engine and gate trees were then fetched and compared byte for byte with the tested local trees.
+
+## Scope and changes
+
+- `src/core/event-plan.ts`: accepts rock plans with finite aim, keeps quake and monster parsing unchanged, and extends EventMoment (the type already used by ReplayFrame) with optional rock data.
+- `src/physics/events/rock.ts`: adapted the trial, without removal mode or Blast. The agreed constants, deterministic slants, fall timing, spring, rebound, drag and shattering stay as in the trial. The masses remain mutable for the guard fixtures.
+- `src/physics/events/engine.ts`: queues rock calls at the frame boundary; swaps the current disaster, retains bodies for inspection after the visit, records copies of each body's replay data during the visit. Earlier quakes and rock falls advance the seed; monster visits do not.
+- `src/physics/dynamic/simulation.ts`: inside the existing events guard, supplies the highest unbroken non-upright member under the body and distributes the contact force to its ends. No contact with vehicles, scenery or ordinary simulation path.
+- `src/learning/diagnosis/context.ts`, `src/learning/diagnosis/shared.ts`: rock-fall or meteor context and explanation, with the agreed vehicle clause. Quake and monster words unchanged.
+- `src/learning/destroy-words.ts`: Rock fall name, Drop the rocks!, More rocks, Drop it!, Look out above and event wording. Ready does not reveal the meteor.
+- `tests/unit/sandbox/rock-seed.test.ts`: guard for monster visits not advancing the shared seed counter; no approved tests or criteria changed.
+- `tests/milestones.json`: S9 in progress, AC-S9-01 to 06 only. `tests/fixtures/determinism/hashes-rocks.json`: new fingerprint file.
+
+No typecheck-forced files outside scope. ReplayFrame's existing EventMoment type and frame capture already carry the new fields, so no replay file had to change. No UI, renderer, level, vehicle or calibration file was edited. All four earlier fingerprint files are unchanged, and the user-approved masses and seeds are untouched.
+
+## Strength and size
+
+The 20 strength tests pass: F1–F7, including all 2 kg references (Marsh included), both margin guards and Railway truss at Extreme. A separate F8 probe with the approved fixture (Heavy river, seed 1, traffic off) gave 57 contact pushes, 2 broken pieces and a connected road. No tuning or fixture changes.
+
+`sh tests/acceptance/s09/compare-size.sh` on Node v24.24.0: main 529,480 bytes, PR A 532,408 bytes, growth **+2,928** of the 6,500 combined allowance (3,572 remaining for PR B). The overall cap of 531,000 is exceeded by **1,408** bytes. The script exited 1 at the overall cap, as expected; both builds and the growth check succeeded. No agreed feature cut and no other code squeezed. The user must decide on the cap before merging.
+
+## Checks
+
+The first plan run on main failed all five assertions as expected. The first implementation run passed all physics, replay and strength cases; two words assertions exposed an extra word, which was fixed, and the not-yet-recorded fingerprint assertion failed as expected. The final green run uses the exact tested content above.
+
+| Command | Run | Passed | Failed | Skipped / notes |
+| --- | ---: | ---: | ---: | --- |
+| `npm run acceptance:logic -- tests/acceptance/s09/` | 120 | 120 | 0 | 0 |
+| `npm test` | 902 | 902 | 0 | 0 |
+| `npm run test:coverage` | 902 | 902 | 0 | 0; 81.52% lines, floor 80% |
+| `npm run lint` | 1 | 1 | 0 | 0 |
+| `npm run typecheck` | 1 | 1 | 0 | Standard gating excludes not-done acceptance files |
+| `npm run trace` | 1 | 1 | 0 | All in-progress and done criteria covered |
+| `npm run lessons` | 1 | 1 | 0 | 0, exit 0 |
+| `npm run test:determinism` | 10 attempts | 0 | 10 launch errors | Chromium and WebKit executables missing, no browser assertions ran |
+| `CI=true npm run -s test:acceptance -- --only M5,M7,M9 --runners vitest` | 169 | 169 | 0 | 116 selected browser tests not run |
+| `CI=true npm run -s test:acceptance -- --only M13,M14,M23 --runners vitest` | 715 | 715 | 0 | 471 selected browser tests not run |
+| `CI=true npm run -s test:acceptance -- --only S3,S5 --runners vitest` | 217 | 217 | 0 | 48 selected browser tests not run |
+| `npm run test:frozen -- calibrate-check` | 1 started | Pending | 0 so far | Still running; 22 completed results green at last check (frozen tested head) |
+| `sh tests/acceptance/s09/compare-size.sh` | 2 checks | 1 | 1 | Overall cap only |
+
+The earlier-milestone browser counts were obtained with Playwright's list command, using the same built-criterion filter. The coordinator should run the three full CI-mode commands and browser determinism in Chromium and WebKit. The main lane should review the contact seam, replay ownership and diagnosis before any merge. PR B still owns the screen, drawing, run control, warning and play-test.
+
+
+---
+
 # Sandbox handoff · S7a build · automated checks passed
 
 ---
