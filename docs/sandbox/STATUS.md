@@ -1,3 +1,46 @@
+# Sandbox handoff · Rumble A and Rift B2
+
+27 December 2026 · `codex/monster-redraw-build` · Ready for Claude to review. No PR opened.
+
+- Starting main and latest merge check `e4af85ef11bad99b6da0d92ff7d6c9a3742216da` (already up to date).
+- Approved S5 patch alone `ee1e6030fae3c78aee2a3c147780a6e699b89c6d`.
+- Final tested game `870907c5a507a2f20e5ef07419e0164851ff575c`. The [branch head](https://github.com/andmr-test-acct/Bridge-game/commits/codex/monster-redraw-build) adds only this report and pictures. Its full SHA is in the user handoff.
+
+Only `src/render/monster.ts` changed in the game. Rumble has no brow. Rift has the heavy tail and smaller knee. The chooser and cards use the same heads. Both monsters travel 11.5 m vertically, keeping the original timings, colours, layers, mirroring, hit, replay and Reduce Motion behaviour. No tests changed.
+
+## Built game pictures
+
+| View | Rumble A | Rift B2 |
+| --- | --- | --- |
+| Railway truss, raised | [Strong](../design/sandbox-disasters/monster/redraw/build/rumble-railway.jpg) | [Extreme](../design/sandbox-disasters/monster/redraw/build/rift-railway.jpg) |
+| Starter, left bank | [1 m](../design/sandbox-disasters/monster/redraw/build/rumble-left.jpg) | [1 m](../design/sandbox-disasters/monster/redraw/build/rift-left.jpg) |
+| Starter, right bank | [11 m](../design/sandbox-disasters/monster/redraw/build/rumble-right.jpg) | [11 m](../design/sandbox-disasters/monster/redraw/build/rift-right.jpg) |
+| During the visit | [Rising](../design/sandbox-disasters/monster/redraw/build/rumble-rising.jpg) | [Sinking](../design/sandbox-disasters/monster/redraw/build/rift-sinking.jpg) |
+| End card | [Held](../design/sandbox-disasters/monster/redraw/build/rumble-card.jpg) | [Fell](../design/sandbox-disasters/monster/redraw/build/rift-card.jpg) |
+
+[Chooser](../design/sandbox-disasters/monster/redraw/build/chooser.jpg) and all ten views above were captured in Chromium at 1024 × 768 with touch emulation. No physical iPad check.
+
+At both outer aims the fists meet the road at the ring. Rumble’s legs and Rift’s tail clear the banks, but Rift’s leg on the striking side overlaps the bank slightly. On Railway truss the steelwork hides much of both bodies, leaving the faces and raised fists visible. A diagonal crosses Rumble’s face briefly during the rise.
+
+## Checks
+
+`npm run build:single` passed twice on Node 24.24.0. Main was 532,453 bytes and the redraw is 533,893 bytes, **up 1,440**, with 16,107 spare under 550,000.
+
+| Check | Passed | Failed | Skipped |
+| --- | ---: | ---: | --- |
+| lint | 1 | 0 | 0 |
+| typecheck | 1 | 0 | Runner excludes unfinished acceptance suites |
+| npm test | 903 | 0 | 0 |
+| test:coverage (81.61% lines) | 903 | 0 | 0 |
+| trace (13/13 automated S5 criteria covered) | 1 | 0 | 0 |
+| CI acceptance S5 logic | 97 | 0 | 0 |
+| CI acceptance S5 Chromium | 42 | 0 | 0 |
+| CI acceptance S11 | 0 | 0 | Whole suite still planned on main |
+
+Both Vitest runs used two workers. The environment blocked the tsx CLI socket, so a temporary shell ran those scripts with `node --import tsx`. Playwright used a local headless Chromium binary. GitHub received the same tested trees through the connector because direct Git push lacked credentials.
+
+---
+
 # Sandbox handoff · S9 PR A · rock-fall engine
 
 27 December 2026 · `codex/s9a-build`. Engine, strength rule, diagnosis words and replay data built; no screen or drawing. AC-S9-01 to 06 are on the built list; S9 stays in progress, CI group j. No PR opened. The coordinator and main lane review the engine; the overall size limit blocks merging until the user decides. Browser checks are still owed.

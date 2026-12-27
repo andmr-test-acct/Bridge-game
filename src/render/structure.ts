@@ -175,10 +175,11 @@ export function wholeMember(spec: MemberSpec): DrawnMember {
   };
 }
 
-/** A member that has snapped: two stubs hanging from its ends. */
-export function brokenMember(spec: Omit<MemberSpec, 'look' | 'fill'>): DrawnMember {
+/** A member that has snapped: two stubs hanging from its ends, never longer than its `built` length (px) gives. */
+export function brokenMember(spec: Omit<MemberSpec, 'look' | 'fill'>, built: number): DrawnMember {
   const m = wholeMember({ ...spec, look: 'test', fill: BROKEN_COLOUR });
-  const toward = (p: Vec2, q: Vec2): Vec2 => ({ x: p.x + (q.x - p.x) * STUB_FRACTION, y: p.y + (q.y - p.y) * STUB_FRACTION });
+  const share = STUB_FRACTION * Math.min(1, built / (Math.hypot(spec.to.x - spec.from.x, spec.to.y - spec.from.y) || 1));
+  const toward = (p: Vec2, q: Vec2): Vec2 => ({ x: p.x + (q.x - p.x) * share, y: p.y + (q.y - p.y) * share });
   return { ...m, look: 'broken', fill: BROKEN_COLOUR, pieces: [{ from: spec.from, to: toward(spec.from, spec.to) }, { from: spec.to, to: toward(spec.to, spec.from) }] };
 }
 
@@ -237,7 +238,9 @@ export function drawnStructure(game: Game, camera: Camera): DrawnStructure {
     if (sim) {
       const style = simMemberStyle(sim, m.id);
       if (style.broken) {
-        members.push(brokenMember({ id: m.id, material: m.material, from, to, zoom }));
+        const a = pos.get(m.a)!;
+        const b = pos.get(m.b)!;
+        members.push(brokenMember({ id: m.id, material: m.material, from, to, zoom }, Math.hypot(b.x - a.x, b.y - a.y) * zoom));
       } else {
         const w = wholeMember({ id: m.id, material: m.material, look: 'test', from, to, zoom, fill: style.colour, utilisation: style.utilisation });
         if (style.band === 'danger') w.dangerHalo = { ...DANGER_HALO, width: w.width + OUTLINE_PX * 2 + 10 };
