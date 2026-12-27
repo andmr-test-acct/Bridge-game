@@ -1,13 +1,37 @@
-# Sandbox handoff · S12 criteria
+# Sandbox handoff · S12 tests
 
-27 December 2026 · `codex/sb-s12-criteria` · Approved.
+**Approved by the user on 27 December 2026** at `51b5478`, after two coordinator reviews. Next: the build phase.
 
-- **Approved by the user on 27 December 2026** at `4422eaa` (all six questions as recommended), after two coordinator reviews. Next: the tests phase.
-- Started from main `01a7abd2f0da5f3086b4f3088ef84ac3b4484bd4` after #158 merged. No S12 approval yet.
-- Latest criteria commit `71f749524ca169d17afe40b159be4d8375dfd1dd`. The [branch head](https://github.com/andmr-test-acct/Bridge-game/commits/codex/sb-s12-criteria) adds this handoff only. Review that exact head.
-- [S12 · Save your free build](../acceptance/S12-save-free-build.md) covers AC-S12-01 to 09. Proposed behaviour keeps you in the free build and puts an independent named copy with your chosen vehicle in Your bridges and on the shelf.
-- Open questions 1 to 6 cover the shelf, where you stay, toolbar space, empty sites, name and vehicle, earlier criteria and size. The proposed 3,000-byte limit is unmeasured. Check the cost-only layout with the wide font and the main lane before sign-off.
-- Next, coordinator review, fixes and recheck, then user approval. Tests follow in a separate phase after the approved criteria merge. No code, tests or approved criteria changed. GitHub connector used because there was no local checkout. No npm checks or play-test run.
+27 December 2026 · `codex/sb-s12-tests` · Review 1 fixes made; awaiting coordinator recheck and user approval. No implementation or PR.
+
+- Approved S12 criteria are on main at `e0e44efa9269be4eade21beece7f35eeadfda150` (starting SHA). User approved all six questions on 27 December after review at `4422eaa`.
+- Tested local code SHA `a04bec6e7e707cb357fb1e2c49e70d248f2f05a6`; identical remote test tree `f42436e3c811dc71fdf4cd738b8a08b8e4ba1729`, remote commit `c94f6c69ec1b9aac0f376cbbe9d3ad10c9b8b1c2`. The final branch head adds this handoff.
+- AC-S12-01–08: tests in `tests/acceptance/s12/` (13 logic, 29 browser, one build spec). AC-S12-09: manual checklist, not played. S12 is planned, in CI group h with S5 and S7; CI matrix unit assertions for other groups unchanged.
+- New build contract: `free-save-copy`; reuse `destroy-copy-form/name/save/cancel/error`; failed record/index result distinguishes `recordWritten: true` only after record success. No new hooks or stubs.
+- `tests/s12-updates/earlier-tests.patch` applies cleanly: M20-17/M23-77 free toolbar order, S1-16 free cost alone. Earlier files are untouched. Existing Tab assertions for campaign still stand; actual free Tab order is in S12. Other dated criteria's existing tests cover ordinary free edits, campaign budget or starter form only.
+- **Review 1 (user agreed 27 December):** coordinator reviewed `da565814f88b635cc8bc4c26843fe69198a7764b` with Chromium: 28 browser failures for the missing feature and 2 passing guards, and 905/905 unit/integration. All three findings fixed at local test commit `73fe9942865533a4a9dd86cea20e68394835e7ee`: (1) Save ends within the old budget slot (0.5 px tolerance), preserving its left edge and the 20 px clearance; (2) set and assert the long cost after each vehicle selection; (3) the deferred M20-19 patch excludes only `free-save-copy` from the old sandbox control-set comparison, preserving every existing geometry check. The earlier test itself stays untouched until build. Coordinator owns the corresponding criteria notes.
+- **Review-fix recheck:** lint passes; typecheck and trace pass via `node --import tsx` (the ordinary CLI still fails with IPC EPERM), direct S12 tsc passes. Both normal and 3-way patch checks pass. S12 logic 11 passed, 2 expected failures for missing `recordWritten`. Targeted layout Playwright: 2 launch failures, 7 not run; Chromium still missing, so no browser assertions executed for these fixes. Unit/integration 901 passed, 4 existing calibrate-check CLI failures, as before. No implementation or criteria changes. The coordinator should recheck the three fixes with Chromium.
+
+## Checks on the tests branch
+
+| Check | Passed | Failed | Not run / notes |
+|---|---:|---:|---|
+| S12 logic | 11 | 2 | 0 skipped; both assertion failures: missing recordWritten true on saveCopy and store.create after record success/index failure; record readability and old index checks passed first |
+| S12 Playwright | 0 | 2 launch failures | 28 unrun due to early stop; no browser assertions executed |
+| S12 size spec, separately | 0 | 1 expected | Missing S12 success message in the existing single file (assertion, not launch error); counted among 30 selected above |
+| S7 and affected M22/M20/M23 logic | 55 | 0 | 0 skipped |
+| Older M20/M23 toolbar-places and S1 ui-build browser | 0 | 2 launch failures | 13 unrun; no assertions executed |
+| Unit/integration | 901 | 4 | All four calibrate-check CLI tests; optimize-level CLI reproduces tsx IPC EPERM in this environment. CI workflow unit 9/9 passed. |
+| Lint | pass | | |
+| Typecheck | pass (alternative invocation) | | npm script blocked by tsx IPC EPERM; node --import tsx tools/typecheck.ts passed; direct tsc including S12 and src/env.d.ts also passed |
+| Trace | pass | | node --import tsx tools/trace.ts; S12 8/8 automated, one manual |
+| AC-S12-08 growth script | pass | | Base e0e44ef and tests-only head 101cd1e6 each 539,895 bytes (Node v24.24.0), +0, under 3,000 and 550,000; implementation remains to be measured |
+
+Browser run used BRIDGE_FAST_FAIL=1, stopped after two launch failures. Missing Playwright Chromium headless shell at chromium_headless_shell-1243; system Chromium binary missing, installation HTTP 403. Browser red assertions and older regression confirmation are for the coordinator on a browser-enabled machine; no result inferred. New browser tests select 1 DPR except S12-07 touch layout (2). Manual checklist remains to be played.
+
+Passing logic guards were challenged in throwaway changes, restored before the final run: wrong vehicle for each choice, incorrectly flagged record-write failure, one extra character in the per-save and total caps, and allowing 101 or refusing 100 saves. Every previously passing logic case caught its respective violation. No mutation committed.
+
+Git CLI push rejected for missing credentials; GitHub connector created only the requested branch, with tree SHAs checked against the local commits. Next: coordinator rechecks the review fixes on the final branch head with Chromium, then user approval and merge tests before build.
 
 ---
 

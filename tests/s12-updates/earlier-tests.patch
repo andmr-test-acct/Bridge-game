@@ -1,0 +1,62 @@
+diff --git a/tests/acceptance/m20/toolbar-places.spec.ts b/tests/acceptance/m20/toolbar-places.spec.ts
+index 29968ca2..42949c9d 100644
+--- a/tests/acceptance/m20/toolbar-places.spec.ts
++++ b/tests/acceptance/m20/toolbar-places.spec.ts
+@@ -51,7 +51,8 @@ for (const view of MAIN_VIEWS) {
+       await openFreeBuild(page);
+       await expect(byTestId(page, 'levels-button')).toHaveText('Menu');
+       const sandbox = await controlBoxes(page);
+-      expectRows(sandbox, row1('vehicle-picker').filter((id) => id !== 'help-button'), row2(FOUR), 'the sandbox'); // no Help there (AC-M23-33)
++      // Revised 2026-12-27 (S12: free Build adds Save a copy after cost; the user agreed)
++      expectRows(sandbox, row1('vehicle-picker').map(id => id === 'help-button' ? 'free-save-copy' : id), row2(FOUR), 'the sandbox'); // no Help there (AC-M23-33)
+       await expect(byTestId(page, 'hint-button'), 'no Hint in the sandbox').toBeHidden();
+     });
+ 
+diff --git a/tests/acceptance/m23/toolbar-places.spec.ts b/tests/acceptance/m23/toolbar-places.spec.ts
+index 53b0eb5e..f1205839 100644
+--- a/tests/acceptance/m23/toolbar-places.spec.ts
++++ b/tests/acceptance/m23/toolbar-places.spec.ts
+@@ -60,8 +60,9 @@ for (const view of MAIN_VIEWS)
+       await byTestId(page, 'level-select-back').click();
+       await openFreeBuild(page);
+       const free = await controlBoxes(page);
+-      expectRows(free, ROW_1_SANDBOX, row2(FOUR), 'the sandbox');
+-      await expectFirstRow(page, free, 'analysis-toggle', 'the sandbox');
++      // Revised 2026-12-27 (S12: free Build adds Save a copy after cost; the user agreed)
++      expectRows(free, [...ROW_1_SANDBOX.slice(0, 2), 'free-save-copy', ...ROW_1_SANDBOX.slice(2)], row2(FOUR), 'the sandbox');
++      await expectFirstRow(page, free, 'free-save-copy', 'the sandbox');
+       await expect(byTestId(page, 'levels-button')).toHaveText('Menu');
+       await page.evaluate(() => localStorage.clear());
+       await openFive(page, build.url());
+diff --git a/tests/acceptance/s01/ui-build.spec.ts b/tests/acceptance/s01/ui-build.spec.ts
+index 29a64783..b5e474f4 100644
+--- a/tests/acceptance/s01/ui-build.spec.ts
++++ b/tests/acceptance/s01/ui-build.spec.ts
+@@ -25,10 +25,11 @@ async function costAlone(page: Page) {
+ }
+ 
+ // Revised 2026-12-24 (S2: Sandbox opens the Sandbox screen; the user agreed)
+-test('AC-S1-16: only named saves hide the budget, even over it and after undo', async ({ page }) => {
++// Revised 2026-12-27 (S12: free Build also shows cost alone; the user agreed)
++test('AC-S1-16: named saves and free Build hide the budget, even over it and after undo', async ({ page }) => {
+   await boot(page, build.url(), seed([{ budget: 1 }]), cleared);
+   await openFreeBuild(page);
+-  await expect(byTestId(page, 'hud-budget')).toHaveText('$10,000');
++  await costAlone(page);
+   await menu(page);
+   await startLevel(page, 1);
+   await expect(byTestId(page, 'hud-budget')).toHaveText('$2,750');
+diff --git a/tests/acceptance/m20/toolbar-fit.spec.ts b/tests/acceptance/m20/toolbar-fit.spec.ts
+index 055e1431..af8e5be4 100644
+--- a/tests/acceptance/m20/toolbar-fit.spec.ts
++++ b/tests/acceptance/m20/toolbar-fit.spec.ts
+@@ -145,7 +145,8 @@ for (const view of MAIN_VIEWS) {
+         await picker.selectOption(v);
+         const now = await controlBoxes(page);
+         // M23 revision (AC-M23-77): no Help or Hint in the sandbox, and the picker is before Speed, so Force Analysis is elsewhere; the rest is in place.
+-        const elsewhere = ['help-button', 'hint-button', 'analysis-toggle', 'vehicle-picker'];
++        // Revised 2026-12-27 (S12: the free build gains Save a copy; the user agreed)
++        const elsewhere = ['help-button', 'hint-button', 'analysis-toggle', 'vehicle-picker', 'free-save-copy'];
+         const rest = (all: typeof now) => Object.fromEntries(Object.entries(all).filter(([id]) => !elsewhere.includes(id)));
+         expectSame(rest(now), rest(base), `the sandbox with ${v}`);
+       }
