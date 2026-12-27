@@ -1239,9 +1239,11 @@ export class Game {
     return data;
   }
 
+  freeCopyOpen = false;
+
   /** A confirmation dialog is open: the canvas and the keyboard shortcuts are left alone until it's answered. */
   get modalOpen(): boolean {
-    return this.confirm !== null || this.clearConfirm || this.helpOpen;
+    return this.freeCopyOpen || this.confirm !== null || this.clearConfirm || this.helpOpen;
   }
 
   /** There is something to clear: a member, a joint or a bought pier. */

@@ -2172,8 +2172,8 @@
   #ui .toolbar .mat { display: grid; grid-template-columns: auto 1fr; gap: 0 5px; align-content: center; width: 86px; line-height: 1.15; text-align: left; }
   #ui .toolbar.five .mat { width: 78px; padding: 0 4px; }
   #ui .toolbar .hint-control { width: 104px; }
-  #ui .toolbar:has([data-testid='hud-bar'][hidden]) .level-title { width: 200px; }
-  #ui .toolbar:has([data-testid='hud-bar'][hidden]) .hud { width: 120px; }
+  #ui .toolbar:not(.free-copy):has([data-testid='hud-bar'][hidden]) .level-title { width: 200px; }
+  #ui .toolbar:not(.free-copy):has([data-testid='hud-bar'][hidden]) .hud { width: 120px; }
   #ui .toolbar .level-title { margin-top: 8.5px; }
 }
 @media (max-width: 999.98px) {
@@ -2184,3 +2184,10 @@
 
 
 #ui [data-testid='hint-count'] { margin: 0; }
+
+/* S12: split the old free budget slot without moving either group. */
+#ui .toolbar.free-copy .hud { width: 200px; display: block; text-align: right; }
+#ui .toolbar [data-testid='free-save-copy'] { width: 104px; background: #f0f0f7; }
+#ui .toolbar [data-testid='free-save-copy'][aria-disabled='true'] { opacity: .6; }
+#ui #free-copy-notice { z-index: 22; }
+@media (max-width: 1199.98px) { #ui .toolbar.free-copy .hud { width: 82px; } }
