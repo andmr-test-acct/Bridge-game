@@ -34,7 +34,7 @@ You coordinate the sandbox lane of the bridge game (`andmr-test-acct/Bridge-game
 ## Now (27 December 2026)
 - **`main` is `e4af85e`, at 532,453 bytes; the limit is 550,000** (the user, 2026-12-27). S4 to S8 are merged and "in-progress" for the user's play-tests (AC-S7-08, AC-S8-07).
 - **S11, Destroy it's buttons:** criteria approved, tests merged (#152). **Build in draft #154** (`claude/s11-build`, `main` merged in): 533,872 bytes; lint, types, 903 unit, trace, S11 (12 logic, 20 browser), S9 logic and both size tests pass. Text-size change pushed; **approved: ready, then merge on a full pass**; then tell the main lane (SHA and size) and offer a play-test file.
-- **Monster redraw:** pictures first. The user has `docs/sandbox/monster-pictures-prompt.md` for Codex (`codex/monster-redraw-pictures`); await the SHA. Nothing is built until the user approves the pictures.
+- **Monster redraw:** the user chose **Rumble A and Rift B2** (`codex/monster-redraw-pictures` 7e3f6ed). Ask: revise AC-S5-10's size (about 6 m and 6.2 m tall, not 4 m; fists about 2.4 and 2.8 m, not 1.1 m; the physical hit stays 1 m) and have Codex build it. The trial drawing code wasn't committed.
 - **S9 rock fall:** PR A merged (#153, engine, with the new limit). **PR B** (screen and drawing) is still to be built. It uses S11's row (the S9 doc's note).
 - **Order:** S11, the monster redraw, then S9 PR B.
 - **Open with the user:** two trucks zoom the view out in Destroy it (as agreed for S8; they expected no zoom). Recommended: decide at the camera revisit after S9.

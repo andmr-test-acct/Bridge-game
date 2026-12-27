@@ -144,6 +144,7 @@ The project owner's decisions on the expanded sandbox, newest last. Kept by a Cl
 | 2026-12-27 | The user | **The overall size limit is 550,000** (was 531,000; confirmed here after the main lane relayed it). The change and the S3/S5 dated notes go in with S9 PR A: draft PR #153 |
 | 2026-12-27 | The user | **Watch #153, mark it ready after the quick check and merge it if the full checks pass** |
 | 2026-12-27 | The user | **"Temporary copy" at the buttons' size; #154 marked ready and merged if the full checks pass** |
+| 2026-12-27 | The user | **Monster look chosen: Rumble A (the playful giant) and Rift B2 (heavy tail, smaller knee)**, from `codex/monster-redraw-pictures` (7e3f6ed, `redraw/shortlist.md`). This picks the pictures; the size change to AC-S5-10 that they need is still to be agreed |
 
 ## Still open
 - Nothing to decide now.
