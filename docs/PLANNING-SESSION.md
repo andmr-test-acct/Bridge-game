@@ -8,7 +8,7 @@ The main campaign's coordinator chat reads this first. It settles decisions with
 
 **`main`:** e0e44ef (2026-12-27), 539,895 bytes, limit 550,000. In it: M1 to M16, M17a, M19 to M23, the H+ Light toolbar (#140), the "Coming soon" cards (#141), and the sandbox's S1 to S4, the monster's engine (#144), the monster (S5, #145), landing (S6, #146), S8's tests (#147), S7a's (#148), the monster truck (S8, #149), Save a copy (S7a, #150), S9's tests (#151), S11's (#152), the rock-fall engine (S9 PR A, #153), Destroy it's new buttons (S11, #154), the monster redraw (#155), the broken-end fix (#157), S9 PR B's tests (#156), rock fall (S9 PR B, #158), the Sandbox door subtitles (#159) and S12's criteria (#160; S12 adds Save a copy to the free build's toolbar row 1, we review its shared files). On this branch only: docs, and `tools/vitest.acceptance.config.ts` leaving out `.test-cache` (goes in with the next PR).
 
-**The game is live (the user, 2026-12-27):** https://andmr-test-acct.github.io/Bridge-game/, for friends to play-test. `deploy.yml` publishes **on every merge to `main`**, so each merge reaches the testers. The user keeps it automatic for now and may change it to by-hand later. A serious problem they report is fixed straight away.
+**The game is live (the user, 2026-12-27):** https://andmr-test-acct.github.io/Bridge-game/, for friends to play-test. `deploy.yml` publishes **on every merge to `main`**, so each merge reaches the testers. The user keeps it automatic for now and may change it to by-hand later. A serious problem they report is fixed straight away. Visit counting (GoatCounter) was offered; the user will revisit later.
 
 **Next here:**
 0. **S9 is merged, so items 2 and 3 are now due.**
