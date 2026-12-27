@@ -35,7 +35,7 @@ You coordinate the sandbox lane of the bridge game (`andmr-test-acct/Bridge-game
 - **`main` is `ebe7913`, at 523,731 bytes.** S4, S5 and S6 are merged, and all are "in-progress" for the user's play-tests.
 - **S6:** merged (andmr-test-acct/Bridge-game#146, +5,042 of 5,100). The main lane is told.
 - **S8 tests:** merged (andmr-test-acct/Bridge-game#147); the main lane is told.
-- **S8 build:** `codex/s8-build` at `5e6f56b` (+1,161 of 1,500). S8 logic passes; 12 of 14 browser tests. Three blockers, checked: sandbox framing (`src/app.ts:153`), the compare look in the hook, and two type unions in `tests/support/hook-m14b.ts`. The main lane agreed, with its own framing fix (decisions.md). The user agreed the type unions and has the text for Codex. Waiting for the new SHA; then review, and the main lane reviews before merge. The user has the screenshots. Then Codex finishes, with the full re-tests.
+- **S8 build:** done, `codex/s8-build` at `c6173fd` (525,230 bytes, +1,499 of 1,500: 1 byte spare). Reviewed here; **with the main lane for review. Asked the user:** open a draft PR? Then full CI, and merge only with the user's yes.
 - **S7a tests:** merged (andmr-test-acct/Bridge-game#148); the main lane is told.
 - **S7a build:** `docs/sandbox/S7a-build-prompt.md` is ready for Codex (`codex/s7a-build`), given to the user.
 - **Next, for the user to choose from (asked, not yet answered):**
