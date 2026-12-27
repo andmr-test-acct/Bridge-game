@@ -36,11 +36,11 @@ You coordinate the sandbox lane of the bridge game (`andmr-test-acct/Bridge-game
 **Coordinator:** `session_017SqYsc4K8NcNBBGYAFTV4a`; watching no PR. #158 (`01a7abd`, rock fall), #155 (`6f530b4`), #157 (broken ends, `aa5ab25`) and #156 (`ac7e63a`) are merged; play-test file sent.
 
 **First, do these.**
-1. **Door subtitles:** `claude/friendly-gates-f1wa0x` (from `main` `01a7abd`), built, tested and pushed; play-test file sent. **Ask before a PR.**
-2. **S12 (save a free build):** Codex does all phases; the user was given the criteria prompt (`S12-criteria-prompt.md`). Review its SHA, then write the tests prompt. S10 stays reserved.
+1. **S12 criteria:** reviewed `1b710f0` (`reviews/s12-criteria-review-1.md`); the user has the fix text for Codex. Recheck its new SHA, then put the file's six questions to the user. On their yes, merge the criteria to `main`, then write the tests prompt.
+2. Door subtitles merged (#159). S10 stays reserved.
 
 **State**
-- `main` is `01a7abd` (#158, rock fall, merged), 540,063 bytes; the limit is 550,000. S4 to S8 and S11 are merged and "in-progress" for the user's play-tests (AC-S7-08, AC-S8-07).
+- `main` has #159 (door subtitles) on top of #158 (rock fall), 539,895 bytes; the limit is 550,000. S4 to S8 and S11 are merged and "in-progress" for the user's play-tests (AC-S7-08, AC-S8-07).
 - **S9 rock fall:** PR A merged (#153). PR B: tests merged (#156), **Codex builds it**. Rock fall's share may run a few hundred bytes over 6,500: the user decides then. When Codex reports: review, **check the pictures at a middle aim and on a long bridge** (the monster build missed the middle), show the user, then ask before a PR. The main lane reviews shared files.
 - **Order:** S9 PR B (Codex), then its review and PR.
 - **Open with the user:** two trucks zoom the view out in Destroy it (as agreed for S8; they expected no zoom). Recommended: decide at the camera revisit after S9.
