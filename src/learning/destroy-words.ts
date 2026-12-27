@@ -40,8 +40,8 @@ export const DESTROY_WORDS = {
   nextStill: 'Next still',
   ready: (s: EventStrength, kind: EventKind) => `Ready · ${kind === 'rock' && s === 'extreme' ? 'Extreme rock fall' : what(s, kind)}`,
   shaking: (s: EventStrength, next: EventStrength, kind: EventKind) =>
-    s === next ? `${what(s, kind)} · ${kind === 'rock' ? 'Look out above' : kind === 'monster' ? 'Thumping' : 'Shaking'}` : `Now: ${STRENGTH_NAMES[s]} · Next: ${STRENGTH_NAMES[next]}`,
-  waiting: (vehicle: string, kind: EventKind) => `${kind === 'rock' ? 'Rock fall ended' : kind === 'monster' ? 'Monster gone' : 'Shaking stopped'} · Waiting for the ${vehicle} to cross`,
+    s === next ? `${kind === 'rock' && s === 'extreme' ? 'Extreme rock fall' : what(s, kind)} · ${kind === 'rock' ? 'Look out above' : kind === 'monster' ? 'Thumping' : 'Shaking'}` : `Now: ${STRENGTH_NAMES[s]} · Next: ${STRENGTH_NAMES[next]}`,
+  waiting: (vehicle: string, kind: EventKind) => `${kind === 'rock' ? 'Rock fall over' : kind === 'monster' ? 'Monster gone' : 'Shaking stopped'} · Waiting for the ${vehicle} to cross`,
   trafficOff: 'Traffic off. A quake does much less to an empty road.',
   /** The monster hits an empty road just as hard. */
   trafficOffMonster: 'Traffic off.',
