@@ -128,6 +128,7 @@ The project owner's decisions on the expanded sandbox, newest last. Kept by a Cl
 | 2026-12-27 | The user | **Six S7a tests are fixed** (`docs/sandbox/s7a-test-fix.patch`): they compare a save with what a save holds, not with the hook's extra `origin` and `length` |
 | 2026-12-27 | The user | **A draft PR for S8** (andmr-test-acct/Bridge-game#149); merging needs its own yes |
 | 2026-12-27 | The user | **andmr-test-acct/Bridge-game#149 (S8 build) may merge** once the full CI passes |
+| 2026-12-27 | The user | **AC-M12-13 and -17 use the real Free build** (S8's wider picker overflows only on M12's made-up level, which shows the picker and Hint together). If that doesn't work, discuss options |
 
 ## Still open
 - Nothing to decide now.
