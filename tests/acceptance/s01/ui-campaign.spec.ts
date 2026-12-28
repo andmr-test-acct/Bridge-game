@@ -68,7 +68,13 @@ async function expectUntouched(page: Page, before: unknown, choicesBefore: strin
   expect(foreign(await calls(page)), 'writes, removals or clears outside bridge-game.sandbox.').toEqual([]);
   expect(await page.evaluate((k) => localStorage.getItem(k), PROBE), 'the probe was removed again').toBeNull();
   expect(await campaignKeys(page)).toEqual(before);
-  expect(await menuChoices(page)).toEqual(choicesBefore);
+  // Revised 2026-12-28 (M24, AC-M24-06; the user agreed): Continue may name the Sandbox bridge you changed. The rest is as before.
+  const after = await menuChoices(page);
+  const isContinue = (t: string) => t.startsWith('Continue');
+  expect(after.filter((t) => !isContinue(t))).toEqual(choicesBefore.filter((t) => !isContinue(t)));
+  const now = after.filter(isContinue);
+  expect(now.length).toBeLessThanOrEqual(1);
+  for (const t of now) if (!choicesBefore.includes(t)) expect(t).toContain('Sandbox · ');
 }
 
 async function create(page: Page, levelName: string, start: string, name: string) {
