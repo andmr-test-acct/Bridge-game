@@ -37,7 +37,7 @@ You coordinate the sandbox lane of the bridge game (`andmr-test-acct/Bridge-game
 
 **First, do these.**
 1. **S12 merged** (#162, `244a6a3`, 542,251 bytes; all full checks passed first time). Waiting on the user's play-test (AC-S12-09, not played).
-   - **From the main lane (27 Dec), relaying the user:** the size limit goes to 580,000, and M18c resumes (Codex; touches `src/levels` and level selection). `main` still asserts 550,000 until M18c merges; ask the main lane if a sandbox slice needs the room sooner.
+   - **M18c merged** (#163, `5840e511`): single file 558,109, limit now 580,000. Start the next slice's branch, size check and PR from this `main`.
 2. Door subtitles merged (#159). S10 stays reserved.
 
 **Every merge to `main` now publishes the game** (GitHub Pages, `deploy.yml`) to the user's friends (main lane, 2026-12-27; deploy runs seen succeeding). Merge only what's fit for testers, and say so when you ask to merge.
