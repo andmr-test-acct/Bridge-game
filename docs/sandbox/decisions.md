@@ -161,6 +161,8 @@ The project owner's decisions on the expanded sandbox, newest last. Kept by a Cl
 | 2026-12-27 | The user | **S12 test fixes agreed** (by passing the fix text to Codex): saved-list order not asserted; compare joints and members; the long cost set and measured in one go |
 | 2026-12-27 | The user | **S12 build PR and merge approved**, before their play-test |
 | 2026-12-28 | The user | **Play-tests passed: monster truck (AC-S8-07, B-013) and Sandbox landing (AC-S6-08, B-014).** They are marking both cards done. S6 and S8 are still "in-progress" in `tests/milestones.json` |
+| 2026-12-28 | The user | **S13 (B-072, B-073, B-016): requirements writer, then test writer, then a Sonnet build chat at medium effort reporting to the coordinator, then their play-test.** Ask only if there are questions |
+| 2026-12-28 | The user | **S13 criteria approved:** door line "Earthquakes, Monsters, Falling Rocks and more!"; figures last and smaller; the card doesn't blame a disaster that hasn't landed; revisions to S4, S5, S6, S9 and M13 criteria; 900 bytes |
 
 ## Backlog and open questions
 
