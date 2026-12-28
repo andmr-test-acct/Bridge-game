@@ -59,4 +59,4 @@ For the sandbox milestones only (numbered `S1`, `S2`, …; criteria `AC-S1-01`),
 
 ## Final handoff
 - **Branch and commit:** the branch name, the full SHA of its last commit, the `main` commit it started from, and whether it was pushed.
-- **Summary,** short, in plain English and British spelling: what changed, which files, which checks ran and their results, what's left, and what the user should check by hand.
+- **Summary,** short, in plain English and US spelling: what changed, which files, which checks ran and their results, what's left, and what the user should check by hand.
