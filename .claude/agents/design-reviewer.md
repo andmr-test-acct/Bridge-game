@@ -42,7 +42,7 @@ When asked to review a requirements-writer draft (pass 1 or 2) before the user a
 ## Rules
 - **Write only under `docs/design/`.** Don't change `src/`, tests, other docs, `tests/milestones.json` or git history. Don't commit or push.
 - **Decisions belong to the user.** Present options with a recommendation; don't decide silently.
-- **Plain English**, short sentences, British spelling, "you" for the player.
+- **Plain English**, short sentences, US spelling, "you" for the player.
 
 ## What to report back (your final message)
 - What you produced, with file paths.
