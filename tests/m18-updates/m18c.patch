@@ -597,7 +597,7 @@ index 66705a5e429a2eae53c95d38a0c6a7a9366a2065..30636f86bb4a2ccc22d224d9bd8c825a
  export const visit = (strength: EventStrength, aim = 7, seed = 1) =>
    ({ version: 1, kind: 'monster', strength, aim, startFrame: 0, seed } as unknown as EventPlan);
 diff --git a/tests/acceptance/s08/baseline.json b/tests/acceptance/s08/baseline.json
-index e58f14daa23d4ff8307fa76b7942a0e81d4fa86c..54db90c52506e99e4b86b225780f9a113b2b3dd6 100644
+index e58f14daa23d4ff8307fa76b7942a0e81d4fa86c..9b59e9c054d4b6671a43f5438fa9345780f3928c 100644
 --- a/tests/acceptance/s08/baseline.json
 +++ b/tests/acceptance/s08/baseline.json
 @@ -225,6 +225,18 @@
@@ -611,7 +611,7 @@ index e58f14daa23d4ff8307fa76b7942a0e81d4fa86c..54db90c52506e99e4b86b225780f9a11
 +    ],
 +    "tied-arch": [
 +      "886840f9",
-+      "704ad4b4454c965ae3ba0d35f30fe2c66cbeb4dceb6fbbeac7d1239cfbc3fa58"
++      "b745eb3405649d783b3b64cedc8fabc7870f969f861ca203b53c0a6bad236a46"
 +    ],
 +    "steel-arch": [
 +      "cfbad5b8",

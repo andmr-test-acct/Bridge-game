@@ -111,8 +111,8 @@
   },
   "materials": [
     "road",
-    "steel",
-    "wood"
+    "wood",
+    "steel"
   ],
   "vehicles": [
     "truck"

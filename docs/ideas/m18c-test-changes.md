@@ -51,7 +51,7 @@ Keep the full width. I propose moving the crop window up on Stone arch, Tied arc
 The new complete-level SHA-256 values, in that order, are
 
 - `e0eb359d780682b13463702dc3217aa50e1d96161f6d3eed29aab45d19fff246`
-- `704ad4b4454c965ae3ba0d35f30fe2c66cbeb4dceb6fbbeac7d1239cfbc3fa58`
+- `b745eb3405649d783b3b64cedc8fabc7870f969f861ca203b53c0a6bad236a46`
 - `b74c6555e1a11dc72ad8c4e83da59863c724544b31b00721ffd5ac164fd104f2`
 
 ## Proof
@@ -112,3 +112,8 @@ The unchanged game also passed 905 unit and integration tests. Project lint, typ
 *Revised 2026-12-28 (the rock-only calibration needs the known arch as a starting design)*
 
 With the user's agreement, only Tied arch’s `rock-anchors` run gains `fromKnown: true`. This supersedes the fixture instructions for that run alone. Without it the calibration check returned $11,966 against the stored $9,974. With it the run returned $9,655, within 10%. The stored cost and criterion stay at $9,974. The scenario hash stays `886840f9`. The S8 full-level digest in the baseline and patch changes from `e2d106d04139a428af066e474921b0212fb485fe34440b5e838c92eda7560704` to `704ad4b4454c965ae3ba0d35f30fe2c66cbeb4dceb6fbbeac7d1239cfbc3fa58` because it includes the calibration metadata.
+
+## PR #163 follow-up, 2026-12-28
+
+- **AC-M23-80.** Tied arch and its draft now list road, wood, steel in toolbar order (previously road, steel, wood). The S8 scenario hash remains `886840f9`. The ordered list changes the full-level digest from `704ad4b4454c965ae3ba0d35f30fe2c66cbeb4dceb6fbbeac7d1239cfbc3fa58` to `b745eb3405649d783b3b64cedc8fabc7870f969f861ca203b53c0a6bad236a46` in the baseline and M18c patch.
+- **AC-M23-60.** Re-recorded `clear-results.json` with `RECORD=1` for the six-level world pack. Added the reference, engineer and wrong-attempt runs for Covered truss, Tied arch and Steel arch. The changed pack order updates `saved` for all three runs of Stone viaduct and Railway truss. Railway truss now has a next level, changing `rest` for its reference and engineer runs. No other existing field changed. All 48 runs matched a fresh recording on `4ce48e8` before the materials reorder, including cost, stars, outcome and time.
