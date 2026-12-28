@@ -32,6 +32,7 @@ For the sandbox milestones only (numbered `S1`, `S2`, …; criteria `AC-S1-01`),
 ## What to read
 - `docs/BUILD-SESSION.md`: only the "Start here", "Rules for a build session" and "Project facts" sections. The file is very long; don't read it whole.
 - `docs/TESTING.md` §6 (conventions) and §7 (which tests to run).
+- `docs/BACKLOG.md`: a dated copy of the backlog board, which you can't open. Don't edit it or keep a list of your own; put new faults and ideas in your summary, and the coordinator adds the cards.
 - For a milestone, its criteria file and its tests. Use search for everything else.
 
 ## What doesn't apply to you in `CLAUDE.md`
