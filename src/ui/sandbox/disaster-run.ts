@@ -9,7 +9,7 @@ import { hypot } from '../../core/trig';
 import { choiceVehicles, vehicleWord, type VehicleChoice } from '../../core/vehicles';
 import { createSimulation, levelRoad, type Simulation } from '../../physics/dynamic/simulation';
 import { createEvents, type SimEvents } from '../../physics/events/engine';
-import { MONSTER_SECONDS } from '../../physics/events/monster';
+import { MONSTER_SECONDS, THUMP_TIMES } from '../../physics/events/monster';
 import { ROCK_SECONDS } from '../../physics/events/rock';
 import { EventHistory } from '../../replay/event-history';
 import type { ReplayFrame } from '../../replay/frame';
@@ -61,6 +61,8 @@ export class DisasterRun {
   traffic: boolean;
   /** What broke first: `name` is the sentence that says so, as after a test. */
   firstBreak: { frame: number; piece: string | null; anchor: string | null; name: string } | null = null;
+  /** For the first break (S13): was it a monster or rock call's, and had that yet to reach the bridge? */
+  atBreak!: { called: boolean; unlanded: 'monster' | 'rock' | 'meteor' | null };
   ending: Ending | null = null;
   sim!: Simulation;
   history!: EventHistory;
@@ -309,6 +311,11 @@ export class DisasterRun {
     const { sim, level, design } = this;
     const result = sim.result();
     const tested = { members: design.members, at: positionsOf(design, anchorsWithPiers(level, design.piers)), road: roadLevel(level) };
+    // Only the first monster or rock call since the bridge was whole can have nothing there yet.
+    const aimed = this.events.commands.filter((c) => c.command.type !== 'shake').length;
+    const kind = this.lastKind;
+    const landed = kind === 'rock' ? this.events.bodies.some((b) => b.hit >= 0) : this.frame - this.pressed > THUMP_TIMES[0] * 60;
+    this.atBreak = { called: kind !== 'quake', unlanded: kind === 'quake' || aimed > 1 || landed ? null : this.look === 'meteor' ? 'meteor' : kind };
     this.firstBreak = {
       frame: this.frame,
       piece: result.failure!.memberId,
