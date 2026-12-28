@@ -719,6 +719,13 @@
 #ui .go small {
   font-size: 14px;
   font-weight: 600;
+  line-height: 17px;
+  /* A saved bridge's name can be long: two lines, then "…" (M24). */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
 }
 #ui .play {
   width: 0.8em;
@@ -1597,6 +1604,11 @@
   display: flex;
   flex-wrap: wrap;
   gap: 0 8px;
+}
+
+/* The cost line widens the left column: slimmer buttons still fit three to a row, so the panel clears River crossing's pier (M24). */
+#ui .result-panel:has([data-testid='result-engineer']:not(.new, [hidden])) .result-actions button {
+  padding-inline: 5px;
 }
 
 /* The row's buttons keep their natural size (AC-M13-14). */

@@ -35,6 +35,31 @@ export function startState(progress: Progress, packs: readonly PackDef[] = PACKS
   return { kind, next, stars: { earned, withHelp, total }, master: kind === 'complete' && earned === total && !withHelp };
 }
 
+/** What Continue goes back to: the last bridge you changed (M24). */
+export type Resume =
+  | ({ kind: 'level' } & NonNullable<StartState['next']>)
+  | { kind: 'free' }
+  | { kind: 'save'; saveId: string; name: string };
+
+/** Null without one, or when it can't be opened. `saveName` is null for a sandbox save that can't be. */
+export function resumeTarget(progress: Progress, saveName: (id: string) => string | null, packs: readonly PackDef[] = PACKS): Resume | null {
+  const last = progress.lastBridge;
+  if (!last) return null;
+  if (last.kind === 'free') return last;
+  if (last.kind === 'save') {
+    const name = saveName(last.id);
+    return name === null ? null : { kind: 'save', saveId: last.id, name };
+  }
+  let index = 0;
+  for (const pack of packs) {
+    for (const [i, { id, name }] of pack.levels.entries()) {
+      if (id === last.id) return levelOpen(id, progress, packs) ? { kind: 'level', index, id, number: i + 1, name, pack: pack.id } : null;
+      index++;
+    }
+  }
+  return null;
+}
+
 /** Golden Hour once every level of the main pack has a star, with or without help (AC-M20-08). */
 export const selectorLight = (progress: Progress, packs: readonly PackDef[] = PACKS): 'morning' | 'golden' =>
   packs.find((p) => p.id === 'main')!.levels.every((l) => progress.stars(l.id)) ? 'golden' : 'morning';

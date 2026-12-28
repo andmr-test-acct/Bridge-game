@@ -30,6 +30,7 @@ import { SandboxStore, type SandboxStorage } from './sandbox/store';
 import type { CampaignView } from './sandbox/campaign-view';
 import { campaignView } from './storage/campaign-view';
 import { MAX_HINTS, Progress } from './storage/progress';
+import { resumeTarget, type Resume } from './ui/start-state';
 import { AnalysisView } from './ui/analysis-view';
 import type { Moment } from './learning/forces';
 import { Builder, type Selection } from './ui/builder';
@@ -610,6 +611,14 @@ export class Game {
 
   openLevel(index: number): void {
     this.navigate('build', { kind: 'level', index });
+  }
+
+  /** The last bridge you changed, if it can still be opened (M24). */
+  get resume(): Resume | null {
+    return resumeTarget(this.progress, (id) => {
+      const save = this.sandboxStore?.open(id);
+      return save?.ok ? save.name : null;
+    });
   }
 
   openSandbox(): void {
@@ -1398,6 +1407,10 @@ export class Game {
 
   private saveDesign(dest: NonNullable<SaveDestination>): void {
     this.empty = false;
+    // What Continue goes back to (M24): a change you make, but none in Destroy it.
+    if (!this.destroy)
+      this.progress.lastBridge =
+        dest.store === 'campaign' ? { kind: 'level', id: dest.levelId } : dest.store === 'sandbox' ? { kind: 'save', id: dest.saveId } : { kind: 'free' };
     switch (dest.store) {
       case 'campaign':
         this.progress.saveLast(dest.levelId, this.editor.design);

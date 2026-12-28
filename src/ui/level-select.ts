@@ -52,7 +52,9 @@ export function mountLevelSelect(game: Game): { screen: HTMLElement; update(show
   let key = '';
   let pictured: string[] = [];
   const build = (list: ReturnType<Game['levelList']>, packs: ReturnType<Game['packList']>) => {
-    const next = startState(game.progress).next?.id;
+    // The level Continue opens; for a sandbox bridge, the first without a star (M24).
+    const resume = game.resume;
+    const next = resume?.kind === 'level' ? resume.id : startState(game.progress).next?.id;
     const golden = selectorLight(game.progress) === 'golden';
     keyLine.hidden = !list.some((l) => l.unlocked && l.stars > l.ownStars);
     pictured = [];
