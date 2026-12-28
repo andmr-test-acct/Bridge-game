@@ -1,8 +1,8 @@
 # M24: four small fixes
 
-**Status:** DRAFT, not approved (2026-12-28). Backlog cards B-018, B-017, B-021 and B-076, built and merged together.
+**Status:** approved 2026-12-28 (the user: a to all four decisions); built the same day, waiting for play-test. Backlog cards B-018, B-017, B-021 and B-076, built and merged together.
 
-## Decisions to answer
+## Decisions (the user, 2026-12-28: a to all four)
 1. **The new words (B-018).** *Recommended: a.*
    - a. "Some cables go slack, so it can't hold its shape. A cable can only pull: add pieces that can push."
    - b. "Some cables go slack, so it can't hold its shape. Triangles of wood or steel stop that." (A level may not have wood.)
@@ -11,8 +11,6 @@
 3. **After you pass that level (B-076).** *Recommended: a.* a: Continue moves on to the next level you haven't passed, as today. b: it takes you back to the bridge you passed with.
 4. **Where Help says how to move around (B-021).** *Recommended: a.* a: last in "How to build", the tab Help opens on. b: in the "Buttons" tab.
 
-The criteria below assume a to all four.
-
 ## B-018: no "ringed joints" when none is ringed
 *Probed 2026-12-28:* on screen, on Cable stays with `tests/fixtures/designs/cable-loop-cycle.json`, the strip reads "The 0 ringed joints are free to swing." It happens two ways, both with slack cables: the cables never settle, or the bridge can move only with the vehicle in some places (seen on a cable bridge with one road piece removed).
 
@@ -20,7 +18,7 @@ The criteria below assume a to all four.
 - **AC-M24-02** `[Browser]` (revises AC-M13-25). The compare view, in the same case, says "This bridge isn't stable, so no vehicle or forces are shown." and then the same sentence. `getAnalysis().message` reports it.
 - Only words change. No result, ring or physics figure moves.
 
-*Probed 2026-12-28:* with words as long as a's, the strip is as tall as today at 1366 × 768, 1280 × 720 (both 160 px) and 1024 × 768 (192 px), browser tests' font.
+*Probed 2026-12-28:* with words as long as decision 1a's, the strip is as tall as today at 1366 × 768, 1280 × 720 (both 160 px) and 1024 × 768 (192 px), browser tests' font.
 
 ## B-017: the win panel clears River crossing's pier
 *Probed 2026-12-28* (1024 × 768, browser tests' font): when the panel says how far you are from the engineer's cost, it is 158 px high and covers **19 px** of the bought pier, with 0 or 4 hints used. The card said 4 px, and only with hints: that was before later changes. With the badge line it is 110 px and clear. Both laptop sizes are clear. Cause: the buttons take three rows.
@@ -39,10 +37,11 @@ The criteria below assume a to all four.
 Today Continue opens the first level without a star.
 
 - **AC-M24-05** `[Logic]`. The **last bridge** is the last level or Sandbox bridge (free build or a saved one) whose pieces or piers you changed. Opening, testing, demos and Destroy it don't count. Passing a level forgets it, until you change a bridge again. It's kept under a new key of its own; the save's format doesn't change.
+  - *Revision to confirm (2026-12-28, from the build):* two keys, not one. A saved Sandbox bridge is recorded with the Sandbox's own data, because AC-M22-03 lets editing one write nothing else. The later change wins. What you see is the same.
 - **AC-M24-06** `[Logic]` + `[Browser]` (revises AC-M20-01, 02, 03). Continue opens the last bridge, as it was saved. With none, or if it can't be opened, the opening screen is as today. With one, Continue shows and is the main button in every state, also for a player who has only used the Sandbox, or has passed every level (the message stays).
 - **AC-M24-07** `[Browser]` (revises AC-M20-02, 05). Under "Continue": the level as today, "Sandbox · Free build", or "Sandbox · " and the saved bridge's name. At most two lines, a longer name ends with "…", and AC-M20-05's fit holds at all six sizes.
 - **AC-M24-08** `[Browser]` (revises AC-M20-10). On the level selection, the mark is on Continue's level. When Continue is a Sandbox bridge, it's on the first level without a star, as today.
 
 ## All four
-- **AC-M24-09** `[Logic]`. The single file grows by at most **2,500 bytes** (an estimate) and stays within 580,000.
+- **AC-M24-09** `[Logic]`. The single file grows by at most **2,500 bytes** (an estimate) and stays within 580,000. *Built: 561,612, up 2,404.*
 - **AC-M24-10** `[Manual]`. You play it, on a laptop and on the iPad.
