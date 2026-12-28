@@ -5,7 +5,7 @@ A snapshot, not a plan. The current order is in `docs/PLANNING-SESSION.md`.
 ## Main campaign
 
 ### In progress
-1. **Finish flag on passed First bridges cards:** Codex is building it. Then Claude reviews, and a pull request with your yes.
+1. **Finish flag on passed First bridges cards:** Codex has built it. Claude is reviewing it; then a pull request with your yes.
 
 ### Milestones still to build
 | Item | State |
@@ -30,7 +30,7 @@ A snapshot, not a plan. The current order is in `docs/PLANNING-SESSION.md`.
 
 ### Agreed for later
 1. Make the file smaller, and split M23's tests into about three CI jobs (due after S9 or S10).
-2. Revisit how the view frames the chosen vehicle, perhaps an exception for the train (now due).
+2. Revisit how the view frames the chosen vehicle, perhaps an exception for the train (now due). This includes two trucks zooming the view out in Destroy it.
 3. Visit counting on GitHub Pages.
 4. Publish by hand instead of on every merge.
 
@@ -42,6 +42,7 @@ A snapshot, not a plan. The current order is in `docs/PLANNING-SESSION.md`.
 5. Building rules aren't checked the same way everywhere (investigate first).
 6. The observation sheet for watching a player still shows the old toolbar.
 7. `docs/acceptance/README.md` is out of date on M18c and the new toolbar.
+8. One CI test group (M5, M11, M13, M23) runs close to its 30-minute limit.
 
 ### Ideas and backlog (not committed)
 - **Building:** mirror tool rework; level editor; design gallery.
@@ -49,3 +50,33 @@ A snapshot, not a plan. The current order is in `docs/PLANNING-SESSION.md`.
 - **Help for players:** a "joints only" hint; show the most stressed piece; pre-built roads or a Learn to play level.
 - **Look and replay:** more vehicle designs; camera follows wreckage; extra effects; labels toggle; scrub during a live test; watch the last test from Build.
 - **Other:** richer piers; accessibility pass; save export and import; sharing designs.
+
+## Sandbox (from the sandbox chat, 2026-12-28)
+
+### Built and merged, waiting for your play-test and sign-off (laptop and real iPad)
+You gave some feedback on 27 December; nothing is signed off yet.
+1. Destroy it (S4, AC-S4-11).
+2. The monsters, redrawn ones included (S5, AC-S5-14).
+3. Landing (S6, AC-S6-08).
+4. Save a copy (S7a, AC-S7-08).
+5. The monster truck and the wider vehicle picker (S8, AC-S8-07).
+6. Rock fall and meteor (S9, AC-S9-14).
+7. Destroy it's new buttons (S11, AC-S11-07).
+8. Save a free build (S12, AC-S12-09).
+9. On the iPad with Reduce Motion: the scenery may stay stale after zooming in Destroy it.
+
+### Still to design or build
+| Item | State |
+|---|---|
+| S7b, "Try it in the sandbox" from the campaign's win screen | Planned after the play-test; no criteria yet |
+| S10, snowstorm | Waits for the rest of phase 1; no design |
+| Survive it | Direction agreed 25 December; not designed |
+
+### Held for later
+1. An "Extreme Engineer" badge for surviving an Extreme earthquake (needs the main campaign's agreement).
+2. Tune each disaster's strengths across all levels' bridges, starting with the monster's Extreme.
+3. Make the file smaller, S4 first.
+
+### Known faults
+1. At 1024 px on Heavy river, "Back to Destroy it" sat partly under the "Hide" button (26 December; not checked since).
+2. Monster Rift: one leg overlaps the bank slightly at the outer aims.
