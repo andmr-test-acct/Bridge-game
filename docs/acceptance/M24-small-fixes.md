@@ -43,5 +43,5 @@ Today Continue opens the first level without a star.
 - **AC-M24-08** `[Browser]` (revises AC-M20-10). On the level selection, the mark is on Continue's level. When Continue is a Sandbox bridge, it's on the first level without a star, as today.
 
 ## All four
-- **AC-M24-09** `[Logic]`. The single file grows by at most **2,500 bytes** (an estimate) and stays within 580,000. *Built: 561,680, up 2,472.*
+- **AC-M24-09** `[Logic]`. The single file grows by at most **2,500 bytes** (an estimate) and stays within 580,000. *Built: 562,577, up 2,472 on `main` at cdf1edd (560,105). Revised 2026-12-28 (S13 merged; the user agreed): the starting figure moved from 559,208.*
 - **AC-M24-10** `[Manual]`. You play it, on a laptop and on the iPad.
