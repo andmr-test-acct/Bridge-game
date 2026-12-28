@@ -27,14 +27,23 @@ Prove the new and changed tests fail for the right reason on today's game (AGENT
 Finish with: branch, full commit ID, pushed or not, counts of tests run, passed and failed, and any question for me.
 ```
 
-## Prompt 2: build (a new Codex chat, only after the review and the user's yes)
+## Prompt 2: build (a new Codex chat)
+
+Reviewed by Claude, 2026-12-28: `63b04aae` passed. Pasting this prompt is the user's approval of the tests and of the two changes in it.
 
 ```
-Read AGENTS.md first. Build milestone M18c. The approved criteria and failing tests are on codex/m18c-tests at <COMMIT ID>. Create codex/m18c-build from it, then merge origin/main.
+Read AGENTS.md first. Build milestone M18c. The approved criteria and failing tests are on codex/m18c-tests at 63b04aae2b3d78db7a8364bc426c2013b19052f6. Create codex/m18c-build from it, then merge origin/main.
 
 Read: the "M18c" section of docs/acceptance/M18-real-bridges.md, the "M18c" section of tests/m18-updates/README.md and docs/ideas/m18c-test-changes.md.
 
-You may change, for this milestone: src/levels/, the level selection (its pictures, src/ui/level-select.ts, its styles) and anything else a criterion names; tests/milestones.json; the fixtures the test README says to move; and apply m18c.patch as it describes. Say which shared files you touched. Don't change physics, materials, or any criterion or acceptance test. If one looks wrong, stop and ask.
+You may change, for this milestone: src/levels/, the level selection (its pictures, src/ui/level-select.ts, its styles) and anything else a criterion names; tests/milestones.json; the fixtures the test README says to move; and apply m18c.patch with git apply --3way.
+
+I also approve these three test changes, and no others. Mark the criteria "*Revised 2026-12-28 (reason)*".
+1. AC-M18-64 and m18c-pictures.spec.ts: the crop is not centred for three drawings. Vertical position: stone-arch 38%, tied-arch 32%, steel-arch 28%, the other three 50%. Horizontal stays 50%.
+2. AC-M18-63 and size-m18c.spec.ts: the growth allowance is 17,000 bytes, not 16,000.
+3. size-m18c.spec.ts: set MAIN_BEFORE_M18C to the single-file size of the main you merged, measured with npm run build:single. Report it.
+
+Say which shared files you touched. Don't change physics, materials, or any other criterion or acceptance test. If one looks wrong, stop and ask.
 
 Run the checks in AGENTS.md. Quote npm run probe for any claim about a level. Report the single file's size before and after. No pull request.
 

@@ -11,7 +11,7 @@ The main campaign's coordinator chat reads this first. It settles decisions with
 **The game is live (the user, 2026-12-27):** https://andmr-test-acct.github.io/Bridge-game/, for friends to play-test. `deploy.yml` publishes **on every merge to `main`**, so each merge reaches the testers. The user keeps it automatic for now and may change it to by-hand later. A serious problem they report is fixed straight away. Visit counting (GoatCounter) was offered; the user will revisit later.
 
 **Next here:**
-0. **M18c with Codex (the user, 2026-12-27: 1a, 2a, 3c).** Prompts: `docs/ideas/2026-12-m18c-codex-prompts.md`. Next: Codex updates the tests (`codex/m18c-tests`); we review the changes, the user approves, a new Codex chat builds. The size limit of 580,000 lands with it. Open: the user's choice of how the drawing fits the card (B, cropped, assumed).
+0. **M18c with Codex (the user, 2026-12-27: 1a, 2a, 3c).** Tests reviewed and passed at `codex/m18c-tests` 63b04aae (logic tests run here: 45, 25 red for the right reason; browser and green runs are Codex's). **Waiting for the user:** yes to the build prompt (`docs/ideas/2026-12-m18c-codex-prompts.md`, prompt 2), which carries the crop positions and a 17,000-byte allowance. Then review the build, play-test, merge.
 0. **S9 is merged, so items 2 and 3 are now due.**
 1. **Friends' feedback:** they play at the link. `docs/ideas/2026-12-player-observation-sheet.md` is still for the old toolbar; update it if the user wants to watch someone play.
 2. **After S9 or S10** (the user, 2026-12-26): making the file smaller, and splitting M23's tests into about three CI jobs (M23 alone took 18 min 39 s of a 24-minute run on #144; it changes `ci.yml` and AC-M10-15's test). Not before.
