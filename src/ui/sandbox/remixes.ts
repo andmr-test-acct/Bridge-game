@@ -305,6 +305,9 @@ export function mountRemixes(root: HTMLElement, game: Game, closeLayer: () => bo
           pictures.stop();
           warn('');
           close();
+          // The pressed button would keep the focus until the next frame, and `keys` would stop Space (AC-M2-07).
+          const held = document.activeElement as HTMLElement | null;
+          if (held && screen.contains(held)) held.blur();
           if (game.screen === 'menu') root.querySelector<HTMLElement>('[data-testid=menu-sandbox]')?.focus();
         }
         shown = game.screen;

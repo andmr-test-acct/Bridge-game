@@ -13,6 +13,10 @@
 ## Scene and camera
 - **AC-M2-06** `[Browser]` (§14.1). *When* the app starts, *then* the test hook reports a demo scene with two terrain banks and a grid with 1 m spacing. Both banks are visible inside the window at the default zoom.
 - **AC-M2-07** `[Browser]`. *Given* the default view, *when* the user drags with the right or middle mouse button, or holds Space and drags with the left button, *then* the camera pans. The point in the world that was under the cursor when the drag started stays under the cursor, to within 1 px.
+  - *Revised 2026-12-28 (a fault in the game made this test fail now and then in CI; the user agreed):* holding Space and dragging with the left button also pans when you press Space straight after going from the Sandbox screen to Build.
+    - The Sandbox button you pressed lets go of the keyboard focus at once, not at the browser's next frame.
+    - *Cause:* the hidden button kept the focus, so the Sandbox screen's key handler (`keys` in `src/ui/sandbox/remixes.ts`) stopped the Space key press before the camera saw it.
+    - The existing AC-M2-07 tests are unchanged. One test is added: right after the button's `click()` returns, `document.activeElement` is not inside the hidden Sandbox screen.
 - **AC-M2-08** `[Browser]`. *When* the user scrolls the mouse wheel over the canvas, *then* the view zooms around the cursor. The point in the world under the cursor stays put to within 1 px, and the zoom level stays between its configured minimum and maximum.
 - **AC-M2-09** `[Browser]`. *When* the browser window is resized, *then* the canvas resizes to fill it. The canvas's internal resolution equals its displayed size × `devicePixelRatio`, so lines stay crisp.
 

@@ -59,7 +59,9 @@ describe('ci.yml triggers (revised 2026-11-30, Actions minutes)', () => {
 describe('ci.yml', () => {
   const all = jobs();
   // One acceptance job, run once per group of milestones (revised 2026-12-22, build speed: eight groups, S4 on its own).
-  const groups = [...all.acceptance.matchAll(/^ {10}- \{ group: (\w+), milestones: '([MS\d,]+)' \}$/gm)].map((m) => ({ group: m[1], milestones: m[2].split(',') }));
+  // Revised 2026-12-28 (faster CI; the user agreed): M23 runs as three shard jobs, the only entries with `shard`.
+  const groups = [...all.acceptance.matchAll(/^ {10}- \{ group: (\w+), milestones: '([MS\d,]+)'(?:, shard: '(\d+\/\d+)')? \}$/gm)].map((m) => ({ group: m[1], milestones: m[2].split(','), shard: m[3] }));
+  const whole = groups.filter((g) => !g.shard);
 
   it('has the quick job named test, the acceptance job, and an e2e job', () => {
     expect(Object.keys(all)).toEqual(['test', 'acceptance', 'e2e']);
@@ -78,16 +80,21 @@ describe('ci.yml', () => {
     expect(all.test).not.toContain('playwright install');
     // Revised 2026-12-07 (test speed): the output also goes to a log (bash, so a failure isn't hidden by the pipe), and a
     // failing job lists every failing test in its summary.
-    expect(all.acceptance).toMatch(/shell: bash\n {8}run: npm run test:acceptance -- --only \$\{\{ matrix\.milestones \}\} 2>&1 \| tee test-output\.log$/m);
+    expect(all.acceptance).toMatch(/shell: bash\n {8}run: npm run test:acceptance -- --only \$\{\{ matrix\.milestones \}\} \$\{\{ matrix\.shard && format\('--shard \{0\}', matrix\.shard\) \|\| '' \}\} 2>&1 \| tee test-output\.log$/m);
     expect(all.acceptance).toMatch(/if: failure\(\)\n {8}run: npm run -s failures -- test-output\.log .*--summary$/m);
     expect(all.acceptance).toContain('playwright install');
     expect(all.e2e).toMatch(/shell: bash\n {8}run: npm run test:e2e 2>&1 \| tee test-output\.log$/m);
     expect(all.e2e).toContain('npm run build:single');
   });
 
-  it('runs the acceptance groups in parallel: ten, each with its own report, and one failing never cancels the others', () => {
-    expect(groups).toHaveLength(10);
-    expect(new Set(groups.map((g) => g.group)).size).toBe(10);
+  it('runs the acceptance groups in parallel: thirteen, each with its own report, and one failing never cancels the others', () => {
+    expect(groups).toHaveLength(13);
+    expect(new Set(groups.map((g) => g.group)).size).toBe(13);
+    // Revised 2026-12-28: M5, M11 and M13 stay together; M23 has three jobs of its own, one per shard.
+    expect(groups.find(g => g.group === 'f')?.milestones).toEqual(['M5', 'M11', 'M13']);
+    const sharded = groups.filter((g) => g.shard);
+    expect(sharded.map((g) => g.shard).sort()).toEqual(['1/3', '2/3', '3/3']);
+    for (const g of sharded) expect(g.milestones).toEqual(['M23']);
     // S6 joined S4's group, then the shortest (2026-12-26).
     expect(groups.find(g => g.group === 'g')?.milestones).toEqual(['S4', 'S6']);
     // S12 joined S5 and S7's group (2026-12-27).
@@ -98,13 +105,17 @@ describe('ci.yml', () => {
     expect(groups.find(g => g.group === 'j')?.milestones).toEqual(['S9']);
     expect(all.acceptance).toMatch(/^ {6}fail-fast: false$/m);
     expect(all.acceptance).not.toContain('max-parallel');
+    // The three M23 jobs need different names.
+    expect(all.acceptance).toContain("    name: acceptance (${{ matrix.milestones }}${{ matrix.shard && format(' {0}', matrix.shard) || '' }})\n");
     expect(all.acceptance).toContain('name: test-reports-acceptance-${{ matrix.group }}\n');
   });
 
-  it('runs every milestone of tests/milestones.json in exactly one acceptance group, so the gating covers them all', () => {
+  it('runs every milestone of tests/milestones.json in exactly one acceptance group (M23 in the three shards), so the gating covers them all', () => {
     const milestones = Object.keys((JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'tests/milestones.json'), 'utf8')) as { milestones: Record<string, string> }).milestones);
-    const covered = groups.flatMap((g) => g.milestones);
-    expect([...covered].sort()).toEqual([...milestones].sort());
+    const covered = whole.flatMap((g) => g.milestones);
+    expect(covered).not.toContain('M23');
+    expect(groups.filter((g) => g.shard).flatMap((g) => g.milestones)).toEqual(['M23', 'M23', 'M23']);
+    expect([...covered, 'M23'].sort()).toEqual([...milestones].sort());
   });
 
   it('still runs on every push and pull request, and cancels superseded runs', () => {

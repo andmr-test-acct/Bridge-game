@@ -7,8 +7,8 @@
 # in the session while working, and mark it ready once, at the end; that's when the full CI runs.
 #
 # Jobs run in parallel, each with its own 30-minute timeout (AC-M10-15, revised 2026-11-29): one for everything quick
-# (lint, types, unit and integration tests, level validation, traceability), the acceptance tests in six jobs by
-# milestone (about 4 to 6 minutes of tests each; revised 2026-12-22, was three), and one for the end-to-end workflows
+# (lint, types, unit and integration tests, level validation, traceability), the acceptance tests in thirteen jobs
+# (ten groups of milestones, and M23 split into three shards; revised 2026-12-28), and one for the end-to-end workflows
 # and the builds.
 # The first job keeps the name `test`, which is the check name the repository has always had.
 name: CI
@@ -77,12 +77,13 @@ jobs:
           path: coverage/
           if-no-files-found: ignore
 
-  # The acceptance tests, in six parallel jobs (each milestone keeps its status in tests/milestones.json: a `done`
+  # The acceptance tests, in parallel jobs (each milestone keeps its status in tests/milestones.json: a `done`
   # milestone's failures block, an `in-progress` one's are only reported). Balanced by measured time (revised 2026-12-22,
   # docs/test-speed-review-2026-12-22.md). A new milestone joins the shortest group; when a group passes about 7 minutes of
-  # tests, rebalance or add one. tests/unit/tools/ci-workflow.test.ts checks that every milestone is in exactly one group.
+  # tests, rebalance or add one. M23 is too long for one job, so it runs as three shards (revised 2026-12-28).
+  # tests/unit/tools/ci-workflow.test.ts checks that every other milestone is in exactly one group.
   acceptance:
-    name: acceptance (${{ matrix.milestones }})
+    name: acceptance (${{ matrix.milestones }}${{ matrix.shard && format(' {0}', matrix.shard) || '' }})
     # Heavy: only on a pull request that is ready for review, or on demand (see the top of this file).
     if: github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && !github.event.pull_request.draft)
     strategy:
@@ -95,11 +96,14 @@ jobs:
           - { group: c, milestones: 'M4,M6,M8,M15,M19' }
           - { group: d, milestones: 'M2,M12,M18' }
           - { group: e, milestones: 'M3,M7,M16,M21,S1,S2,S3' }
-          - { group: f, milestones: 'M5,M11,M13,M23' }
+          - { group: f, milestones: 'M5,M11,M13' }
           - { group: g, milestones: 'S4,S6' }
           - { group: h, milestones: 'S5,S7,S12' }
           - { group: i, milestones: 'S8,S11' }
           - { group: j, milestones: 'S9' }
+          - { group: k, milestones: 'M23', shard: '1/3' }
+          - { group: l, milestones: 'M23', shard: '2/3' }
+          - { group: m, milestones: 'M23', shard: '3/3' }
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -130,7 +134,7 @@ jobs:
 
       - name: Acceptance tests (gated by tests/milestones.json)
         shell: bash
-        run: npm run test:acceptance -- --only ${{ matrix.milestones }} 2>&1 | tee test-output.log
+        run: npm run test:acceptance -- --only ${{ matrix.milestones }} ${{ matrix.shard && format('--shard {0}', matrix.shard) || '' }} 2>&1 | tee test-output.log
 
       # Every failing test, once each, in the job summary (revised 2026-12-07).
       - name: List failing tests
