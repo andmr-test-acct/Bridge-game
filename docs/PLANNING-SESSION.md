@@ -13,7 +13,7 @@ The main campaign's coordinator chat reads this first. It settles decisions with
 **What's to be done, and in what order, is on the backlog board** ("The backlog" in `CLAUDE.md`). Don't list it here.
 
 ## In progress: how to resume
-**B-023 (smaller game file) and B-026 (building rules on load):** started 2026-12-28 at your request; both are under "Now". An architect agent is on each; their notes (in the session's scratchpad until copied to `docs/architecture/`) come first, then criteria for your yes. Nothing in `src/` yet. B-023 was to wait until after S9 or S10; you asked for it now. The sandbox's next work (S14, S15) will likely touch `src/sandbox/`, `src/ui/sandbox/`, `core/level.ts` and `game.ts`, so time any cuts there with them.
+**M25 (B-026 building rules, B-023 smaller file):** draft criteria in `docs/acceptance/M25-rules-and-size.md`, waiting for your answers to its four decisions. Next: failing tests in `tests/acceptance/m25/`, then the build, one PR. Notes in `docs/architecture/`. The sandbox's S14 and S15 will likely touch `src/sandbox/`, `src/ui/sandbox/`, `core/level.ts` and `game.ts`.
 
 **M24, four small fixes:** merged 2026-12-28 (PR #170, main 771f2a0, 562,577 bytes). Only your play-test is owed (B-084, AC-M24-10).
 
