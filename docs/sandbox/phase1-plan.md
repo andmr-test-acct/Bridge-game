@@ -1,5 +1,7 @@
 # Sandbox disasters: phase 1 plan (approved by the user, 2026-12-25)
 
+> **History, not a to-do list.** What's left is on the backlog board (`CLAUDE.md`, "The backlog").
+
 *25 December 2026. The order is the user's choice: A+B, C, the monster, D, then E last.* Design: `docs/design/sandbox-disasters/round-2/README.md`. Architecture: `docs/architecture/2026-12-sandbox-phase1-steps.md`. Measured sizes: `codex/sb-prototype` (`docs/sandbox/prototype-size.md`).
 
 Nothing merges until the limit rises to 531,000, which happens after Force Analysis merges and before the toolbar. Each slice goes through the usual steps: criteria (the user approves), tests (Codex, reviewed by Claude), build (Codex, reviewed by Claude, with the main lane reviewing shared code), then merge on the user's yes.

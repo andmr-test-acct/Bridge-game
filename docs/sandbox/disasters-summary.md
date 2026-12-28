@@ -1,5 +1,7 @@
 # Sandbox: Build it, Destroy it, Survive it. Where we are
 
+> **History, not a to-do list.** What's left is on the backlog board (`CLAUDE.md`, "The backlog").
+
 *Summary for both teams, 25 December 2026. Written by the sandbox coordinator (Claude). The owner makes the decisions. Recommendations are marked as such.*
 
 ## In short
