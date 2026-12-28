@@ -48,8 +48,9 @@ For the sandbox milestones only (numbered `S1`, `S2`, …; criteria `AC-S1-01`),
 - Don't change physics (`src/physics/`, `src/core/trig.ts`), materials, vehicles, level files or calibration numbers unless the task says to. Small changes there force a lot of re-testing.
 
 ## Checks before you say it's done
-- Always: `npm run lint`, `npm run typecheck`, `npm test`, `npm run trace`.
+- Always: `npm run lint`, `npm run typecheck`, `npm run test:coverage`, `npm run trace`. Use `test:coverage`, not `npm test`: it runs the same tests and shows the coverage, and CI fails under 80% of lines. Browser tests don't count towards it. Give the figure in your summary.
 - Then the acceptance tests the change needs, chosen with `docs/TESTING.md` §7: `npm run test:acceptance -- --ids …` or `--only …`. Don't run the full `test:all` without a reason.
+- If the change has anything that runs, waits or is greyed out for a time: leave the screen midway, come back, and check nothing is stuck. When you write criteria, say what should happen.
 - Never skip, weaken or delete a test to get a pass. If a check fails or can't run, say so and show the output.
 - Quote `npm run probe` output for any claim about what a design or level does.
 
