@@ -5,7 +5,8 @@ import type { Design } from '../../core/design';
 import { STARTER } from '../../sandbox/starter';
 import { edited, saveCopy } from '../../sandbox/save-copy';
 import type { Game } from '../../game';
-import type { Focus } from '../../learning/diagnosis';
+import { diagnose, type Focus } from '../../learning/diagnosis';
+import { DESTROY_WORDS as W } from '../../learning/destroy-words';
 import type { Moment } from '../../learning/forces';
 import { vehicleWord } from '../../core/vehicles';
 import { ReplayPlayer, REPLAY_SLOW_MOTION } from '../../replay/player';
@@ -220,6 +221,16 @@ export class DestroyRoom {
 
   why(): void {
     this.show('why');
+  }
+
+  /** Why did it break?, in order: what happened and why in everyday words, then the figures (S13). Once something has broken. */
+  whyWords(): { lines: string[]; figures: string } {
+    const { game, run } = this;
+    const { sim, atBreak } = run;
+    const { card } = diagnose({ level: game.vehicleLevel, design: game.editor.design, result: sim.result(), vehicles: sim.vehicles });
+    const lines = [run.firstBreak!.name, atBreak.unlanded ? W.before[atBreak.unlanded] : card.why];
+    if (this.instant) lines.push(atBreak.called ? W.instantCalled : W.instant);
+    return { lines, figures: card.what };
   }
 
   /** It broke on the first frame, so there's none with any force in it to show. */

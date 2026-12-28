@@ -9,7 +9,7 @@ const what = (s: EventStrength, kind: EventKind) => `${STRENGTH_NAMES[s]} ${kind
 
 export const DESTROY_WORDS = {
   name: 'Destroy it',
-  entry: 'Earthquakes, monsters and more!',
+  entry: 'Earthquakes, Monsters, Falling Rocks and more!',
   scene: 'Bridge in the earthquake',
   back: 'Back',
   menu: 'Menu',
@@ -70,6 +70,9 @@ export const DESTROY_WORDS = {
   why: 'Why did it break?',
   seeIt: 'See it',
   instant: "It broke as the shaking began, so there's no disaster moment to show. See it shows the estimate.",
+  /** The first break came before what you called reached the bridge (S13). */
+  before: { monster: 'It broke before the monster thumped it.', rock: 'It broke before the first rock landed.', meteor: 'It broke before the meteor landed.' },
+  instantCalled: "It broke at once, so there's no disaster moment to show. See it shows the estimate.",
   stronger: (s: EventStrength) => `Try ${STRENGTH_NAMES[s]}`,
   smash: 'Now try to smash the starter bridge',
   change: 'Change bridge',

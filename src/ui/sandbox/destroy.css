@@ -76,6 +76,7 @@
 .destroy-card h2, .destroy-why-card h2 { margin: 0; font-size: 22px; font-weight: 800; }
 .destroy-card h2 [aria-hidden] { margin-right: 8px; vertical-align: middle; }
 .destroy-card p, .destroy-why-card p { margin: 6px 0 10px; }
+#ui .destroy-why-card [data-testid=destroy-why-figures] { font-size: 13px; }
 #ui .destroy-stamp { width: fit-content; color: #2e7d32; }
 @media (prefers-reduced-motion: no-preference) {
   .destroy-stamp { animation: destroy-stamp 0.3s ease-out; }
@@ -106,6 +107,8 @@
 .destroy-disasters h2 { width: 100%; margin: 0; font-size: 16px; text-align: center; }
 #ui .destroy-disasters [aria-pressed] { flex: 1; flex-direction: column; justify-content: center; }
 #ui .destroy-editbar { position: fixed; left: 12px; z-index: 5; }
+/* In Edit the level note and its button start below the Back buttons (S13). */
+#ui:has(.destroy-editbar:not([hidden])) .left-rail { margin-top: 52px; }
 #ui .destroy-shelf {
   position: absolute;
   z-index: 1;
