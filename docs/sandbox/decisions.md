@@ -160,6 +160,7 @@ The project owner's decisions on the expanded sandbox, newest last. Kept by a Cl
 | 2026-12-27 | The user | **S12 tests approved** at `51b5478` ("Yes approved"), with a PR and merge when ready (#161) |
 | 2026-12-27 | The user | **S12 test fixes agreed** (by passing the fix text to Codex): saved-list order not asserted; compare joints and members; the long cost set and measured in one go |
 | 2026-12-27 | The user | **S12 build PR and merge approved**, before their play-test |
+| 2026-12-28 | The user | **Play-tests passed: monster truck (AC-S8-07, B-013) and Sandbox landing (AC-S6-08, B-014).** They are marking both cards done. S6 and S8 are still "in-progress" in `tests/milestones.json` |
 
 ## Backlog and open questions
 
