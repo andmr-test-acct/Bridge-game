@@ -6,11 +6,10 @@
 
 Nothing here.
 
-## Waiting on you (15)
+## Waiting on you (14)
 
 | Card | What | Category | Type | Owner | Size | Notes |
 |---|---|---|---|---|---|---|
-| B-001 | Finish flag on passed First bridges cards: approve the merge | Exploration | decision | Campaign | Small | Built by Codex and reviewed. The pull request is open. [Link](https://github.com/andmr-test-acct/Bridge-game/pull/164) |
 | B-002 | M18c: play-test sign-off | Exploration | check | Campaign |  | Your notes are in; the finish flag comes from them. |
 | B-003 | M17a: play-test the engineer's badge | Exploration | check | Campaign |  | AC-M17-08. |
 | B-004 | Go through friends' feedback, then sign off M21, M22 and M23 | UI/UX | check | Campaign |  |  |
@@ -107,6 +106,8 @@ Nothing here.
 | B-080 | Player profiles | Architecture & engineering | idea |  |  | From the "Later" row of the planning handoff. |
 | B-081 | Repeat the long-span speed check, on a real tablet too | Architecture & engineering | task | Campaign | Small | Due after M18d1. The first check: docs/ideas/2026-12-long-span-baseline.md. Waits for B-029. |
 
-## Done (0)
+## Done (1)
 
-Nothing here.
+| Card | What | Category | Type | Owner | Size | Notes |
+|---|---|---|---|---|---|---|
+| B-001 | Finish flag on passed First bridges cards | Exploration | feature | Campaign | Small | Merged 28 December 2026. [Link](https://github.com/andmr-test-acct/Bridge-game/pull/164) |
