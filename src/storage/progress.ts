@@ -65,6 +65,14 @@ export const SEEN_KEY = 'bridge-game.seen';
 /** Force Analysis's view that you used last (M23, AC-M23-64). */
 export const FORCES_KEY = 'bridge-game.forces';
 
+/**
+ * The last bridge you changed, which Continue goes back to (M24). Also outside the progress, as "{turn}|{bridge}" under one of
+ * two keys, the later turn winning: a sandbox save's edits write only the sandbox's keys (AC-M22-03).
+ */
+export const CONTINUE_KEY = 'bridge-game.continue';
+export const SANDBOX_CONTINUE_KEY = 'bridge-game.sandbox.continue';
+export type LastBridge = { kind: 'level'; id: string } | { kind: 'free' } | { kind: 'save'; id: string };
+
 export class Progress {
   /** The storage can be read. */
   readonly available: boolean;
@@ -103,6 +111,38 @@ export class Progress {
   set forcesView(view: string) {
     try {
       this.storage?.setItem(FORCES_KEY, view);
+    } catch {
+      // full or refused: this page still remembers
+    }
+  }
+
+  /** What this page remembers of the two records, for when storage refuses. */
+  private readonly resume: Record<string, string> = {};
+
+  private newestBridge(): { turn: number; bridge: string } {
+    const all = [CONTINUE_KEY, SANDBOX_CONTINUE_KEY].map((key) => {
+      const [, turn, bridge] = /^(?:(\d+)\|)?(.*)$/.exec(this.resume[key] ?? this.read(key) ?? '')!;
+      return { turn: Number(turn ?? 0), bridge };
+    });
+    return all[1].turn > all[0].turn || !all[0].bridge && !all[0].turn ? all[1] : all[0];
+  }
+
+  get lastBridge(): LastBridge | null {
+    const [kind, ...rest] = this.newestBridge().bridge.split(':');
+    const id = rest.join(':');
+    if (kind === 'free') return { kind };
+    return (kind === 'level' || kind === 'save') && id ? { kind, id } : null;
+  }
+
+  set lastBridge(last: LastBridge | null) {
+    const bridge = !last ? '' : last.kind === 'free' ? last.kind : `${last.kind}:${last.id}`;
+    const newest = this.newestBridge();
+    if (bridge === newest.bridge) return;
+    const key = last?.kind === 'save' ? SANDBOX_CONTINUE_KEY : CONTINUE_KEY;
+    this.resume[key] = `${newest.turn + 1}|${bridge}`;
+    if (this.newer && key === CONTINUE_KEY) return; // a newer version's progress is left alone (AC-M21-05)
+    try {
+      this.storage?.setItem(key, this.resume[key]);
     } catch {
       // full or refused: this page still remembers
     }
@@ -232,6 +272,7 @@ export class Progress {
     }
     rec.stars = maxStars(rec.stars, rec.ownStars, rec.assistedStars);
     if (!r.assisted && isBetter(r, rec.best)) rec.best = { stars: r.stars, cost: r.cost, design: structuredClone(r.design) };
+    if (r.stars > 0) this.lastBridge = null; // a pass: Continue moves on (M24)
     this.save();
   }
 
