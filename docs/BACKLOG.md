@@ -2,36 +2,35 @@
 
 **A copy, not the live list.** The live backlog is the board (link in `CLAUDE.md`, "The backlog"). Don't edit this page: change the board, then run `npm run backlog:copy`. Within a stage, the top row comes first.
 
-## Now (6)
+## Now (0)
+
+Nothing here.
+
+## Waiting on you (13)
 
 | Card | What | Category | Type | Owner | Size | Notes |
 |---|---|---|---|---|---|---|
 | B-018 | "Ringed joints" message appears when no joint is ringed | UI/UX | fault | Campaign | Small | When a bridge's cables never settle, Force Analysis talks about "the ringed joints", but nothing on screen is ringed. That case needs its own wording. [Link](https://github.com/andmr-test-acct/Bridge-game/blob/claude/modest-pasteur-46ep1k/docs/acceptance/M24-small-fixes.md) |
 | B-017 | Win panel slightly covers River crossing's pier on the iPad | UI/UX | fault | Campaign | Small | After you pass River crossing on the iPad, the result panel covers the foot of the pier by 19 pixels when it says how far you are from the engineer's cost, with or without hints. It's a small layout fix. [Link](https://github.com/andmr-test-acct/Bridge-game/blob/claude/modest-pasteur-46ep1k/docs/acceptance/M24-small-fixes.md) |
-| B-021 | A "Moving around" line in Help | UI/UX | feature | Campaign | Small | Help doesn't say how to move or zoom the view. This adds a line that does. Started with the other small fixes (M24): criteria await your yes. [Link](https://github.com/andmr-test-acct/Bridge-game/blob/claude/modest-pasteur-46ep1k/docs/acceptance/M24-small-fixes.md) |
+| B-004 | Go through friends' feedback, then sign off M21, M22 and M23 | UI/UX | check | Campaign |  | Read what your friends said after playing, and decide what to change. Then give the final yes on three finished pieces: safer saves (M21), levels opening in the Sandbox (M22) and learning as you play (M23). |
+| B-021 | A "Moving around" line in Help | UI/UX | feature | Campaign | Small | Help doesn't say how to move or zoom the view. This adds a line that does. Built with the other small fixes (M24): waiting for your play-test. [Link](https://github.com/andmr-test-acct/Bridge-game/blob/claude/modest-pasteur-46ep1k/docs/acceptance/M24-small-fixes.md) |
 | B-076 | Continue should offer the bridge you last worked on | UI/UX | feature | Campaign | Small | Make the Continue button on the opening screen take you back to what you were last building. From the UX review. It opens the first level without a star today. [Link](https://github.com/andmr-test-acct/Bridge-game/blob/claude/modest-pasteur-46ep1k/docs/acceptance/M24-small-fixes.md) |
+| B-012 | Play-test saving a free build (S12) | Create | check | Sandbox |  | Build something in free build, save a named copy, then find it in Destroy it. Check that it's clear which bridge changes if you carry on building. Best tried with a new player. AC-S12-09. Laptop and real iPad. |
 | B-072 | Plain words first when a disaster breaks a bridge | Destroy | feature | Sandbox | Small | When a disaster breaks a bridge, say what happened in everyday words before giving the engineering detail. From the UX review. The card opens with piece numbers and kN today. |
 | B-073 | Name all three disasters on the Destroy it door | Destroy | feature | Sandbox | Small | Change the words on the Destroy it button so players know they can also drop rocks and meteors. From the UX review. Today: "Earthquakes, monsters and more!" |
-
-## Waiting on you (6)
-
-| Card | What | Category | Type | Owner | Size | Notes |
-|---|---|---|---|---|---|---|
-| B-004 | Go through friends' feedback, then sign off M21, M22 and M23 | UI/UX | check | Campaign |  | Read what your friends said after playing, and decide what to change. Then give the final yes on three finished pieces: safer saves (M21), levels opening in the Sandbox (M22) and learning as you play (M23). |
-| B-012 | Play-test saving a free build (S12) | Create | check | Sandbox |  | Build something in free build, save a named copy, then find it in Destroy it. Check that it's clear which bridge changes if you carry on building. Best tried with a new player. AC-S12-09. Laptop and real iPad. |
 | B-011 | Play-test Save a copy (S7a) | Destroy | check | Sandbox |  | Check that you can keep your own named copy of a bridge from Destroy it, and that later changes save to that copy. AC-S7-08. Laptop and real iPad. |
+| B-016 | "Back to Destroy it" partly under "Hide" on Heavy river | Destroy | fault | Sandbox | Small | On the Heavy river level, two buttons overlap, so one is partly hidden and harder to press. Seen at 1024 px on 26 December; not checked since. |
 | B-010 | Play-test Destroy it's new buttons (S11) | Destroy | check | Sandbox |  | Check the row of buttons for picking a disaster and its strength: can you tell what's chosen at a glance, and does the row read well? AC-S11-07. Laptop and real iPad. |
 | B-006 | Real iPad checks for twelve campaign milestones | UI/UX | check | Campaign | Large | Play the levels on a real iPad. So far, touch has mostly been tested on a simulated one. M6, M7, M8, M9, M12, M13, M14, M18b3, M20a, M20b, M20c and M21. The list is in docs/BUILD-SESSION.md. One session on today's game may cover most of it. |
 | B-005 | Play levels 9 and 10 yourself | Build | check | Campaign | Small | Play The canyon and Last crossing, the two hardest of the first ten levels, to check they're fair and fun. The checks still open from M11 and M14. |
 
-## Next (10)
+## Next (9)
 
 | Card | What | Category | Type | Owner | Size | Notes |
 |---|---|---|---|---|---|---|
 | B-026 | Building rules aren't checked the same way everywhere | Architecture & engineering | fault | Campaign |  | Rules such as the longest piece and the allowed materials are checked while you build, but not everywhere a bridge is loaded, such as from a save. A bridge that breaks the rules could slip through. Investigate first; no fix agreed. Matters more once bridges move between sections. |
 | B-023 | Make the game file smaller, Destroy it first | Architecture & engineering | task | Campaign | Large | The whole game is one file with a size limit we set. Trimming it makes room for more bridges and disasters. Players shouldn't notice any change. Agreed for after S9 or S10. About 21,900 bytes are left under the 580,000 limit. |
 | B-064 | Try one Discover bridge, such as Sydney Harbour | Discover | feature | Campaign | Large | Build one famous bridge as a trial of your new section: see why it's shaped that way, then change it and watch what happens. From your vision; starting with Sydney is Claude's suggestion. Its level, facts and design exist, but the level's arch sits below the road, unlike the real bridge. |
-| B-016 | "Back to Destroy it" partly under "Hide" on Heavy river | Destroy | fault | Sandbox | Small | On the Heavy river level, two buttons overlap, so one is partly hidden and harder to press. Seen at 1024 px on 26 December; not checked since. |
 | B-019 | "Try it in the sandbox" from the campaign's win screen (S7b) | Create | feature | Sandbox | Medium | A button on the win screen that takes the bridge you've just passed with into the Sandbox, to play with freely. It's the first direct link between two of your sections. Planned after the play-test; no criteria yet. |
 | B-071 | A set of ready-made bridges to destroy | Destroy | feature | Sandbox | Medium | Several different bridges ready to use in Destroy it, so players can start the fun without building first. From your vision. There is one starter bridge today. |
 | B-020 | Lay road on the real-bridge levels, with a note about road joins | UI/UX | feature | Campaign |  | Lay road puts the whole road down in one go, but it's switched off on the real-bridge levels. This turns it on there, and warns that the structure may not line up with the road's joins. Held for the broader UX review. |
@@ -53,7 +52,7 @@
 | B-079 | Decide: must the game stay one offline file? | Architecture & engineering | decision |  |  | Today the whole game is one file that works without the internet. Keeping that limits how much we can add; dropping it would allow far more bridges. A full Discover collection may not fit under the size limit. |
 | B-032 | M17b: the bonus challenges | Build | feature | Campaign | Large | One extra challenge on each of the first ten levels, mostly carrying a heavier load within its own budget. It opens with your best passing bridge already in place. Scope agreed; no criteria yet. Still to design: a different kind of challenge for Soft ground, Marsh and Last crossing. [Link](https://github.com/andmr-test-acct/Bridge-game/blob/main/docs/ideas/2026-12-m17-slim.md) |
 | B-033 | Survive it | Destroy | feature | Sandbox | Large | The opposite of Destroy it: set disaster challenges where the goal is a bridge that stays standing. Direction agreed 25 December; not designed. |
-| B-034 | Tune each disaster's strengths across all levels' bridges | Destroy | task | Sandbox |  | Check that Strong, Severe and Extreme feel right on many different bridges, not only the starter one, and adjust them where they don't. Start with the monster's Extreme. |
+| B-034 | Tune each disaster's strengths across all levels' bridges | Destroy | task | Sandbox |  | Check that Strong, Severe and Extreme feel right on many different bridges, not only the starter one, and adjust them where they don't. Start with the monster's Extreme. Also check the breaking figure on the "Why did it break?" card: it shows about 100% of capacity on Severe and Extreme alike, because a piece breaks as soon as it passes its limit, so the harder hit doesn't show (found in the S13 play-test, 28 December). |
 | B-035 | Marsh's soil lesson narrowly fails the lesson check | Build | fault | Campaign | Small | Marsh is meant to teach that soft soil makes a bridge cost more. The saved check still passes (21% more), but a fresh run finds only 9.5%, where we want 10%, so the level may need a small adjustment. Checked again 28 December 2026: unchanged. |
 | B-036 | Monster Rift: one leg overlaps the bank at the outer aims | Destroy | fault | Sandbox | Small | When you aim Rift, one of the monsters, at either end of the bridge, one leg is drawn slightly over the river bank. It only affects how it looks. |
 | B-037 | Publish by hand instead of on every merge | Architecture & engineering | task | Campaign | Small | Today every merge updates the live game straight away. This would let you choose when your friends get a new version. |
