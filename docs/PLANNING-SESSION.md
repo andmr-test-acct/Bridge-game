@@ -12,6 +12,7 @@ The main campaign's coordinator chat reads this first. It settles decisions with
 
 **Next here:**
 0. **M18c is merged and live** (#163, `main` 5840e511, 558,109 bytes, size limit 580,000; 2026-12-28). Owed: the user's play-test notes (AC-M18-32) and M18c's sign-off status; fixes go in a new pull request. M18d and M18e still wait.
+   - **Play-test notes (2026-12-28), options offered, awaiting your choice:** (1) Lay road on the real-bridge levels (off by AC-M19-05); (2) no card drawings on the first ten levels (by design, AC-M18-64; they have no `card.picture`); (3) moving the zoomed view up and down on a laptop isn't taught anywhere (right or middle drag, Space + drag, arrow keys all work).
 0. **S9 is merged, so items 2 and 3 are now due.**
 1. **Friends' feedback:** they play at the link. `docs/ideas/2026-12-player-observation-sheet.md` is still for the old toolbar; update it if the user wants to watch someone play.
 2. **After S9 or S10** (the user, 2026-12-26): making the file smaller, and splitting M23's tests into about three CI jobs (M23 alone took 18 min 39 s of a 24-minute run on #144; it changes `ci.yml` and AC-M10-15's test). Not before.
