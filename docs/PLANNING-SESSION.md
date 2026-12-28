@@ -13,7 +13,7 @@ The main campaign's coordinator chat reads this first. It settles decisions with
 **What's to be done, and in what order, is on the backlog board** ("The backlog" in `CLAUDE.md`). Don't list it here.
 
 ## In progress: how to resume
-**M24, four small fixes (B-018, B-017, B-021, B-076)**: approved and built 2026-12-28 on this branch (tests in `tests/acceptance/m24/`), so "Now" holds four campaign cards. **Waiting on you:** the play-test (AC-M24-10, from the single-file build), the two-key note under AC-M24-05, and a yes to open the PR. Before the PR: the sandbox's PR #169 must be on `main` (it lifts AC-M18-63, which had 43 bytes of room), then merge `main`; if S13 landed, M24's size baseline (e1a9654) needs moving to the new `main`.
+**M24, four small fixes (B-018, B-017, B-021, B-076)**: approved and built 2026-12-28 on this branch (tests in `tests/acceptance/m24/`), so "Now" holds four campaign cards. Its tests, the earlier milestones it touches and the E2E tests passed on 2026-12-28 (561,680 bytes). **Waiting on you:** the play-test (AC-M24-10, from the single-file build), the two-key note under AC-M24-05, and a yes to open the PR. Before the PR: the sandbox's PR #169 must be on `main` (it lifts AC-M18-63, which had 43 bytes of room), then merge `main`; if S13 landed, M24's size baseline (e1a9654) needs moving to the new `main`.
 
 ## Decisions in force
 - **PRs and merges need the user's yes, each time.** Merge only when every check has passed and `behind_by` is 0.
