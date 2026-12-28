@@ -3,15 +3,20 @@
 A 2D bridge-building browser game, built milestone by milestone, test-first. TypeScript, Vite, Vitest, Playwright; plain DOM over one canvas; deterministic physics (fixed 1/60 s frames). This file loads into every session and subagent, so it stays short: follow the links for detail, and read only the sections you need.
 
 ## Which chat are you?
-- **Planning chat** (branch `claude/gallant-goldberg-0pilmn`): criteria, failing acceptance tests, design docs, backlog. Never changes `src/`. Start by reading `docs/PLANNING-SESSION.md`.
+- **Campaign coordinator** (branch `claude/modest-pasteur-46ep1k`): the levels, the main screens and engineering. Settles decisions with the user, reviews other chats' work, and opens and merges the pull requests they approve. Start by reading `docs/PLANNING-SESSION.md`.
+- **Sandbox coordinator** (branch `claude/modest-babbage-mbzc29`): the same for free build and Destroy it. Start by reading `docs/sandbox/STATUS.md` on that branch.
+- **Planning chat**: criteria, failing acceptance tests and design docs, for a coordinator. Never changes `src/`. Start by reading `docs/PLANNING-SESSION.md`.
 - **Build chat** (a `claude/bridge-mNN-build` branch): builds a milestone in `src/`. Start by reading `docs/BUILD-SESSION.md`.
 - **Anything else** (like ways of working): say which branch you're on and what you'll change before changing it.
+
+When a coordinator moves to a new chat or branch, it updates its line here.
 
 ## Where things are
 | Need | Look in |
 |---|---|
 | Status of every milestone | `docs/acceptance/README.md` |
-| What's to be done, and in what order | The backlog board ("The backlog", below); a dated copy is in `docs/BACKLOG.md` |
+| What's to be done, and in what order | The backlog board ("The backlog", below); a dated copy is in `docs/BACKLOG.md`. The user's how-to is `docs/BACKLOG-GUIDE.md` |
+| The public front page | `README.md`. Keep it short, with no counts or milestone status. The campaign coordinator updates it only when a main part of the game is added or changes |
 | The user's vision for the game | `docs/VISION.md` (their words: never edit it) |
 | The product and milestones | `docs/REQUIREMENTS.md` (§16 milestones). It's long: grep for the section, don't read it whole |
 | Test process, gating, commands | `docs/TESTING.md` |
