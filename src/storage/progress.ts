@@ -140,6 +140,7 @@ export class Progress {
     if (bridge === newest.bridge) return;
     const key = last?.kind === 'save' ? SANDBOX_CONTINUE_KEY : CONTINUE_KEY;
     this.resume[key] = `${newest.turn + 1}|${bridge}`;
+    if (this.newer && key === CONTINUE_KEY) return; // a newer version's progress is left alone (AC-M21-05)
     try {
       this.storage?.setItem(key, this.resume[key]);
     } catch {

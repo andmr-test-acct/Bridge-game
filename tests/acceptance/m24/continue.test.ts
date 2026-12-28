@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { Game } from '../../../src/game';
 import { ALL_LEVELS } from '../../../src/levels/packs';
-import { CONTINUE_KEY, Progress, type StorageLike } from '../../../src/storage/progress';
+import { CONTINUE_KEY, Progress, SANDBOX_CONTINUE_KEY, type StorageLike } from '../../../src/storage/progress';
 import { resumeTarget } from '../../../src/ui/start-state';
 import { memory, ONE_ROAD, saveOf } from './support/continue';
 
@@ -37,6 +37,16 @@ describe('AC-M24-05: the last bridge is the last one you changed', () => {
     change(game);
     expect(progress.lastBridge).toEqual({ kind: 'save', id: saveId });
     expect(new Progress(storage as StorageLike, IDS).lastBridge, 'kept after a reload').toEqual({ kind: 'save', id: saveId });
+  });
+
+  it('AC-M24-05: a saved bridge whose change can’t be written isn’t recorded', () => {
+    const { game, progress, storage } = newGame();
+    const saveId = saveOf(storage, 'My bridge');
+    game.navigate('build', { kind: 'sandbox-save', saveId });
+    storage.setItem('bridge-game.sandbox.index', '{"version":99}');
+    change(game);
+    expect(progress.lastBridge).toBeNull();
+    expect(storage.getItem(SANDBOX_CONTINUE_KEY)).toBeNull();
   });
 
   it('AC-M24-05: nothing in Destroy it counts', () => {

@@ -4,6 +4,7 @@
 // Revised 2026-12-25 (Help; the user agreed): AC-M23-33 replaces AC-M23-14 (the button was beside Hide), and AC-M23-34 to 36 revise
 // AC-M23-15 (two pages and "Watch the demo").
 // Revised 2026-12-25 (M23, Clear and honest; the user agreed): Change a piece from level 3, and the new words by mouse (AC-M23-57).
+import { MOVING_TIP } from '../../../src/learning/intros';
 import { expect, test, type Page } from '@playwright/test';
 import { byTestId, design, editor, useTestBuild } from '../../support/game';
 import { openFreeBuild } from '../../support/free-build';
@@ -138,14 +139,17 @@ test.describe('laptop', () => {
         await byTestId(page, `help-${tab}`).click();
         const list = await items(page);
         const more = met < all.length;
-        expect(list, `${id}: ${tab}`).toHaveLength(met + (more ? 1 : 0));
+        // Revised 2026-12-28 (M24, AC-M24-04; the user agreed): How to build ends with "Moving around", before "Still to come".
+        const extra = tab === 'build' ? 1 : 0;
+        if (extra) expect(list[met], `${id}: ${tab}`).toBe(`Moving around ${MOVING_TIP.mouse}`);
+        expect(list, `${id}: ${tab}`).toHaveLength(met + extra + (more ? 1 : 0));
         list.slice(0, met).forEach((text, i) => {
           const [, title, line] = all[i];
           expect(text.replace(` ${WORDS.unlocked}`, ''), `${id}: ${tab}`).toBe(`${title} ${say(line, false)}`);
           expect(text.includes(WORDS.unlocked), `${title}: only steel, cable and stone say "Unlocked"`).toBe(['Steel', 'Cable', 'Stone'].includes(title));
         });
-        if (more) expect(list[met], `${id}: the next one`).toBe(HELP.later);
-        expect(await byTestId(page, 'help-item').locator('svg').count(), `${id}: each with its picture`).toBe(met);
+        if (more) expect(list[met + extra], `${id}: the next one`).toBe(HELP.later);
+        expect(await byTestId(page, 'help-item').locator('svg').count(), `${id}: each with its picture`).toBe(met + extra);
         const text = await words(page, 'help');
         for (const [, , line] of all.slice(met)) expect(text, `${id}: nothing is given away`).not.toContain(say(line, false));
       }
