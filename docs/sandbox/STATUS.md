@@ -10,7 +10,7 @@ For the sandbox coordinator (branch `claude/modest-babbage-mbzc29`). Updated 28 
 3. Read [decisions.md](decisions.md) only for what you need.
 
 ## State
-- **S13 in progress** (cards B-072, B-073, B-016) on `claude/friendly-gates-f1wa0x`: criteria approved (`docs/acceptance/S13-plain-words.md`), then tests, then a build chat (Sonnet, medium), then the user's play-test. No pull request without the user's yes.
+- **S13 in progress** (cards B-072, B-073, B-016): criteria approved, tests at `3b0081c6` on `claude/friendly-gates-f1wa0x`. Build chat `session_017SqYsdwTwHUSf467sedPvQ` (Sonnet, medium) is building on `claude/bridge-s13-build`. Then: review, play-test file to the user. No pull request without their yes.
 - S1 to S3 are done. S4 to S9, S11 and S12 are merged and published; their play-tests are cards B-007 to B-014.
 - Single file: 558,109 bytes at `5840e511` (M18c); the limit is 580,000.
 - **Every merge to `main` publishes the game** to the user's friends.
