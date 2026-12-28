@@ -1,11 +1,12 @@
 // Runs acceptance tests per milestone, gated by status (TESTING.md §3).
 //
 //   tsx tools/run-acceptance.ts [--milestones <file>] [--root <dir>] [--runners vitest,playwright] [--only M2,M3,…]
-//                               [--ids AC-M13-01,AC-M9-13,…] [--resume]
+//                               [--ids AC-M13-01,AC-M9-13,…] [--shard i/n] [--resume]
 //
 // --only runs just those milestones (CI splits the acceptance tests over several jobs this way).
 // --ids runs just those criteria's tests, still gated: a planned milestone's IDs, and an in-progress milestone's IDs
 //       that aren't on its built list, are skipped and named.
+// --shard runs part i of n: passed to Vitest and Playwright, so the n shards together run each selected test once.
 // --resume skips a milestone whose last record (.test-cache/runs.jsonl, or $BRIDGE_RUN_RECORD) passed on this commit
 //       with a clean working tree and the same selection, for example after a container restart killed a run.
 // The browser builds run once, before the first Playwright call; later calls reuse them (BRIDGE_SKIP_BUILD=1).
@@ -36,10 +37,14 @@ const { values } = parseArgs({
     runners: { type: 'string', default: 'vitest,playwright' },
     only: { type: 'string' },
     ids: { type: 'string' },
+    shard: { type: 'string' },
     resume: { type: 'boolean', default: false },
   },
 });
 if (values.only && values.ids) throw new Error('Use --only or --ids, not both');
+const [, part, of] = /^([1-9]\d*)\/([1-9]\d*)$/.exec(values.shard ?? '') ?? [];
+if (values.shard !== undefined && !(Number(part) <= Number(of))) throw new Error(`--shard must be i/n with 1 <= i <= n, not "${values.shard}"`);
+const shardArgs = values.shard ? [`--shard=${values.shard}`] : [];
 
 const runners = new Set(values.runners.split(',').map((r) => r.trim()));
 const file: unknown = JSON.parse(fs.readFileSync(values.milestones, 'utf8'));
@@ -105,8 +110,9 @@ function runMilestone(id: string, built: string[] | undefined, ids: string[] | u
   }
 
   let ok = true;
-  if (v) ok = run(BIN('vitest'), ['run', ...vitestArgs, ...(pattern ? ['-t', pattern] : [])]) && ok;
-  if (p) ok = run(BIN('playwright'), ['test', ...playwrightArgs, ...(pattern ? ['--grep', pattern] : [])]) && ok;
+  // --passWithNoTests: with --shard, Vitest otherwise fails when there are fewer files than shards.
+  if (v) ok = run(BIN('vitest'), ['run', ...vitestArgs, ...(pattern ? ['-t', pattern] : []), ...shardArgs, ...(values.shard ? ['--passWithNoTests'] : [])]) && ok;
+  if (p) ok = run(BIN('playwright'), ['test', ...playwrightArgs, ...(pattern ? ['--grep', pattern] : []), ...shardArgs]) && ok;
   return ok ? 'passed' : 'failed';
 }
 
@@ -119,7 +125,9 @@ const results: [string, Classification, string][] = [];
 for (const id of milestones) {
   const status = statuses[id];
   const ids = picked?.byMilestone[id];
-  const selection = ids ? `ids:${ids.join(',')}` : builtLists[id]?.length ? `built:${builtLists[id].join(',')}` : 'all';
+  const chosen = ids ? `ids:${ids.join(',')}` : builtLists[id]?.length ? `built:${builtLists[id].join(',')}` : 'all';
+  // A passed shard only lets --resume skip that same shard.
+  const selection = values.shard ? `${chosen} shard:${values.shard}` : chosen;
   const key = { commit, milestone: id, selection, runners: values.runners };
   if (status !== 'planned' && values.resume && clean && alreadyPassed(records, key)) {
     console.log(`\n=== ${id} (${status}): passed on ${commit.slice(0, 7)} in an earlier run; skipped (--resume) ===`);

@@ -6,42 +6,28 @@ The main campaign's coordinator chat reads this first. It settles decisions with
 
 **Branch:** `claude/modest-pasteur-46ep1k`; push only there. If a session is given another branch, say so and ask.
 
-**`main`:** 5840e511 (2026-12-28, M18c merged, #163), 558,109 bytes, limit 580,000. In it: M1 to M16, M17a, M19 to M23, the H+ Light toolbar (#140), the "Coming soon" cards (#141), and the sandbox's S1 to S4, the monster's engine (#144), the monster (S5, #145), landing (S6, #146), S8's tests (#147), S7a's (#148), the monster truck (S8, #149), Save a copy (S7a, #150), S9's tests (#151), S11's (#152), the rock-fall engine (S9 PR A, #153), Destroy it's new buttons (S11, #154), the monster redraw (#155), the broken-end fix (#157), S9 PR B's tests (#156), rock fall (S9 PR B, #158), the Sandbox door subtitles (#159) and S12's criteria (#160; S12 adds Save a copy to the free build's toolbar row 1, we review its shared files). On this branch only: docs, and `tools/vitest.acceptance.config.ts` leaving out `.test-cache` (goes in with the next PR).
+**`main`:** 0dd42c45 (2026-12-28, the backlog board, #165). The game on it is b229ef4b's (the finish flag, #164): 559,145 bytes, limit 580,000.
 
-**The game is live (the user, 2026-12-27):** https://andmr-test-acct.github.io/Bridge-game/, for friends to play-test. `deploy.yml` publishes **on every merge to `main`**, so each merge reaches the testers. The user keeps it automatic for now and may change it to by-hand later. A serious problem they report is fixed straight away. Visit counting (GoatCounter) was offered; the user will revisit later.
+**The game is live (the user, 2026-12-27):** https://andmr-test-acct.github.io/Bridge-game/, for friends to play-test. `deploy.yml` publishes **on every merge to `main`**, so each merge reaches the testers. A serious problem they report is fixed straight away.
 
-**Next here:**
-0. **M18c is merged and live** (#163, `main` 5840e511, 558,109 bytes, size limit 580,000; 2026-12-28). Owed: the user's play-test notes (AC-M18-32) and M18c's sign-off status; fixes go in a new pull request. M18d and M18e still wait.
-   - **Play-test notes (2026-12-28):** Lay road on the real bridges and a Help line on moving the view are held for a broader UX review ([list](ideas/2026-12-ux-review-list.md)). **Now:** a faint tick on the first ten levels' card pictures once passed (your idea; the same on every card, not the whole span). Decided: the faint strength and size of the mock-up; shows after any pass, with help or without. You picked **B, the finish flag**. Criterion written (AC-M18-64, revised); **next:** you paste [the Codex prompt](ideas/2026-12-pass-flag-codex-prompt.md), Claude reviews `codex/pass-flag`, then a pull request with your yes.
-0. **S9 is merged, so items 2 and 3 are now due.**
-1. **Friends' feedback:** they play at the link. `docs/ideas/2026-12-player-observation-sheet.md` is still for the old toolbar; update it if the user wants to watch someone play.
-2. **After S9 or S10** (the user, 2026-12-26): making the file smaller, and splitting M23's tests into about three CI jobs (M23 alone took 18 min 39 s of a 24-minute run on #144; it changes `ci.yml` and AC-M10-15's test). Not before.
-3. **After S9, revisit how the view frames the chosen vehicle** (the user, 2026-12-26): framing it in the sandbox was dropped because the train made the bridge look tiny; perhaps an exception for the train. A later release.
+**What's to be done, and in what order, is on the backlog board** ("The backlog" in `CLAUDE.md`). Don't list it here.
+
+## In progress: how to resume
+- **B-024 and B-025, draft #166 from this branch** (your yes, 2026-12-28): the pressed Sandbox button lets go of focus on leaving that screen (AC-M2-07; 400 of 400 runs passed), and M23 runs as three CI jobs (AC-M10-15). **Merge order (you): #165 (merged), then #167 (session_017SqYsfJcCAWNt4ZHaqWJqd), then #166.** After #167 is in: merge `main` here, mark #166 ready so full CI runs once, then ask you to merge.
 
 ## Decisions in force
 - **PRs and merges need the user's yes, each time.** Merge only when every check has passed and `behind_by` is 0.
 - **No size cutting until after S9 or S10;** raising the limit to finish them is fine, but confirm each raise with the user (2026-12-26). Only the newest slice has its own size limit; a merged one checks the overall limit (`tests/support/size.ts`).
-- **M18d and M18e wait** while the user works out the sandbox's disasters (2026-12-26). M18c resumed 2026-12-27 (see Next here).
+- **M18d and M18e wait** while the user works out the sandbox's disasters (2026-12-26).
 - **Never reveal a solution** through hints, and never show or describe the solutions of levels 9 and 10: the repository is public. Never commit players' names or their messages word for word.
 - **Save tokens (the user, 2026-12-26):** the two coordinator chats write to each other only for a decision or review, a merge to `main`, or a measured figure that breaks the overall limit; no heads-ups or acknowledgements. Read shared-file changes once, at the final head. Start a fresh chat at each natural break.
 
 ## The sandbox lane
 Coordinator: session_017SqYsc4K8NcNBBGYAFTV4a (took over 2026-12-27), branch `claude/modest-babbage-mbzc29` (`docs/sandbox/STATUS.md` there). It leads the disasters, and its criteria are approved in that chat. **We review** anything touching shared physics, replay, Force Analysis, the toolbar or the result panel. Merges take turns.
-- **Order:** S10 (snowstorm, not yet measured). S7b later.
-- **Owed at play-test (S8):** every vehicle name fits the wider picker on a real iPad; the truck stays in view; the convoy is framed by its first truck (does Destroy it want the same?).
 - **Conditions for S5 PR B's shared files:** nothing drawn or changed outside Destroy it; a tap to aim never pans or edits.
 
 ## Build order (current)
-The user's order, 2026-12-26. Criteria come first, one milestone ahead of the build.
-
-| Step | Main campaign | Notes |
-|---|---|---|
-| 1 | New players try the game | When the user asks for the file. A serious problem is fixed straight away |
-| 2 | Fix what matters from that | |
-| 3 | Checkpoint: go through the feedback; sign off M21, M22 and M23 | Then mark them done in `tests/milestones.json` |
-| 4 | M17b (challenges) | Criteria first; a guess of 4,000 to 8,000 bytes |
-| 5 | M18c, then M18d and M18e | Waiting (above) |
-| Later | Backlog in `docs/REQUIREMENTS.md` | Also the user's idea of an "Extreme Engineer" badge (2026-12-25, not agreed as work) |
+The board's "Now" and "Next". Only you set the order. Criteria come first, one milestone ahead of the build.
 
 ## How a milestone goes
 Plan **one milestone ahead** of the build, not two, and split big milestones into **slices of about 6 to 8 criteria** (M13a, M13b…), each built and play-tested on its own. A slice that turns out wrong then costs one slice of rework, not a milestone.
