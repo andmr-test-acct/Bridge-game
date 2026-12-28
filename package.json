@@ -24,6 +24,7 @@
     "test:frozen": "tsx tools/test-frozen.ts run",
     "test:status": "tsx tools/test-frozen.ts status",
     "failures": "tsx tools/failures.ts",
+    "backlog:copy": "tsx tools/backlog.ts",
     "trace": "tsx tools/trace.ts",
     "validate-levels": "tsx tools/validate-levels.ts",
     "optimize-level": "tsx tools/optimize-level.ts",
