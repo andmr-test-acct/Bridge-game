@@ -13,7 +13,7 @@ The main campaign's coordinator chat reads this first. It settles decisions with
 **What's to be done, and in what order, is on the backlog board** ("The backlog" in `CLAUDE.md`). Don't list it here.
 
 ## In progress: how to resume
-Nothing is half done here. B-024 and B-025 are done. The next card is the board's first under "Next"; it needs your yes to start.
+**M24, four small fixes (B-018, B-017, B-021, B-076)**, started 2026-12-28 as one set on your word, so "Now" holds four campaign cards. Criteria are drafted in `docs/acceptance/M24-small-fixes.md` (four decisions at the top) and **await your approval: nothing is built until then**. Next, after approval: the failing tests (with the revisions the criteria name), then the build, one PR.
 
 ## Decisions in force
 - **PRs and merges need the user's yes, each time.** Merge only when every check has passed and `behind_by` is 0.

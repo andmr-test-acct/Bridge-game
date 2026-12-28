@@ -2,20 +2,23 @@
 
 **A copy, not the live list.** The live backlog is the board (link in `CLAUDE.md`, "The backlog"). Don't edit this page: change the board, then run `npm run backlog:copy`. Within a stage, the top row comes first.
 
-## Now (0)
-
-Nothing here.
-
-## Waiting on you (14)
+## Now (6)
 
 | Card | What | Category | Type | Owner | Size | Notes |
 |---|---|---|---|---|---|---|
-| B-002 | M18c: play-test sign-off | Exploration | check | Campaign |  | Your final yes on the newest real-bridge levels, after playing them. Your notes are in; the finish flag comes from them. |
-| B-003 | M17a: play-test the engineer's badge | Exploration | check | Campaign |  | Try the badge you earn for matching the engineer's cost, and the line showing how far off you are. Check that both make sense and feel worth chasing. AC-M17-08. |
+| B-018 | "Ringed joints" message appears when no joint is ringed | UI/UX | fault | Campaign | Small | When a bridge's cables never settle, Force Analysis talks about "the ringed joints", but nothing on screen is ringed. That case needs its own wording. [Link](https://github.com/andmr-test-acct/Bridge-game/blob/claude/modest-pasteur-46ep1k/docs/acceptance/M24-small-fixes.md) |
+| B-017 | Win panel slightly covers River crossing's pier on the iPad | UI/UX | fault | Campaign | Small | After you pass River crossing on the iPad, the result panel covers the foot of the pier by 19 pixels when it says how far you are from the engineer's cost, with or without hints. It's a small layout fix. [Link](https://github.com/andmr-test-acct/Bridge-game/blob/claude/modest-pasteur-46ep1k/docs/acceptance/M24-small-fixes.md) |
+| B-021 | A "Moving around" line in Help | UI/UX | feature | Campaign | Small | Help doesn't say how to move or zoom the view. This adds a line that does. Started with the other small fixes (M24): criteria await your yes. [Link](https://github.com/andmr-test-acct/Bridge-game/blob/claude/modest-pasteur-46ep1k/docs/acceptance/M24-small-fixes.md) |
+| B-076 | Continue should offer the bridge you last worked on | UI/UX | feature | Campaign | Small | Make the Continue button on the opening screen take you back to what you were last building. From the UX review. It opens the first level without a star today. [Link](https://github.com/andmr-test-acct/Bridge-game/blob/claude/modest-pasteur-46ep1k/docs/acceptance/M24-small-fixes.md) |
+| B-072 | Plain words first when a disaster breaks a bridge | Enjoy | feature | Sandbox | Small | When a disaster breaks a bridge, say what happened in everyday words before giving the engineering detail. From the UX review. The card opens with piece numbers and kN today. |
+| B-073 | Name all three disasters on the Destroy it door | Enjoy | feature | Sandbox | Small | Change the words on the Destroy it button so players know they can also drop rocks and meteors. From the UX review. Today: "Earthquakes, monsters and more!" |
+
+## Waiting on you (10)
+
+| Card | What | Category | Type | Owner | Size | Notes |
+|---|---|---|---|---|---|---|
 | B-004 | Go through friends' feedback, then sign off M21, M22 and M23 | UI/UX | check | Campaign |  | Read what your friends said after playing, and decide what to change. Then give the final yes on three finished pieces: safer saves (M21), levels opening in the Sandbox (M22) and learning as you play (M23). |
-| B-014 | Play-test the Sandbox landing (S6) | UI/UX | check | Sandbox |  | Check the first Sandbox screen, with its two doors (Build it and Destroy it) and your saved bridges below. Is it clear where to go? AC-S6-08. Laptop and real iPad. |
 | B-012 | Play-test saving a free build (S12) | Experiment | check | Sandbox |  | Build something in free build, save a named copy, then find it in Destroy it. Check that it's clear which bridge changes if you carry on building. Best tried with a new player. AC-S12-09. Laptop and real iPad. |
-| B-013 | Play-test the monster truck and wider vehicle picker (S8) | Experiment | check | Sandbox |  | Try the monster truck and the bigger choice of vehicles in the Sandbox. Check that they're easy to pick and fun to drive across. AC-S8-07. Laptop and real iPad. |
 | B-011 | Play-test Save a copy (S7a) | Enjoy | check | Sandbox |  | Check that you can keep your own named copy of a bridge from Destroy it, and that later changes save to that copy. AC-S7-08. Laptop and real iPad. |
 | B-007 | Play-test Destroy it (S4) | Enjoy | check | Sandbox |  | Set earthquakes of different strengths on a bridge, and check that it's fun and clear what happened. This was the first version of Destroy it. AC-S4-11. Laptop and real iPad. |
 | B-010 | Play-test Destroy it's new buttons (S11) | Enjoy | check | Sandbox |  | Check the row of buttons for picking a disaster and its strength: can you tell what's chosen at a glance, and does the row read well? AC-S11-07. Laptop and real iPad. |
@@ -25,38 +28,32 @@ Nothing here.
 | B-015 | iPad with Reduce Motion: scenery may stay stale after zooming in Destroy it | Enjoy | check | Sandbox |  | With the iPad's Reduce Motion setting on, the background may not redraw after you zoom in Destroy it. This is a check on a real iPad to see whether it happens. |
 | B-005 | Play levels 9 and 10 yourself | Exploration | check | Campaign |  | Play The canyon and Last crossing, the two hardest of the first ten levels, to check they're fair and fun. The checks still open from M11 and M14. |
 
-## Next (15)
+## Next (9)
 
 | Card | What | Category | Type | Owner | Size | Notes |
 |---|---|---|---|---|---|---|
-| B-018 | "Ringed joints" message appears when no joint is ringed | UI/UX | fault | Campaign | Small | When a bridge's cables never settle, Force Analysis talks about "the ringed joints", but nothing on screen is ringed. That case needs its own wording. |
-| B-017 | Win panel slightly covers River crossing's pier on the iPad | UI/UX | fault | Campaign | Small | After you pass River crossing, the result panel covers the foot of the pier by about 4 pixels. It's a small layout fix. Only when hints were used. |
-| B-021 | A "Moving around" line in Help | UI/UX | feature | Campaign | Small | Help doesn't say how to move or zoom the view. This adds a line that does. Held for the broader UX review. |
-| B-076 | Continue should offer the bridge you last worked on | UI/UX | feature | Campaign | Small | Make the Continue button on the opening screen take you back to what you were last building. From the UX review. It opens the first level without a star today. |
-| B-072 | Plain words first when a disaster breaks a bridge | Enjoy | feature | Sandbox | Small | When a disaster breaks a bridge, say what happened in everyday words before giving the engineering detail. From the UX review. The card opens with piece numbers and kN today. |
-| B-073 | Name all three disasters on the Destroy it door | Enjoy | feature | Sandbox | Small | Change the words on the Destroy it button so players know they can also drop rocks and meteors. From the UX review. Today: "Earthquakes, monsters and more!" |
 | B-016 | "Back to Destroy it" partly under "Hide" on Heavy river | Enjoy | fault | Sandbox | Small | On the Heavy river level, two buttons overlap, so one is partly hidden and harder to press. Seen at 1024 px on 26 December; not checked since. |
 | B-026 | Building rules aren't checked the same way everywhere | Architecture & engineering | fault | Campaign |  | Rules such as the longest piece and the allowed materials are checked while you build, but not everywhere a bridge is loaded, such as from a save. A bridge that breaks the rules could slip through. Investigate first; no fix agreed. Matters more once bridges move between sections. |
 | B-019 | "Try it in the sandbox" from the campaign's win screen (S7b) | Experiment | feature | Sandbox | Medium | A button on the win screen that takes the bridge you've just passed with into the Sandbox, to play with freely. It's the first direct link between two of your sections. Planned after the play-test; no criteria yet. |
-| B-064 | Try one Understand bridge, such as Sydney Harbour | Understand | feature | Campaign |  | Build one famous bridge as a trial of your new section: see why it's shaped that way, then change it and watch what happens. From your vision; starting with Sydney is Claude's suggestion. Its level, facts and design exist, but the level's arch sits below the road, unlike the real bridge. |
+| B-064 | Try one Discover bridge, such as Sydney Harbour | Understand | feature | Campaign |  | Build one famous bridge as a trial of your new section: see why it's shaped that way, then change it and watch what happens. From your vision; starting with Sydney is Claude's suggestion. Its level, facts and design exist, but the level's arch sits below the road, unlike the real bridge. |
 | B-071 | A set of ready-made bridges to destroy | Enjoy | feature | Sandbox |  | Several different bridges ready to use in Destroy it, so players can start the fun without building first. From your vision. There is one starter bridge today. |
 | B-023 | Make the game file smaller, Destroy it first | Architecture & engineering | task | Campaign | Large | The whole game is one file with a size limit we set. Trimming it makes room for more bridges and disasters. Players shouldn't notice any change. Agreed for after S9 or S10. About 21,900 bytes are left under the 580,000 limit. |
 | B-020 | Lay road on the real-bridge levels, with a note about road joins | UI/UX | feature | Campaign |  | Lay road puts the whole road down in one go, but it's switched off on the real-bridge levels. This turns it on there, and warns that the structure may not line up with the road's joins. Held for the broader UX review. |
 | B-031 | Snowstorm (S10) | Enjoy | feature | Sandbox | Medium | A new disaster for Destroy it: a snowstorm for your bridge to stand up to. No design yet. Estimated at 4,000 to 7,000 bytes. Also named in your vision. |
-| B-078 | Redesign the opening screen: four sections and Continue | UI/UX | feature | Campaign |  | Replace today's big Play button and smaller Sandbox button with the four sections (Exploration, Understand, Experiment, Enjoy) plus Continue, so a new player starts simply and has more to look forward to. Decided by you, 28 December 2026: (1) Experiment and Enjoy open after 2 campaign levels are passed. (2) Locked sections are shown, with what opens them. (3) Understand opens with a star on 8 of the first 10 levels, the same rule as Bridges of the world. (4) No special handling for people already playing. (5) Understand shows as "Coming soon" until its first bridge is ready (B-064), so this doesn't wait for it. No criteria yet. Today the Sandbox is open from the start. |
+| B-078 | Redesign the opening screen: four sections and Continue | UI/UX | feature | Campaign |  | Replace today's big Play button and smaller Sandbox button with the four sections (Build, Discover, Create, Destroy) plus Continue, so a new player starts simply and has more to look forward to. Decided by you, 28 December 2026: (1) Create and Destroy open after 2 campaign levels are passed. (2) Locked sections are shown, with what opens them. (3) Discover opens with a star on 8 of the first 10 levels, the same rule as Bridges of the world. (4) No special handling for people already playing. (5) Discover shows as "Coming soon" until its first bridge is ready (B-064), so this doesn't wait for it. No criteria yet; they should cover renaming today's "Build it" door (free build) to Create, so it isn't confused with the Build section. Today the Sandbox is open from the start. |
 
 ## Later (47)
 
 | Card | What | Category | Type | Owner | Size | Notes |
 |---|---|---|---|---|---|---|
-| B-063 | Take any level and its bridge into Experiment or Enjoy | Exploration | feature |  |  | Open any campaign level, with its bridge, in free build or Destroy it. From your vision. Remix a level already does part of this: it needs a star first. Waits for B-019. |
+| B-063 | Take any level and its bridge into Create or Destroy | Exploration | feature |  |  | Open any campaign level, with its bridge, in free build or Destroy it. From your vision. Remix a level already does part of this: it needs a star first. Waits for B-019. |
 | B-029 | M18d1: given towers, the ship channel and Cable-stayed | Exploration | feature | Campaign | Large | A new real-bridge level: a cable-stayed bridge, hung from towers that are already there, over a channel kept clear for ships. Criteria approved; tests not written; on hold. M18d1 and M18d2 together are estimated at 18,000 bytes. [Link](https://github.com/andmr-test-acct/Bridge-game/blob/main/docs/acceptance/M18-real-bridges.md) |
 | B-030 | M18d2: Cantilever and Suspension | Exploration | feature | Campaign | Large | Two more real-bridge levels: a cantilever bridge and a suspension bridge, with the Golden Gate on the suspension level's fact card. Criteria approved; tests not written; on hold. Waits for B-029. [Link](https://github.com/andmr-test-acct/Bridge-game/blob/main/docs/acceptance/M18-real-bridges.md) |
-| B-065 | A collection of famous bridges, such as Tower Bridge and Brooklyn Bridge | Understand | feature |  | Large | Fill the Understand section with more ready-made famous bridges, once the first one works well. From your vision. Tower Bridge's lifting road needs new physics. Waits for B-064. |
+| B-065 | A collection of famous bridges, such as Tower Bridge and Brooklyn Bridge | Understand | feature |  | Large | Fill the Discover section with more ready-made famous bridges, once the first one works well. From your vision. Tower Bridge's lifting road needs new physics. Waits for B-064. |
 | B-022 | Revisit how the view frames the chosen vehicle | UI/UX | feature | Campaign |  | How far the view zooms out to fit the vehicle you've picked. Fitting a long one, such as the train, can make the bridge look tiny. Perhaps an exception for the train. Includes two trucks zooming the view out in Destroy it. Now due. |
 | B-028 | Bring the acceptance status page up to date | Architecture & engineering | task | Campaign | Small | The page that lists what's built and signed off has fallen behind. This corrects it, so chats don't work from old facts. docs/acceptance/README.md is behind on M18c and the new toolbar. |
 | B-027 | Update the player observation sheet for the new toolbar | UI/UX | task | Campaign | Small | The sheet you'd use to take notes while watching someone play still describes the old toolbar. This brings it up to date. |
-| B-079 | Decide: must the game stay one offline file? | Architecture & engineering | decision |  |  | Today the whole game is one file that works without the internet. Keeping that limits how much we can add; dropping it would allow far more bridges. A full Understand collection may not fit under the size limit. |
+| B-079 | Decide: must the game stay one offline file? | Architecture & engineering | decision |  |  | Today the whole game is one file that works without the internet. Keeping that limits how much we can add; dropping it would allow far more bridges. A full Discover collection may not fit under the size limit. |
 | B-032 | M17b: the bonus challenges | Exploration | feature | Campaign |  | One extra challenge on each of the first ten levels, mostly carrying a heavier load within its own budget. It opens with your best passing bridge already in place. Scope agreed; no criteria yet. [Link](https://github.com/andmr-test-acct/Bridge-game/blob/main/docs/ideas/2026-12-m17-slim.md) |
 | B-033 | Survive it | Enjoy | feature | Sandbox | Large | The opposite of Destroy it: set disaster challenges where the goal is a bridge that stays standing. Direction agreed 25 December; not designed. |
 | B-034 | Tune each disaster's strengths across all levels' bridges | Enjoy | task | Sandbox |  | Check that Strong, Severe and Extreme feel right on many different bridges, not only the starter one, and adjust them where they don't. Start with the monster's Extreme. |
@@ -64,7 +61,7 @@ Nothing here.
 | B-036 | Monster Rift: one leg overlaps the bank at the outer aims | Enjoy | fault | Sandbox | Small | When you aim Rift, one of the monsters, at either end of the bridge, one leg is drawn slightly over the river bank. It only affects how it looks. |
 | B-037 | Publish by hand instead of on every merge | Architecture & engineering | task | Campaign | Small | Today every merge updates the live game straight away. This would let you choose when your friends get a new version. |
 | B-038 | Visit counting on GitHub Pages | Architecture & engineering | task | Campaign | Small | Count how many people open the live game. It would need a small outside service; GoatCounter was suggested. |
-| B-039 | M18e: a tenth bridge, "Stone towers" | Exploration | idea | Campaign |  | One more real-bridge level, with a bridge hung from stone towers. Inspired by the Brooklyn Bridge. Would bring Exploration to 20 levels. Waits for B-030. |
+| B-039 | M18e: a tenth bridge, "Stone towers" | Exploration | idea | Campaign |  | One more real-bridge level, with a bridge hung from stone towers. Inspired by the Brooklyn Bridge. Would bring Build to 20 levels. Waits for B-030. |
 | B-040 | "Extreme Engineer" badge for surviving an Extreme earthquake | Enjoy | idea | Sandbox |  | A special badge for building a bridge that stays up in the strongest earthquake. Needs the main campaign's agreement. Waits for B-033. |
 | B-069 | Add stone to free build | Experiment | feature |  |  | Let players use stone in free build, so they can make arches there too. From your vision: "all materials". Free build has road, wood, steel and cable today. |
 | B-067 | Design the site: distance, anchors and more | Experiment | feature |  | Large | In free build, let players choose the width of the gap, where the anchors go and more, instead of using one fixed site. From your vision. An earlier backlog note says "No terrain editor", so this needs your decision. |
@@ -103,7 +100,7 @@ Nothing here.
 |---|---|---|---|---|---|---|
 | B-082 | Check how long the game takes to open on a real iPad | Architecture & engineering | check | Sandbox | Small | Time how long the game takes to open on a real iPad, inside the Claude app. You agreed this check on 25 December, for the first Sandbox play-test. |
 
-## Done (5)
+## Done (9)
 
 | Card | What | Category | Type | Owner | Size | Notes |
 |---|---|---|---|---|---|---|
@@ -112,3 +109,7 @@ Nothing here.
 | B-042 | Level editor | Experiment | idea |  |  | A tool for making your own levels: the gap, the supports, the budget and the vehicle. Close to designing the site in your vision (B-067). Closed 28 December 2026: B-067 covers it. |
 | B-024 | Split M23's tests into about three CI jobs that run side by side | Architecture & engineering | task | Campaign | Medium | The slowest group of automatic checks holds up every merge. Running its tests side by side would shorten the wait. Agreed for after S9 or S10. Also relieves the test group (M5, M11, M13, M23) that runs close to its 30-minute limit. [Link](https://github.com/andmr-test-acct/Bridge-game/pull/166) |
 | B-050 | Show the most stressed piece | UI/UX | idea |  |  | A button in Force Analysis that points to the piece working hardest. On 25 December you left a "Hardest piece" button out of Force Analysis. Closed 28 December 2026. |
+| B-002 | M18c: play-test sign-off | Exploration | check | Campaign |  | Your final yes on the newest real-bridge levels, after playing them. Your notes are in; the finish flag comes from them. |
+| B-003 | M17a: play-test the engineer's badge | Exploration | check | Campaign |  | Try the badge you earn for matching the engineer's cost, and the line showing how far off you are. Check that both make sense and feel worth chasing. AC-M17-08. |
+| B-013 | Play-test the monster truck and wider vehicle picker (S8) | Experiment | check | Sandbox |  | Try the monster truck and the bigger choice of vehicles in the Sandbox. Check that they're easy to pick and fun to drive across. AC-S8-07. Laptop and real iPad. |
+| B-014 | Play-test the Sandbox landing (S6) | UI/UX | check | Sandbox |  | Check the first Sandbox screen, with its two doors (Build it and Destroy it) and your saved bridges below. Is it clear where to go? AC-S6-08. Laptop and real iPad. |
