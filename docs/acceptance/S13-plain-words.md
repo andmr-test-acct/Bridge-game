@@ -1,6 +1,6 @@
 # S13: Plain words first, the Destroy it door, and a clear Back button
 
-**Draft for the user's approval, 2026-12-28.** Backlog cards B-072, B-073 and B-016. Written against `main` at `e1a96547` (single file 559,208 bytes).
+**Approved by the user, 2026-12-28.** Backlog cards B-072, B-073 and B-016. Written against `main` at `e1a96547` (single file 559,208 bytes).
 
 - When a disaster breaks your bridge, **Why did it break?** says what happened in everyday words first. The engineering figures come last.
 - The Destroy it door names all three disasters.
@@ -9,22 +9,12 @@
 **In:** the Why did it break? card for the earthquake, monster, rock fall and meteor; the door's line; where the note and its Hide button sit in Destroy it's Edit.
 **Out:** the end cards, the status strip and the replay's words (they have no piece numbers or kN today); Force Analysis; the campaign's explanations; physics, seeds, saves and levels.
 
-## Decisions to make
+## Decisions (the user, 2026-12-28)
 
-Recommendations first. AC-S13-01, 03 and 05 are written as recommended.
-
-1. **The door's line.** You chose, when approving S9, that the meteor stays a surprise and the buttons never mention it. B-073 asks for rocks *and* meteors.
-   - **1a. "Earthquakes, monsters and falling rocks!"** *(recommended: names all three and keeps the surprise)*
-   - 1b. "Earthquakes, monsters, rocks and meteors!" (gives the surprise away; S9's decision 6 gets a dated note)
-   - 1c. Your own words. Up to about 45 characters fit on one line.
-2. **The figures on the Why did it break? card.**
-   - **2a. Keep them, last and in smaller text** *(recommended: no extra tap, and no approved test changes)*
-   - 2b. Hide them behind a "Show the figures" button.
-   - 2c. Remove them. See it still opens Force Analysis.
-3. **A fault found while probing: the card can blame a monster or meteor that hasn't touched the bridge yet.** Send a monster truck over the starter bridge and call the monster: the road snaps under the truck, about 0.8 s before the first thump. The card still says "The monster thumped the road".
-   - **3a. Fix it here** (AC-S13-03) *(recommended: this sentence moves nearer the top in this slice)*
-   - 3b. Leave it out, and make a new backlog card.
-4. **The revisions listed at the end, and an allowance of 900 bytes?** *Recommend yes.*
+1. **The door's line** is the user's own words: **"Earthquakes, Monsters, Falling Rocks and more!"** The meteor stays a surprise. *Probed:* 336 px of the door's 444 in the tests' wide font, one line at all five sizes.
+2. **The figures stay on the card, last and in smaller text.**
+3. **The card doesn't blame a disaster that hasn't landed** (AC-S13-03 is in).
+4. **Approved:** the changes to earlier criteria and tests listed at the end, and 900 bytes.
 
 ## Conventions
 
@@ -62,7 +52,7 @@ Recommendations first. AC-S13-01, 03 and 05 are written as recommended.
   - The same call gives the same words every time.
   - *Probed 2026-12-28:* a script running `DisasterRun` and `diagnose()` over seven bridges, three disasters, three strengths, and traffic on and off (`npm run probe` can't run disasters). All six rows printed exactly this.
 
-- **AC-S13-03** `[Logic]` **It doesn't blame a disaster that hasn't landed** *(question 3)*. When the first piece breaks after you call the monster or the rocks, but before anything has reached the bridge, the "why" line is replaced by one of these *(words: check in play-test)*:
+- **AC-S13-03** `[Logic]` **It doesn't blame a disaster that hasn't landed.** When the first piece breaks after you call the monster or the rocks, but before anything has reached the bridge, the "why" line is replaced by one of these *(words: check in play-test)*:
   - "It broke before the monster thumped it."
   - "It broke before the first rock landed."
   - "It broke before the meteor landed."
@@ -80,10 +70,10 @@ Recommendations first. AC-S13-01, 03 and 05 are written as recommended.
 
 ### The door
 
-- **AC-S13-05** `[Browser]` **The door names all three disasters.** Destroy it's line reads **"Earthquakes, monsters and falling rocks!"** *(question 1)*.
+- **AC-S13-05** `[Browser]` **The door names all three disasters.** Destroy it's line reads **"Earthquakes, Monsters, Falling Rocks and more!"**
   - It's on one line at every size in AC-S13-04, and the two doors stay the same height as each other.
   - The door's name, picture and destination don't change. Build it's line doesn't change.
-  - *Probed 2026-12-28:* the door is 444 px wide. Today's line is 239 px, 1a is 287 px and 1b is 307 px. All fit on one line, and the door's height doesn't change.
+  - *Probed 2026-12-28:* the door is 444 px wide. The new line is 318 px (336 px in the wide font). It fits on one line, and the door's height doesn't change.
 
 ### Edit
 
@@ -129,14 +119,13 @@ Each needs your agreement and a dated "Revised" note. IDs don't change.
 | AC-S4-01 | `S4-destroy-it.md:42` | The door's line |
 | AC-S6-01 | `S6-landing.md:69` | The door's line |
 | AC-S4-08 | `S4-destroy-it.md:152` | The card gains the plain sentence, and the "What happened" sentence moves last |
-| AC-S4-08 | `S4-destroy-it.md:171` | The first-frame line has its own words after a monster or rock call (question 3) |
+| AC-S4-08 | `S4-destroy-it.md:171` | The first-frame line has its own words after a monster or rock call |
 | AC-S5-11 | `S5-monster.md:187` | The new order, and AC-S13-03's line before the first thump |
 | AC-S9-11 | `S9-rock-fall.md:190` | The new order, and AC-S13-03's line before anything lands |
 | AC-M13-01 | `M13-usability.md:80` | In Destroy it's Edit only, the left rail starts below the Back buttons (the campaign coordinator reviews this) |
-| S9's decision 6 | `S9-rock-fall.md:24` | Only with 1b: the door mentions meteors |
 
 - **Tests that must change:** `tests/acceptance/s04/routes.spec.ts:17`, and `tests/acceptance/s06/screen.spec.ts:155` and `159` (the door's line).
-- **Tests that read the card and should still pass** (checked by reading, not run): `s04/edit.spec.ts:67`, `s05/room.spec.ts:236`, `s09/cards.spec.ts:78`, and `tests/integration/sandbox/destroy-screen.test.ts:185`. With 2b or 2c, the first three change too.
+- **Tests that read the card and should still pass** (checked by reading, not run): `s04/edit.spec.ts:67`, `s05/room.spec.ts:236`, `s09/cards.spec.ts:78`, and `tests/integration/sandbox/destroy-screen.test.ts:185`. 
 - **Unchanged:** AC-S3-06, AC-S5-06 and AC-S9-05, because `diagnose()` keeps its words.
 - **For the test writer, with the tests:**
   - `tests/milestones.json`: add `"S13": "in-progress"`. It has no `built` entry until its first criterion is built (an empty list is refused).
