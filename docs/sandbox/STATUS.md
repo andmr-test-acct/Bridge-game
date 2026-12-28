@@ -15,5 +15,7 @@ For the sandbox coordinator (branch `claude/modest-babbage-mbzc29`). Updated 28 
 - Single file: 558,109 bytes at `5840e511` (M18c); the limit is 580,000.
 - **Every merge to `main` publishes the game** to the user's friends.
 
+- **Coming with PR 168** (relayed by the feedback chat, 28 Dec): the four sections are renamed (Build, Discover, Create, Destroy; free build is Create), and new writing uses US spelling. Follow `CLAUDE.md` once it merges, and bring `main` in before the next backlog copy.
+
 ## Older reports
 The build handoffs up to S12 are unchanged in [the history file](../history/sandbox-status-to-2026-12-28.md).
