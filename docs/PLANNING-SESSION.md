@@ -13,11 +13,13 @@ The main campaign's coordinator chat reads this first. It settles decisions with
 **What's to be done, and in what order, is on the backlog board** ("The backlog" in `CLAUDE.md`). Don't list it here.
 
 ## In progress: how to resume
-**M24, four small fixes (B-018, B-017, B-021, B-076)**: approved and built 2026-12-28 on this branch (tests in `tests/acceptance/m24/`), so "Now" holds four campaign cards. Its tests, the earlier milestones it touches and the E2E tests passed on 2026-12-28. `main` at cdf1edd (S13, PR #169) is merged in; the single file is 562,577 bytes, and the size baseline moved to 560,105 with your yes. **Waiting on you:** the play-test (AC-M24-10, from the single-file build), the two-key note under AC-M24-05, and a yes to open the PR.
+**B-023 (smaller game file) and B-026 (building rules on load):** started 2026-12-28 at your request; both are under "Now". An architect agent is on each; their notes (in the session's scratchpad until copied to `docs/architecture/`) come first, then criteria for your yes. Nothing in `src/` yet. B-023 was to wait until after S9 or S10; you asked for it now. The sandbox's next work (S14, S15) will likely touch `src/sandbox/`, `src/ui/sandbox/`, `core/level.ts` and `game.ts`, so time any cuts there with them.
+
+**M24, four small fixes:** merged 2026-12-28 (PR #170, main 771f2a0, 562,577 bytes). Only your play-test is owed (B-084, AC-M24-10).
 
 ## Decisions in force
 - **PRs and merges need the user's yes, each time.** Merge only when every check has passed and `behind_by` is 0.
-- **No size cutting until after S9 or S10;** raising the limit to finish them is fine, but confirm each raise with the user (2026-12-26). Only the newest slice has its own size limit; a merged one checks the overall limit (`tests/support/size.ts`).
+- **Size:** cutting was to wait until after S9 or S10; you started it early (B-023, 2026-12-28). Raising the limit to finish them is fine, but confirm each raise with the user (2026-12-26). Only the newest slice has its own size limit; a merged one checks the overall limit (`tests/support/size.ts`).
 - **M18d and M18e wait** while the user works out the sandbox's disasters (2026-12-26).
 - **Never reveal a solution** through hints, and never show or describe the solutions of levels 9 and 10: the repository is public. Never commit players' names or their messages word for word.
 - **Save tokens (the user, 2026-12-26):** the two coordinator chats write to each other only for a decision or review, a merge to `main`, or a measured figure that breaks the overall limit; no heads-ups or acknowledgements. Read shared-file changes once, at the final head. Start a fresh chat at each natural break.
