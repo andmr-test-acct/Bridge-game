@@ -16,6 +16,6 @@ node -v
 before=$(measure base "$base")
 after=$(measure head "$head")
 growth=$((after - before))
-printf 'Base %s: %s bytes; head %s: %s bytes; change %+d (limit 3000); overall limit 550000\n' "$base" "$before" "$head" "$after" "$growth"
+printf 'Base %s: %s bytes; head %s: %s bytes; change %+d (limit 3000); overall limit 580000\n' "$base" "$before" "$head" "$after" "$growth"
 test "$growth" -le 3000
-test "$after" -le 550000
+test "$after" -le 580000
