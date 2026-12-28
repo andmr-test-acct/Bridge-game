@@ -16,7 +16,7 @@ interface Card {
 
 const STAGES: Record<string, string> = { now: 'Now', waiting: 'Waiting on you', next: 'Next', later: 'Later', inbox: 'Inbox (not agreed yet)', done: 'Done' };
 const CATEGORIES: Record<string, string> = {
-  explore: 'Exploration', understand: 'Understand', experiment: 'Experiment', enjoy: 'Enjoy', ux: 'UI/UX', eng: 'Architecture & engineering',
+  explore: 'Build', understand: 'Discover', experiment: 'Create', enjoy: 'Destroy', ux: 'UI/UX', eng: 'Architecture & engineering',
 };
 const OWNERS: Record<string, string> = { campaign: 'Campaign', sandbox: 'Sandbox' };
 const SIZES: Record<string, string> = { S: 'Small', M: 'Medium', L: 'Large' };
