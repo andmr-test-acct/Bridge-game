@@ -39,6 +39,7 @@ When a coordinator moves to a new chat or branch, it updates its line here.
 
 ## Rules that apply everywhere
 - **Probe before you promise.** Before writing or disputing any number, failure, diagnosis card or "this level teaches X": `npm run probe -- <level-id>` (options: `--design <file>`, `--wrong <id>`, `--heavier 1.1`, `--margin`, `--level-file <file>`, `--json`). Quote what it prints.
+- **Measure sizes in the test font.** Before asking the user to approve a width, height or spacing, measure it in the browser tests' font (DejaVu Sans, `docs/TESTING.md` §6), with the longest real label. Give the font, screen size and label with the number.
 - **Approved criteria and acceptance tests change only with the user's agreement**, marked "*Revised YYYY-MM-DD (reason)*". Criterion IDs never change.
 - **Style** for docs and messages: plain English, British spelling, short sentences, "you" for the player.
 - **The user decides.** Give options with a recommendation, numbered so they can answer in one message.
