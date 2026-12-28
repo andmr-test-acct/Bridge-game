@@ -194,11 +194,15 @@ export interface HelpTip {
   level: string;
   title: string;
   text: string;
+  /** The words for a mouse, where touch's words don't do. */
+  mouse?: string;
   picture?: string;
 }
 
 const MIRRORED = picture(bar('M8 58L22 26L36 58M64 58L78 26L92 58', wood.colour) + bar('M-4 58H104', road.colour) + dot(22, 26) + dot(78, 26) + '<path d="M50 4V70" stroke-dasharray=5 />');
 const ROAD = picture(bar('M-4 44H104', road.colour, 9) + dot(26, 44) + dot(50, 44) + dot(74, 44));
+
+const MOVING = picture('<path d="M20 37H80M50 14V60M29 29L20 37L29 45M71 29L80 37L71 45M41 23L50 14L59 23M41 51L50 60L59 51" />');
 
 /** "How to build", in Help. */
 export const BUILD_TIPS: HelpTip[] = [
@@ -210,6 +214,15 @@ export const BUILD_TIPS: HelpTip[] = [
   { level: 'soft-ground', title: 'Building below', text: 'Prop the road from lower supports' },
   { level: 'river-crossing', title: 'Piers', text: 'If you want one, tap its price tag. Build up from it. Erase sells it back' },
 ];
+/** It ends How to build, open from the start (M24). Apart from the list above, which is in the order of the levels. */
+export const MOVING_TIP: HelpTip = {
+  level: 'first-crossing',
+  title: 'Moving around',
+  text: 'Pinch with two fingers to zoom, and drag them to move. View, then Fit view, shows it all again.',
+  mouse: 'Scroll to zoom. Drag with the right button to move. View, then Fit view, shows it all again.',
+  picture: MOVING,
+};
+
 
 /** "Materials", in Help. */
 export const MATERIAL_TIPS: HelpTip[] = [

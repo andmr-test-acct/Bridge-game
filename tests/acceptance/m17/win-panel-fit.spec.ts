@@ -67,13 +67,12 @@ for (const view of [LAPTOP, LAPTOP_SMALL, IPAD_VIEW]) {
     for (const id of ['river-crossing', 'heavy-river', ...(view === LAPTOP ? [] : ['stone-viaduct'])])
       test(`AC-M17-37: ${view.name}: after a pass of ${id} that earns the badge, no pier you’ve bought is covered`, async ({ page }) => {
         test.setTimeout(90_000);
-        // River crossing without hints: with them, the iPad's panel covers 4 px of its pier, before M17a too (tests/m17-updates/README.md).
-        const hints = id === 'river-crossing' ? 0 : HINTS;
-        await openAt(page, build.url(), id, saveWith({ [id]: savedRecord(1, null, null, hints) }));
+        // Revised 2026-12-28 (M24, AC-M24-03; the user agreed): River crossing uses its hints again, as the other two.
+        await openAt(page, build.url(), id, saveWith({ [id]: savedRecord(1, null, null, HINTS) }));
         await runWith(page, view, kept(id));
         await expect(engineerLine(page)).toHaveText(EARNED);
         // The Stone viaduct's title takes two lines, so with four hints used it's the fullest panel of a world level.
-        await expectFits(page, view, {}, `${hints} hints used`);
+        await expectFits(page, view, {}, `${HINTS} hints used`);
         const panel = (await byTestId(page, 'result-panel').boundingBox()) as Box;
         interface Pier {
           id: string;

@@ -12,13 +12,15 @@ import { MATERIALS } from '../core/materials';
 import { axleLabel, vehicleWord } from '../core/vehicles';
 import { GRAVITY } from '../physics/constants';
 import type { MemberState } from '../physics/static/solver';
-import { FORCES_VIEWS, forcesWords, movingWords, type ForcesInfo, type ForcesView, type Moment, type ForcePick, type PieceForce } from '../learning/forces';
+import { FORCES_VIEWS, forcesWords, movingWords, SLACK_CABLES, type ForcesInfo, type ForcesView, type Moment, type ForcePick, type PieceForce } from '../learning/forces';
 import { analysisColour } from '../render/analysis-colours';
 import { STRESS_COLOURS, stressBand } from '../render/stress-colours';
 import type { Builder } from './builder';
 
-export const UNSTABLE_MESSAGE =
-  "This bridge isn't stable, so no vehicle or forces are shown. The ringed joints can move freely: join each one to another joint with a new member; triangles are strongest.";
+const UNSTABLE = "This bridge isn't stable, so no vehicle or forces are shown.";
+export const UNSTABLE_MESSAGE = `${UNSTABLE} The ringed joints can move freely: join each one to another joint with a new member; triangles are strongest.`;
+/** The same with no joint to ring (M24). */
+export const SLACK_MESSAGE = `${UNSTABLE} ${SLACK_CABLES}`;
 
 /** How members are shaded: scaled to the most-loaded member, or against a fixed 100% of capacity (AC-M13-16). */
 export type ColourMode = 'scaled' | 'capacity';
@@ -401,7 +403,7 @@ export class AnalysisView {
       colourMode: this.colourMode,
       vehiclePosition: this.vehiclePosition,
       stable,
-      message: stable === false ? UNSTABLE_MESSAGE : null,
+      message: stable === false ? (r!.freeJoints.length ? UNSTABLE_MESSAGE : SLACK_MESSAGE) : null,
       freeJoints: r && !r.stable ? [...r.freeJoints] : [],
       members: ok ? Object.keys(ok.members).map((id) => this.memberInfo(id)!) : [],
       reactions: ok ? Object.entries(ok.reactions).map(([id, x]) => ({ id, ...x })) : [],
