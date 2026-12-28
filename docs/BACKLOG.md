@@ -2,22 +2,22 @@
 
 **A copy, not the live list.** The live backlog is the board (link in `CLAUDE.md`, "The backlog"). Don't edit this page: change the board, then run `npm run backlog:copy`. Within a stage, the top row comes first.
 
-## Now (4)
+## Now (2)
 
 | Card | What | Category | Type | Owner | Size | Notes |
 |---|---|---|---|---|---|---|
-| B-026 | Building rules aren't checked the same way everywhere | Architecture & engineering | fault | Campaign | Medium | Rules such as the longest piece and the allowed materials are checked while you build, but not everywhere a bridge is loaded, such as from a save. A bridge that breaks the rules could slip through. Investigate first; no fix agreed. Matters more once bridges move between sections. |
-| B-023 | Make the game file smaller, Destroy it first | Architecture & engineering | task | Campaign | Large | The whole game is one file with a size limit we set. Trimming it makes room for more bridges and disasters. Players shouldn't notice any change. Started 28 December 2026 at your request (it was to wait until after S9 or S10): measuring first, then criteria for your yes. |
 | B-071 | A set of ready-made bridges to destroy | Destroy | feature | Sandbox | Medium | Several different bridges ready to use in Destroy it, so players can start the fun without building first. From your vision. There is one starter bridge today. |
 | B-083 | Multiple scenarios in create | Create | idea | Sandbox | Medium | Let the player pick from a few different scenarios to build their bridge. This could just be one of the existing scenarios from the campaign. But we should have enough diversity to account for being able to use piers, cables, low anchors and long bridges. The current sandbox is relatively limited in what materials can be used |
 
-## Waiting on you (7)
+## Waiting on you (9)
 
 | Card | What | Category | Type | Owner | Size | Notes |
 |---|---|---|---|---|---|---|
 | B-004 | Go through friends' feedback, then sign off M21, M22 and M23 | UI/UX | check | Campaign |  | Read what your friends said after playing, and decide what to change. Then give the final yes on three finished pieces: safer saves (M21), levels opening in the Sandbox (M22) and learning as you play (M23). |
 | B-012 | Play-test saving a free build (S12) | Create | check | Sandbox |  | Build something in free build, save a named copy, then find it in Destroy it. Check that it's clear which bridge changes if you carry on building. Best tried with a new player. AC-S12-09. Laptop and real iPad. |
 | B-011 | Play-test Save a copy (S7a) | Destroy | check | Sandbox |  | Check that you can keep your own named copy of a bridge from Destroy it, and that later changes save to that copy. AC-S7-08. Laptop and real iPad. |
+| B-026 | Building rules aren't checked the same way everywhere | Architecture & engineering | fault | Campaign | Medium | A saved bridge that breaks a building rule can load unchecked. Checked: a player can't get there today without editing browser storage, but it matters once bridges move between sections. Waiting for your yes to the criteria (M25). [Link](https://github.com/andmr-test-acct/Bridge-game/blob/claude/modest-pasteur-46ep1k/docs/acceptance/M25-rules-and-size.md) |
+| B-023 | Make the game file smaller, Destroy it first | Architecture & engineering | task | Campaign | Medium | Trimming the one-file game makes room for more bridges and disasters. Measured: about 15,000 bytes can go with no change players notice, but only about 500 of that from Destroy it. Waiting for your yes to the criteria (M25). [Link](https://github.com/andmr-test-acct/Bridge-game/blob/claude/modest-pasteur-46ep1k/docs/acceptance/M25-rules-and-size.md) |
 | B-010 | Play-test Destroy it's new buttons (S11) | Destroy | check | Sandbox |  | Check the row of buttons for picking a disaster and its strength: can you tell what's chosen at a glance, and does the row read well? AC-S11-07. Laptop and real iPad. |
 | B-006 | Real iPad checks for twelve campaign milestones | UI/UX | check | Campaign | Large | Play the levels on a real iPad. So far, touch has mostly been tested on a simulated one. M6, M7, M8, M9, M12, M13, M14, M18b3, M20a, M20b, M20c and M21. The list is in docs/BUILD-SESSION.md. One session on today's game may cover most of it. |
 | B-005 | Play levels 9 and 10 yourself | Build | check | Campaign | Small | Play The canyon and Last crossing, the two hardest of the first ten levels, to check they're fair and fun. The checks still open from M11 and M14. |
