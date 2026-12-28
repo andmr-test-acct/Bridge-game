@@ -165,6 +165,7 @@ The project owner's decisions on the expanded sandbox, newest last. Kept by a Cl
 | 2026-12-28 | The user | **S13 criteria approved:** door line "Earthquakes, Monsters, Falling Rocks and more!"; figures last and smaller; the card doesn't blame a disaster that hasn't landed; revisions to S4, S5, S6, S9 and M13 criteria; 900 bytes |
 | 2026-12-28 | The user | **S13 play-test passed (AC-S13-08); "s13 is good to go": PR and merge approved.** The 100% breaking figure is to be checked as part of tuning the strengths (B-034) |
 | 2026-12-28 | The user | **AC-M18-63 now checks only the overall 580,000 limit** (M18c has merged; its allowance had 43 bytes left and failed S13's full checks) |
+| 2026-12-28 | The user | **Start B-071 and B-083 after S13 is merged** |
 
 ## Backlog and open questions
 
