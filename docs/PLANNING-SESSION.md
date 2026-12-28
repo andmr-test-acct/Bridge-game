@@ -69,7 +69,7 @@ Set in each agent's frontmatter (`model:`, `effort:`); override for one run with
 - **Agents' limits:** subagents share the user's usage limit (5-hour and weekly). Keep tasks small (one pass, one slice); save work as you go; resume a stopped agent rather than starting over. Agents keep their final message short (about 40 lines); the detail goes in files.
 - **Fresh chats:** start a new chat at each phase (criteria, tests, build, play-test fixes), and update this file before you stop: replace what's out of date, don't add to it. Keep it to about 20 KB; when a slice merges, move its notes unchanged to `docs/history/<MNN>-planning.md`. Don't leave a chat idle for over an hour mid-task.
 - **Stop hook:** this environment asks for uncommitted changes to be committed and pushed at the end of a turn; mark half-done work "(work in progress)".
-- **Style for docs and messages to the user:** plain English, British spelling, short sentences, "you" for the player.
+- **Style for docs and messages to the user:** plain English, US spelling, short sentences, "you" for the player.
 
 ## Where to look
 - `CLAUDE.md`: the shared rules (loaded automatically).

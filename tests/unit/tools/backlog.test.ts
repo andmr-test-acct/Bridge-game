@@ -10,7 +10,7 @@ describe('the backlog copy', () => {
   it('keeps the board order, and escapes what would break a table', () => {
     const page = backlogPage(parseCards([line('B-001', { rank: 2 }), line('B-002', { title: 'a | b', deps: ['B-001'], note: 'one\ntwo' })].join('\n')), '2026-12-28');
     expect(page.indexOf('B-002 |')).toBeLessThan(page.indexOf('| B-001 |'));
-    expect(page).toContain('| B-002 | a \\| b | Enjoy | idea |  |  | one two Waits for B-001. |');
+    expect(page).toContain('| B-002 | a \\| b | Destroy | idea |  |  | one two Waits for B-001. |');
     expect(page).toContain('## Now (0)\n\nNothing here.');
   });
   it('refuses a stage or category it does not know, so no card is dropped unseen', () => {

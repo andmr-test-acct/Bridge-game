@@ -34,14 +34,14 @@ When a coordinator moves to a new chat or branch, it updates its line here.
 - **A card's place approves nothing.** Criteria, tests, pull requests and merges still need the user's yes.
 - **Coordinators keep their own cards true** (`owner`: `campaign` or `sandbox`). At the start, read your cards in `now`, `waiting` and `next`. When something changes, move the card to `now`, `waiting` or `done`, and put its link in `link`. At most two cards each in `now`.
 - **Other chats** report to their coordinator. Codex can't open the board: it reads `docs/BACKLOG.md`, and the coordinator updates the card.
-- **Fields:** `cat` is `explore`, `understand`, `experiment`, `enjoy`, `ux` or `eng`; `type` is `feature`, `fault`, `check`, `task`, `decision` or `idea`; `size` is `S`, `M` or `L`; `deps` lists card numbers. Send `update` with only the fields you change and `ifVersion` from your last read. Keep players' names and private details off it.
+- **Fields:** `cat` is `explore`, `understand`, `experiment`, `enjoy`, `ux` or `eng` (the first four show as Build, Discover, Create and Destroy, the names to use with the user); `type` is `feature`, `fault`, `check`, `task`, `decision` or `idea`; `size` is `S`, `M` or `L`; `deps` lists card numbers. Send `update` with only the fields you change and `ifVersion` from your last read. Keep players' names and private details off it.
 - **The copy:** whenever you update your handoff file and the board has changed, save the cards with `db_list` (`as_file: true`, `limit: 1000`) and run `npm run backlog:copy -- <that file>`.
 
 ## Rules that apply everywhere
 - **Probe before you promise.** Before writing or disputing any number, failure, diagnosis card or "this level teaches X": `npm run probe -- <level-id>` (options: `--design <file>`, `--wrong <id>`, `--heavier 1.1`, `--margin`, `--level-file <file>`, `--json`). Quote what it prints.
 - **Measure sizes in the test font.** Before asking the user to approve a width, height or spacing, measure it in the browser tests' font (DejaVu Sans, `docs/TESTING.md` §6), with the longest real label. Give the font, screen size and label with the number.
 - **Approved criteria and acceptance tests change only with the user's agreement**, marked "*Revised YYYY-MM-DD (reason)*". Criterion IDs never change.
-- **Style** for docs and messages: plain English, British spelling, short sentences, "you" for the player.
+- **Style** for docs and messages: plain English, US spelling, short sentences, "you" for the player.
 - **The user decides.** Give options with a recommendation, numbered so they can answer in one message.
 - **Git:** work on your session's branch; open PRs only when asked; the user has limited GitHub access, so use `gh api` and give them text to paste.
 
