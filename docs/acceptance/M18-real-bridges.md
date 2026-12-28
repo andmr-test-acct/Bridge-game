@@ -1012,6 +1012,14 @@ Scratch worktree `m18a/wt6` (`HEAD` plus the stone entry at 20 kN and $70/m, and
 - **AC-M18-64** `[Browser]` (updates AC-M20-13). **Earned drawings on level selection.** *Revised 2026-12-27 (show the drawing as soon as its Bridge book card is earned)*
   - For each of the six Bridges of the world levels, a locked tile keeps its number and padlock. An open level without a card keeps its empty scene. Once its own card is in the Bridge book, including a pass with help, replace that scene with that level’s existing `card.picture`. This works both on returning from a pass and on opening a saved game.
   - Fill the same picture frame at the drawing’s original proportions. Crop at top and bottom, keeping the whole width. Use 50% horizontal position throughout. Set the vertical position to 38% for Stone arch, 32% for Tied arch, 28% for Steel arch and 50% for the other three. *Revised 2026-12-28 (keep the gate and arch crowns in frame)* Check 1366 × 768, 1280 × 720 and 1024 × 768. No new artwork. First bridges keeps its ten original scenes and Coming soon stays pictureless.
+  - *Revised 2026-12-28 (from your play-test: show which First bridges levels you've passed)* **The finish flag.** A First bridges tile whose level has at least one star, with help or without, shows a faint finish flag over its scene. The scene itself doesn't change. It appears on returning from a pass and on opening a saved game, and goes on a progress reset.
+    - The same on all ten: `data-testid="level-passed"`, 44 × 34 CSS px (within 1 px), centred on the picture (within 2 px), `aria-hidden`, no animation, and a click or tap on it opens the level as before.
+    - None on an unpassed or locked tile, a Bridges of the world tile, a "Coming soon" card or in the sandbox.
+    - The drawing, inline:
+      ```svg
+      <svg xmlns="http://www.w3.org/2000/svg" width="44" height="34" viewBox="0 0 44 34" fill="none"><g stroke-linejoin="round" stroke-linecap="round"><path d="M9 32V3M10 4Q18 0 25 4T40 4V22Q32 26 25 22T10 22Z" stroke="#1e1b2e" stroke-width="5" opacity=".25"/><g opacity=".75"><path d="M9 32V3" stroke="#fff" stroke-width="3"/><path d="M10 4Q18 0 25 4T40 4V22Q32 26 25 22T10 22Z" fill="#fff"/></g><path d="M10 4Q15 1.500 20 2.500V11.500Q15 10.500 10 13ZM30 5.500Q35 6.500 40 4V13Q35 15.500 30 14.500ZM20 11.500Q25 13 30 14.500V23.500Q25 22 20 20.500Z" fill="#1e1b2e" opacity=".35"/></g></svg>
+      ```
+    - Check 1366 × 768, 1280 × 720 and 1024 × 768.
 
 ### Implementation tests expected (M18c)
 - **Unit:** the pack order and difficulty (`WORLD_LEVEL_JSON` as above; never decreasing); the three cards validate.

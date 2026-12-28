@@ -3,11 +3,12 @@
 import { expect, test, type Page } from '@playwright/test';
 import { byTestId, useTestBuild } from '../../support/game';
 import { MAIN_IDS, profile, starsFor } from '../../support/hook-m20';
-import { runTest, useDesign } from '../../support/loop';
+import { passWithReference, runTest, screen, useDesign } from '../../support/loop';
+import { PROGRESS_KEY } from '../../support/m18-packs';
 import { buildSync } from 'esbuild';
 import path from 'node:path';
 import { REPO_ROOT } from '../../support/repo';
-import { openSelect, picturesShown, tile } from '../m20/support/selector-page';
+import { boxOf, openSelect, picturesShown, section, tile } from '../m20/support/selector-page';
 import { FIRST_SIX, shippedOf } from './support/m18c';
 
 const build = useTestBuild();
@@ -102,3 +103,64 @@ for (const size of [{ width: 1366, height: 768 }, { width: 1280, height: 720 }, 
     for (const id of FIRST_SIX) await checkPicture(page, id, true);
   });
 }
+
+const flag = (page: Page, id: string) => tile(page, id).getByTestId('level-passed');
+
+// Revised 2026-12-28 (from your play-test: show which First bridges levels you've passed).
+for (const size of [{ width: 1366, height: 768 }, { width: 1280, height: 720 }, { width: 1024, height: 768 }]) {
+  test(`AC-M18-64: saved First bridges passes show centred finish flags at ${size.width} × ${size.height}`, async ({ page }) => {
+    const save = profile({ ...starsFor([...MAIN_IDS, ...FIRST_SIX], [1, 1]), marsh: [0, 1] });
+    await openSelect(page, build.url(), { size, save });
+    await expect(page.getByTestId('level-passed'), 'one flag for each passed First bridges card').toHaveCount(10);
+    await expect(section(page, 'world').getByTestId('level-passed')).toHaveCount(0);
+    for (const id of MAIN_IDS) {
+      const mark = flag(page, id);
+      await expect(mark).toBeVisible();
+      await expect(mark).toHaveAttribute('aria-hidden', 'true');
+      await expect(mark).toHaveCSS('animation-name', 'none');
+      const a = await boxOf(mark);
+      const b = await boxOf(image(page, id));
+      expect(Math.abs(a.width - 44), id).toBeLessThanOrEqual(1);
+      expect(Math.abs(a.height - 34), id).toBeLessThanOrEqual(1);
+      expect(Math.abs(a.x + a.width / 2 - b.x - b.width / 2), id).toBeLessThanOrEqual(2);
+      expect(Math.abs(a.y + a.height / 2 - b.y - b.height / 2), id).toBeLessThanOrEqual(2);
+    }
+    const mark = flag(page, MAIN_IDS[0]);
+    await mark.scrollIntoViewIfNeeded();
+    const { x, y, width, height } = await boxOf(mark);
+    await page.mouse.click(x + width / 2, y + height / 2);
+    await expect.poll(() => screen(page)).toBe('build');
+  });
+}
+
+test('AC-M18-64: the finish flag appears after a pass and disappears on a progress reset', async ({ page }) => {
+  const [first, second, third] = MAIN_IDS;
+  await openSelect(page, build.url());
+  await expect(page.getByTestId('level-passed')).toHaveCount(0);
+  await expect(tile(page, third)).toHaveAttribute('data-locked', 'true');
+  await picturesShown(page);
+  const picture = () => image(page, first).evaluate(c => (c as HTMLCanvasElement).toDataURL());
+  const before = await picture();
+  await tile(page, first).click();
+  await passWithReference(page, 1);
+  await byTestId(page, 'result-levels').click();
+  await expect(flag(page, first), 'finish flag after passing First crossing').toBeVisible();
+  await expect(tile(page, second)).toHaveAttribute('data-locked', 'false');
+  await expect(flag(page, second)).toHaveCount(0);
+  await expect(flag(page, third)).toHaveCount(0);
+  await picturesShown(page);
+  expect(await picture(), 'the original scene after a pass').toBe(before);
+
+  await byTestId(page, 'level-select-back').click();
+  await byTestId(page, 'menu-sandbox').click();
+  await expect.poll(() => screen(page)).toBe('sandbox');
+  await byTestId(page, 'sandbox-free').click();
+  await expect.poll(() => screen(page)).toBe('build');
+  await expect(page.locator('[data-testid="level-passed"]:visible')).toHaveCount(0);
+
+  await page.evaluate(key => localStorage.removeItem(key), PROGRESS_KEY);
+  await page.reload();
+  await byTestId(page, 'menu-play').click();
+  await expect(image(page, first)).toBeVisible();
+  await expect(page.getByTestId('level-passed')).toHaveCount(0);
+});

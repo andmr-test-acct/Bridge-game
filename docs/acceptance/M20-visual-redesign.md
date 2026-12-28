@@ -196,6 +196,7 @@
   - **The cards come first.** Names, stars and buttons work before any picture is ready, and no frame draws more than one picture.
   - **Time limits in the browser tests:** each picture at most **60 ms** (median), and all 13 shown within **1.5 s** of the screen opening. *Measured 2026-12-23: about 5 ms each here, 68 ms for 15; 287 ms for 15 at a quarter of the speed. The limits are loose, for CI. The one that matters is AC-M20-16's, on a real iPad.*
   - Drawing a picture leaves the level's own drawing and its cache as they were: after a visit to the level selection, a level's first frame is the same as without one.
+  - *Revised 2026-12-28 (your play-test)* The pictures themselves are unchanged. A passed First bridges tile has a finish flag laid over its picture (AC-M18-64).
 
 - **AC-M20-14** `[Browser]` (§14.4; AC-M14-21; both screens). **Contrast and motion.**
   - **Contrast, measured in both lights:** every word on a card, button, message, pill or row is at least **4.5:1** against its own background, locked cards included. The title's and heading's letters are at least 4.5:1 against their own dark edge. A locked card's border, the filled dots and the purple outline are at least **3:1** against what they sit on. *Measured on the mock-up: words at least 7.6:1; a locked card's border 4.5:1.*
