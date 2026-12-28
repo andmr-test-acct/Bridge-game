@@ -1,4 +1,4 @@
-// M18c acceptance: the Covered wooden truss, the Tied arch and the Steel arch (AC-M18-28, 29 and 30). Logic only (plus the two tools).
+// M18c acceptance: the Covered truss, the Tied arch and the Steel arch (AC-M18-28, 29 and 30). Logic only (plus the two tools).
 //
 // Contract (docs/acceptance/M18-real-bridges.md, "M18c", as revised 2026-12-23):
 //   src/levels/world/<id>.json is tests/fixtures/m18/<id>-draft.json (geometry, prices, reference, card drawing) with the words of
@@ -56,7 +56,7 @@ const FACTS: Record<NewId, {
   known: { cost: number; percent: number; stars: number }[];
 }> = {
   'covered-truss': {
-    ac: 'AC-M18-28', name: 'Covered wooden truss', difficulty: 3, mood: 'meadow-morning', vehicles: ['truck'], materials: ['road', 'wood'], span: 16, area: [-1, 0, 17, 4], grid: 0.5, mirror: 8,
+    ac: 'AC-M18-28', name: 'Covered truss', difficulty: 3, mood: 'meadow-morning', vehicles: ['truck'], materials: ['road', 'wood'], span: 16, area: [-1, 0, 17, 4], grid: 0.5, mirror: 8,
     anchors: [['A1', 0, 0, 'pin', 'rock', undefined], ['A2', 16, 0, 'roller', 'rock', undefined]],
     best: 7285, budget: 10650, two: 9150, three: 7640,
     reference: { cost: 8634, joints: 49, members: 114, road: 16, percent: 69, time: 7.33, heavier: 'win' },
@@ -198,7 +198,7 @@ describe('AC-M18-28 to 30: 1.5 times the load', () => {
   }
 });
 
-describe('AC-M18-28: what the Covered wooden truss teaches', () => {
+describe('AC-M18-28: what the Covered truss teaches', () => {
   it('AC-M18-28: one row of wood isn’t tall enough: 1.5 m is at about 141% and its top is crushed; two rows carry the truck', CROSSING, () => {
     const l = drafted('covered-truss');
     const w = wrongOf('covered-truss').design;
@@ -306,7 +306,7 @@ describe('AC-M18-28 to 30: the tools on the world pack, and the words’ rules',
   it('AC-M18-29: lessons --pack world: the Tied arch’s row passes; the other two have no lesson to check', { timeout: 400_000 }, () => {
     const r = npmScript('lessons', ['--pack', 'world'], 390_000);
     expect(r.status, r.stdout + r.stderr).toBe(0);
-    expect(r.stdout).toMatch(/^\s*2 Covered wooden truss\s+no lesson to check\s*$/m);
+    expect(r.stdout).toMatch(/^\s*2 Covered truss\s+no lesson to check\s*$/m);
     expect(r.stdout).toMatch(/^\s*4 Tied arch\s+On soft ground, tie the arch \(soil against rock\)\s+\$11,966\s+\$9,974\s+\+20%\s+passes\s*$/m);
     expect(r.stdout).toMatch(/^\s*6 Steel arch\s+no lesson to check\s*$/m);
   });

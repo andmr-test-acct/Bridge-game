@@ -36,7 +36,7 @@ const spec = () => stoneViaduct() as Spec;
 const stars = (level: LevelSpec, cost: number) => (cost > level.budget ? 0 : cost <= level.stars!.three ? 3 : cost <= level.stars!.two ? 2 : 1);
 
 describe('AC-M18-19: the level’s geometry', () => {
-  it('AC-M18-19: the world pack lists the Stone arch, then (after the Covered wooden truss) the Stone viaduct; id "stone-viaduct", name "Stone viaduct", pack "world", difficulty 4, mood "river-dusk" (Revised 2026-12-20: Heavy river\'s background)', () => {
+  it('AC-M18-19: the world pack lists the Stone arch, then (after the Covered truss) the Stone viaduct; id "stone-viaduct", name "Stone viaduct", pack "world", difficulty 4, mood "river-dusk" (Revised 2026-12-20: Heavy river\'s background)', () => {
     expect(worldPack().levels.map((l) => l.id).slice(0, 3)).toEqual(['stone-arch', 'covered-truss', 'stone-viaduct']); // M18c revision
     const l = spec();
     expect([l.id, l.name, l.pack]).toEqual(['stone-viaduct', 'Stone viaduct', 'world']);

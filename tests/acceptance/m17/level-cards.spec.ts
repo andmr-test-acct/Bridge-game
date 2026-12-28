@@ -108,7 +108,7 @@ test('AC-M17-38: what a screen reader hears: the stars, then "Engineer\'s badge.
     ['wider-gap', 'First bridges, level 2, Wider gap. 3 of 3 stars.'],
     ['soft-ground', 'First bridges, level 4, Soft ground. 2 of 3 stars, 1 more earned with help. Engineer\'s badge.'],
     ['stone-arch', 'Bridges of the world, level 1, Stone arch. 3 of 3 stars. Engineer\'s badge.'],
-    ['covered-truss', 'Bridges of the world, level 2, Covered wooden truss. Not played yet. Next level.'],
+    ['covered-truss', 'Bridges of the world, level 2, Covered truss. Not played yet. Next level.'],
   ] as const)
     await expect(tile(page, id), id).toHaveAccessibleName(name);
 });
@@ -147,7 +147,7 @@ for (const [what, world, ids] of [
           box.forEach((v, k) => expect(Math.abs(v - before[i].boxes[part][k]), `${where}: ${c.id}: ${part} moved`).toBeLessThanOrEqual(0.5));
         }
       }
-      if (world) expect(after.find((c) => c.id === NINE[1])!.lines, `${where}: "Covered wooden truss" on at most two lines`).toBeLessThanOrEqual(2);
+      if (world) expect(after.find((c) => c.id === NINE[1])!.lines, `${where}: "Covered truss" on at most two lines`).toBeLessThanOrEqual(2);
     }
   });
 

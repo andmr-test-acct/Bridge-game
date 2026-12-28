@@ -1,5 +1,5 @@
 diff --git a/tests/acceptance/m17/level-cards.spec.ts b/tests/acceptance/m17/level-cards.spec.ts
-index a1d8a8298dfb02e8f3e9275e4e0f9cee6cb7c38c..4ad35ebd10aefda99743a2b71f9f5c9fc6203205 100644
+index a1d8a8298dfb02e8f3e9275e4e0f9cee6cb7c38c..0df6db5ed18d7b5cbc3d7203106e14637077b7c9 100644
 --- a/tests/acceptance/m17/level-cards.spec.ts
 +++ b/tests/acceptance/m17/level-cards.spec.ts
 @@ -108,7 +108,7 @@ test('AC-M17-38: what a screen reader hears: the stars, then "Engineer\'s badge.
@@ -7,10 +7,19 @@ index a1d8a8298dfb02e8f3e9275e4e0f9cee6cb7c38c..4ad35ebd10aefda99743a2b71f9f5c9f
      ['soft-ground', 'First bridges, level 4, Soft ground. 2 of 3 stars, 1 more earned with help. Engineer\'s badge.'],
      ['stone-arch', 'Bridges of the world, level 1, Stone arch. 3 of 3 stars. Engineer\'s badge.'],
 -    ['stone-viaduct', 'Bridges of the world, level 2, Stone viaduct. Not played yet. Next level.'],
-+    ['covered-truss', 'Bridges of the world, level 2, Covered wooden truss. Not played yet. Next level.'],
++    ['covered-truss', 'Bridges of the world, level 2, Covered truss. Not played yet. Next level.'],
    ] as const)
      await expect(tile(page, id), id).toHaveAccessibleName(name);
  });
+@@ -147,7 +147,7 @@ for (const [what, world, ids] of [
+           box.forEach((v, k) => expect(Math.abs(v - before[i].boxes[part][k]), `${where}: ${c.id}: ${part} moved`).toBeLessThanOrEqual(0.5));
+         }
+       }
+-      if (world) expect(after.find((c) => c.id === NINE[1])!.lines, `${where}: "Covered wooden truss" on at most two lines`).toBeLessThanOrEqual(2);
++      if (world) expect(after.find((c) => c.id === NINE[1])!.lines, `${where}: "Covered truss" on at most two lines`).toBeLessThanOrEqual(2);
+     }
+   });
+
 diff --git a/tests/acceptance/m18/b3-viaduct-piers-touch.spec.ts b/tests/acceptance/m18/b3-viaduct-piers-touch.spec.ts
 index f6f16bb419123523293dd9f1118ea6d36ae9a649..cb4188c431d0cfce115c539d3b441ee57e8d9f32 100644
 --- a/tests/acceptance/m18/b3-viaduct-piers-touch.spec.ts
@@ -197,7 +206,7 @@ index 2e958f7a87c0f19711d526e751aded2bfc604a2c..2be2dbd86c3d2f410a16059eeb93098d
      expect(r.stdout, 'no dollar figures in the row').not.toMatch(/Stone arch.*\$/);
      expect(MATERIALS.masonry.name).toBe('Stone');
 diff --git a/tests/acceptance/m18/stone-viaduct-level.test.ts b/tests/acceptance/m18/stone-viaduct-level.test.ts
-index 734c2b5dc549a59c9d9cf1c91c47130a1fcc1765..dbba5c5e2d650d89958a318423f515234c190f6c 100644
+index 734c2b5dc549a59c9d9cf1c91c47130a1fcc1765..8c87260f819b31d351c1b161ac0fd399b2520e45 100644
 --- a/tests/acceptance/m18/stone-viaduct-level.test.ts
 +++ b/tests/acceptance/m18/stone-viaduct-level.test.ts
 @@ -36,8 +36,8 @@ const spec = () => stoneViaduct() as Spec;
@@ -206,7 +215,7 @@ index 734c2b5dc549a59c9d9cf1c91c47130a1fcc1765..dbba5c5e2d650d89958a318423f51523
  describe('AC-M18-19: the level’s geometry', () => {
 -  it('AC-M18-19: the world pack lists the Stone arch, then the Stone viaduct; id "stone-viaduct", name "Stone viaduct", pack "world", difficulty 4, mood "river-dusk" (Revised 2026-12-20: Heavy river\'s background)', () => {
 -    expect(worldPack().levels.map((l) => l.id).slice(0, 2)).toEqual(['stone-arch', 'stone-viaduct']);
-+  it('AC-M18-19: the world pack lists the Stone arch, then (after the Covered wooden truss) the Stone viaduct; id "stone-viaduct", name "Stone viaduct", pack "world", difficulty 4, mood "river-dusk" (Revised 2026-12-20: Heavy river\'s background)', () => {
++  it('AC-M18-19: the world pack lists the Stone arch, then (after the Covered truss) the Stone viaduct; id "stone-viaduct", name "Stone viaduct", pack "world", difficulty 4, mood "river-dusk" (Revised 2026-12-20: Heavy river\'s background)', () => {
 +    expect(worldPack().levels.map((l) => l.id).slice(0, 3)).toEqual(['stone-arch', 'covered-truss', 'stone-viaduct']); // M18c revision
      const l = spec();
      expect([l.id, l.name, l.pack]).toEqual(['stone-viaduct', 'Stone viaduct', 'world']);
@@ -357,9 +366,18 @@ index d5a2e9ad8208213d7e4d1c56b44d4b5e778e375e..674a17e455e4636f6c6fb71888251a05
    await page.reload();
    await waitForHook(page);
 diff --git a/tests/acceptance/m20/selector-cards.spec.ts b/tests/acceptance/m20/selector-cards.spec.ts
-index 8078d73b781dba9edf733eb9e5ced610d8c868d3..5e9feaa6d5a92e29885fb2b0aa1802675b5e4b82 100644
+index 8078d73b781dba9edf733eb9e5ced610d8c868d3..adb8c392098f7f50426f1c9bc2cb50f6da3cb538 100644
 --- a/tests/acceptance/m20/selector-cards.spec.ts
 +++ b/tests/acceptance/m20/selector-cards.spec.ts
+@@ -107,7 +107,7 @@ test('AC-M20-09: an older save with a starred level in a closed collection shows
+   await expect(cards).toHaveCount(1);
+   await expect(cards).toHaveAttribute('data-level-id', worldPackIds(9)[1]);
+   await expect(cards.locator('.level-number')).toHaveText('2');
+-  await expect(cards.locator('.level-name')).toHaveText('Covered wooden truss');
++  await expect(cards.locator('.level-name')).toHaveText('Covered truss');
+   const l = await boxOf(line);
+   expect((await boxOf(cards)).y, 'under the row').toBeGreaterThanOrEqual(l.y + l.height - 0.5);
+   await cards.click();
 @@ -140,7 +140,7 @@ test("AC-M20-09: the Bridge book: a book icon, beside its heading, both collecti
    await openSelect(page, build.url(), { save: PROFILES.main8 });
    const book = byTestId(page, 'level-bridge-book');
@@ -579,7 +597,7 @@ index 66705a5e429a2eae53c95d38a0c6a7a9366a2065..30636f86bb4a2ccc22d224d9bd8c825a
  export const visit = (strength: EventStrength, aim = 7, seed = 1) =>
    ({ version: 1, kind: 'monster', strength, aim, startFrame: 0, seed } as unknown as EventPlan);
 diff --git a/tests/acceptance/s08/baseline.json b/tests/acceptance/s08/baseline.json
-index e58f14daa23d4ff8307fa76b7942a0e81d4fa86c..09cc607795507406010c03ae5cca445a1a4dc985 100644
+index e58f14daa23d4ff8307fa76b7942a0e81d4fa86c..54db90c52506e99e4b86b225780f9a113b2b3dd6 100644
 --- a/tests/acceptance/s08/baseline.json
 +++ b/tests/acceptance/s08/baseline.json
 @@ -225,6 +225,18 @@
@@ -588,8 +606,8 @@ index e58f14daa23d4ff8307fa76b7942a0e81d4fa86c..09cc607795507406010c03ae5cca445a
        "63bf47940820632d36251f15d9ff858abfa77e0c3c36ac35ae6aeeda24c21945"
 +    ],
 +    "covered-truss": [
-+      "2a339f71",
-+      "e0eb359d780682b13463702dc3217aa50e1d96161f6d3eed29aab45d19fff246"
++      "921c9adb",
++      "c7e039be3cab5e751298a2f03142fd7eca219b7b74b498488b79d101acdf02d6"
 +    ],
 +    "tied-arch": [
 +      "886840f9",
@@ -726,7 +744,7 @@ index 78b25ae2f1010fe8ae84d7373aab9b90b775c286..830a52307e9694a5dad197e0e30dcd33
 +  "steel-arch": 17772
  }
 diff --git a/tests/support/hook-m20.ts b/tests/support/hook-m20.ts
-index 5a2b5fa58181fe1ae20d39f9c77ea039b5aa8d6e..e4c60aa8bf813a76fd6b5edfd6f9e6d14f58dcee 100644
+index 5a2b5fa58181fe1ae20d39f9c77ea039b5aa8d6e..ec9a06fdacaa4cdd57379e2e8890e43caf12bd68 100644
 --- a/tests/support/hook-m20.ts
 +++ b/tests/support/hook-m20.ts
 @@ -10,6 +10,7 @@ import path from 'node:path';
@@ -772,6 +790,18 @@ index 5a2b5fa58181fe1ae20d39f9c77ea039b5aa8d6e..e4c60aa8bf813a76fd6b5edfd6f9e6d1
    all31Helped2: profile({ ...starsFor(all, [3, 3]), ...starsFor(['cable-stays', 'heavy-river', 'the-canyon', 'stone-arch'], [1, 1]), marsh: [1, 3] }),
    all39Helped2: profile({ ...starsFor(all, [3, 3]), marsh: [1, 3] }),
    all39Helped1: profile({ ...starsFor(all, [3, 3]), marsh: [2, 3] }),
+@@ -98,9 +102,9 @@ export async function useProfileOn(page: Page, p: SavedProfile): Promise<void> {
+   );
+ }
+
+-/** `n` world levels: copies of M18a1's first fixture level, IDs world-fixture-1 to n; the second is named "Covered wooden truss", the longest name planned. */
++/** `n` world levels: copies of M18a1's first fixture level, IDs world-fixture-1 to n; the second is named "Covered truss", the longest name planned. */
+ export function worldPack(n: number): Json[] {
+   const raw = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'tests/fixtures/m18/world-fixture-1.json'), 'utf8')) as Json;
+-  return Array.from({ length: n }, (_, i) => ({ ...structuredClone(raw), id: `world-fixture-${i + 1}`, name: i === 1 ? 'Covered wooden truss' : `Fixture bridge ${i + 1}` }));
++  return Array.from({ length: n }, (_, i) => ({ ...structuredClone(raw), id: `world-fixture-${i + 1}`, name: i === 1 ? 'Covered truss' : `Fixture bridge ${i + 1}` }));
+ }
+ export const worldPackIds = (n: number): string[] => Array.from({ length: n }, (_, i) => `world-fixture-${i + 1}`);
 diff --git a/tests/unit/levels/bridge-book-pages.test.ts b/tests/unit/levels/bridge-book-pages.test.ts
 index 74763d9e16231adb454e1b9cf0fc2089dd1106c9..c79c6dd361021c9508aa58a594652665fcbe31ed 100644
 --- a/tests/unit/levels/bridge-book-pages.test.ts
@@ -930,3 +960,114 @@ index 42e57cee1a6f9d0647cb58906a80603410fbcffd..470ce80a146a26c4cfe3e0d273ff9648
      expect(one('bridge-book-drawing').innerHTML).toBe('');
      expect(root.all('bridge-book-play')).toHaveLength(0);
      one('bridge-book-prev').dispatch('click');
+diff --git a/tests/acceptance/m17/win-panel-fit.spec.ts b/tests/acceptance/m17/win-panel-fit.spec.ts
+index 7bd26f98a1848839333746aae64fadb540ebd3a4..649d24418dbffb5c7a78f244c9ca234b2eb1bd4e 100644
+--- a/tests/acceptance/m17/win-panel-fit.spec.ts
++++ b/tests/acceptance/m17/win-panel-fit.spec.ts
+@@ -13,7 +13,7 @@ const LONGEST_GAP = '$1,190 more than our engineer\'s bridge. Match it to earn t
+ const EARNED = 'Engineer\'s badge earned!';
+ const DEAR = '$25,050';
+ /** M18c's three, by the names planned. */
+-const PLANNED = ['Covered wooden truss', 'Tied arch', 'Steel arch'];
++const PLANNED = ['Covered truss', 'Tied arch', 'Steel arch'];
+ const MAIN = COST_IDS.slice(0, 10);
+
+ /** The bridge kept for the level, $180 dearer: three stars and no badge. */
+diff --git a/tests/acceptance/m20/opening-fit.spec.ts b/tests/acceptance/m20/opening-fit.spec.ts
+index 2e168cd492eb5a721cc1044208d5d5f6c08980e1..9ffd0394f615e7d5b438e8bb3dd91aae2399119b 100644
+--- a/tests/acceptance/m20/opening-fit.spec.ts
++++ b/tests/acceptance/m20/opening-fit.spec.ts
+@@ -84,11 +84,11 @@ for (const size of SIX_SIZES) {
+   });
+ }
+
+-test('AC-M20-05: the longest label Continue can have fits too: "Bridges of the world 2 · Covered wooden truss", at all six sizes', async ({ page }) => {
++test('AC-M20-05: the longest label Continue can have fits too: "Bridges of the world 2 · Covered truss", at all six sizes', async ({ page }) => {
+   await usePackFixtureOn(page, worldPack(9));
+   await openApp(page, build.url());
+   await swapProfile(page, profile({ ...starsFor(MAIN_IDS, [1, 1]), 'world-fixture-1': [1, 1] }));
+-  await expect(byTestId(page, 'menu-continue'), 'fixture check').toContainText('Covered wooden truss');
++  await expect(byTestId(page, 'menu-continue'), 'fixture check').toContainText('Covered truss');
+   for (const size of SIX_SIZES) {
+     await page.setViewportSize(size);
+     await expect.poll(async () => Math.round((await scenery(page).locator('svg').first().boundingBox())?.width ?? 0)).toBe(size.width);
+diff --git a/tests/acceptance/m20/selector-fit.spec.ts b/tests/acceptance/m20/selector-fit.spec.ts
+index 9a78ceb3dc82d08a87040f2d5fb84f8b1a9ddfce..25d101df7d26ee856177464b7b568f1593c40a2e 100644
+--- a/tests/acceptance/m20/selector-fit.spec.ts
++++ b/tests/acceptance/m20/selector-fit.spec.ts
+@@ -1,5 +1,5 @@
+ // M20c2 acceptance: it fits, or it scrolls to the last card (AC-M20-12). Nine world levels, all ten main passed, the wide test font.
+-// World level 1 is passed too, so that "Covered wooden truss" (world level 2) is open and shows its name.
++// World level 1 is passed too, so that "Covered truss" (world level 2) is open and shows its name.
+ //
+ // Contract (docs/acceptance/M20-visual-redesign.md, "Conventions (M20c)"): the kept test IDs; the scenery in "screen-scenery".
+ import { expect, test, type Page } from '@playwright/test';
+@@ -19,7 +19,7 @@ const SHORT = SIX_SIZES.slice(4);
+ async function expectLayout(page: Page, where: string) {
+   const tiles = byTestId(page, 'level-tile');
+   await expect(tiles).toHaveCount(19);
+-  await expect(tile(page, IDS[1]).locator('.level-name'), 'fixture check').toHaveText('Covered wooden truss');
++  await expect(tile(page, IDS[1]).locator('.level-name'), 'fixture check').toHaveText('Covered truss');
+   const faults = await page.evaluate(() => {
+     const out: string[] = [];
+     const root = document.querySelector('[data-testid="level-select"]')!;
+diff --git a/tests/acceptance/m20/test-bar.spec.ts b/tests/acceptance/m20/test-bar.spec.ts
+index 3de0902550c31faac79196332ea3488f7b2eb11b..6f7c6554edd98b3b4de0967e5f2dfd6f8fb0500e 100644
+--- a/tests/acceptance/m20/test-bar.spec.ts
++++ b/tests/acceptance/m20/test-bar.spec.ts
+@@ -100,7 +100,7 @@ for (const view of VIEWS) {
+       await openApp(page, build.url());
+       await startLevelById(page, pack[1].id as string);
+       await useDesign(page, pack[1].reference);
+-      await expect(byTestId(page, 'level-title')).toHaveText('Bridges of the world 2 · Covered wooden truss');
++      await expect(byTestId(page, 'level-title')).toHaveText('Bridges of the world 2 · Covered truss');
+       await press(page, view, 'test-speed');
+       await press(page, view, 'test-start');
+       await fastForwardUntil(page, async () => !!(await sim(page))?.outcome, 120_000, 1000);
+diff --git a/tests/acceptance/m20/toolbar-title.spec.ts b/tests/acceptance/m20/toolbar-title.spec.ts
+index 5c698032e76ac42a5be692761701238ee42627b2..a2f5010a13a8bea0292e346cf65a128f89cad1c0 100644
+--- a/tests/acceptance/m20/toolbar-title.spec.ts
++++ b/tests/acceptance/m20/toolbar-title.spec.ts
+@@ -49,13 +49,13 @@ for (const view of MAIN_VIEWS) {
+       expect(await lines(page)).toEqual(['Sandbox']);
+     });
+
+-    test(`AC-M20-20: ${view.name}: “Covered wooden truss” is shown in full, and moves no button`, async ({ page }) => {
++    test(`AC-M20-20: ${view.name}: “Covered truss” is shown in full, and moves no button`, async ({ page }) => {
+       const [first, second] = fixtureLevels();
+-      await usePackFixtureOn(page, [{ ...first, name: 'Covered wooden truss' }, second]);
++      await usePackFixtureOn(page, [{ ...first, name: 'Covered truss' }, second]);
+       await openToolbar(page, build.url(), first.id as string);
+       const drawn = await lines(page);
+       expect(drawn[0]).toBe('Bridges of the world 1');
+-      expect(drawn.slice(1).join(' ')).toBe('Covered wooden truss');
++      expect(drawn.slice(1).join(' ')).toBe('Covered truss');
+       expect(drawn.length - 1, 'lines for the name').toBeLessThanOrEqual(view.tall ? 2 : 1);
+       expect(await cutOff(page)).toEqual([]);
+       const long = await controlBoxes(page);
+diff --git a/tests/acceptance/m20/win-panel.spec.ts b/tests/acceptance/m20/win-panel.spec.ts
+index 444c831f7020c16f85c1d08f2fd2699285994642..abfea0a76777daf8f8856f8d372cfae1b5eda2a7 100644
+--- a/tests/acceptance/m20/win-panel.spec.ts
++++ b/tests/acceptance/m20/win-panel.spec.ts
+@@ -165,7 +165,7 @@ for (const view of [LAPTOP, IPAD_VIEW]) {
+       await startLevelById(page, pack[0].id as string);
+       await useDesign(page, pack[0].reference);
+       await toResult(page, view);
+-      await expect(next(page)).toHaveText('Next level: Covered wooden truss');
++      await expect(next(page)).toHaveText('Next level: Covered truss');
+       const at = await next(page).evaluate((b) => {
+         const range = document.createRange();
+         range.selectNodeContents([...b.childNodes].find((n) => n.textContent!.trim())!);
+diff --git a/tests/acceptance/m23/clear-bar.spec.ts b/tests/acceptance/m23/clear-bar.spec.ts
+index db7859e32202dc373ad58ae8518e5a5fb7c1a815..408edd3aa4dea63c9393a05281f644154c6e8eb6 100644
+--- a/tests/acceptance/m23/clear-bar.spec.ts
++++ b/tests/acceptance/m23/clear-bar.spec.ts
+@@ -31,7 +31,7 @@ for (const view of [LAPTOP, LAPTOP_SMALL, IPAD_VIEW] as readonly View[])
+       await openApp(page, build.url());
+       await startLevelById(page, pack[1].id as string);
+       await useDesign(page, pack[1].reference);
+-      await expect(byTestId(page, 'level-title')).toHaveText('Bridges of the world 2 · Covered wooden truss');
++      await expect(byTestId(page, 'level-title')).toHaveText('Bridges of the world 2 · Covered truss');
+       await press(page, view, 'test-speed');
+       await press(page, view, 'test-start');
+       const words = await watchSaid(page, 'sim-status');

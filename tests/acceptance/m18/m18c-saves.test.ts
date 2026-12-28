@@ -1,9 +1,9 @@
 // M18c acceptance: the pack's new order for players who already have progress, and how the levels open (AC-M18-31, the logic half).
 //
 // Contract (docs/acceptance/M18-real-bridges.md, AC-M18-31, as revised 2026-12-23):
-//   The order is Stone arch, Covered wooden truss, Stone viaduct, Tied arch, Railway truss, Steel arch (more after M18d). No star and no
+//   The order is Stone arch, Covered truss, Stone viaduct, Tied arch, Railway truss, Steel arch (more after M18d). No star and no
 //   saved bridge is lost. A level without a star of its own opens after a star on the level before it. Continue leads to the first open
-//   level without a star. The Tied arch and the Steel arch open on the 0.25 m grid with AC-M20-24's message; the Covered wooden truss on 0.5 m.
+//   level without a star. The Tied arch and the Steel arch open on the 0.25 m grid with AC-M20-24's message; the Covered truss on 0.5 m.
 // Counts and the last level come from WORLD_LEVEL_JSON, so M18d changes nothing here.
 import { describe, expect, it } from 'vitest';
 import { Game } from '../../../src/game';
@@ -35,27 +35,27 @@ describe('AC-M18-31: the pack’s order', () => {
 });
 
 describe('AC-M18-31: players who already have progress', () => {
-  it('AC-M18-31: a star on the Stone arch only: the Covered wooden truss is open and next; the Stone viaduct waits, and a half-built bridge there is kept', () => {
+  it('AC-M18-31: a star on the Stone arch only: the Covered truss is open and next; the Stone viaduct waits, and a half-built bridge there is kept', () => {
     const save = saveWith(['stone-arch']);
     save.levels['stone-viaduct'] = { stars: 0, ownStars: 0, assistedStars: 0, hints: 1, best: null, last: halfBuilt };
     const p = progressOf(save);
     expect(openWorld(p)).toEqual(['stone-arch', 'covered-truss']);
     expect(startState(p)).toMatchObject({ kind: 'continue', next: { id: 'covered-truss', number: 2 } });
     expect(p.last('stone-viaduct')?.members, 'the saved bridge').toHaveLength(1);
-    // Passing the Covered wooden truss gives the Stone viaduct back, bridge and all.
+    // Passing the Covered truss gives the Stone viaduct back, bridge and all.
     save.levels['covered-truss'] = { stars: 1, ownStars: 1, assistedStars: 0, hints: 0, best: null, last: null };
     const after = progressOf(save);
     expect(levelOpen('stone-viaduct', after)).toBe(true);
     expect(after.last('stone-viaduct')?.members).toHaveLength(1);
   });
 
-  it('AC-M18-31: stars on both stone levels: the Covered wooden truss and the Tied arch are open; the Railway truss waits for the Tied arch', () => {
+  it('AC-M18-31: stars on both stone levels: the Covered truss and the Tied arch are open; the Railway truss waits for the Tied arch', () => {
     const p = progressOf(saveWith(['stone-arch', 'stone-viaduct']));
     expect(openWorld(p)).toEqual(['stone-arch', 'covered-truss', 'stone-viaduct', 'tied-arch']);
     expect(startState(p).next?.id).toBe('covered-truss');
   });
 
-  it('AC-M18-31: every earlier level passed: all six are open, the stars are kept, and Continue leads to the Covered wooden truss', () => {
+  it('AC-M18-31: every earlier level passed: all six are open, the stars are kept, and Continue leads to the Covered truss', () => {
     const passed = ['stone-arch', 'stone-viaduct', 'railway-truss'];
     const p = progressOf(saveWith(passed));
     expect(openWorld(p)).toEqual([...FIRST_SIX]);
@@ -77,7 +77,7 @@ describe('AC-M18-31: how the three levels open', () => {
     return { grid: g.builder.gridSize, note: g.gridNote, layRoad: g.editor.canLayRoad };
   };
 
-  it('AC-M18-31: the Covered wooden truss opens on 0.5 m with no message; the Tied arch and the Steel arch on 0.25 m with the short one, once; no Lay road', () => {
+  it('AC-M18-31: the Covered truss opens on 0.5 m with no message; the Tied arch and the Steel arch on 0.25 m with the short one, once; no Lay road', () => {
     const g = gameWith();
     expect(visit(g, 'stone-arch').note, 'fixture check: the first level on the finer grid').toBe('first');
     expect(visit(g, 'covered-truss')).toEqual({ grid: 0.5, note: '', layRoad: false });

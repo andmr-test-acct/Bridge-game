@@ -1,4 +1,4 @@
-// M18c: the three new world levels (Covered wooden truss, Tied arch, Steel arch): their words, drafts, designs and saves.
+// M18c: the three new world levels (Covered truss, Tied arch, Steel arch): their words, drafts, designs and saves.
 // Node only; imports nothing from src/, so the browser specs can use it too.
 import fs from 'node:fs';
 import path from 'node:path';

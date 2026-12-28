@@ -102,9 +102,9 @@ export async function useProfileOn(page: Page, p: SavedProfile): Promise<void> {
   );
 }
 
-/** `n` world levels: copies of M18a1's first fixture level, IDs world-fixture-1 to n; the second is named "Covered wooden truss", the longest name planned. */
+/** `n` world levels: copies of M18a1's first fixture level, IDs world-fixture-1 to n; the second is named "Covered truss", the longest name planned. */
 export function worldPack(n: number): Json[] {
   const raw = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'tests/fixtures/m18/world-fixture-1.json'), 'utf8')) as Json;
-  return Array.from({ length: n }, (_, i) => ({ ...structuredClone(raw), id: `world-fixture-${i + 1}`, name: i === 1 ? 'Covered wooden truss' : `Fixture bridge ${i + 1}` }));
+  return Array.from({ length: n }, (_, i) => ({ ...structuredClone(raw), id: `world-fixture-${i + 1}`, name: i === 1 ? 'Covered truss' : `Fixture bridge ${i + 1}` }));
 }
 export const worldPackIds = (n: number): string[] => Array.from({ length: n }, (_, i) => `world-fixture-${i + 1}`);

@@ -165,7 +165,7 @@ for (const view of [LAPTOP, IPAD_VIEW]) {
       await startLevelById(page, pack[0].id as string);
       await useDesign(page, pack[0].reference);
       await toResult(page, view);
-      await expect(next(page)).toHaveText('Next level: Covered wooden truss');
+      await expect(next(page)).toHaveText('Next level: Covered truss');
       const at = await next(page).evaluate((b) => {
         const range = document.createRange();
         range.selectNodeContents([...b.childNodes].find((n) => n.textContent!.trim())!);

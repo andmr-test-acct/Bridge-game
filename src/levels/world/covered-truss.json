@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "id": "covered-truss",
-  "name": "Covered wooden truss",
+  "name": "Covered truss",
   "difficulty": 3,
   "pack": "world",
   "mood": "meadow-morning",

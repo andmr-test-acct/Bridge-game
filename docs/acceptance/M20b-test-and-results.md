@@ -55,9 +55,9 @@ All agreed; the numbers are the answers at the end.
   - The Test bar no longer floats over the scene.
   - No amber or green in it, except in the stress key.
 
-- **AC-M20-29** `[Browser]` (agreed 1; revises AC-M13-01, AC-M14-34, AC-M20-19). **It fits, and the bridge doesn't move.**
+- **AC-M20-29** `[Browser]` (agreed 1; revises AC-M13-01, AC-M14-34, AC-M20-19). **It fits, and the bridge doesn't move.** *Revised 2026-12-28 (the long name made the win panel scroll on iPad)*
   - **One row,** 46 px high with compact rows and 56 px with tall ones (±0.5), from the start of the test until you're back in Build. *(Answer 1. Measured on M20a's real toolbar.)*
-  - Every control is wholly inside it, none overlaps another and no word is cut off, with the longest title ("Bridges of the world 2 · Covered wooden truss"), "Slow-mo ¼×" on, and the longest outcome ("Success: every vehicle made it across"). The outcome may take two lines on the iPad. With touch, every button is at least 44 × 44 px. *Measured in the widest font: it all fits at the three sizes.*
+  - Every control is wholly inside it, none overlaps another and no word is cut off, with the longest title ("Bridges of the world 2 · Covered truss"), "Slow-mo ¼×" on, and the longest outcome ("Success: every vehicle made it across"). The outcome may take two lines on the iPad. With touch, every button is at least 44 × 44 px. *Measured in the widest font: it all fits at the three sizes.*
   - **The camera is the same** before, during and after a test: the same centre and zoom, so every joint is drawn at the same point. *Measured: the same at 1366 × 768 and on the iPad.*
   - **With Force Analysis open,** the bridge moves up when its bar closes and comes back with it, as today. *Measured: 36 px, on the laptop and the iPad. (Answer 4)*
   - **Back in Build,** every toolbar control is in the box it had before (within 0.5 px), and everything AC-M6-13 lists is as it was.
@@ -100,11 +100,11 @@ All agreed; the numbers are the answers at the end.
   - If the browser refuses to save, it compares with your best since the page opened.
   - Nothing about what is saved, or when, changes. *(Exact words: check in play-test.)*
 
-- **AC-M20-33** `[Logic]` + `[Browser]` (agreed 2; revises AC-M13-14, AC-M14-33). **The next level's name.**
+- **AC-M20-33** `[Logic]` + `[Browser]` (agreed 2; revises AC-M13-14, AC-M14-33). **The next level's name.** *Revised 2026-12-28 (the long name made the win panel scroll on iPad)*
   - The button reads **"Next level: River crossing"**, with its arrow after the words. It still goes to that level, comes first, is the main button and has the focus.
   - **`[Logic]`** Whenever there's a name, that level is open, and it's the one Next opens. Checked for every level of every collection, with and without help, and for a world level that has a star while its collection is closed. *Checked 2026-12-23 on all 13 levels: always open. A starred Stone arch with the collection closed shows no Next button at all.*
   - **No Next button,** and so no name, after a loss, over budget, or at the last level of a collection. At Last crossing, Back to build is the main button. At the last world level, Bridge book is.
-  - **The longest name,** "Covered wooden truss", shows in full: on one line on the laptop, and on two lines inside the same 44 px button on the iPad. A longer name takes two lines too, and never makes the panel scroll sideways.
+  - **The longest name,** "Covered truss", shows in full: on one line on the laptop, and on two lines inside the same 44 px button on the iPad. A longer name takes two lines too, and never makes the panel scroll sideways.
   - The guide's words, "Press **Next level** to carry on.", still match the button.
 
 - **AC-M20-34** `[Browser]` (agreed 2; revises AC-M13-01, AC-M18-05). **It fits, and clears the piers.**

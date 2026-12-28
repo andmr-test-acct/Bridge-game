@@ -21,7 +21,7 @@ const tileOf = (page: Page, id: string) => world(page).locator(`[data-testid="le
 const before = (id: string): string[] => FIRST_SIX.slice(0, (FIRST_SIX as readonly string[]).indexOf(id));
 
 const LEVELS: Record<NewId, { name: string; number: number; materials: string[]; grid: number; steelOrWood: number }> = {
-  'covered-truss': { name: 'Covered wooden truss', number: 2, materials: ['material-road', 'material-wood'], grid: 0.5, steelOrWood: 98 },
+  'covered-truss': { name: 'Covered truss', number: 2, materials: ['material-road', 'material-wood'], grid: 0.5, steelOrWood: 98 },
   'tied-arch': { name: 'Tied arch', number: 4, materials: ['material-road', 'material-steel', 'material-wood'], grid: 0.25, steelOrWood: 27 },
   'steel-arch': { name: 'Steel arch', number: 6, materials: ['material-road', 'material-steel'], grid: 0.25, steelOrWood: 56 },
 };
@@ -150,7 +150,7 @@ test('AC-M18-31: the level selection: a card for every level of the pack, all in
   await expect(tiles).toHaveCount(files.length);
   expect(await tiles.evaluateAll((ts) => ts.map((t) => t.getAttribute('data-level-id')))).toEqual(files.map((l) => l.id));
   await expect(tileOf(page, 'covered-truss')).toHaveAttribute('data-locked', 'false');
-  await expect(tileOf(page, 'covered-truss').locator('.level-name')).toHaveText('Covered wooden truss');
+  await expect(tileOf(page, 'covered-truss').locator('.level-name')).toHaveText('Covered truss');
   const words = await byTestId(page, 'level-select').evaluate((e) => (e as HTMLElement).innerText + [...e.querySelectorAll('[aria-label]')].map((x) => x.getAttribute('aria-label')).join(' '));
   for (const [i, l] of files.entries()) {
     if (i < 2) continue;

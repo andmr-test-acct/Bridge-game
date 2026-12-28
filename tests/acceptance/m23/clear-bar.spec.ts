@@ -31,7 +31,7 @@ for (const view of [LAPTOP, LAPTOP_SMALL, IPAD_VIEW] as readonly View[])
       await openApp(page, build.url());
       await startLevelById(page, pack[1].id as string);
       await useDesign(page, pack[1].reference);
-      await expect(byTestId(page, 'level-title')).toHaveText('Bridges of the world 2 · Covered wooden truss');
+      await expect(byTestId(page, 'level-title')).toHaveText('Bridges of the world 2 · Covered truss');
       await press(page, view, 'test-speed');
       await press(page, view, 'test-start');
       const words = await watchSaid(page, 'sim-status');

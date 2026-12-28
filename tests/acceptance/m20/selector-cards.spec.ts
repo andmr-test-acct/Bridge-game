@@ -107,7 +107,7 @@ test('AC-M20-09: an older save with a starred level in a closed collection shows
   await expect(cards).toHaveCount(1);
   await expect(cards).toHaveAttribute('data-level-id', worldPackIds(9)[1]);
   await expect(cards.locator('.level-number')).toHaveText('2');
-  await expect(cards.locator('.level-name')).toHaveText('Covered wooden truss');
+  await expect(cards.locator('.level-name')).toHaveText('Covered truss');
   const l = await boxOf(line);
   expect((await boxOf(cards)).y, 'under the row').toBeGreaterThanOrEqual(l.y + l.height - 0.5);
   await cards.click();
