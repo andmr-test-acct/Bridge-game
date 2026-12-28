@@ -14,9 +14,10 @@ import { byTestId, level, useTestBuild } from '../../support/game';
 import { nextFrame } from '../../support/help';
 import { drawnPiers, pierTapAreas } from '../../support/hook-m16';
 import { openApp, runTest, screen, useDesign } from '../../support/loop';
-import { useSavedProgressOn } from '../../support/m18-packs';
 import { REPO_ROOT } from '../../support/repo';
 import { Fingers, IPAD, IPAD_LANDSCAPE } from '../../support/touch';
+import { worldLevelIds } from '../../support/world-ids'; // M18c revision
+import { useWorldStarsOn } from './support/m18c'; // M18c revision
 
 const build = useTestBuild();
 test.use(IPAD);
@@ -26,7 +27,7 @@ const known9410 = (): unknown => (JSON.parse(fs.readFileSync(path.join(REPO_ROOT
 
 async function openViaduct(page: Page) {
   await page.setViewportSize(IPAD_LANDSCAPE);
-  await useSavedProgressOn(page, 'm18-stars-1-to-8-and-stone-arch');
+  await useWorldStarsOn(page, worldLevelIds().slice(0, worldLevelIds().indexOf('stone-viaduct'))); // M18c revision
   await openApp(page, build.url());
   await byTestId(page, 'menu-play').tap();
   await expect(byTestId(page, 'level-select')).toBeVisible();

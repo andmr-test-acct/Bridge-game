@@ -41,11 +41,14 @@ async function checkPicture(page: Page, id: string, earned: boolean) {
   const frame = image(page, id);
   await expect(frame, id).toBeVisible();
   const svg = (shippedOf(id).card as { picture: string }).picture;
-  await expect.poll(() => frame.evaluate(async (el, picture) => {
+  // Revised 2026-12-28 (keep the gate and arch crowns in frame). Empty scenes stay centred.
+  const crops: Record<string, number> = { 'stone-arch': 38, 'tied-arch': 32, 'steel-arch': 28 };
+  const vertical = earned ? (crops[id] ?? 50) : 50;
+  await expect.poll(() => frame.evaluate(async (el, { picture, vertical }) => {
     const actual = el as HTMLCanvasElement;
     const style = getComputedStyle(el);
     const w = actual.clientWidth, h = actual.clientHeight;
-    if (!w || !h || style.objectFit !== 'cover' || style.objectPosition !== '50% 50%') return 'wrong framing';
+    if (!w || !h || style.objectFit !== 'cover' || style.objectPosition !== `50% ${vertical}%`) return 'wrong framing';
     const expected = new Image();
     expected.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(picture);
     await expected.decode();
@@ -58,13 +61,13 @@ async function checkPicture(page: Page, id: string, earned: boolean) {
     const got = pixels();
     if (!got.some((v, i) => i % 4 === 3 && v)) return 'blank';
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-    // Every card is 200 by 120. Scale uniformly to the width, clipping equal amounts above and below.
+    // Every card is 200 by 120. Scale uniformly to the width, clipping above and below at the agreed position.
     const height = canvas.width * 120 / 200;
     if (w * 120 / 200 <= h) return 'no vertical crop';
-    ctx.drawImage(expected, 0, (canvas.height - height) / 2, canvas.width, height);
+    ctx.drawImage(expected, 0, (canvas.height - height) * vertical / 100, canvas.width, height);
     const want = pixels();
     return got.every((v, i) => v === want[i]) ? 'drawing' : 'scene';
-  }, svg), { message: id }).toBe(earned ? 'drawing' : 'scene');
+  }, { picture: svg, vertical }), { message: id }).toBe(earned ? 'drawing' : 'scene');
 }
 
 for (const [i, id] of FIRST_SIX.entries()) {

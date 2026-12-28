@@ -51,7 +51,7 @@ Keep the full width. I propose moving the crop window up on Stone arch, Tied arc
 The new complete-level SHA-256 values, in that order, are
 
 - `e0eb359d780682b13463702dc3217aa50e1d96161f6d3eed29aab45d19fff246`
-- `e2d106d04139a428af066e474921b0212fb485fe34440b5e838c92eda7560704`
+- `704ad4b4454c965ae3ba0d35f30fe2c66cbeb4dceb6fbbeac7d1239cfbc3fa58`
 - `b74c6555e1a11dc72ad8c4e83da59863c724544b31b00721ffd5ac164fd104f2`
 
 ## Proof
@@ -106,3 +106,9 @@ Final results by distinct test, counting reruns once. The 74 focused checks are 
 | **Total** | **1,550** | **0** |
 
 The unchanged game also passed 905 unit and integration tests. Project lint, typecheck and trace passed. An extra unfiltered `tsc --noEmit` reported the same 423 diagnostics on untouched main and the disposable build, including archived test copies. The project typecheck excludes unfinished milestones. The environment denied the tsx CLI’s IPC socket, so a local dependency shim launched the same scripts via `node --import tsx`. Playwright used a temporary headless Chromium binary. No toolchain edits are tracked. WebKit and a physical iPad were not tested.
+
+## Tied arch calibration during the build
+
+*Revised 2026-12-28 (the rock-only calibration needs the known arch as a starting design)*
+
+With the user's agreement, only Tied arch’s `rock-anchors` run gains `fromKnown: true`. This supersedes the fixture instructions for that run alone. Without it the calibration check returned $11,966 against the stored $9,974. With it the run returned $9,655, within 10%. The stored cost and criterion stay at $9,974. The scenario hash stays `886840f9`. The S8 full-level digest in the baseline and patch changes from `e2d106d04139a428af066e474921b0212fb485fe34440b5e838c92eda7560704` to `704ad4b4454c965ae3ba0d35f30fe2c66cbeb4dceb6fbbeac7d1239cfbc3fa58` because it includes the calibration metadata.

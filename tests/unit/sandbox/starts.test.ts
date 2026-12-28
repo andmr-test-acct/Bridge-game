@@ -20,7 +20,7 @@ function cleared(levelId: string) {
 
 it('rechecks access before reading either bridge and keeps the original pack number', () => {
   const view = cleared('stone-viaduct');
-  expect(catalogue(view)).toMatchObject([{ packId: 'world', position: 2 }]);
+  expect(catalogue(view)).toMatchObject([{ packId: 'world', position: 3 }]);
   view.levelOpen = () => false;
   expect(catalogue(view)).toEqual([]);
   expect(startOptions(view, 'stone-viaduct')).toMatchObject({ ok: false });

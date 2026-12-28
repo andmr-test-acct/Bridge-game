@@ -10,6 +10,7 @@ import path from 'node:path';
 import type { Page } from '@playwright/test';
 import { PROGRESS_KEY, type Json } from './m18-packs';
 import { REPO_ROOT } from './repo';
+import { worldLevelIds } from './world-ids'; // M18c revision
 
 export interface StartStateInfo {
   kind: 'new' | 'continue' | 'complete';
@@ -42,8 +43,8 @@ export const SIX_SIZES = [
 ] as const;
 
 export const MAIN_IDS = ['first-crossing', 'wider-gap', 'stronger-stuff', 'soft-ground', 'river-crossing', 'cable-stays', 'marsh', 'heavy-river', 'the-canyon', 'last-crossing'] as const;
-/** The world levels shipped when M20c is built. */
-export const WORLD_IDS = ['stone-arch', 'stone-viaduct', 'railway-truss'] as const;
+/** The shipped world levels, in play order. M18c revision: read from the pack's own list (there were three when M20c was built). */
+export const WORLD_IDS: readonly string[] = worldLevelIds();
 
 /** A level's saved stars: your own, and the most with or without help. */
 export type Stars = readonly [own: number, best: number];
@@ -66,7 +67,10 @@ export function profile(stars: Readonly<Record<string, Stars>>, last: Readonly<R
 export const starsFor = (ids: readonly string[], s: Stars): Record<string, Stars> => Object.fromEntries(ids.map((id) => [id, s]));
 
 const all = [...MAIN_IDS, ...WORLD_IDS];
-/** AC-M20-01's rows, by name. */
+/** M18c revision: every star there is (39 when M20c was built), and the stars of `all31` and `all31Helped2` (31 then: four levels at 1, so 8 fewer). */
+export const ALL_STARS = 3 * all.length;
+export const SOME_STARS = ALL_STARS - 8;
+/** AC-M20-01's rows, by name (`all31` and `all39` keep their names from when there were 13 levels; M18c revision). */
 export const PROFILES = {
   fresh: profile({}),
   sandboxOnly: profile({}, { sandbox: ONE_PIECE }),
@@ -79,9 +83,9 @@ export const PROFILES = {
   main10: profile(starsFor(MAIN_IDS, [1, 1])),
   /** Ten passed, two of them only ever with help. */
   main10Helped: profile({ ...starsFor(MAIN_IDS, [1, 1]), 'stronger-stuff': [0, 3], marsh: [0, 1] }),
-  /** All 13 passed, 31 stars, none with help: nine at 3, four at 1. */
+  /** All 16 passed, 40 stars, none with help: twelve at 3, four at 1. */
   all31: profile({ ...starsFor(all, [3, 3]), ...starsFor(['cable-stays', 'marsh', 'heavy-river', 'the-canyon'], [1, 1]) }),
-  /** The same 31, two of them with help (Marsh: 1 of your own, 3 with help; Heavy river and The canyon at 1, Cable stays at 1, Stone arch at 1). */
+  /** The same 40, two of them with help (Marsh: 1 of your own, 3 with help; Heavy river and The canyon at 1, Cable stays at 1, Stone arch at 1). */
   all31Helped2: profile({ ...starsFor(all, [3, 3]), ...starsFor(['cable-stays', 'heavy-river', 'the-canyon', 'stone-arch'], [1, 1]), marsh: [1, 3] }),
   all39Helped2: profile({ ...starsFor(all, [3, 3]), marsh: [1, 3] }),
   all39Helped1: profile({ ...starsFor(all, [3, 3]), marsh: [2, 3] }),

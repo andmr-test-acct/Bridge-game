@@ -19,7 +19,7 @@ it('AC-S1-09: an assisted star counts, a closed three-star level and an open zer
   closed.add(first.levelId);
   expect(catalogue(view)).toEqual([
     { packId: 'main', levelId: 'wider-gap', name: 'Wider gap', position: 2 },
-    { packId: 'world', levelId: 'stone-viaduct', name: 'Stone viaduct', position: 2 },
+    { packId: 'world', levelId: 'stone-viaduct', name: 'Stone viaduct', position: 3 },
   ]);
 });
 

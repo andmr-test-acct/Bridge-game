@@ -244,20 +244,20 @@ describe('AC-M18-13: known designs', () => {
 });
 
 describe('AC-M18-13: the tools on the world pack', () => {
-  it('AC-M18-13: validate-levels --pack world passes the Stone arch with no errors (reference, margin, calibration, budget, stars, hints)', { timeout: 120_000 }, () => {
-    const r = npmScript('validate-levels', ['--pack', 'world'], 100_000);
+  it('AC-M18-13: validate-levels --pack world passes the Stone arch with no errors (reference, margin, calibration, budget, stars, hints)', { timeout: 400_000 }, () => {
+    const r = npmScript('validate-levels', ['--pack', 'world'], 390_000); // M18c revision: six levels take longer
     expect(r.status, r.stdout + r.stderr).toBe(0);
     expect(r.stdout).toContain('stone-arch');
-    expect(r.stdout).toMatch(/3 levels: 3 passed, 0 failed/); // M18b2 revision: and the Railway truss
+    expect(r.stdout).toContain('6 levels: 6 passed, 0 failed'); // M18c revision: all six levels
     expect(r.stdout).toMatch(/margin/);
     expect(r.stdout).not.toMatch(/✗/);
   });
 
   // M18b2 revision: the Railway truss has no lesson check either, so there are two such rows.
-  it('AC-M18-13: lessons --pack world prints one row "1 Stone arch  no lesson to check", the figures columns empty, and exits 0', { timeout: 120_000 }, () => {
-    const r = npmScript('lessons', ['--pack', 'world'], 100_000);
+  it('AC-M18-13: lessons --pack world prints one row "1 Stone arch  no lesson to check", the figures columns empty, and exits 0', { timeout: 400_000 }, () => {
+    const r = npmScript('lessons', ['--pack', 'world'], 390_000); // M18c revision: six levels take longer
     expect(r.status, r.stdout + r.stderr).toBe(0);
-    expect(r.stdout.match(/no lesson to check/g)?.length).toBe(2); // M18b2 revision
+    expect(r.stdout.match(/no lesson to check/g)?.length).toBe(4); // M18c revision
     expect(r.stdout).toMatch(/^\s*1 Stone arch\s+no lesson to check\s*$/m);
     expect(r.stdout, 'no dollar figures in the row').not.toMatch(/Stone arch.*\$/);
     expect(MATERIALS.masonry.name).toBe('Stone');

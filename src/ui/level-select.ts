@@ -100,7 +100,7 @@ export function mountLevelSelect(game: Game): { screen: HTMLElement; update(show
             if (l.stars) row.append(...starElements('level-star', starStates(l.ownStars, l.stars), 16));
             const body = el('span', { class: 'level-body' });
             body.append(el('span', { class: 'level-name' }, l.name), row);
-            tile.append(pictureOf(l.id), number, body);
+            tile.append(pictureOf(l.id, l.pack === 'world' && l.stars > 0), number, body);
             if (l.badge) tile.append(badge('level-badge'));
             pictured.push(l.id);
           }

@@ -32,13 +32,13 @@ const distinctColours = (page: Page, id: string): Promise<number> =>
     return set.size;
   });
 
-test('AC-M20-13: with all 13 open, each picture takes at most 60 ms (median) and all are shown within 1.5 s', async ({ page }) => {
+test('AC-M20-13: with all 16 open, each picture takes at most 60 ms (median) and all are shown within 1.5 s', async ({ page }) => {
   await openMenu(page, build.url(), { save: PROFILES.all39 });
   expect((await levelPictures(page)).drawn, 'none on the opening').toEqual([]);
   const start = Date.now();
   await byTestId(page, 'menu-play').click();
   await expect.poll(async () => (await levelPictures(page)).drawn.length, { timeout: 1500, intervals: [20] }).toBe(ALL.length);
-  expect(Date.now() - start, 'ms until all 13 were drawn').toBeLessThanOrEqual(1500);
+  expect(Date.now() - start, 'ms until all 16 were drawn').toBeLessThanOrEqual(1500);
   const info = await levelPictures(page);
   expect([...info.drawn].sort()).toEqual([...ALL].sort());
   expect(info.ms).toHaveLength(ALL.length);

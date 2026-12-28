@@ -13,12 +13,15 @@ import { boxOf, expectSameBox, openSelect, section } from '../m20/support/select
 const build = useTestBuild();
 const TOTAL = 10;
 const REAL = WORLD_IDS.length;
+// Revised 2026-12-27 (M18c occupies three of the seven placeholders).
 const soon = (page: Page) => byTestId(page, 'level-soon');
 const world = (page: Page) => section(page, 'world');
 
 test('AC-M18-61: once the collection is open, numbered "Coming soon" cards follow the real ones, up to ten; no padlock, picture or stars; the book counts only real bridges', async ({ page }) => {
   await openSelect(page, build.url(), { save: PROFILES.main8 });
   await expect(world(page).getByTestId('level-tile')).toHaveCount(REAL);
+  expect(REAL).toBe(6);
+  await expect(soon(page).locator('.level-number')).toHaveText(['7', '8', '9', '10']);
   await expect(soon(page)).toHaveCount(TOTAL - REAL);
   await expect(world(page).getByTestId('level-soon'), 'all in Bridges of the world').toHaveCount(TOTAL - REAL);
   expect(await world(page).locator('.level-grid > *').evaluateAll((all) => all.map((e) => (e as HTMLElement).dataset.testid))).toEqual([...WORLD_IDS.map(() => 'level-tile'), ...Array.from({ length: TOTAL - REAL }, () => 'level-soon')]);
@@ -88,7 +91,7 @@ test('AC-M18-61: the words and the number read at 4.5:1 over the darkest and the
   }
 });
 
-test('AC-M18-61: the last main level done (Golden Hour): still seven, and none in First bridges', async ({ page }) => {
+test('AC-M18-61: the last main level done (Golden Hour): still four, and none in First bridges', async ({ page }) => {
   await openSelect(page, build.url(), { save: PROFILES.all39 });
   await expect(section(page, 'main').getByTestId('level-tile')).toHaveCount(MAIN_IDS.length);
   await expect(section(page, 'main').getByTestId('level-soon')).toHaveCount(0);

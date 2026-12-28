@@ -5,10 +5,10 @@ import { requireBuild } from '../../support/builds';
 import { expectWithinSizeLimit } from '../../support/size';
 import { NEW_IDS } from './support/m18c';
 
-const MAIN_BEFORE_M18C = 542_251; // origin/main 244a6a3, npm run build:single
-const GROWTH_M18C = 16_000; // proposed, including the selector and stamp
+const MAIN_BEFORE_M18C = 542_251; // remeasured 2026-12-28 on origin/main 244a6a3 with npm run build:single
+const GROWTH_M18C = 17_000; // Revised 2026-12-28 (approved allowance including the selector and stamp)
 
-test('AC-M18-63: all three new levels fit the overall limit and add at most 16,000 bytes', () => {
+test('AC-M18-63: all three new levels fit the overall limit and add at most 17,000 bytes', () => {
   expectWithinSizeLimit(NEW_IDS);
   expect(fs.statSync(requireBuild('single')).size - MAIN_BEFORE_M18C).toBeLessThanOrEqual(GROWTH_M18C);
 });
