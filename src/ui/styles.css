@@ -871,6 +871,20 @@
   object-fit: cover;
   border-bottom: 2.5px solid var(--ink);
 }
+#ui .level-picture-frame {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 0;
+  min-height: 0;
+}
+#ui .level-passed {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
 #ui .level-body {
   display: flex;
   flex-direction: column;
