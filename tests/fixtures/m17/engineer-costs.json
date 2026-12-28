@@ -11,5 +11,8 @@
   "last-crossing": 11934,
   "stone-arch": 2759,
   "stone-viaduct": 9177,
-  "railway-truss": 23860
+  "railway-truss": 23860,
+  "covered-truss": 7285,
+  "tied-arch": 11966,
+  "steel-arch": 17772
 }

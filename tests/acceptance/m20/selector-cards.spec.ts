@@ -107,7 +107,7 @@ test('AC-M20-09: an older save with a starred level in a closed collection shows
   await expect(cards).toHaveCount(1);
   await expect(cards).toHaveAttribute('data-level-id', worldPackIds(9)[1]);
   await expect(cards.locator('.level-number')).toHaveText('2');
-  await expect(cards.locator('.level-name')).toHaveText('Covered wooden truss');
+  await expect(cards.locator('.level-name')).toHaveText('Covered truss');
   const l = await boxOf(line);
   expect((await boxOf(cards)).y, 'under the row').toBeGreaterThanOrEqual(l.y + l.height - 0.5);
   await cards.click();
@@ -140,7 +140,7 @@ test("AC-M20-09: the Bridge book: a book icon, beside its heading, both collecti
   await openSelect(page, build.url(), { save: PROFILES.main8 });
   const book = byTestId(page, 'level-bridge-book');
   await expect(book.locator('svg[aria-hidden="true"]')).toBeVisible();
-  await expect(book).toContainText('Bridge book (0 of 3)');
+  await expect(book).toContainText(`Bridge book (0 of ${WORLD_IDS.length})`); // M18c revision
   const heading = section(page, 'world').locator('[data-testid="level-pack-title"]');
   const h = await boxOf(heading);
   const b = await boxOf(book);

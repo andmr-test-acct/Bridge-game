@@ -351,6 +351,38 @@
    "saved": "ecc74ccc1a586de0"
   }
  ],
+ "covered-truss": [
+  {
+   "passed": true,
+   "stars": 2,
+   "cost": 8634,
+   "outcome": "win",
+   "reason": "reached_goal",
+   "seconds": 7.333333333333333,
+   "rest": "18d4a57a7bb980dd",
+   "saved": "527e95990aaabc6a"
+  },
+  {
+   "passed": true,
+   "stars": 3,
+   "cost": 7285,
+   "outcome": "win",
+   "reason": "reached_goal",
+   "seconds": 7.35,
+   "rest": "275bf927035b009f",
+   "saved": "a5d211a50ea087ab"
+  },
+  {
+   "passed": false,
+   "stars": 0,
+   "cost": 5117,
+   "outcome": "lose",
+   "reason": "vehicle_fell",
+   "seconds": 3.3666666666666667,
+   "rest": "e0eaffc3e2ba2c56",
+   "saved": "dc896164f5b987eb"
+  }
+ ],
  "stone-viaduct": [
   {
    "passed": true,
@@ -360,7 +392,7 @@
    "reason": "reached_goal",
    "seconds": 9.516666666666666,
    "rest": "cfa1c606a1a899be",
-   "saved": "729e122bbd4e751c"
+   "saved": "192b7023505c9b92"
   },
   {
    "passed": true,
@@ -370,7 +402,7 @@
    "reason": "reached_goal",
    "seconds": 9.5,
    "rest": "1cbc3409fcfde99c",
-   "saved": "3ead6d7f894d33ad"
+   "saved": "34556ee6ab1de3e3"
   },
   {
    "passed": false,
@@ -380,7 +412,39 @@
    "reason": "vehicle_fell",
    "seconds": 0.5,
    "rest": "268bece3d0eaa053",
-   "saved": "e9358ab4423b67fb"
+   "saved": "3675dc4d90ed13bf"
+  }
+ ],
+ "tied-arch": [
+  {
+   "passed": true,
+   "stars": 2,
+   "cost": 12786,
+   "outcome": "win",
+   "reason": "reached_goal",
+   "seconds": 8.666666666666666,
+   "rest": "51e65c982a2902f8",
+   "saved": "2bf96ceace7c0426"
+  },
+  {
+   "passed": true,
+   "stars": 3,
+   "cost": 11966,
+   "outcome": "win",
+   "reason": "reached_goal",
+   "seconds": 8.666666666666666,
+   "rest": "74b26bffebb297ff",
+   "saved": "d11f56f358d1c0b6"
+  },
+  {
+   "passed": false,
+   "stars": 0,
+   "cost": 13891,
+   "outcome": "lose",
+   "reason": "vehicle_fell",
+   "seconds": 2.2,
+   "rest": "e75dd0e1097a54ce",
+   "saved": "f6b7e221ff1521ad"
   }
  ],
  "railway-truss": [
@@ -391,8 +455,8 @@
    "outcome": "win",
    "reason": "reached_goal",
    "seconds": 18.666666666666668,
-   "rest": "46816275b2d130fc",
-   "saved": "73f64960e5ef29da"
+   "rest": "564d9a31cb4fac76",
+   "saved": "e3aff2d9e2ae6f74"
   },
   {
    "passed": true,
@@ -401,8 +465,8 @@
    "outcome": "win",
    "reason": "reached_goal",
    "seconds": 18.683333333333334,
-   "rest": "82f75d14af5abc38",
-   "saved": "d8dd4a03bd7b2eab"
+   "rest": "c14a2792682a7b65",
+   "saved": "e6497fdf06cd1332"
   },
   {
    "passed": false,
@@ -412,7 +476,39 @@
    "reason": "vehicle_fell",
    "seconds": 1.4,
    "rest": "a7d51b7d292cbd20",
-   "saved": "2ec7b4b20347600c"
+   "saved": "102eabd0fc9d7998"
+  }
+ ],
+ "steel-arch": [
+  {
+   "passed": true,
+   "stars": 2,
+   "cost": 20027,
+   "outcome": "win",
+   "reason": "reached_goal",
+   "seconds": 10.5,
+   "rest": "de8b119c44d96498",
+   "saved": "ab505b1ee5e9f626"
+  },
+  {
+   "passed": true,
+   "stars": 3,
+   "cost": 17772,
+   "outcome": "win",
+   "reason": "reached_goal",
+   "seconds": 10.516666666666666,
+   "rest": "28ee283fa5b9d7e6",
+   "saved": "258ede020c4c8444"
+  },
+  {
+   "passed": false,
+   "stars": 0,
+   "cost": 9303,
+   "outcome": "lose",
+   "reason": "vehicle_fell",
+   "seconds": 0.65,
+   "rest": "59a581814935a76f",
+   "saved": "7a811f2be6e28b05"
   }
  ]
 }

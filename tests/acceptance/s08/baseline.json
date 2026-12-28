@@ -225,6 +225,18 @@
     "railway-truss": [
       "38e7d53a",
       "63bf47940820632d36251f15d9ff858abfa77e0c3c36ac35ae6aeeda24c21945"
+    ],
+    "covered-truss": [
+      "921c9adb",
+      "c7e039be3cab5e751298a2f03142fd7eca219b7b74b498488b79d101acdf02d6"
+    ],
+    "tied-arch": [
+      "886840f9",
+      "b745eb3405649d783b3b64cedc8fabc7870f969f861ca203b53c0a6bad236a46"
+    ],
+    "steel-arch": [
+      "cfbad5b8",
+      "b74c6555e1a11dc72ad8c4e83da59863c724544b31b00721ffd5ac164fd104f2"
     ]
   }
 }

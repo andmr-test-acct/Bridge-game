@@ -102,3 +102,27 @@ New tests are at their real paths (`tests/acceptance/m18/b3-*.ts` and `.spec.ts`
 | `tests/acceptance/m18/size.spec.ts`, `size-m18a2.spec.ts`, `tests/acceptance/m19/size-m19a.spec.ts`, `size-m19b1.spec.ts`, `size-m19b2.spec.ts`, `size-replay-fix.spec.ts` | size targets (362,500 after the replay fix) | 370,000, as AC-M18-57 (the user agreed 2026-12-23; the criteria are marked: AC-M18-08, AC-M19-08, 15, 21 and 28) |
 
 The build updates these unit tests itself: `tests/unit/levels/packs.test.ts`, `bridge-book-pages.test.ts`, `tests/unit/tools/calibrate-check.test.ts`.
+
+## M18c: `m18c.patch`
+
+*Revised 2026-12-27 (six real bridges, the current toolbar, engineer’s costs and earned pictures)*
+
+Apply `git apply --3way tests/m18-updates/m18c.patch` once with the six-level build. The 31 files in it belong to earlier tests. Keeping them together lets the three-level game retain its original checks until the levels arrive. The shared size limit and M18c’s own tests are already on the branch. See [the change log](../../docs/ideas/m18c-test-changes.md) for each change, the crop review and the proof runs.
+
+| Criteria | Check |
+|---|---|
+| AC-M18-28 to 30 | `m18c-levels.test.ts` covers the drafts, shipped files, costs, designs, diagnoses, validation and lessons |
+| AC-M18-31 | `m18c-saves.test.ts` and `m18c-touch.spec.ts` cover progression, grid, toolbar, framing, results and book |
+| AC-M18-32 | Manual play-test |
+| AC-M18-61 | The patch updates both `coming-soon` suites for cards 7 to 10 |
+| AC-M18-62 | `m18c-stamp.spec.ts` checks name and place on every stamp |
+| AC-M18-63 | `size-m18c.spec.ts` checks the shared limit and proposed growth |
+| AC-M18-64 | `m18c-pictures.spec.ts` checks the six transitions, saved progress, all ten main scenes and three viewport sizes |
+
+### Building from the fixtures
+
+Use `tests/fixtures/m18/<id>-draft.json` as the base, including the top-level `engineerCost`. Merge `wording-c.json` into it, preserving the draft’s `card.picture`. The three wrong attempts and the known designs are already at their final paths. For the S8 complete-level digests the proof kept the draft key order, merged the words, then appended calibration. It used `bestCost`, `design`, `seed` 2, `steps` 300 and `optimiser` 1 in that order, without `fromKnown`. Take the first known design on the level’s own ground. For Tied arch append `restricted["rock-anchors"]` with the $9,974 design in the same format. Running `optimize-level --write` with the known designs as extra starts would move the calibration.
+
+Register the levels in the order in AC-M18-31. Add the Tied arch lesson and restriction to the world tables. The browser helper `tests/support/world-ids.ts` reads the imports and list in the world index, cross-checked against the loaded pack. Keep the existing M20 level-picture canvas and its drawing log. The proof used the original SVG scaled uniformly and CSS cover, with the picture refreshed even on an already visited tile.
+
+Run the focused commands in the change log and the earlier suites touched by the patch. The 580,000-byte limit is already shared. If the build starts on a newer main, measure that base with the same toolchain and record the new baseline. The growth proposal still needs approval.

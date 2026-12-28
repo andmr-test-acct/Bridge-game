@@ -39,7 +39,7 @@ describe('AC-S9-01: nothing changes for the ordinary path, quakes or monsters', 
   it('AC-S9-01: ordinary, world, quake and monster checkpoint files are not regenerated', () => {
     const frozen: Record<string, string> = {
       hashes: '2a7d0a52ee640ba3ce0b7c0429a4cb6b310862c2f3b4687a45a41ab1dd5740f4',
-      'hashes-world': 'fc1fcb57d0ccd86d834074369b7a783b7f75169cdfb6835942618961d0b7d8cb',
+      'hashes-world': '605e68433bffdfa72480dd3f0089bd2ddf45db283e8a89df53f1303633c68387',
       'hashes-events': 'f511790fbaa009f967366cb33b2556670530804d34c4c3ca6b9f6804f649ddf0',
       'hashes-monster': '54dac3495c583af9f8a4551f6161f29179ada410b8a17a51908b43b6ee4a644b',
     };

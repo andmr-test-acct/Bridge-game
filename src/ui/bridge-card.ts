@@ -115,19 +115,24 @@ export function mountBridgeCard(root: HTMLElement, game: Game): BridgeCardView {
     } else {
       add('circle', { cx: '60', cy: '60', r: '56', fill: 'none', stroke: '#5a2d82', 'stroke-width': '3' });
       add('circle', { cx: '60', cy: '60', r: '31', fill: 'none', stroke: '#5a2d82', 'stroke-width': '1.5' });
-      add('path', { id: 'stamp-top', d: 'M 22 60 A 38 38 0 0 1 98 60', fill: 'none' });
+      add('path', { id: 'stamp-top', d: 'M 20 60 A 40 40 0 0 1 100 60', fill: 'none' });
       add('path', { id: 'stamp-bottom', d: 'M 11 60 A 49 49 0 0 0 109 60', fill: 'none' });
-      const arc = (id: string, text: string) => {
-        const size = Math.max(8.5, Math.min(12, 120 / (0.62 * text.length)));
-        const t = add('text', { 'font-size': String(size), 'font-weight': '700', fill: '#5a2d82', 'text-anchor': 'middle', 'letter-spacing': '0.5' });
+      const arc = (id: string, text: string, radius: number) => {
+        const t = add('text', { 'font-size': '12', 'font-weight': '700', fill: '#5a2d82', 'text-anchor': 'middle', 'letter-spacing': '0.025em' });
         const tp = document.createElementNS(NS, 'textPath');
         tp.setAttribute('href', `#${id}`);
         tp.setAttribute('startOffset', '50%');
         tp.textContent = text;
         t.append(tp);
+        // Measure the actual typeface once the spread is attached, before the first paint.
+        queueMicrotask(() => {
+          const width = tp.getComputedTextLength?.();
+          const room = Math.PI * radius - 4;
+          if (width > room) t.setAttribute('font-size', String(12 * room / width));
+        });
       };
-      arc('stamp-top', card.name.toUpperCase());
-      arc('stamp-bottom', card.place.toUpperCase());
+      arc('stamp-top', card.name.toUpperCase(), 40);
+      arc('stamp-bottom', card.place.toUpperCase(), 49);
       add('text', { x: '60', y: '58', 'font-size': '13', 'font-weight': '800', fill: '#5a2d82', 'text-anchor': 'middle' }, 'PASSED');
       add('text', { x: '60', y: '74', 'font-size': '14', fill: '#5a2d82', 'text-anchor': 'middle' }, '★');
     }

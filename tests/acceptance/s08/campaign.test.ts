@@ -42,7 +42,7 @@ it('AC-S8-02: every campaign scenario hash and complete level digest stays fixed
 
 for (const [pack, file, digest] of [
   ['main', 'hashes.json', '2a7d0a52ee640ba3ce0b7c0429a4cb6b310862c2f3b4687a45a41ab1dd5740f4'],
-  ['world', 'hashes-world.json', 'fc1fcb57d0ccd86d834074369b7a783b7f75169cdfb6835942618961d0b7d8cb'],
+  ['world', 'hashes-world.json', '605e68433bffdfa72480dd3f0089bd2ddf45db283e8a89df53f1303633c68387'],
 ] as const) {
   it(`AC-S8-02: ${file} stays byte-identical and all runs match, including every reference win`, { timeout: 30000 }, () => {
     const raw = readFileSync('tests/fixtures/determinism/' + file, 'utf8');

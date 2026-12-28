@@ -153,7 +153,7 @@ describe('AC-M18-16: every world level has a card that passes validation', () =>
 
   it('AC-M18-16: the pack holds at least the Stone arch and the Stone viaduct (the Railway truss is M18b2), and each has a card with no schema error', () => {
     expect(levels.length).toBeGreaterThanOrEqual(2);
-    expect(levels.map((l) => l.id).slice(0, 2)).toEqual(['stone-arch', 'stone-viaduct']);
+    expect(levels.map((l) => l.id)).toEqual(['stone-arch', 'covered-truss', 'stone-viaduct', 'tied-arch', 'railway-truss', 'steel-arch']); // M18c revision
     for (const l of levels) {
       expect(l.card, `${String(l.id)} has a card`).toBeDefined();
       expect(errorsOf(l).filter((e) => e.startsWith('card')), String(l.id)).toEqual([]);

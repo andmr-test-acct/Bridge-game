@@ -34,6 +34,9 @@ export const spots: Record<string, number[]> = {
   "stone-arch": [7,8,7.5],
   "stone-viaduct": [14,15.5,15],
   "railway-truss": [14,15.5,15],
+  "covered-truss": [9,10,10],
+  "tied-arch": [11.5,13,13],
+  "steel-arch": [14,15.5,15],
 };
 export const visit = (strength: EventStrength, aim = 7, seed = 1) =>
   ({ version: 1, kind: 'monster', strength, aim, startFrame: 0, seed } as unknown as EventPlan);

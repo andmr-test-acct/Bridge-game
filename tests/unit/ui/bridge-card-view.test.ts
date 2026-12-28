@@ -10,7 +10,8 @@ import type { Design } from '../../../src/core/design';
 import { FakeElement, fakeDocument } from '../../support/fake-dom';
 
 const arch = ALL_LEVELS.find((l) => l.id === 'stone-arch')!;
-const viaduct = ALL_LEVELS.find((l) => l.id === 'stone-viaduct')!;
+/** The pack's second level: the page after the Stone arch's (M18c revision: it was the Stone viaduct). */
+const second = ALL_LEVELS[ALL_LEVELS.findIndex((l) => l.id === 'stone-arch') + 1];
 
 function mount(starred: string[]) {
   const progress = new Progress(null, ALL_LEVELS.map((l) => l.id));
@@ -62,8 +63,8 @@ describe('the bridge card and book on the page', () => {
     expect(game.bookPage).toBe(1);
     const spread = one('bridge-book-page');
     expect(spread.getAttribute('data-state')).toBe('locked');
-    expect(spread.textContent).toContain(`Pass Level 2 · ${viaduct.name} to add this card.`);
-    expect(spread.textContent).not.toContain(viaduct.card!.name);
+    expect(spread.textContent).toContain(`Pass Level 2 · ${second.name} to add this card.`);
+    expect(spread.textContent).not.toContain(second.card!.name);
     expect(one('bridge-book-drawing').innerHTML).toBe('');
     expect(root.all('bridge-book-play')).toHaveLength(0);
     one('bridge-book-prev').dispatch('click');

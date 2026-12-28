@@ -76,8 +76,8 @@ const preM8 = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'tests/fixtures/pr
 };
 
 describe('AC-M21-01: good designs come back exactly as now', () => {
-  it('AC-M21-01: fixture check: all 13 bundled levels have a reference design', () => {
-    expect(bundled).toHaveLength(13);
+  it('AC-M21-01: fixture check: all 16 bundled levels have a reference design', () => {
+    expect(bundled).toHaveLength(16);
     expect(bundled.every((l) => !!l.reference)).toBe(true);
   });
 

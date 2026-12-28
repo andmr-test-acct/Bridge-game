@@ -4,8 +4,8 @@
 // with stars on 8 main levels and on the Stone arch (tests/fixtures/progress/m18-stars-1-to-8-and-stone-arch.json). Fake clock.
 //
 // Contract (docs/acceptance/M18-real-bridges.md, AC-M18-20, revised 2026-12-19 for the 24 m level; Conventions (M18a1) for the DOM):
-//   Level select: section data-pack="world" holds the tile data-level-id="stone-viaduct", open, numbered 2 (before M18c).
-//   Build: "level-title" reads "Level 2 · Stone viaduct"; the material buttons are exactly material-road and material-masonry in
+//   Level select: section data-pack="world" holds the tile data-level-id="stone-viaduct", open, numbered 3 (M18c revision; it was 2).
+//   Build: "level-title" reads "Bridges of the world 3 · Stone viaduct"; the material buttons are exactly material-road and material-masonry in
 //   one row, each at least 44 x 44 px; both pier slots show their price in the tag (getDrawnStructure().piers[i].tag contains
 //   "$1,700"); getPierTapAreas() gives each slot's tap areas (M16): a tap buys a slot, a tap on the bought pier sells it (Build tool).
 //   Hint 4's Load into editor gives the reference (72 members, piers P1 and P2 bought); Test passes it: "result-status" "Passed!".
@@ -19,15 +19,17 @@ import { installClock } from '../../support/clock';
 import { drawnPiers, pierTapAreas } from '../../support/hook-m16';
 import { openAt } from '../../support/m13-browser';
 import { openApp, runTest, screen } from '../../support/loop';
-import { useSavedProgressOn, WORLD_TITLE } from '../../support/m18-packs';
+import { WORLD_TITLE } from '../../support/m18-packs';
 import { Fingers, IPAD, IPAD_LANDSCAPE } from '../../support/touch';
+import { worldLevelIds } from '../../support/world-ids'; // M18c revision
+import { useWorldStarsOn } from './support/m18c'; // M18c revision
 
 const build = useTestBuild();
 test.use(IPAD);
 
 async function openViaduct(page: Page) {
   await page.setViewportSize(IPAD_LANDSCAPE);
-  await useSavedProgressOn(page, 'm18-stars-1-to-8-and-stone-arch');
+  await useWorldStarsOn(page, worldLevelIds().slice(0, worldLevelIds().indexOf('stone-viaduct'))); // M18c revision
   await openApp(page, build.url());
   await byTestId(page, 'menu-play').tap();
   await expect(byTestId(page, 'level-select')).toBeVisible();
@@ -53,16 +55,16 @@ function unionHasSquare(rects: { x: number; y: number; w: number; h: number }[],
 const scr = (page: Page, p: { x: number; y: number }) => page.evaluate((q) => window.__bridgeTest!.worldToScreen(q), p);
 const bought = (page: Page) => page.evaluate(() => window.__bridgeTest!.getLevel().pierSlots.filter((s) => s.bought).map((s) => s.id));
 
-test('AC-M18-20: with the Stone arch passed the Stone viaduct is open (level 2); its toolbar is Road and Stone only, in one row; all four piers show $1,700 and are bought and sold by tap (M18b3)', async ({ page }) => {
+test('AC-M18-20: with the two levels before it passed the Stone viaduct is open (level 3); its toolbar is Road and Stone only, in one row; all four piers show $1,700 and are bought and sold by tap (M18b3)', async ({ page }) => {
   const tile = await openViaduct(page);
   await expect(tile).toHaveAttribute('data-locked', 'false');
-  await expect(tile.locator('.level-number')).toHaveText('2');
+  await expect(tile.locator('.level-number')).toHaveText('3'); // M18c revision
   await expect(tile.locator('.level-name')).toHaveText('Stone viaduct');
   const tb = (await tile.boundingBox())!;
   expect(Math.min(tb.width, tb.height)).toBeGreaterThanOrEqual(44);
   await tile.tap();
   await expect.poll(() => screen(page)).toBe('build');
-  await expect(byTestId(page, 'level-title')).toHaveText('Bridges of the world 2 · Stone viaduct'); // M20a revision
+  await expect(byTestId(page, 'level-title')).toHaveText('Bridges of the world 3 · Stone viaduct'); // M20a and M18c revisions
   await expect(byTestId(page, 'level-pack-label')).toContainText(WORLD_TITLE);
   const buttons = page.locator('[data-testid^="material-"]:visible');
   expect(await buttons.evaluateAll((bs) => bs.map((b) => b.getAttribute('data-testid')))).toEqual(['material-road', 'material-masonry']);

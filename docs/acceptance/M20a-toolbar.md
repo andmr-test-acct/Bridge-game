@@ -34,7 +34,7 @@ AC-M20-17, 18, 22, 23, 24 and 25 say what that changes. Where older text says "t
 | On the iPad, the bar is 7 px high, with clear space between it and the words under it | They almost touched (answer 9) |
 | Undo and Redo keep their words on the iPad | There's room: 35 px is spare in the first row, in the widest font |
 | Small text is 11.5 px (was 10.5) | Easier to read |
-| The level's name takes a second line on the iPad when it needs one | "Covered wooden truss" was cut short |
+| The level's name takes a second line on the iPad when it needs one | "Covered truss" was cut short |
 
 ## Conventions (M20a)
 - **Sizes tested:** laptop 1366 × 768 and 1280 × 720 (mouse); iPad 1024 × 768 and 1180 × 820 (touch, DPR 2). Also a narrow window, 1024 × 768 with a mouse, and a large iPad, 1366 × 1024 (touch), where the criterion says so. Always in the wide test font.
@@ -90,10 +90,10 @@ AC-M20-17, 18, 22, 23, 24 and 25 say what that changes. Where older text says "t
   - Resizing the window puts everything in place at once, with no mouse move needed.
   - *Revised 2026-12-23 (S1 UI, AC-S1-14 to 22; the user agreed): For a named sandbox save, check the two rows, spacing and stable controls with only the cost visible in the budget area. Keep the full budget example elsewhere.*
 
-- **AC-M20-20** `[Browser]` (agreed 2; revises AC-M13-04, AC-M18-05 and 14). **The level's title has room.**
+- **AC-M20-20** `[Browser]` (agreed 2; revises AC-M13-04, AC-M18-05 and 14). **The level's title has room.** *Revised 2026-12-28 (the long name made the win panel scroll on iPad)*
   - Two parts, one above the other: "Level 4" in small text, then **Soft ground**. On a world level: "Bridges of the world 2", then **Stone viaduct**. These are the words Continue uses (AC-M20-02).
   - The sandbox shows only **Sandbox**. A custom level shows only its name.
-  - **"Covered wooden truss"**, the longest name planned, is shown in full: on one line on the laptop, and on one or two on the iPad. *Measured in the widest font: one line, and two.*
+  - **"Covered truss"**, the longest name planned, is shown in full: on one line on the laptop, and on one or two on the iPad. *Measured in the widest font: one line, and two.*
   - A longer name (a custom level) stops after two lines with "…", and its tooltip has the whole name. It never pushes a button.
   - Read as text, it's one line: "Level 4 · Soft ground", and "Bridges of the world 2 · Stone viaduct". The result panel's title doesn't change.
 

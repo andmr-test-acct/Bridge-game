@@ -1,0 +1,1073 @@
+diff --git a/tests/acceptance/m17/level-cards.spec.ts b/tests/acceptance/m17/level-cards.spec.ts
+index a1d8a8298dfb02e8f3e9275e4e0f9cee6cb7c38c..0df6db5ed18d7b5cbc3d7203106e14637077b7c9 100644
+--- a/tests/acceptance/m17/level-cards.spec.ts
++++ b/tests/acceptance/m17/level-cards.spec.ts
+@@ -108,7 +108,7 @@ test('AC-M17-38: what a screen reader hears: the stars, then "Engineer\'s badge.
+     ['wider-gap', 'First bridges, level 2, Wider gap. 3 of 3 stars.'],
+     ['soft-ground', 'First bridges, level 4, Soft ground. 2 of 3 stars, 1 more earned with help. Engineer\'s badge.'],
+     ['stone-arch', 'Bridges of the world, level 1, Stone arch. 3 of 3 stars. Engineer\'s badge.'],
+-    ['stone-viaduct', 'Bridges of the world, level 2, Stone viaduct. Not played yet. Next level.'],
++    ['covered-truss', 'Bridges of the world, level 2, Covered truss. Not played yet. Next level.'],
+   ] as const)
+     await expect(tile(page, id), id).toHaveAccessibleName(name);
+ });
+@@ -147,7 +147,7 @@ for (const [what, world, ids] of [
+           box.forEach((v, k) => expect(Math.abs(v - before[i].boxes[part][k]), `${where}: ${c.id}: ${part} moved`).toBeLessThanOrEqual(0.5));
+         }
+       }
+-      if (world) expect(after.find((c) => c.id === NINE[1])!.lines, `${where}: "Covered wooden truss" on at most two lines`).toBeLessThanOrEqual(2);
++      if (world) expect(after.find((c) => c.id === NINE[1])!.lines, `${where}: "Covered truss" on at most two lines`).toBeLessThanOrEqual(2);
+     }
+   });
+
+diff --git a/tests/acceptance/m18/b3-viaduct-piers-touch.spec.ts b/tests/acceptance/m18/b3-viaduct-piers-touch.spec.ts
+index f6f16bb419123523293dd9f1118ea6d36ae9a649..cb4188c431d0cfce115c539d3b441ee57e8d9f32 100644
+--- a/tests/acceptance/m18/b3-viaduct-piers-touch.spec.ts
++++ b/tests/acceptance/m18/b3-viaduct-piers-touch.spec.ts
+@@ -14,9 +14,10 @@ import { byTestId, level, useTestBuild } from '../../support/game';
+ import { nextFrame } from '../../support/help';
+ import { drawnPiers, pierTapAreas } from '../../support/hook-m16';
+ import { openApp, runTest, screen, useDesign } from '../../support/loop';
+-import { useSavedProgressOn } from '../../support/m18-packs';
+ import { REPO_ROOT } from '../../support/repo';
+ import { Fingers, IPAD, IPAD_LANDSCAPE } from '../../support/touch';
++import { worldLevelIds } from '../../support/world-ids'; // M18c revision
++import { useWorldStarsOn } from './support/m18c'; // M18c revision
+
+ const build = useTestBuild();
+ test.use(IPAD);
+@@ -26,7 +27,7 @@ const known9410 = (): unknown => (JSON.parse(fs.readFileSync(path.join(REPO_ROOT
+
+ async function openViaduct(page: Page) {
+   await page.setViewportSize(IPAD_LANDSCAPE);
+-  await useSavedProgressOn(page, 'm18-stars-1-to-8-and-stone-arch');
++  await useWorldStarsOn(page, worldLevelIds().slice(0, worldLevelIds().indexOf('stone-viaduct'))); // M18c revision
+   await openApp(page, build.url());
+   await byTestId(page, 'menu-play').tap();
+   await expect(byTestId(page, 'level-select')).toBeVisible();
+diff --git a/tests/acceptance/m18/card-schema.test.ts b/tests/acceptance/m18/card-schema.test.ts
+index b81ca52eb6fd768ebd5af75a1b9f03926c47b8b0..ebddc759317244704f1675bd35fbb65fee3bfdcb 100644
+--- a/tests/acceptance/m18/card-schema.test.ts
++++ b/tests/acceptance/m18/card-schema.test.ts
+@@ -153,7 +153,7 @@ describe('AC-M18-16: every world level has a card that passes validation', () =>
+
+   it('AC-M18-16: the pack holds at least the Stone arch and the Stone viaduct (the Railway truss is M18b2), and each has a card with no schema error', () => {
+     expect(levels.length).toBeGreaterThanOrEqual(2);
+-    expect(levels.map((l) => l.id).slice(0, 2)).toEqual(['stone-arch', 'stone-viaduct']);
++    expect(levels.map((l) => l.id)).toEqual(['stone-arch', 'covered-truss', 'stone-viaduct', 'tied-arch', 'railway-truss', 'steel-arch']); // M18c revision
+     for (const l of levels) {
+       expect(l.card, `${String(l.id)} has a card`).toBeDefined();
+       expect(errorsOf(l).filter((e) => e.startsWith('card')), String(l.id)).toEqual([]);
+diff --git a/tests/acceptance/m18/coming-soon.spec.ts b/tests/acceptance/m18/coming-soon.spec.ts
+index 6f046c96910e07a2d88258eea515e0f3a88d20d1..fd48e8e3dcdb96d807784040ed0245539c4a1a6f 100644
+--- a/tests/acceptance/m18/coming-soon.spec.ts
++++ b/tests/acceptance/m18/coming-soon.spec.ts
+@@ -13,12 +13,15 @@ import { boxOf, expectSameBox, openSelect, section } from '../m20/support/select
+ const build = useTestBuild();
+ const TOTAL = 10;
+ const REAL = WORLD_IDS.length;
++// Revised 2026-12-27 (M18c occupies three of the seven placeholders).
+ const soon = (page: Page) => byTestId(page, 'level-soon');
+ const world = (page: Page) => section(page, 'world');
+
+ test('AC-M18-61: once the collection is open, numbered "Coming soon" cards follow the real ones, up to ten; no padlock, picture or stars; the book counts only real bridges', async ({ page }) => {
+   await openSelect(page, build.url(), { save: PROFILES.main8 });
+   await expect(world(page).getByTestId('level-tile')).toHaveCount(REAL);
++  expect(REAL).toBe(6);
++  await expect(soon(page).locator('.level-number')).toHaveText(['7', '8', '9', '10']);
+   await expect(soon(page)).toHaveCount(TOTAL - REAL);
+   await expect(world(page).getByTestId('level-soon'), 'all in Bridges of the world').toHaveCount(TOTAL - REAL);
+   expect(await world(page).locator('.level-grid > *').evaluateAll((all) => all.map((e) => (e as HTMLElement).dataset.testid))).toEqual([...WORLD_IDS.map(() => 'level-tile'), ...Array.from({ length: TOTAL - REAL }, () => 'level-soon')]);
+@@ -88,7 +91,7 @@ test('AC-M18-61: the words and the number read at 4.5:1 over the darkest and the
+   }
+ });
+
+-test('AC-M18-61: the last main level done (Golden Hour): still seven, and none in First bridges', async ({ page }) => {
++test('AC-M18-61: the last main level done (Golden Hour): still four, and none in First bridges', async ({ page }) => {
+   await openSelect(page, build.url(), { save: PROFILES.all39 });
+   await expect(section(page, 'main').getByTestId('level-tile')).toHaveCount(MAIN_IDS.length);
+   await expect(section(page, 'main').getByTestId('level-soon')).toHaveCount(0);
+diff --git a/tests/acceptance/m18/coming-soon.test.ts b/tests/acceptance/m18/coming-soon.test.ts
+index 1866adb1afb30d3747e9bb3fc577f06bb54b5bee..82ae6aa34393eea6b3556348dee7435d0da5777d 100644
+--- a/tests/acceptance/m18/coming-soon.test.ts
++++ b/tests/acceptance/m18/coming-soon.test.ts
+@@ -1,8 +1,12 @@
+ // How many "Coming soon" cards there are (AC-M18-61): enough to make ten, whatever the pack holds.
++import { WORLD_LEVEL_JSON } from '../../../src/levels/world';
+ import { describe, expect, it } from 'vitest';
+ import { comingSoon } from '../../../src/levels/packs';
+
+ describe('AC-M18-61: the bridges still to come', () => {
++  it('AC-M18-61: six shipped bridges leave four placeholders', () => {
++    expect(comingSoon('world', WORLD_LEVEL_JSON.length)).toEqual([7, 8, 9, 10]);
++  });
+   it('AC-M18-61: numbered on from the real ones up to ten, in Bridges of the world only; none at ten or more', () => {
+     expect(comingSoon('world', 3)).toEqual([4, 5, 6, 7, 8, 9, 10]);
+     expect(comingSoon('world', 6)).toEqual([7, 8, 9, 10]);
+diff --git a/tests/acceptance/m18/railway-truss-level.test.ts b/tests/acceptance/m18/railway-truss-level.test.ts
+index 4b89938f5eba5320233767dba6c99f01cc8b3982..9629bdf411e5937c947b03c8a3a3ae781ad1bede 100644
+--- a/tests/acceptance/m18/railway-truss-level.test.ts
++++ b/tests/acceptance/m18/railway-truss-level.test.ts
+@@ -32,8 +32,8 @@ const staticMax = (level: LevelSpec, json: unknown) => analyseDesign(level, desi
+ const locomotiveOnly = () => ({ ...railwayTruss(), vehicles: ['locomotive'] }) as unknown as LevelSpec;
+
+ describe('AC-M18-25: the level', () => {
+-  it('AC-M18-25: the world pack lists the Stone arch, the Stone viaduct, then the Railway truss; id, name, pack, difficulty 4, mood and tags', () => {
+-    expect(worldPack().levels.map((l) => l.id).slice(0, 3)).toEqual(['stone-arch', 'stone-viaduct', 'railway-truss']);
++  it('AC-M18-25: the world pack lists the Railway truss fifth, after the Tied arch; id, name, pack, difficulty 4, mood and tags', () => {
++    expect(worldPack().levels.map((l) => l.id).slice(0, 5)).toEqual(['stone-arch', 'covered-truss', 'stone-viaduct', 'tied-arch', 'railway-truss']); // M18c revision
+     const l = spec();
+     expect([l.id, l.name, l.pack, l.difficulty]).toEqual(['railway-truss', 'Railway truss', 'world', 4]);
+     expect(MOOD_IDS as readonly string[]).toContain(l.mood);
+@@ -194,17 +194,17 @@ describe('AC-M18-25: no lesson to check, and the tools on the world pack', () =>
+     expect((shippedRaw('railway-truss').calibration as Cal | undefined)?.restricted ?? {}).toEqual({});
+   });
+
+-  it('AC-M18-25: validate-levels --pack world passes with no errors (reference, margin, calibration, budget, stars, hints, card)', { timeout: 200_000 }, () => {
+-    const r = npmScript('validate-levels', ['--pack', 'world'], 190_000);
++  it('AC-M18-25: validate-levels --pack world passes with no errors (reference, margin, calibration, budget, stars, hints, card)', { timeout: 400_000 }, () => {
++    const r = npmScript('validate-levels', ['--pack', 'world'], 390_000); // M18c revision: six levels take longer
+     expect(r.status, r.stdout + r.stderr).toBe(0);
+     expect(r.stdout).toContain('railway-truss');
+-    expect(r.stdout).toMatch(/(\d+) levels: \1 passed, 0 failed/);
++    expect(r.stdout).toContain('6 levels: 6 passed, 0 failed');
+     expect(r.stdout).not.toMatch(/✗/);
+   });
+
+-  it('AC-M18-25: lessons --pack world prints "3 Railway truss  no lesson to check" and exits 0', { timeout: 120_000 }, () => {
+-    const r = npmScript('lessons', ['--pack', 'world'], 100_000);
++  it('AC-M18-25: lessons --pack world prints "5 Railway truss  no lesson to check" and exits 0', { timeout: 400_000 }, () => {
++    const r = npmScript('lessons', ['--pack', 'world'], 390_000); // M18c revision: six levels take longer
+     expect(r.status, r.stdout + r.stderr).toBe(0);
+-    expect(r.stdout).toMatch(/^\s*3 Railway truss\s+no lesson to check\s*$/m);
++    expect(r.stdout).toMatch(/^\s*5 Railway truss\s+no lesson to check\s*$/m);
+   });
+ });
+diff --git a/tests/acceptance/m18/railway-truss-touch.spec.ts b/tests/acceptance/m18/railway-truss-touch.spec.ts
+index ed77f7dc78ce0c140335356efc2a699f7cc4109f..fdd1b28a652ae70a7b4a1a2f13506c47d4d3bda8 100644
+--- a/tests/acceptance/m18/railway-truss-touch.spec.ts
++++ b/tests/acceptance/m18/railway-truss-touch.spec.ts
+@@ -1,5 +1,5 @@
+ // M18b2 acceptance: the Railway truss by touch (AC-M18-26). iPad landscape (1024 x 768, DPR 2), the shipped second pack, from a save
+-// with stars on 8 main levels and on both stone levels (tests/fixtures/progress/m18-stars-1-to-8-and-two-stone.json). Fake clock.
++// with stars on the main levels and on every world level before it (M18c revision: it was the two stone levels). Fake clock.
+ //
+ // Contract (docs/acceptance/M18-real-bridges.md, AC-M18-26):
+ //   Level select: section data-pack="world" holds the tile data-level-id="railway-truss", open. Build: the material buttons are
+@@ -10,15 +10,17 @@ import { expect, test, type Page } from '@playwright/test';
+ import { byTestId, design, level, useTestBuild } from '../../support/game';
+ import { loadSolution, nextFrame } from '../../support/help';
+ import { openApp, runTest, screen } from '../../support/loop';
+-import { useSavedProgressOn, WORLD_TITLE } from '../../support/m18-packs';
++import { WORLD_TITLE } from '../../support/m18-packs';
+ import { IPAD, IPAD_LANDSCAPE } from '../../support/touch';
++import { worldLevelIds } from '../../support/world-ids'; // M18c revision
++import { useWorldStarsOn } from './support/m18c'; // M18c revision
+
+ const build = useTestBuild();
+ test.use(IPAD);
+
+ async function openTruss(page: Page) {
+   await page.setViewportSize(IPAD_LANDSCAPE);
+-  await useSavedProgressOn(page, 'm18-stars-1-to-8-and-two-stone');
++  await useWorldStarsOn(page, worldLevelIds().slice(0, worldLevelIds().indexOf('railway-truss'))); // M18c revision
+   await openApp(page, build.url());
+   await byTestId(page, 'menu-play').tap();
+   await expect(byTestId(page, 'level-select')).toBeVisible();
+diff --git a/tests/acceptance/m18/stone-arch-level.test.ts b/tests/acceptance/m18/stone-arch-level.test.ts
+index 2e958f7a87c0f19711d526e751aded2bfc604a2c..2be2dbd86c3d2f410a16059eeb93098d448602d1 100644
+--- a/tests/acceptance/m18/stone-arch-level.test.ts
++++ b/tests/acceptance/m18/stone-arch-level.test.ts
+@@ -244,20 +244,20 @@ describe('AC-M18-13: known designs', () => {
+ });
+
+ describe('AC-M18-13: the tools on the world pack', () => {
+-  it('AC-M18-13: validate-levels --pack world passes the Stone arch with no errors (reference, margin, calibration, budget, stars, hints)', { timeout: 120_000 }, () => {
+-    const r = npmScript('validate-levels', ['--pack', 'world'], 100_000);
++  it('AC-M18-13: validate-levels --pack world passes the Stone arch with no errors (reference, margin, calibration, budget, stars, hints)', { timeout: 400_000 }, () => {
++    const r = npmScript('validate-levels', ['--pack', 'world'], 390_000); // M18c revision: six levels take longer
+     expect(r.status, r.stdout + r.stderr).toBe(0);
+     expect(r.stdout).toContain('stone-arch');
+-    expect(r.stdout).toMatch(/3 levels: 3 passed, 0 failed/); // M18b2 revision: and the Railway truss
++    expect(r.stdout).toContain('6 levels: 6 passed, 0 failed'); // M18c revision: all six levels
+     expect(r.stdout).toMatch(/margin/);
+     expect(r.stdout).not.toMatch(/✗/);
+   });
+
+   // M18b2 revision: the Railway truss has no lesson check either, so there are two such rows.
+-  it('AC-M18-13: lessons --pack world prints one row "1 Stone arch  no lesson to check", the figures columns empty, and exits 0', { timeout: 120_000 }, () => {
+-    const r = npmScript('lessons', ['--pack', 'world'], 100_000);
++  it('AC-M18-13: lessons --pack world prints one row "1 Stone arch  no lesson to check", the figures columns empty, and exits 0', { timeout: 400_000 }, () => {
++    const r = npmScript('lessons', ['--pack', 'world'], 390_000); // M18c revision: six levels take longer
+     expect(r.status, r.stdout + r.stderr).toBe(0);
+-    expect(r.stdout.match(/no lesson to check/g)?.length).toBe(2); // M18b2 revision
++    expect(r.stdout.match(/no lesson to check/g)?.length).toBe(4); // M18c revision
+     expect(r.stdout).toMatch(/^\s*1 Stone arch\s+no lesson to check\s*$/m);
+     expect(r.stdout, 'no dollar figures in the row').not.toMatch(/Stone arch.*\$/);
+     expect(MATERIALS.masonry.name).toBe('Stone');
+diff --git a/tests/acceptance/m18/stone-viaduct-level.test.ts b/tests/acceptance/m18/stone-viaduct-level.test.ts
+index 734c2b5dc549a59c9d9cf1c91c47130a1fcc1765..8c87260f819b31d351c1b161ac0fd399b2520e45 100644
+--- a/tests/acceptance/m18/stone-viaduct-level.test.ts
++++ b/tests/acceptance/m18/stone-viaduct-level.test.ts
+@@ -36,8 +36,8 @@ const spec = () => stoneViaduct() as Spec;
+ const stars = (level: LevelSpec, cost: number) => (cost > level.budget ? 0 : cost <= level.stars!.three ? 3 : cost <= level.stars!.two ? 2 : 1);
+
+ describe('AC-M18-19: the level’s geometry', () => {
+-  it('AC-M18-19: the world pack lists the Stone arch, then the Stone viaduct; id "stone-viaduct", name "Stone viaduct", pack "world", difficulty 4, mood "river-dusk" (Revised 2026-12-20: Heavy river\'s background)', () => {
+-    expect(worldPack().levels.map((l) => l.id).slice(0, 2)).toEqual(['stone-arch', 'stone-viaduct']);
++  it('AC-M18-19: the world pack lists the Stone arch, then (after the Covered truss) the Stone viaduct; id "stone-viaduct", name "Stone viaduct", pack "world", difficulty 4, mood "river-dusk" (Revised 2026-12-20: Heavy river\'s background)', () => {
++    expect(worldPack().levels.map((l) => l.id).slice(0, 3)).toEqual(['stone-arch', 'covered-truss', 'stone-viaduct']); // M18c revision
+     const l = spec();
+     expect([l.id, l.name, l.pack]).toEqual(['stone-viaduct', 'Stone viaduct', 'world']);
+     expect(l.difficulty, 'difficulty 4 (check in play-test), and never below the Stone arch’s 3').toBe(4);
+@@ -272,18 +272,18 @@ describe('AC-M18-19: the lesson check', () => {
+ });
+
+ describe('AC-M18-19: the tools on the world pack', () => {
+-  it('AC-M18-19: validate-levels --pack world passes the Stone viaduct with no errors (reference, margin, calibration, budget, stars, hints, card)', { timeout: 150_000 }, () => {
+-    const r = npmScript('validate-levels', ['--pack', 'world'], 140_000);
++  it('AC-M18-19: validate-levels --pack world passes the Stone viaduct with no errors (reference, margin, calibration, budget, stars, hints, card)', { timeout: 400_000 }, () => {
++    const r = npmScript('validate-levels', ['--pack', 'world'], 390_000); // M18c revision: six levels take longer
+     expect(r.status, r.stdout + r.stderr).toBe(0);
+     expect(r.stdout).toContain('stone-viaduct');
+-    expect(r.stdout).toMatch(/3 levels: 3 passed, 0 failed/); // M18b2 revision
++    expect(r.stdout).toContain('6 levels: 6 passed, 0 failed'); // M18c revision: all six levels
+     expect(r.stdout).not.toMatch(/✗/);
+   });
+
+-  it('AC-M18-19: lessons --pack world prints both rows, "Short arches need piers" and "One pier is not enough", with the verdict "passes" (no design on the dearer side)', { timeout: 120_000 }, () => {
+-    const r = npmScript('lessons', ['--pack', 'world'], 100_000);
++  it('AC-M18-19: lessons --pack world prints both rows, "Short arches need piers" and "One pier is not enough", with the verdict "passes" (no design on the dearer side)', { timeout: 400_000 }, () => {
++    const r = npmScript('lessons', ['--pack', 'world'], 390_000); // M18c revision: six levels take longer
+     expect(r.status, r.stdout + r.stderr).toBe(0);
+-    expect(r.stdout).toMatch(/^\s*2 Stone viaduct\s+Short arches need piers\s+\$9,177\s+no design\s+–\s+passes\s*$/m);
+-    expect(r.stdout).toMatch(/^\s*2 Stone viaduct\s+One pier is not enough\s+\$9,177\s+no design\s+–\s+passes\s*$/m);
++    expect(r.stdout).toMatch(/^\s*3 Stone viaduct\s+Short arches need piers\s+\$9,177\s+no design\s+–\s+passes\s*$/m);
++    expect(r.stdout).toMatch(/^\s*3 Stone viaduct\s+One pier is not enough\s+\$9,177\s+no design\s+–\s+passes\s*$/m);
+   });
+ });
+diff --git a/tests/acceptance/m18/stone-viaduct-touch.spec.ts b/tests/acceptance/m18/stone-viaduct-touch.spec.ts
+index f04ec3f60264fced546d67470441e58b31a8e715..22b1ec52e4414e11540a58448012a2a21e2a2961 100644
+--- a/tests/acceptance/m18/stone-viaduct-touch.spec.ts
++++ b/tests/acceptance/m18/stone-viaduct-touch.spec.ts
+@@ -4,8 +4,8 @@
+ // with stars on 8 main levels and on the Stone arch (tests/fixtures/progress/m18-stars-1-to-8-and-stone-arch.json). Fake clock.
+ //
+ // Contract (docs/acceptance/M18-real-bridges.md, AC-M18-20, revised 2026-12-19 for the 24 m level; Conventions (M18a1) for the DOM):
+-//   Level select: section data-pack="world" holds the tile data-level-id="stone-viaduct", open, numbered 2 (before M18c).
+-//   Build: "level-title" reads "Level 2 · Stone viaduct"; the material buttons are exactly material-road and material-masonry in
++//   Level select: section data-pack="world" holds the tile data-level-id="stone-viaduct", open, numbered 3 (M18c revision; it was 2).
++//   Build: "level-title" reads "Bridges of the world 3 · Stone viaduct"; the material buttons are exactly material-road and material-masonry in
+ //   one row, each at least 44 x 44 px; both pier slots show their price in the tag (getDrawnStructure().piers[i].tag contains
+ //   "$1,700"); getPierTapAreas() gives each slot's tap areas (M16): a tap buys a slot, a tap on the bought pier sells it (Build tool).
+ //   Hint 4's Load into editor gives the reference (72 members, piers P1 and P2 bought); Test passes it: "result-status" "Passed!".
+@@ -19,15 +19,17 @@ import { installClock } from '../../support/clock';
+ import { drawnPiers, pierTapAreas } from '../../support/hook-m16';
+ import { openAt } from '../../support/m13-browser';
+ import { openApp, runTest, screen } from '../../support/loop';
+-import { useSavedProgressOn, WORLD_TITLE } from '../../support/m18-packs';
++import { WORLD_TITLE } from '../../support/m18-packs';
+ import { Fingers, IPAD, IPAD_LANDSCAPE } from '../../support/touch';
++import { worldLevelIds } from '../../support/world-ids'; // M18c revision
++import { useWorldStarsOn } from './support/m18c'; // M18c revision
+
+ const build = useTestBuild();
+ test.use(IPAD);
+
+ async function openViaduct(page: Page) {
+   await page.setViewportSize(IPAD_LANDSCAPE);
+-  await useSavedProgressOn(page, 'm18-stars-1-to-8-and-stone-arch');
++  await useWorldStarsOn(page, worldLevelIds().slice(0, worldLevelIds().indexOf('stone-viaduct'))); // M18c revision
+   await openApp(page, build.url());
+   await byTestId(page, 'menu-play').tap();
+   await expect(byTestId(page, 'level-select')).toBeVisible();
+@@ -53,16 +55,16 @@ function unionHasSquare(rects: { x: number; y: number; w: number; h: number }[],
+ const scr = (page: Page, p: { x: number; y: number }) => page.evaluate((q) => window.__bridgeTest!.worldToScreen(q), p);
+ const bought = (page: Page) => page.evaluate(() => window.__bridgeTest!.getLevel().pierSlots.filter((s) => s.bought).map((s) => s.id));
+
+-test('AC-M18-20: with the Stone arch passed the Stone viaduct is open (level 2); its toolbar is Road and Stone only, in one row; all four piers show $1,700 and are bought and sold by tap (M18b3)', async ({ page }) => {
++test('AC-M18-20: with the two levels before it passed the Stone viaduct is open (level 3); its toolbar is Road and Stone only, in one row; all four piers show $1,700 and are bought and sold by tap (M18b3)', async ({ page }) => {
+   const tile = await openViaduct(page);
+   await expect(tile).toHaveAttribute('data-locked', 'false');
+-  await expect(tile.locator('.level-number')).toHaveText('2');
++  await expect(tile.locator('.level-number')).toHaveText('3'); // M18c revision
+   await expect(tile.locator('.level-name')).toHaveText('Stone viaduct');
+   const tb = (await tile.boundingBox())!;
+   expect(Math.min(tb.width, tb.height)).toBeGreaterThanOrEqual(44);
+   await tile.tap();
+   await expect.poll(() => screen(page)).toBe('build');
+-  await expect(byTestId(page, 'level-title')).toHaveText('Bridges of the world 2 · Stone viaduct'); // M20a revision
++  await expect(byTestId(page, 'level-title')).toHaveText('Bridges of the world 3 · Stone viaduct'); // M20a and M18c revisions
+   await expect(byTestId(page, 'level-pack-label')).toContainText(WORLD_TITLE);
+   const buttons = page.locator('[data-testid^="material-"]:visible');
+   expect(await buttons.evaluateAll((bs) => bs.map((b) => b.getAttribute('data-testid')))).toEqual(['material-road', 'material-masonry']);
+diff --git a/tests/acceptance/m19/road-cards.test.ts b/tests/acceptance/m19/road-cards.test.ts
+index d931c31d5f96efcc78d9c7dd57bf100083c7bec2..219660179f7e520543876a5146a49c90db82b3cb 100644
+--- a/tests/acceptance/m19/road-cards.test.ts
++++ b/tests/acceptance/m19/road-cards.test.ts
+@@ -176,7 +176,7 @@ describe('AC-M19-12: everything else keeps today’s card', () => {
+       if (d.rule === 'mechanism') got[`wrong/${id}`] = d.variant;
+     }
+     // wrong/first-crossing is "a road on its own", which the criterion gives to bare-road by name ("road only").
+-    expect(got).toEqual({ 'fixture/square-unbraced': null, 'wrong/first-crossing': 'bare-road' });
++    expect(got).toEqual({ 'fixture/square-unbraced': null, 'wrong/first-crossing': 'bare-road', 'wrong/steel-arch': null }); // M18c revision: one steel curve with posts gets the plain card
+   });
+
+   // Revised 2026-12-23 (AC-M18-56: steel levels now get the road cards too), so the level here has neither wood nor steel. // M18b2 revision
+diff --git a/tests/acceptance/m20/opening-message.spec.ts b/tests/acceptance/m20/opening-message.spec.ts
+index d5a2e9ad8208213d7e4d1c56b44d4b5e778e375e..674a17e455e4636f6c6fb71888251a0587e5085d 100644
+--- a/tests/acceptance/m20/opening-message.spec.ts
++++ b/tests/acceptance/m20/opening-message.spec.ts
+@@ -7,7 +7,7 @@
+ import { expect, test, type Page } from '@playwright/test';
+ import { waitForHook } from '../../support/browser';
+ import { byTestId, useTestBuild } from '../../support/game';
+-import { MAIN_IDS, PROFILES, profile, startStateOf, starsFor, useProfileOn, WORLD_IDS, worldPack, worldPackIds, type SavedProfile } from '../../support/hook-m20';
++import { ALL_STARS, SOME_STARS, MAIN_IDS, PROFILES, profile, startStateOf, starsFor, useProfileOn, WORLD_IDS, worldPack, worldPackIds, type SavedProfile } from '../../support/hook-m20'; // M18c revision: the totals follow the shipped levels
+ import type { ResultInfo } from '../../support/hook';
+ import { openApp, runTest, screen } from '../../support/loop';
+ import { levelJsonById } from '../../support/m18-packs';
+@@ -53,11 +53,11 @@ async function expectNoMessage(page: Page, saved: SavedProfile, button: string)
+ test('AC-M20-03: the words for each row, white but for Master builder; no message for a new or continuing player', async ({ page }) => {
+   await openApp(page, build.url());
+   const rows: [string, SavedProfile, Words][] = [
+-    ['stars left, none with help', PROFILES.all31, { title: EVERY, stars: '31 of 39 stars', how: null }],
+-    ['stars left, 2 with help', PROFILES.all31Helped2, { title: EVERY, stars: '31 of 39 stars · 2 earned with help', how: null }],
+-    ['all 39, 2 with help', PROFILES.all39Helped2, { title: EVERY, stars: '39 of 39 stars · 2 earned with help', how: HOW_MANY }],
+-    ['all 39, 1 with help', PROFILES.all39Helped1, { title: EVERY, stars: '39 of 39 stars · 1 earned with help', how: HOW_ONE }],
+-    ['all 39 on your own', PROFILES.all39, { title: 'Master builder!', stars: 'All 39 stars earned on your own', how: null }],
++    ['stars left, none with help', PROFILES.all31, { title: EVERY, stars: `${SOME_STARS} of ${ALL_STARS} stars`, how: null }],
++    ['stars left, 2 with help', PROFILES.all31Helped2, { title: EVERY, stars: `${SOME_STARS} of ${ALL_STARS} stars · 2 earned with help`, how: null }],
++    ['all 48, 2 with help', PROFILES.all39Helped2, { title: EVERY, stars: `${ALL_STARS} of ${ALL_STARS} stars · 2 earned with help`, how: HOW_MANY }],
++    ['all 48, 1 with help', PROFILES.all39Helped1, { title: EVERY, stars: `${ALL_STARS} of ${ALL_STARS} stars · 1 earned with help`, how: HOW_ONE }],
++    ['all 48 on your own', PROFILES.all39, { title: 'Master builder!', stars: `All ${ALL_STARS} stars earned on your own`, how: null }],
+   ];
+   for (const [what, saved, words] of rows) {
+     await swapProfile(page, saved);
+@@ -101,7 +101,7 @@ test('AC-M20-03: the half-filled stars are on the level selection; passing again
+   const all = starsFor([...MAIN_IDS, ...WORLD_IDS], [3, 3]);
+   await useProfileOn(page, profile({ ...all, 'first-crossing': [1, 3], 'wider-gap': [2, 3] }));
+   await openApp(page, build.url());
+-  await expectMessage(page, { title: EVERY, stars: '39 of 39 stars · 3 earned with help', how: HOW_MANY }, 'three with help');
++  await expectMessage(page, { title: EVERY, stars: `${ALL_STARS} of ${ALL_STARS} stars · 3 earned with help`, how: HOW_MANY }, 'three with help');
+
+   await byTestId(page, 'menu-play').click();
+   await expect(page.locator('[data-testid="level-star"][data-state="assisted"]')).toHaveCount(3);
+@@ -109,9 +109,9 @@ test('AC-M20-03: the half-filled stars are on the level selection; passing again
+   await byTestId(page, 'level-select-back').click();
+
+   await passOnYourOwn(page, 'first-crossing');
+-  await expectMessage(page, { title: EVERY, stars: '39 of 39 stars · 1 earned with help', how: HOW_ONE }, 'one with help');
++  await expectMessage(page, { title: EVERY, stars: `${ALL_STARS} of ${ALL_STARS} stars · 1 earned with help`, how: HOW_ONE }, 'one with help');
+   await passOnYourOwn(page, 'wider-gap');
+-  const master = { title: 'Master builder!', stars: 'All 39 stars earned on your own', how: null };
++  const master = { title: 'Master builder!', stars: `All ${ALL_STARS} stars earned on your own`, how: null };
+   await expectMessage(page, master, 'none with help, without a reload');
+   await page.reload();
+   await waitForHook(page);
+diff --git a/tests/acceptance/m20/selector-cards.spec.ts b/tests/acceptance/m20/selector-cards.spec.ts
+index 8078d73b781dba9edf733eb9e5ced610d8c868d3..adb8c392098f7f50426f1c9bc2cb50f6da3cb538 100644
+--- a/tests/acceptance/m20/selector-cards.spec.ts
++++ b/tests/acceptance/m20/selector-cards.spec.ts
+@@ -107,7 +107,7 @@ test('AC-M20-09: an older save with a starred level in a closed collection shows
+   await expect(cards).toHaveCount(1);
+   await expect(cards).toHaveAttribute('data-level-id', worldPackIds(9)[1]);
+   await expect(cards.locator('.level-number')).toHaveText('2');
+-  await expect(cards.locator('.level-name')).toHaveText('Covered wooden truss');
++  await expect(cards.locator('.level-name')).toHaveText('Covered truss');
+   const l = await boxOf(line);
+   expect((await boxOf(cards)).y, 'under the row').toBeGreaterThanOrEqual(l.y + l.height - 0.5);
+   await cards.click();
+@@ -140,7 +140,7 @@ test("AC-M20-09: the Bridge book: a book icon, beside its heading, both collecti
+   await openSelect(page, build.url(), { save: PROFILES.main8 });
+   const book = byTestId(page, 'level-bridge-book');
+   await expect(book.locator('svg[aria-hidden="true"]')).toBeVisible();
+-  await expect(book).toContainText('Bridge book (0 of 3)');
++  await expect(book).toContainText(`Bridge book (0 of ${WORLD_IDS.length})`); // M18c revision
+   const heading = section(page, 'world').locator('[data-testid="level-pack-title"]');
+   const h = await boxOf(heading);
+   const b = await boxOf(book);
+diff --git a/tests/acceptance/m20/selector-pictures.spec.ts b/tests/acceptance/m20/selector-pictures.spec.ts
+index 35c3e61ff2dabe529ea569b217827b4cf7c6bd77..36abc6dc337fc26603a458b42ecfe4ed2fdb2311 100644
+--- a/tests/acceptance/m20/selector-pictures.spec.ts
++++ b/tests/acceptance/m20/selector-pictures.spec.ts
+@@ -32,13 +32,13 @@ const distinctColours = (page: Page, id: string): Promise<number> =>
+     return set.size;
+   });
+
+-test('AC-M20-13: with all 13 open, each picture takes at most 60 ms (median) and all are shown within 1.5 s', async ({ page }) => {
++test('AC-M20-13: with all 16 open, each picture takes at most 60 ms (median) and all are shown within 1.5 s', async ({ page }) => {
+   await openMenu(page, build.url(), { save: PROFILES.all39 });
+   expect((await levelPictures(page)).drawn, 'none on the opening').toEqual([]);
+   const start = Date.now();
+   await byTestId(page, 'menu-play').click();
+   await expect.poll(async () => (await levelPictures(page)).drawn.length, { timeout: 1500, intervals: [20] }).toBe(ALL.length);
+-  expect(Date.now() - start, 'ms until all 13 were drawn').toBeLessThanOrEqual(1500);
++  expect(Date.now() - start, 'ms until all 16 were drawn').toBeLessThanOrEqual(1500);
+   const info = await levelPictures(page);
+   expect([...info.drawn].sort()).toEqual([...ALL].sort());
+   expect(info.ms).toHaveLength(ALL.length);
+diff --git a/tests/acceptance/m20/start-state.test.ts b/tests/acceptance/m20/start-state.test.ts
+index 38b2344c11d0b7b5b0fca9a0f54f37c46e292eb1..05df7d7e2db306d4a65c30f9f30e3e1b422820c4 100644
+--- a/tests/acceptance/m20/start-state.test.ts
++++ b/tests/acceptance/m20/start-state.test.ts
+@@ -13,7 +13,7 @@ import { loadLevel } from '../../../src/core/level-schema';
+ import { PACKS, type PackDef } from '../../../src/levels/packs';
+ import { Progress, type StorageLike } from '../../../src/storage/progress';
+ import { startState } from '../../../src/ui/start-state';
+-import { MAIN_IDS, ONE_PIECE, PROFILES, profile, starsFor, WORLD_IDS, type SavedProfile } from '../../support/hook-m20';
++import { ALL_STARS, MAIN_IDS, ONE_PIECE, PROFILES, profile, SOME_STARS, starsFor, WORLD_IDS, type SavedProfile } from '../../support/hook-m20';
+ import type { Json } from '../../support/m18-packs';
+ import { REPO_ROOT } from '../../support/repo';
+
+@@ -33,7 +33,7 @@ const next = (packs: readonly PackDef[], id: string) => {
+   const f = flat[index];
+   return { index, id, number: f.number, name: f.level.name, pack: f.pack };
+ };
+-const stars = (earned: number, withHelp: number, total = 39) => ({ earned, withHelp, total });
++const stars = (earned: number, withHelp: number, total = ALL_STARS) => ({ earned, withHelp, total });
+
+ type Row = [string, keyof typeof PROFILES, 'new' | 'continue' | 'complete', string | null, ReturnType<typeof stars>, boolean];
+ const ROWS: Row[] = [
+@@ -44,13 +44,15 @@ const ROWS: Row[] = [
+   ['main 1 to 4 passed', 'main4', 'continue', 'river-crossing', stars(4, 0), false],
+   ['main 1 to 8 passed: main level 9, though world level 1 is open', 'main8', 'continue', 'the-canyon', stars(8, 0), false],
+   ['all ten main, no world level', 'main10', 'continue', 'stone-arch', stars(10, 0), false],
+-  ['all 13 passed, 31 stars, 2 with help', 'all31Helped2', 'complete', null, stars(31, 2), false],
+-  ['all 39 stars, 2 with help', 'all39Helped2', 'complete', null, stars(39, 2), false],
+-  ['all 39 stars, all your own', 'all39', 'complete', null, stars(39, 0), true],
++  // M18c revision: the totals follow the shipped levels (39 stars with three world levels, 48 with six).
++  ['every level passed, 8 stars short, 2 with help', 'all31Helped2', 'complete', null, stars(SOME_STARS, 2), false],
++  ['every star, 2 with help', 'all39Helped2', 'complete', null, stars(ALL_STARS, 2), false],
++  ['every star, all your own', 'all39', 'complete', null, stars(ALL_STARS, 0), true],
+ ];
+
+ describe('AC-M20-01: the state for each saved profile, with the shipped levels', () => {
+-  it('AC-M20-01: fixture check: the shipped packs are the ten main levels and the three world levels', () => {
++  it('AC-M20-01: fixture check: the shipped packs are the ten main levels and the world levels', () => { // M18c revision
++    expect(WORLD_IDS).toEqual(['stone-arch', 'covered-truss', 'stone-viaduct', 'tied-arch', 'railway-truss', 'steel-arch']);
+     expect(PACKS.map((p) => p.levels.map((l) => l.id))).toEqual([[...MAIN_IDS], [...WORLD_IDS]]);
+   });
+
+@@ -63,7 +65,7 @@ describe('AC-M20-01: the state for each saved profile, with the shipped levels',
+     const ghost = profile({ 'no-such-level': [3, 3] }, { 'no-such-level': ONE_PIECE });
+     expect(startState(progressOf(ghost))).toEqual({ kind: 'new', next: next(PACKS, 'first-crossing'), stars: stars(0, 0), master: false });
+     const extra = { version: 1, levels: { ...PROFILES.all39.levels, ...profile({ 'no-such-level': [1, 3] }).levels } };
+-    expect(startState(progressOf(extra))).toEqual({ kind: 'complete', next: null, stars: stars(39, 0), master: true });
++    expect(startState(progressOf(extra))).toEqual({ kind: 'complete', next: null, stars: stars(ALL_STARS, 0), master: true }); // M18c revision
+   });
+
+   it('AC-M20-01: reading the state never writes to the save', () => {
+@@ -71,13 +73,13 @@ describe('AC-M20-01: the state for each saved profile, with the shipped levels',
+     for (const p of Object.values(PROFILES)) {
+       const progress = progressOf(p);
+       const s = startState(progress);
+-      expect(s.stars.total, 'fixture check: the state was read').toBe(39);
++      expect(s.stars.total, 'fixture check: the state was read').toBe(ALL_STARS); // M18c revision
+     }
+     expect(writes).toEqual([]);
+   });
+ });
+
+-/** The shipped packs with `n` world levels: the three shipped, plus copies, the first of which is put at `at`. */
++/** The shipped packs with `n` world levels: the shipped ones, plus copies, the first of which is put at `at`. */
+ function longer(n: number, at: number): PackDef[] {
+   const world = PACKS[1];
+   const raw = [...world.raw] as Json[];
+@@ -90,33 +92,39 @@ function longer(n: number, at: number): PackDef[] {
+ }
+
+ describe('AC-M20-01: it follows the levels', () => {
++  // M18c revision: one level more than are shipped, and six more (it was 4 and 9, when three were).
++  const SHIPPED = WORLD_IDS.length;
++  const starsWith = (n: number) => 3 * (MAIN_IDS.length + n);
+   it.each([
+-    [4, 0, 42],
+-    [4, 1, 42],
+-    [4, 3, 42],
+-    [9, 0, 57],
+-    [9, 2, 57],
+-    [9, 3, 57],
+-  ])('AC-M20-01: %i world levels, the first new one at place %i: %i stars in all; all 39 of your own becomes "continue" there', (n, at, total) => {
++    [SHIPPED + 1, 0],
++    [SHIPPED + 1, 1],
++    [SHIPPED + 1, SHIPPED],
++    [SHIPPED + 6, 0],
++    [SHIPPED + 6, 2],
++    [SHIPPED + 6, SHIPPED],
++  ])('AC-M20-01: %i world levels, the first new one at place %i: every shipped star your own becomes "continue" there', (n, at) => {
++    const total = starsWith(n);
+     const packs = longer(n, at);
+     expect(packs[1].levels.length, 'fixture check').toBe(n);
+     expect(packs[1].levels[at].id, 'fixture check').toBe('extra-1');
+-    expect(startState(progressOf(PROFILES.all39), packs)).toEqual({ kind: 'continue', next: next(packs, 'extra-1'), stars: stars(39, 0, total), master: false });
++    expect(startState(progressOf(PROFILES.all39), packs)).toEqual({ kind: 'continue', next: next(packs, 'extra-1'), stars: stars(ALL_STARS, 0, total), master: false });
+   });
+
+-  it('AC-M20-01: with every one of the nine world levels at 3 stars of your own, Master builder again, out of 57', () => {
+-    const packs = longer(9, 1);
++  it('AC-M20-01: with six more world levels, every one at 3 stars of your own, Master builder again', () => { // M18c revision
++    const packs = longer(SHIPPED + 6, 1);
++    const total = starsWith(SHIPPED + 6);
+     const ids = packs.flatMap((p) => p.levels.map((l) => l.id));
+-    expect(startState(progressOf(profile(starsFor(ids, [3, 3]))), packs)).toEqual({ kind: 'complete', next: null, stars: stars(57, 0, 57), master: true });
++    expect(startState(progressOf(profile(starsFor(ids, [3, 3]))), packs)).toEqual({ kind: 'complete', next: null, stars: stars(total, 0, total), master: true });
+   });
+
+-  it('AC-M20-01: no total is typed into the code: src/ui has no literal 39', () => {
++  it('AC-M20-01: no total is typed into the code: src/ui has neither a literal 39 nor today’s total', () => { // M18c revision
+     const dir = path.join(REPO_ROOT, 'src/ui');
+     const files = fs.readdirSync(dir, { recursive: true, encoding: 'utf8' }).filter((f) => f.endsWith('.ts'));
+     expect(files, 'fixture check: the new module is among the files read').toContain('start-state.ts');
+     for (const f of files) {
+       const code = fs.readFileSync(path.join(dir, f), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|\s)\/\/.*$/gm, '');
+       expect(/(?<![\w.#])39(?![\w.%])/.test(code), `src/ui/${f} has a literal 39`).toBe(false);
++      if (f === 'start-state.ts') expect(new RegExp(`(?<![\\w.#])${ALL_STARS}(?![\\w.%])`).test(code), `src/ui/${f} has a literal ${ALL_STARS}`).toBe(false); // M18c revision
+     }
+   });
+ });
+diff --git a/tests/acceptance/m21/design.test.ts b/tests/acceptance/m21/design.test.ts
+index bd19af1828124dfd88e44bb68284e62239fc0e63..601669fe8da7ef595ab61f1a2a348a4b185e891c 100644
+--- a/tests/acceptance/m21/design.test.ts
++++ b/tests/acceptance/m21/design.test.ts
+@@ -76,8 +76,8 @@ const preM8 = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'tests/fixtures/pr
+ };
+
+ describe('AC-M21-01: good designs come back exactly as now', () => {
+-  it('AC-M21-01: fixture check: all 13 bundled levels have a reference design', () => {
+-    expect(bundled).toHaveLength(13);
++  it('AC-M21-01: fixture check: all 16 bundled levels have a reference design', () => {
++    expect(bundled).toHaveLength(16);
+     expect(bundled.every((l) => !!l.reference)).toBe(true);
+   });
+
+diff --git a/tests/acceptance/m23/fix-tips.test.ts b/tests/acceptance/m23/fix-tips.test.ts
+index c350a4aae0fc26ab27be0ed8852d74e24f1b2e92..ea2e4ee30cb6ca5797ef06bcbee3c3b214f23457 100644
+--- a/tests/acceptance/m23/fix-tips.test.ts
++++ b/tests/acceptance/m23/fix-tips.test.ts
+@@ -46,8 +46,8 @@ const MEASURED = LEVELS.filter((l) => !['the-canyon', 'last-crossing', 'stone-ar
+ const ALL = [...LEVELS.map((l) => ({ name: `${l.id}: the wrong attempt`, id: l.id, design: wrong(l.id) })), ...MEASURED];
+
+ describe('AC-M23-43: a tip is always possible here', () => {
+-  it('AC-M23-43: (fixture check) 13 wrong attempts and over 40 plain bridges, on every level; most fall, some pass, some only cost too much', () => {
+-    expect(LEVELS).toHaveLength(13);
++  it('AC-M23-43: (fixture check) 16 wrong attempts and over 40 plain bridges, on every level; most fall, some pass, some only cost too much', () => {
++    expect(LEVELS).toHaveLength(16);
+     expect(MEASURED.length).toBeGreaterThan(40);
+     const ends = MEASURED.map(({ id, design }) => twice(id, design).result).map((r) => (r.passed ? 'pass' : r.outcome));
+     for (const end of ['pass', 'lose', 'win']) expect(ends, end).toContain(end);
+diff --git a/tests/acceptance/s01/catalogue.test.ts b/tests/acceptance/s01/catalogue.test.ts
+index 9d012d647660c86b7b39dfa655c90452514f5ce0..4907464020722d21c1d4e9ecbcc83506c89a941e 100644
+--- a/tests/acceptance/s01/catalogue.test.ts
++++ b/tests/acceptance/s01/catalogue.test.ts
+@@ -19,7 +19,7 @@ it('AC-S1-09: an assisted star counts, a closed three-star level and an open zer
+   closed.add(first.levelId);
+   expect(catalogue(view)).toEqual([
+     { packId: 'main', levelId: 'wider-gap', name: 'Wider gap', position: 2 },
+-    { packId: 'world', levelId: 'stone-viaduct', name: 'Stone viaduct', position: 2 },
++    { packId: 'world', levelId: 'stone-viaduct', name: 'Stone viaduct', position: 3 },
+   ]);
+ });
+
+diff --git a/tests/acceptance/s05/engine.test.ts b/tests/acceptance/s05/engine.test.ts
+index d0e156c79695b3dbcc4341a99175963264396e20..c8834250d27ea35a3694bfcafc34f5ac01bf9530 100644
+--- a/tests/acceptance/s05/engine.test.ts
++++ b/tests/acceptance/s05/engine.test.ts
+@@ -33,7 +33,7 @@ it('AC-S5-01: even an undefined aim key is invalid on a quake', () => {
+ it('AC-S5-01: ordinary, world and quake checkpoints remain byte-identical', () => {
+   const frozen = {
+     'tests/fixtures/determinism/hashes.json': '2a7d0a52ee640ba3ce0b7c0429a4cb6b310862c2f3b4687a45a41ab1dd5740f4',
+-    'tests/fixtures/determinism/hashes-world.json': 'fc1fcb57d0ccd86d834074369b7a783b7f75169cdfb6835942618961d0b7d8cb',
++    'tests/fixtures/determinism/hashes-world.json': '605e68433bffdfa72480dd3f0089bd2ddf45db283e8a89df53f1303633c68387',
+     'tests/fixtures/determinism/hashes-events.json': 'f511790fbaa009f967366cb33b2556670530804d34c4c3ca6b9f6804f649ddf0',
+   };
+   for (const [file, hash] of Object.entries(frozen)) expect(createHash('sha256').update(readFileSync(file)).digest('hex')).toBe(hash);
+diff --git a/tests/acceptance/s05/fixtures.ts b/tests/acceptance/s05/fixtures.ts
+index 66705a5e429a2eae53c95d38a0c6a7a9366a2065..30636f86bb4a2ccc22d224d9bd8c825a4c1e152c 100644
+--- a/tests/acceptance/s05/fixtures.ts
++++ b/tests/acceptance/s05/fixtures.ts
+@@ -34,6 +34,9 @@ export const spots: Record<string, number[]> = {
+   "stone-arch": [7,8,7.5],
+   "stone-viaduct": [14,15.5,15],
+   "railway-truss": [14,15.5,15],
++  "covered-truss": [9,10,10],
++  "tied-arch": [11.5,13,13],
++  "steel-arch": [14,15.5,15],
+ };
+ export const visit = (strength: EventStrength, aim = 7, seed = 1) =>
+   ({ version: 1, kind: 'monster', strength, aim, startFrame: 0, seed } as unknown as EventPlan);
+diff --git a/tests/acceptance/s08/baseline.json b/tests/acceptance/s08/baseline.json
+index e58f14daa23d4ff8307fa76b7942a0e81d4fa86c..9b59e9c054d4b6671a43f5438fa9345780f3928c 100644
+--- a/tests/acceptance/s08/baseline.json
++++ b/tests/acceptance/s08/baseline.json
+@@ -225,6 +225,18 @@
+     "railway-truss": [
+       "38e7d53a",
+       "63bf47940820632d36251f15d9ff858abfa77e0c3c36ac35ae6aeeda24c21945"
++    ],
++    "covered-truss": [
++      "921c9adb",
++      "c7e039be3cab5e751298a2f03142fd7eca219b7b74b498488b79d101acdf02d6"
++    ],
++    "tied-arch": [
++      "886840f9",
++      "b745eb3405649d783b3b64cedc8fabc7870f969f861ca203b53c0a6bad236a46"
++    ],
++    "steel-arch": [
++      "cfbad5b8",
++      "b74c6555e1a11dc72ad8c4e83da59863c724544b31b00721ffd5ac164fd104f2"
+     ]
+   }
+ }
+diff --git a/tests/acceptance/s08/campaign.test.ts b/tests/acceptance/s08/campaign.test.ts
+index 9913e12bba7756f57d481bc9ea7d75f4eb830432..a84867494148c67f56d928862bacf75c4cbd651b 100644
+--- a/tests/acceptance/s08/campaign.test.ts
++++ b/tests/acceptance/s08/campaign.test.ts
+@@ -42,7 +42,7 @@ it('AC-S8-02: every campaign scenario hash and complete level digest stays fixed
+
+ for (const [pack, file, digest] of [
+   ['main', 'hashes.json', '2a7d0a52ee640ba3ce0b7c0429a4cb6b310862c2f3b4687a45a41ab1dd5740f4'],
+-  ['world', 'hashes-world.json', 'fc1fcb57d0ccd86d834074369b7a783b7f75169cdfb6835942618961d0b7d8cb'],
++  ['world', 'hashes-world.json', '605e68433bffdfa72480dd3f0089bd2ddf45db283e8a89df53f1303633c68387'],
+ ] as const) {
+   it(`AC-S8-02: ${file} stays byte-identical and all runs match, including every reference win`, { timeout: 30000 }, () => {
+     const raw = readFileSync('tests/fixtures/determinism/' + file, 'utf8');
+diff --git a/tests/acceptance/s09/engine.test.ts b/tests/acceptance/s09/engine.test.ts
+index 4272877a6a24519c35ad8d33b4c525023c8f2eb8..14d7ac86a789e21d8ef6e3a5ca6d65f2a63e15c8 100644
+--- a/tests/acceptance/s09/engine.test.ts
++++ b/tests/acceptance/s09/engine.test.ts
+@@ -39,7 +39,7 @@ describe('AC-S9-01: nothing changes for the ordinary path, quakes or monsters',
+   it('AC-S9-01: ordinary, world, quake and monster checkpoint files are not regenerated', () => {
+     const frozen: Record<string, string> = {
+       hashes: '2a7d0a52ee640ba3ce0b7c0429a4cb6b310862c2f3b4687a45a41ab1dd5740f4',
+-      'hashes-world': 'fc1fcb57d0ccd86d834074369b7a783b7f75169cdfb6835942618961d0b7d8cb',
++      'hashes-world': '605e68433bffdfa72480dd3f0089bd2ddf45db283e8a89df53f1303633c68387',
+       'hashes-events': 'f511790fbaa009f967366cb33b2556670530804d34c4c3ca6b9f6804f649ddf0',
+       'hashes-monster': '54dac3495c583af9f8a4551f6161f29179ada410b8a17a51908b43b6ee4a644b',
+     };
+diff --git a/tests/fixtures/determinism/hashes-world.json b/tests/fixtures/determinism/hashes-world.json
+index 0fbde72050bbe88e7b98e5177b5e581198209473..9ac7ecab524997169b870d25ce900dd5cb2c5d0f 100644
+--- a/tests/fixtures/determinism/hashes-world.json
++++ b/tests/fixtures/determinism/hashes-world.json
+@@ -1,5 +1,5 @@
+ {
+- "note": "Written 2026-12-18 by M18a2 test-writer, from tests/fixtures/m18/stone-arch-draft.json with the stone entry of AC-M18-09 (scratch copy; src/ untouched): the Stone arch reference and its wrong attempt. Same format and hash as hashes.json (tests/support/m18-determinism.ts). Rewrite deliberately only, as hashes.json. Revised 2026-12-19 (the user: the Stone arch's ledges at -2 m, 0.25 m grid, the $3,111 reference): both runs re-hashed from tests/fixtures/m18/stone-arch-draft.json. Added 2026-12-19 (M18b1): stone-viaduct/reference and wrong/stone-viaduct, hashed from the shipped Stone viaduct (tests/support/m18-determinism.ts). Added 2026-12-23 (M18b2): railway-truss/reference and wrong/railway-truss, hashed from the shipped Railway truss.",
++ "note": "Written 2026-12-18 by M18a2 test-writer, from tests/fixtures/m18/stone-arch-draft.json with the stone entry of AC-M18-09 (scratch copy; src/ untouched): the Stone arch reference and its wrong attempt. Same format and hash as hashes.json (tests/support/m18-determinism.ts). Rewrite deliberately only, as hashes.json. Revised 2026-12-19 (the user: the Stone arch's ledges at -2 m, 0.25 m grid, the $3,111 reference): both runs re-hashed from tests/fixtures/m18/stone-arch-draft.json. Added 2026-12-19 (M18b1): stone-viaduct/reference and wrong/stone-viaduct, hashed from the shipped Stone viaduct (tests/support/m18-determinism.ts). Added 2026-12-23 (M18b2): railway-truss/reference and wrong/railway-truss, hashed from the shipped Railway truss. Revised 2026-12-27 (M18c): added the three new references and their wrong attempts.",
+  "runs": {
+   "stone-arch/reference": {
+    "frames": 330,
+@@ -66,6 +66,72 @@
+     "4ccf5759e532700b",
+     "f85720f388f7b7be"
+    ]
++  },
++  "covered-truss/reference": {
++   "frames": 440,
++   "checkpoints": [
++    "10761a45831b8313",
++    "ab82dd8f6889bcb5",
++    "20f83d4c8678e104",
++    "08d0f7dc768f22ae",
++    "9892bb43d3d897f6",
++    "991082516472f1a7",
++    "74e85e5e2ce1cd49",
++    "40558c0b4485c098"
++   ]
++  },
++  "wrong/covered-truss": {
++   "frames": 202,
++   "checkpoints": [
++    "c1497b834b8015b6",
++    "af3bf27f338c79de",
++    "db274f2bdcaaa168",
++    "6092ea0adf061724"
++   ]
++  },
++  "tied-arch/reference": {
++   "frames": 520,
++   "checkpoints": [
++    "63aadae5c933314a",
++    "a4b89aa9a2678e8e",
++    "1bf86366aa2c7a60",
++    "9ef5919c23fe9921",
++    "28a19b0f8665924b",
++    "5f4f96c6929a8daa",
++    "76d094cf8815ddef",
++    "13a9b7b2d5b2e29b",
++    "762d5d7449bb8c42"
++   ]
++  },
++  "wrong/tied-arch": {
++   "frames": 132,
++   "checkpoints": [
++    "4826622fbffc9967",
++    "dcabc8705a1cf0e8",
++    "c3c7fcae53fe315f"
++   ]
++  },
++  "steel-arch/reference": {
++   "frames": 630,
++   "checkpoints": [
++    "e0651c4ce410a669",
++    "00a479125741e61e",
++    "dfa954ce96e8050e",
++    "611c1551483fb9de",
++    "5858c3118fd36072",
++    "a035905aa3d27ee5",
++    "2c5baede8977b38a",
++    "f83cdf089e6fe435",
++    "700cd8b5aff2d0af",
++    "93b04f0d2bc73d21",
++    "3562a9fe53aa4e72"
++   ]
++  },
++  "wrong/steel-arch": {
++   "frames": 39,
++   "checkpoints": [
++    "59da33be0c05addc"
++   ]
+   }
+  }
+ }
+diff --git a/tests/fixtures/m17/engineer-costs.json b/tests/fixtures/m17/engineer-costs.json
+index 78b25ae2f1010fe8ae84d7373aab9b90b775c286..830a52307e9694a5dad197e0e30dcd33ca258df3 100644
+--- a/tests/fixtures/m17/engineer-costs.json
++++ b/tests/fixtures/m17/engineer-costs.json
+@@ -11,5 +11,8 @@
+   "last-crossing": 11934,
+   "stone-arch": 2759,
+   "stone-viaduct": 9177,
+-  "railway-truss": 23860
++  "railway-truss": 23860,
++  "covered-truss": 7285,
++  "tied-arch": 11966,
++  "steel-arch": 17772
+ }
+diff --git a/tests/support/hook-m20.ts b/tests/support/hook-m20.ts
+index 5a2b5fa58181fe1ae20d39f9c77ea039b5aa8d6e..ec9a06fdacaa4cdd57379e2e8890e43caf12bd68 100644
+--- a/tests/support/hook-m20.ts
++++ b/tests/support/hook-m20.ts
+@@ -10,6 +10,7 @@ import path from 'node:path';
+ import type { Page } from '@playwright/test';
+ import { PROGRESS_KEY, type Json } from './m18-packs';
+ import { REPO_ROOT } from './repo';
++import { worldLevelIds } from './world-ids'; // M18c revision
+
+ export interface StartStateInfo {
+   kind: 'new' | 'continue' | 'complete';
+@@ -42,8 +43,8 @@ export const SIX_SIZES = [
+ ] as const;
+
+ export const MAIN_IDS = ['first-crossing', 'wider-gap', 'stronger-stuff', 'soft-ground', 'river-crossing', 'cable-stays', 'marsh', 'heavy-river', 'the-canyon', 'last-crossing'] as const;
+-/** The world levels shipped when M20c is built. */
+-export const WORLD_IDS = ['stone-arch', 'stone-viaduct', 'railway-truss'] as const;
++/** The shipped world levels, in play order. M18c revision: read from the pack's own list (there were three when M20c was built). */
++export const WORLD_IDS: readonly string[] = worldLevelIds();
+
+ /** A level's saved stars: your own, and the most with or without help. */
+ export type Stars = readonly [own: number, best: number];
+@@ -66,7 +67,10 @@ export function profile(stars: Readonly<Record<string, Stars>>, last: Readonly<R
+ export const starsFor = (ids: readonly string[], s: Stars): Record<string, Stars> => Object.fromEntries(ids.map((id) => [id, s]));
+
+ const all = [...MAIN_IDS, ...WORLD_IDS];
+-/** AC-M20-01's rows, by name. */
++/** M18c revision: every star there is (39 when M20c was built), and the stars of `all31` and `all31Helped2` (31 then: four levels at 1, so 8 fewer). */
++export const ALL_STARS = 3 * all.length;
++export const SOME_STARS = ALL_STARS - 8;
++/** AC-M20-01's rows, by name (`all31` and `all39` keep their names from when there were 13 levels; M18c revision). */
+ export const PROFILES = {
+   fresh: profile({}),
+   sandboxOnly: profile({}, { sandbox: ONE_PIECE }),
+@@ -79,9 +83,9 @@ export const PROFILES = {
+   main10: profile(starsFor(MAIN_IDS, [1, 1])),
+   /** Ten passed, two of them only ever with help. */
+   main10Helped: profile({ ...starsFor(MAIN_IDS, [1, 1]), 'stronger-stuff': [0, 3], marsh: [0, 1] }),
+-  /** All 13 passed, 31 stars, none with help: nine at 3, four at 1. */
++  /** All 16 passed, 40 stars, none with help: twelve at 3, four at 1. */
+   all31: profile({ ...starsFor(all, [3, 3]), ...starsFor(['cable-stays', 'marsh', 'heavy-river', 'the-canyon'], [1, 1]) }),
+-  /** The same 31, two of them with help (Marsh: 1 of your own, 3 with help; Heavy river and The canyon at 1, Cable stays at 1, Stone arch at 1). */
++  /** The same 40, two of them with help (Marsh: 1 of your own, 3 with help; Heavy river and The canyon at 1, Cable stays at 1, Stone arch at 1). */
+   all31Helped2: profile({ ...starsFor(all, [3, 3]), ...starsFor(['cable-stays', 'heavy-river', 'the-canyon', 'stone-arch'], [1, 1]), marsh: [1, 3] }),
+   all39Helped2: profile({ ...starsFor(all, [3, 3]), marsh: [1, 3] }),
+   all39Helped1: profile({ ...starsFor(all, [3, 3]), marsh: [2, 3] }),
+@@ -98,9 +102,9 @@ export async function useProfileOn(page: Page, p: SavedProfile): Promise<void> {
+   );
+ }
+
+-/** `n` world levels: copies of M18a1's first fixture level, IDs world-fixture-1 to n; the second is named "Covered wooden truss", the longest name planned. */
++/** `n` world levels: copies of M18a1's first fixture level, IDs world-fixture-1 to n; the second is named "Covered truss", the longest name planned. */
+ export function worldPack(n: number): Json[] {
+   const raw = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'tests/fixtures/m18/world-fixture-1.json'), 'utf8')) as Json;
+-  return Array.from({ length: n }, (_, i) => ({ ...structuredClone(raw), id: `world-fixture-${i + 1}`, name: i === 1 ? 'Covered wooden truss' : `Fixture bridge ${i + 1}` }));
++  return Array.from({ length: n }, (_, i) => ({ ...structuredClone(raw), id: `world-fixture-${i + 1}`, name: i === 1 ? 'Covered truss' : `Fixture bridge ${i + 1}` }));
+ }
+ export const worldPackIds = (n: number): string[] => Array.from({ length: n }, (_, i) => `world-fixture-${i + 1}`);
+diff --git a/tests/unit/levels/bridge-book-pages.test.ts b/tests/unit/levels/bridge-book-pages.test.ts
+index 74763d9e16231adb454e1b9cf0fc2089dd1106c9..c79c6dd361021c9508aa58a594652665fcbe31ed 100644
+--- a/tests/unit/levels/bridge-book-pages.test.ts
++++ b/tests/unit/levels/bridge-book-pages.test.ts
+@@ -1,7 +1,7 @@
+ // Unit (M18b3, AC-M18-50): which spread the bridge book opens on, and turning it. The Game is driven in Node with the shipped world pack.
+ import { describe, expect, it } from 'vitest';
+ import { Game } from '../../../src/game';
+-import { ALL_LEVELS } from '../../../src/levels/packs';
++import { ALL_LEVELS, PACKS } from '../../../src/levels/packs';
+ import { LEVELS } from '../../../src/levels';
+ import { Progress } from '../../../src/storage/progress';
+ import type { Design } from '../../../src/core/design';
+@@ -13,6 +13,9 @@ function gameWith(starred: string[]): Game {
+   return new Game(ALL_LEVELS[0], progress);
+ }
+
++/** The world pack's levels, in order (M18c revision: no count is typed here). */
++const WORLD = PACKS.find((p) => p.id === 'world')!.levels.map((l) => l.id);
++
+ describe('the bridge book’s spread', () => {
+   it('opens on spread 0 when nothing is passed, and on the newest stamped one otherwise', () => {
+     const none = gameWith([]);
+@@ -20,19 +23,19 @@ describe('the bridge book’s spread', () => {
+     expect(none.bookPage).toBe(0);
+     const second = gameWith(['stone-arch', 'stone-viaduct']);
+     second.openBook('world');
+-    expect(second.bookPage).toBe(1);
++    expect(second.bookPage).toBe(WORLD.indexOf('stone-viaduct')); // M18c revision
+   });
+-  it('has a third spread for the Railway truss (M18b2)', () => {
+-    const third = gameWith(['stone-arch', 'stone-viaduct', 'railway-truss']);
+-    third.openBook('world');
+-    expect(third.bookPage).toBe(2);
+-    third.turnBook(3);
+-    expect(third.bookPage).toBe(2);
++  it('has a spread for every level, and none after the last', () => { // M18c revision
++    const full = gameWith(WORLD);
++    full.openBook('world');
++    expect(full.bookPage).toBe(WORLD.length - 1);
++    full.turnBook(WORLD.length);
++    expect(full.bookPage).toBe(WORLD.length - 1);
+   });
+   it('turns only within the pack’s spreads, and remembers nothing between openings', () => {
+     const game = gameWith(['stone-arch']);
+     game.openBook('world');
+-    game.turnBook(5);
++    game.turnBook(WORLD.length); // M18c revision
+     game.turnBook(-1);
+     game.turnBook(1.5);
+     expect(game.bookPage).toBe(0);
+diff --git a/tests/unit/levels/bridge-card-game.test.ts b/tests/unit/levels/bridge-card-game.test.ts
+index f1afcac4f85665053bfe5ace1a4aaf87025bcd6b..a23d325a836acfa386bde022c1f7659f686755e3 100644
+--- a/tests/unit/levels/bridge-card-game.test.ts
++++ b/tests/unit/levels/bridge-card-game.test.ts
+@@ -81,19 +81,22 @@ describe('ResultInfo.firstPass and card', () => {
+   });
+ });
+
++/** The world pack's levels, in order (M18c revision: no count is typed here). */
++const WORLD = PACKS.find((p) => p.id === 'world')!.levels.map((l) => l.id);
++
+ describe('the bridge book', () => {
+   it('lists the pack in order, locked until a level has a star; only an open entry opens a card from the book', () => {
+     const { game, reference } = openWorld();
+     expect(PACKS.find((p) => p.id === 'world')!.levels.length).toBeGreaterThanOrEqual(2);
+     game.openBook('world');
+-    expect(game.bookEntries().map((e) => [e.levelId, e.state])).toEqual([['stone-arch', 'locked'], ['stone-viaduct', 'locked'], ['railway-truss', 'locked']]);
++    expect(game.bookEntries().map((e) => [e.levelId, e.state])).toEqual(WORLD.map((id) => [id, 'locked']));
+     game.openCard('stone-arch', 'book');
+     expect(game.cardView, 'a locked entry opens nothing').toBeNull();
+     game.closeBook();
+     runLevel(game, reference);
+-    expect(game.bookCount('world')).toEqual({ have: 1, total: 3 });
++    expect(game.bookCount('world')).toEqual({ have: 1, total: WORLD.length });
+     game.openBook('world');
+-    expect(game.bookEntries().map((e) => e.state)).toEqual(['open', 'locked', 'locked']);
++    expect(game.bookEntries().map((e) => e.state)).toEqual(WORLD.map((_, i) => (i ? 'locked' : 'open')));
+     game.openCard('stone-arch', 'book');
+     expect(game.cardView).toEqual({ levelId: 'stone-arch', from: 'book' });
+     game.closeBook();
+@@ -114,7 +117,7 @@ describe('the bridge book', () => {
+     expect(game.bookAtEnd, 'the Stone arch is not the last level now').toBe(false);
+     const last = PACKS.find((p) => p.id === 'world')!.levels.at(-1)!;
+     // The last level opens once the one before it has a star.
+-    game.progress.recordResult('stone-viaduct', { stars: 1, cost: 1, design: { schemaVersion: 1, joints: [], members: [] } as Design, assisted: false });
++    game.progress.recordResult(WORLD.at(-2)!, { stars: 1, cost: 1, design: { schemaVersion: 1, joints: [], members: [] } as Design, assisted: false });
+     game.navigate('levels');
+     game.openLevel(indexOf(last.id));
+     runLevel(game, last.reference);
+diff --git a/tests/unit/levels/packs.test.ts b/tests/unit/levels/packs.test.ts
+index 4b63a800c022b840a822033b94c0a59e0c05717e..fd0a9ede246271a741676147320a6618d2e81fb3 100644
+--- a/tests/unit/levels/packs.test.ts
++++ b/tests/unit/levels/packs.test.ts
+@@ -16,10 +16,10 @@ const fresh = () => new Progress(null, ALL_LEVELS.map((l) => l.id));
+ const design = { schemaVersion: 1 as const, joints: [], members: [] };
+
+ describe('the registry with the shipped packs', () => {
+-  it('the world pack is registered with the Stone arch, the Stone viaduct and the Railway truss (M18b2), so ALL_LEVELS is the ten and then those three', () => {
+-    expect(PACKS.map((p) => [p.id, p.levels.length])).toEqual([['main', 10], ['world', 3]]);
+-    expect(ALL_LEVELS).toHaveLength(13);
+-    expect(ALL_LEVELS.slice(10).map((l) => l.id)).toEqual(['stone-arch', 'stone-viaduct', 'railway-truss']);
++  it('the world pack is registered with its six levels (M18c), so ALL_LEVELS is the ten and then those six', () => {
++    expect(PACKS.map((p) => [p.id, p.levels.length])).toEqual([['main', 10], ['world', 6]]);
++    expect(ALL_LEVELS).toHaveLength(16);
++    expect(ALL_LEVELS.slice(10).map((l) => l.id)).toEqual(['stone-arch', 'covered-truss', 'stone-viaduct', 'tied-arch', 'railway-truss', 'steel-arch']);
+   });
+
+   it('packLabelOf: null for a main level and an unknown ID', () => {
+@@ -104,8 +104,8 @@ describe('packProblems and loadEntries', () => {
+     expect(packProblems([pack]).some((p) => p.includes('is used in more than one pack (world, world)'))).toBe(true);
+   });
+
+-  it('loadEntries({ pack: "world" }) finds the three world levels; an unknown pack is refused', () => {
+-    expect(loadEntries({ pack: 'world' }).map((e) => (e.raw as { id: string }).id)).toEqual(['stone-arch', 'stone-viaduct', 'railway-truss']);
++  it('loadEntries({ pack: "world" }) finds the six world levels; an unknown pack is refused', () => {
++    expect(loadEntries({ pack: 'world' }).map((e) => (e.raw as { id: string }).id)).toEqual(['stone-arch', 'covered-truss', 'stone-viaduct', 'tied-arch', 'railway-truss', 'steel-arch']);
+     expect(() => loadEntries({ pack: 'nowhere' })).toThrow('no pack with the id');
+   });
+
+diff --git a/tests/unit/sandbox/starts.test.ts b/tests/unit/sandbox/starts.test.ts
+index 47dcc454027b9349855aa1e2caf83dc605eb20f2..5ca484e4364641c94a624d84801920305248f227 100644
+--- a/tests/unit/sandbox/starts.test.ts
++++ b/tests/unit/sandbox/starts.test.ts
+@@ -20,7 +20,7 @@ function cleared(levelId: string) {
+
+ it('rechecks access before reading either bridge and keeps the original pack number', () => {
+   const view = cleared('stone-viaduct');
+-  expect(catalogue(view)).toMatchObject([{ packId: 'world', position: 2 }]);
++  expect(catalogue(view)).toMatchObject([{ packId: 'world', position: 3 }]);
+   view.levelOpen = () => false;
+   expect(catalogue(view)).toEqual([]);
+   expect(startOptions(view, 'stone-viaduct')).toMatchObject({ ok: false });
+diff --git a/tests/unit/ui/bridge-card-view.test.ts b/tests/unit/ui/bridge-card-view.test.ts
+index 42e57cee1a6f9d0647cb58906a80603410fbcffd..470ce80a146a26c4cfe3e0d273ff9648231493be 100644
+--- a/tests/unit/ui/bridge-card-view.test.ts
++++ b/tests/unit/ui/bridge-card-view.test.ts
+@@ -10,7 +10,8 @@ import type { Design } from '../../../src/core/design';
+ import { FakeElement, fakeDocument } from '../../support/fake-dom';
+
+ const arch = ALL_LEVELS.find((l) => l.id === 'stone-arch')!;
+-const viaduct = ALL_LEVELS.find((l) => l.id === 'stone-viaduct')!;
++/** The pack's second level: the page after the Stone arch's (M18c revision: it was the Stone viaduct). */
++const second = ALL_LEVELS[ALL_LEVELS.findIndex((l) => l.id === 'stone-arch') + 1];
+
+ function mount(starred: string[]) {
+   const progress = new Progress(null, ALL_LEVELS.map((l) => l.id));
+@@ -62,8 +63,8 @@ describe('the bridge card and book on the page', () => {
+     expect(game.bookPage).toBe(1);
+     const spread = one('bridge-book-page');
+     expect(spread.getAttribute('data-state')).toBe('locked');
+-    expect(spread.textContent).toContain(`Pass Level 2 · ${viaduct.name} to add this card.`);
+-    expect(spread.textContent).not.toContain(viaduct.card!.name);
++    expect(spread.textContent).toContain(`Pass Level 2 · ${second.name} to add this card.`);
++    expect(spread.textContent).not.toContain(second.card!.name);
+     expect(one('bridge-book-drawing').innerHTML).toBe('');
+     expect(root.all('bridge-book-play')).toHaveLength(0);
+     one('bridge-book-prev').dispatch('click');
+diff --git a/tests/acceptance/m17/win-panel-fit.spec.ts b/tests/acceptance/m17/win-panel-fit.spec.ts
+index 7bd26f98a1848839333746aae64fadb540ebd3a4..649d24418dbffb5c7a78f244c9ca234b2eb1bd4e 100644
+--- a/tests/acceptance/m17/win-panel-fit.spec.ts
++++ b/tests/acceptance/m17/win-panel-fit.spec.ts
+@@ -13,7 +13,7 @@ const LONGEST_GAP = '$1,190 more than our engineer\'s bridge. Match it to earn t
+ const EARNED = 'Engineer\'s badge earned!';
+ const DEAR = '$25,050';
+ /** M18c's three, by the names planned. */
+-const PLANNED = ['Covered wooden truss', 'Tied arch', 'Steel arch'];
++const PLANNED = ['Covered truss', 'Tied arch', 'Steel arch'];
+ const MAIN = COST_IDS.slice(0, 10);
+
+ /** The bridge kept for the level, $180 dearer: three stars and no badge. */
+diff --git a/tests/acceptance/m20/opening-fit.spec.ts b/tests/acceptance/m20/opening-fit.spec.ts
+index 2e168cd492eb5a721cc1044208d5d5f6c08980e1..9ffd0394f615e7d5b438e8bb3dd91aae2399119b 100644
+--- a/tests/acceptance/m20/opening-fit.spec.ts
++++ b/tests/acceptance/m20/opening-fit.spec.ts
+@@ -84,11 +84,11 @@ for (const size of SIX_SIZES) {
+   });
+ }
+
+-test('AC-M20-05: the longest label Continue can have fits too: "Bridges of the world 2 · Covered wooden truss", at all six sizes', async ({ page }) => {
++test('AC-M20-05: the longest label Continue can have fits too: "Bridges of the world 2 · Covered truss", at all six sizes', async ({ page }) => {
+   await usePackFixtureOn(page, worldPack(9));
+   await openApp(page, build.url());
+   await swapProfile(page, profile({ ...starsFor(MAIN_IDS, [1, 1]), 'world-fixture-1': [1, 1] }));
+-  await expect(byTestId(page, 'menu-continue'), 'fixture check').toContainText('Covered wooden truss');
++  await expect(byTestId(page, 'menu-continue'), 'fixture check').toContainText('Covered truss');
+   for (const size of SIX_SIZES) {
+     await page.setViewportSize(size);
+     await expect.poll(async () => Math.round((await scenery(page).locator('svg').first().boundingBox())?.width ?? 0)).toBe(size.width);
+diff --git a/tests/acceptance/m20/selector-fit.spec.ts b/tests/acceptance/m20/selector-fit.spec.ts
+index 9a78ceb3dc82d08a87040f2d5fb84f8b1a9ddfce..25d101df7d26ee856177464b7b568f1593c40a2e 100644
+--- a/tests/acceptance/m20/selector-fit.spec.ts
++++ b/tests/acceptance/m20/selector-fit.spec.ts
+@@ -1,5 +1,5 @@
+ // M20c2 acceptance: it fits, or it scrolls to the last card (AC-M20-12). Nine world levels, all ten main passed, the wide test font.
+-// World level 1 is passed too, so that "Covered wooden truss" (world level 2) is open and shows its name.
++// World level 1 is passed too, so that "Covered truss" (world level 2) is open and shows its name.
+ //
+ // Contract (docs/acceptance/M20-visual-redesign.md, "Conventions (M20c)"): the kept test IDs; the scenery in "screen-scenery".
+ import { expect, test, type Page } from '@playwright/test';
+@@ -19,7 +19,7 @@ const SHORT = SIX_SIZES.slice(4);
+ async function expectLayout(page: Page, where: string) {
+   const tiles = byTestId(page, 'level-tile');
+   await expect(tiles).toHaveCount(19);
+-  await expect(tile(page, IDS[1]).locator('.level-name'), 'fixture check').toHaveText('Covered wooden truss');
++  await expect(tile(page, IDS[1]).locator('.level-name'), 'fixture check').toHaveText('Covered truss');
+   const faults = await page.evaluate(() => {
+     const out: string[] = [];
+     const root = document.querySelector('[data-testid="level-select"]')!;
+diff --git a/tests/acceptance/m20/test-bar.spec.ts b/tests/acceptance/m20/test-bar.spec.ts
+index 3de0902550c31faac79196332ea3488f7b2eb11b..6f7c6554edd98b3b4de0967e5f2dfd6f8fb0500e 100644
+--- a/tests/acceptance/m20/test-bar.spec.ts
++++ b/tests/acceptance/m20/test-bar.spec.ts
+@@ -100,7 +100,7 @@ for (const view of VIEWS) {
+       await openApp(page, build.url());
+       await startLevelById(page, pack[1].id as string);
+       await useDesign(page, pack[1].reference);
+-      await expect(byTestId(page, 'level-title')).toHaveText('Bridges of the world 2 · Covered wooden truss');
++      await expect(byTestId(page, 'level-title')).toHaveText('Bridges of the world 2 · Covered truss');
+       await press(page, view, 'test-speed');
+       await press(page, view, 'test-start');
+       await fastForwardUntil(page, async () => !!(await sim(page))?.outcome, 120_000, 1000);
+diff --git a/tests/acceptance/m20/toolbar-title.spec.ts b/tests/acceptance/m20/toolbar-title.spec.ts
+index 5c698032e76ac42a5be692761701238ee42627b2..a2f5010a13a8bea0292e346cf65a128f89cad1c0 100644
+--- a/tests/acceptance/m20/toolbar-title.spec.ts
++++ b/tests/acceptance/m20/toolbar-title.spec.ts
+@@ -49,13 +49,13 @@ for (const view of MAIN_VIEWS) {
+       expect(await lines(page)).toEqual(['Sandbox']);
+     });
+
+-    test(`AC-M20-20: ${view.name}: “Covered wooden truss” is shown in full, and moves no button`, async ({ page }) => {
++    test(`AC-M20-20: ${view.name}: “Covered truss” is shown in full, and moves no button`, async ({ page }) => {
+       const [first, second] = fixtureLevels();
+-      await usePackFixtureOn(page, [{ ...first, name: 'Covered wooden truss' }, second]);
++      await usePackFixtureOn(page, [{ ...first, name: 'Covered truss' }, second]);
+       await openToolbar(page, build.url(), first.id as string);
+       const drawn = await lines(page);
+       expect(drawn[0]).toBe('Bridges of the world 1');
+-      expect(drawn.slice(1).join(' ')).toBe('Covered wooden truss');
++      expect(drawn.slice(1).join(' ')).toBe('Covered truss');
+       expect(drawn.length - 1, 'lines for the name').toBeLessThanOrEqual(view.tall ? 2 : 1);
+       expect(await cutOff(page)).toEqual([]);
+       const long = await controlBoxes(page);
+diff --git a/tests/acceptance/m20/win-panel.spec.ts b/tests/acceptance/m20/win-panel.spec.ts
+index 444c831f7020c16f85c1d08f2fd2699285994642..abfea0a76777daf8f8856f8d372cfae1b5eda2a7 100644
+--- a/tests/acceptance/m20/win-panel.spec.ts
++++ b/tests/acceptance/m20/win-panel.spec.ts
+@@ -165,7 +165,7 @@ for (const view of [LAPTOP, IPAD_VIEW]) {
+       await startLevelById(page, pack[0].id as string);
+       await useDesign(page, pack[0].reference);
+       await toResult(page, view);
+-      await expect(next(page)).toHaveText('Next level: Covered wooden truss');
++      await expect(next(page)).toHaveText('Next level: Covered truss');
+       const at = await next(page).evaluate((b) => {
+         const range = document.createRange();
+         range.selectNodeContents([...b.childNodes].find((n) => n.textContent!.trim())!);
+diff --git a/tests/acceptance/m23/clear-bar.spec.ts b/tests/acceptance/m23/clear-bar.spec.ts
+index db7859e32202dc373ad58ae8518e5a5fb7c1a815..408edd3aa4dea63c9393a05281f644154c6e8eb6 100644
+--- a/tests/acceptance/m23/clear-bar.spec.ts
++++ b/tests/acceptance/m23/clear-bar.spec.ts
+@@ -31,7 +31,7 @@ for (const view of [LAPTOP, LAPTOP_SMALL, IPAD_VIEW] as readonly View[])
+       await openApp(page, build.url());
+       await startLevelById(page, pack[1].id as string);
+       await useDesign(page, pack[1].reference);
+-      await expect(byTestId(page, 'level-title')).toHaveText('Bridges of the world 2 · Covered wooden truss');
++      await expect(byTestId(page, 'level-title')).toHaveText('Bridges of the world 2 · Covered truss');
+       await press(page, view, 'test-speed');
+       await press(page, view, 'test-start');
+       const words = await watchSaid(page, 'sim-status');
