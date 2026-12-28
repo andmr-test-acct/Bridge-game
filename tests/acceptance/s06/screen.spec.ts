@@ -152,11 +152,13 @@ test('AC-S6-01: reading your free build for Build it’s line writes nothing', a
 });
 
 // Revised 2026-12-27 (new door subtitles; the user agreed)
-test('AC-S6-01: Destroy it’s line is "Earthquakes, monsters and more!"', async ({ page }) => {
+// Revised 2026-12-28 (S13; the user agreed)
+test('AC-S6-01: Destroy it’s line is "Earthquakes, Monsters, Falling Rocks and more!"', async ({ page }) => {
   await boot(page, build.url());
   await list(page);
   await expect(buildDoor(page)).toHaveAccessibleName(/^Build it\b/);
-  await expect(destroyDoor(page)).toContainText('Earthquakes, monsters and more!');
+  // Revised 2026-12-28 (S13; the user agreed)
+  await expect(destroyDoor(page)).toContainText('Earthquakes, Monsters, Falling Rocks and more!');
 });
 
 test('AC-S6-01: Your bridges is a level 2 heading with Remix a level at the right of the same line', async ({ page }) => {

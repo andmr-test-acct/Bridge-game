@@ -33,7 +33,8 @@
     "S8": "in-progress",
     "S9": "in-progress",
     "S11": "in-progress",
-    "S12": "in-progress"
+    "S12": "in-progress",
+    "S13": "in-progress"
   },
   "built": {
     "M24": [
@@ -46,6 +47,15 @@
       "AC-M24-07",
       "AC-M24-08",
       "AC-M24-09"
+    ],
+    "S13": [
+      "AC-S13-01",
+      "AC-S13-02",
+      "AC-S13-03",
+      "AC-S13-04",
+      "AC-S13-05",
+      "AC-S13-06",
+      "AC-S13-07"
     ],
     "S12": [
       "AC-S12-01",

@@ -188,6 +188,7 @@ All on S3's engine with the design's spot rule: `aim = monsterSpot(road, s)` and
     - "Try Severe" and "Try Extreme" drop rocks again at the next strength, at the same spot (AC-S5-04). The button never says "meteor".
   - **Paper confetti** plays for held-extreme after an Extreme rock fall with traffic off, as with traffic on, once, and never with Reduce Motion. The celebration files are unchanged (as S5).
   - **Why did it break?** shows AC-S9-05's words. See it opens Force Analysis on the disaster moment, as for the quake.
+    - *Revised 2026-12-28 ([S13-plain-words.md](S13-plain-words.md); the user agreed; applies from the S13 build):* the card's order is AC-S13-01's, and before anything lands its line is AC-S13-03's.
   - **Edit's toolbar:** with rock fall chosen, the Test button reads **"Drop it!"**, with the accessible name **"Drop it! Drop the rocks"** *(check in play-test)*. It takes you back to Destroy it and drops rocks at the chosen strength, at the kept spot or your aim. It is the same button, in the same place and size, and fits AC-M23-79's widest sandbox case at 1366 × 768, 1280 × 720 and 1024 × 768 touch, with the wide font.
 
 - **AC-S9-12** `[Browser]` **For everyone, on iPad and laptop.** S5's AC-S5-12 holds with rock fall chosen, and:

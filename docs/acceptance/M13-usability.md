@@ -78,6 +78,7 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
   - **The top bar**, at the top, holds the level title on the left, the toolbar, and the HUD on the right. It's at most two rows high: at most 104 px on the iPad and at most 96 px at 1280 × 800.
   - **Force Analysis's bar** sits directly under the top bar, across the full width, while Force Analysis is open. It's at most 72 px high.
   - **The left rail** holds the level note and the hint panel, under the top bar (and the analysis bar if it's open), down to the bottom band or the bottom of the screen. It's 300 px wide on the laptop and 260 px on the iPad.
+    - *Revised 2026-12-28 ([S13-plain-words.md](S13-plain-words.md); the user agreed; applies from the S13 build):* in Destroy it's Edit only, the left rail starts below the Back buttons (AC-S13-06).
     - It's shown when there's a level note or a revealed hint.
     - **Hide** (`left-rail-toggle`) collapses it to a 44 px tab and opens it again.
   - **The right rail** holds the explanation panel (M9), across the same height. It's 340 px wide on the laptop and 300 px on the iPad.

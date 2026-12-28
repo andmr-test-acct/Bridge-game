@@ -14,7 +14,8 @@ test('AC-S4-01: third choice explains the shake and opens a waiting temporary st
   await boot(page, build.url(), seed(), cleared);
   await list(page);
   // Revised 2026-12-27 (new door subtitles; the user agreed)
-  await expect(enter(page)).toContainText('Earthquakes, monsters and more!');
+  // Revised 2026-12-28 (S13; the user agreed)
+  await expect(enter(page)).toContainText('Earthquakes, Monsters, Falling Rocks and more!');
   await enter(page).click();
   expect(await screen(page)).toBe('destroy');
   await expect(d(page, 'top')).toContainText('Temporary copy');

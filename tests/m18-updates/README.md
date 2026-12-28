@@ -116,7 +116,7 @@ Apply `git apply --3way tests/m18-updates/m18c.patch` once with the six-level bu
 | AC-M18-32 | Manual play-test |
 | AC-M18-61 | The patch updates both `coming-soon` suites for cards 7 to 10 |
 | AC-M18-62 | `m18c-stamp.spec.ts` checks name and place on every stamp |
-| AC-M18-63 | `size-m18c.spec.ts` checks the shared limit and proposed growth |
+| AC-M18-63 | `size-m18c.spec.ts` checks the shared limit (the growth allowance ended when M18c merged) |
 | AC-M18-64 | `m18c-pictures.spec.ts` checks the six transitions, saved progress, all ten main scenes and three viewport sizes |
 
 ### Building from the fixtures
