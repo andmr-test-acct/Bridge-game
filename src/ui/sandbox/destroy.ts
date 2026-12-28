@@ -8,7 +8,6 @@ import { vehicleWord } from '../../core/vehicles';
 import { copyEntries, copyDialog, showCopyForm, copyTitle } from './copy-form';
 import type { Game } from '../../game';
 import { DESTROY_WORDS as W, DISASTER_NAMES, STRENGTH_NAMES, STRENGTHS } from '../../learning/destroy-words';
-import { diagnose } from '../../learning/diagnosis';
 import type { Camera } from '../../render/camera';
 import { monsterFace } from '../../render/monster';
 import { rockIcon } from '../../render/rocks';
@@ -310,9 +309,8 @@ export function mountDestroy(root: HTMLElement, game: Game, camera: Camera) {
   }
 
   function fillWhy(room: DestroyRoom) {
-    const { sim } = room.run;
-    const { card: words } = diagnose({ level: game.vehicleLevel, design: game.editor.design, result: sim.result(), vehicles: sim.vehicles });
-    whyCard.replaceChildren(el('h2', {}, W.why), el('p', {}, words.what), el('p', {}, words.why), ...(room.instant ? [el('p', {}, W.instant)] : []), act('see-it', W.seeIt, (r) => r.seeIt(), 'primary'));
+    const { lines, figures } = room.whyWords();
+    whyCard.replaceChildren(el('h2', {}, W.why), ...lines.map((line) => el('p', {}, line)), el('p', { 'data-testid': 'destroy-why-figures' }, figures), act('see-it', W.seeIt, (r) => r.seeIt(), 'primary'));
   }
 
   /** The strip's words. From the first break on they don't change until the run ends, so they're read out once. */

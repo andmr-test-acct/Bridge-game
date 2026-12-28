@@ -185,6 +185,7 @@ In Destroy it you open the **Disaster** chooser, pick the monster, and call it. 
   - **Paper confetti** plays for held-extreme after an Extreme monster with traffic off, as with traffic on. It still plays once, and never with Reduce Motion (AC-S4-07).
     - Whether it counts is decided by the run's ending (AC-S5-05) and passed in by S4's sandbox code; the confetti code knows nothing of monsters. `src/render/celebration.ts` and `src/ui/celebration.ts` are unchanged, so the flag's confetti stays byte for byte the same: M14's flag-confetti tests and AC-M23-26's tests pass untouched.
   - **Why did it break?** shows AC-S5-06's words. See it opens Force Analysis on the disaster moment, as for the quake (AC-S4-08).
+    - *Revised 2026-12-28 ([S13-plain-words.md](S13-plain-words.md); the user agreed; applies from the S13 build):* the card's order is AC-S13-01's, and before the first thump its line is AC-S13-03's.
   - **Edit's toolbar:** with the monster chosen, the Test button reads **"Call it!"**, with the accessible name **"Call it! Call the monster"** (the visible words first). It takes you back to Destroy it and calls the monster at the chosen strength, at the kept spot or your aim. With Earthquake chosen it reads "Shake it!", as in S4. It is the same button, in the same place and size, and fits AC-M23-79's widest sandbox case at 1366 × 768, 1280 × 720 and 1024 × 768 touch, with the wide font.
 
 - **AC-S5-12** `[Browser]` **For everyone, on iPad and laptop.** S4's AC-S4-09 holds with the monster chosen, and:

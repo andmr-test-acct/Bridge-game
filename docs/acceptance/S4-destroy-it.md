@@ -40,6 +40,7 @@ You open Destroy it from today's Sandbox screen, the starter bridge stands ready
 ### Getting there and choosing a bridge
 
 - **AC-S4-01** `[Browser]` **Into Destroy it, and back.** Today's Sandbox screen gains a third large choice, **Destroy it** (`sandbox-destroy`), after Free build and Remix a level, with the line "Shake a bridge until it breaks." *(check in play-test; replaced by S6's doors)* *Revised 2026-12-27 (the user asked): the line is "Earthquakes, monsters and more!".*
+  - *Revised 2026-12-28 ([S13-plain-words.md](S13-plain-words.md); the user agreed; applies from the S13 build):* Destroy it's line is "Earthquakes, Monsters, Falling Rocks and more!" (AC-S13-05).
   - It opens Destroy it straight away, with the starter bridge standing, **Severe** chosen and Traffic on. The car waits at the start of its approach. **Nothing moves until your first press of Shake it.**
   - The top bar shows Back, the bridge's name (Starter bridge), the tag "Temporary copy", and Menu.
   - **Back**, Escape and the browser's Back close one layer at a time: Edit, a dialogue, the card, the replay, then Destroy it, which returns to the Sandbox screen with focus on Destroy it. **Menu** goes straight to the opening.
@@ -150,6 +151,7 @@ You open Destroy it from today's Sandbox screen, the starter bridge stands ready
   - **Test reads "Shake it!"** (question 8): it takes you back to Destroy it and shakes at the chosen strength. It is the same button, in the same place and size, and still the only solid purple button (AC-M23-78). Nothing else in the toolbar moves. It fits AC-M23-79's widest sandbox case (five materials, Mirror on, Cancel showing, the longest vehicle name) at 1366 × 768, 1280 × 720 and 1024 × 768 touch, with the tests' wide font.
   - Back to Destroy it (`destroy-done-edit`), Back and Escape return without shaking. Either way the run starts fresh, waiting, with your edits.
   - **Why did it break?** replaces the end card with a small card (`destroy-why-card`). It shows S3's event words (AC-S3-06): the "What happened" sentence and the one event explanation, with no hints, Try this list or advice (question 6). Its **See it** (`destroy-see-it`) opens Edit with Force Analysis on the disaster moment.
+    - *Revised 2026-12-28 ([S13-plain-words.md](S13-plain-words.md); the user agreed; applies from the S13 build):* the card opens with the break in everyday words, and the "What happened" sentence moves to the end, smaller (AC-S13-01).
   - **Which view See it opens:** "Disaster moment" shows only in **How hard?** and **Stretched or squeezed?**. **All the forces always says Estimate** (AC-M23-67, last line).
     - See it opens on the view you used last if it's one of those two.
     - If All the forces was the last view, See it opens on How hard? that once, and doesn't save it as your last view.
@@ -169,6 +171,7 @@ You open Destroy it from today's Sandbox screen, the starter bridge stands ready
   - **A break at the very first instant** (no recorded frame with forces before it):
     - See it opens on **Estimate** with the broken piece picked, as AC-M23-67 (revised) and AC-M23-68 require. If a support gave way, nothing is picked.
     - The explanation goes **in our "Why did it break?" card, above See it, not in Force Analysis's strip**: "It broke as the shaking began, so there's no disaster moment to show. See it shows the estimate." *(check in play-test)*. Force Analysis's strip adds nothing.
+      - *Revised 2026-12-28 ([S13-plain-words.md](S13-plain-words.md); the user agreed; applies from the S13 build):* after a monster or rock call, the first-frame line has its own words (AC-S13-03).
     - Fixture to be found by the test writer: a saved bridge that breaks on the first frame after the press. *Not probed*: a risk if none exists. Then the case is checked in `[Logic]` against the tag rule alone.
   - Ordinary Force Analysis (campaign, free build, saved remixes in Build) is unchanged: no "Disaster moment", no new words, the same last-view saving.
 
