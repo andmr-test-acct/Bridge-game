@@ -11,7 +11,7 @@ The main campaign's coordinator chat reads this first. It settles decisions with
 **The game is live (the user, 2026-12-27):** https://andmr-test-acct.github.io/Bridge-game/, for friends to play-test. `deploy.yml` publishes **on every merge to `main`**, so each merge reaches the testers. The user keeps it automatic for now and may change it to by-hand later. A serious problem they report is fixed straight away. Visit counting (GoatCounter) was offered; the user will revisit later.
 
 **Next here:**
-0. **M18c: PR #163 ready** (`codex/m18c-build` 4c2f2b4b). M23 fix checked here (unit 905, M23 and S8 logic 519); full CI running. **Merge needs the user's yes after their play-test, all checks passed and `behind_by` 0.** Merging publishes to friends.
+0. **M18c: PR #163 ready** (`codex/m18c-build` 4c2f2b4b). M23 fix checked here (unit 905, M23 and S8 logic 519); full CI running. **The user said (2026-12-28): merge if the tests are successful** (all checks passed and `behind_by` 0; if `main` moves, update the branch and wait again). Merging publishes to friends.
 0. **S9 is merged, so items 2 and 3 are now due.**
 1. **Friends' feedback:** they play at the link. `docs/ideas/2026-12-player-observation-sheet.md` is still for the old toolbar; update it if the user wants to watch someone play.
 2. **After S9 or S10** (the user, 2026-12-26): making the file smaller, and splitting M23's tests into about three CI jobs (M23 alone took 18 min 39 s of a 24-minute run on #144; it changes `ci.yml` and AC-M10-15's test). Not before.
