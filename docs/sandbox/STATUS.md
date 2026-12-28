@@ -10,7 +10,7 @@ For the sandbox coordinator (branch `claude/modest-babbage-mbzc29`). Updated 28 
 3. Read [decisions.md](decisions.md) only for what you need.
 
 ## State
-- **S13 play-test passed; PR #169 open** (head `52487b05`, cards B-072, B-073, B-016). Merge once the full checks pass and it's level with `main` (the user approved). Then move the cards to `done` and tell the campaign coordinator.
+- **S13 play-test passed; PR #169 open** (head `7e021a9c`, with AC-M18-63 revised, cards B-072, B-073, B-016). Merge once the full checks pass and it's level with `main` (the user approved). Then move the cards to `done` and tell the campaign coordinator.
 - S1 to S3 are done. S4 to S9, S11 and S12 are merged and published; their play-tests are cards B-007 to B-014.
 - Single file: 558,109 bytes at `5840e511` (M18c); the limit is 580,000.
 - **Every merge to `main` publishes the game** to the user's friends.
