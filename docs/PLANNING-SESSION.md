@@ -6,14 +6,14 @@ The main campaign's coordinator chat reads this first. It settles decisions with
 
 **Branch:** `claude/modest-pasteur-46ep1k`; push only there. If a session is given another branch, say so and ask.
 
-**`main`:** 0dd42c45 (2026-12-28, the backlog board, #165). The game on it is b229ef4b's (the finish flag, #164): 559,145 bytes, limit 580,000.
+**`main`:** e1a96547 (2026-12-28, #166 merged with your yes): 559,208 bytes, limit 580,000. M23's acceptance tests now run as three CI jobs; a full run's longest job took about 10 minutes.
 
 **The game is live (the user, 2026-12-27):** https://andmr-test-acct.github.io/Bridge-game/, for friends to play-test. `deploy.yml` publishes **on every merge to `main`**, so each merge reaches the testers. A serious problem they report is fixed straight away.
 
 **What's to be done, and in what order, is on the backlog board** ("The backlog" in `CLAUDE.md`). Don't list it here.
 
 ## In progress: how to resume
-- **B-024 and B-025, draft #166 from this branch** (your yes, 2026-12-28): the pressed Sandbox button lets go of focus on leaving that screen (AC-M2-07; 400 of 400 runs passed), and M23 runs as three CI jobs (AC-M10-15). **Merge order (you): #165 (merged), then #167 (session_017SqYsfJcCAWNt4ZHaqWJqd), then #166.** After #167 is in: merge `main` here, mark #166 ready so full CI runs once, then ask you to merge.
+Nothing is half done here. B-024 and B-025 are done. The next card is the board's first under "Next"; it needs your yes to start.
 
 ## Decisions in force
 - **PRs and merges need the user's yes, each time.** Merge only when every check has passed and `behind_by` is 0.
