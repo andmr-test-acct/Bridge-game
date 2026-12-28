@@ -9,7 +9,7 @@ const TRIANGLES = 'Hold the road up with triangles';
 
 /** For each kind of failure: the first fall's title and question, then the tip's title and text. {line} is the result's sentence, {list} what's possible. */
 export const ROWS = {
-  piece: [LINE, 'What could make it stronger there?', 'Make it stronger there', TRY],
+  piece: [LINE, 'What could make it stronger there?', 'Make the weak spot stronger', TRY],
   road: [LINE, 'What could take some of the load off it?', 'Take some of the load off it', TRY],
   support: [LINE, 'What else could help hold your bridge up?', SHARE, 'Look for more supports to build from.'],
   stonePulled: [LINE, 'What shape would squeeze every stone?', 'Try an arch', 'Its curve squeezes every stone.'],
@@ -36,18 +36,20 @@ export const FIX_WORDS = {
   back: 'Back to build',
   close: 'Close',
   ok: 'Got it',
-  more: { where: 'Show me where', hint: 'Show me a hint', forces: 'Open Force Analysis', physics: 'The physics', again: 'Play again' },
+  more: { where: 'Show me where', hint: 'Show me a hint', nextHint: 'Show me the next hint', hints: 'See my hints again', forces: 'Open Force Analysis', physics: 'The physics', again: 'Play again' },
   noSupport: 'Try a lighter bridge.',
   list: { stronger: 'a stronger material', taller: 'a taller bridge', support: 'more support', none: 'a different shape' },
-  budget: ['It holds! Now make it cheaper', 'Try cheaper materials, or fewer pieces.', 'Try fewer pieces.'],
+  budget: ['It holds! Now make it cheaper', 'Try cheaper materials, fewer pieces or a different shape.', 'Try a different shape, or fewer pieces.'],
   where: {
     piece: ['This piece gave way', `${MARKED} Force Analysis shows how hard the others work.`],
+    slack: ['A cable went slack, then this piece gave way', `${MARKED} Force Analysis shows how hard the others work.`],
     support: ['This support carried too much', MARKED],
     joints: ['These joints can move', "They're marked on your bridge."],
     place: ["Here's where it went wrong", MARKED],
-    none: ['Look for the reddest pieces', 'Force Analysis shows how hard each one works.'],
-    budget: ['Look for the palest pieces', 'Force Analysis shows which ones hardly work.'],
+    none: ['Nothing gave way', 'Rewatch shows where the traffic stopped.'],
+    budget: ['Look for pieces that hardly work', 'In Force Analysis, tap the green ones to see how little they do.'],
   },
+  whyShape: ['A better shape costs less', 'One that shares the load well needs less material.'],
   whyBudget: ['Stronger pieces cost more', 'Use them only where a piece works hard. Something cheaper is enough for the rest.'],
   rewatch: { broke: 'Watch the moment it broke', happened: 'Watch what happened', text: 'In slow motion, from just before.' },
 } as const;

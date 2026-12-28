@@ -10,11 +10,13 @@ export const hasBadge = (engineerCost: number | undefined, bestCost: number | nu
 
 /**
  * `stars` are this pass's; `before` and `after` are the saved best cost just before and just after it, as in `bestText`.
- * The gap is from your best, not from this pass.
+ * The gap is from your best, not from this pass, which cost `cost`:
+ * when that was dearer, the line says so.
  */
-export function engineerText(engineerCost: number | undefined, stars: number, assisted: boolean, before: number | null, after: number | null): string {
+export function engineerText(engineerCost: number | undefined, stars: number, assisted: boolean, before: number | null, after: number | null, cost?: number): string {
   if (engineerCost === undefined || after === null || assisted || stars < 3) return '';
   if (hasBadge(engineerCost, before)) return "Engineer's badge";
   if (hasBadge(engineerCost, after)) return BADGE_EARNED;
-  return `${money(Math.round(after) - engineerCost)} more than our engineer's bridge. Match it to earn the engineer's badge.`;
+  const best = Math.round(cost ?? after) > Math.round(after) ? 'Your best is ' : '';
+  return `${best}${money(Math.round(after) - engineerCost)} more than our engineer's bridge. Match it to earn the engineer's badge.`;
 }

@@ -13,7 +13,7 @@ export interface FixPanel {
 }
 
 export function mountFixPanel(root: HTMLElement, game: Game): FixPanel {
-  const panel = el('section', { class: 'fix-panel', 'data-testid': 'fix-panel', 'aria-label': W.name });
+  const panel = el('section', { class: 'fix-panel strip-panel', 'data-testid': 'fix-panel', 'aria-label': W.name });
   const tabs = FIX_STEPS.map((s, i) => button(`fix-${s}`, W.steps[i], () => game.showFix(s)));
   const back = button('fix-back', W.back, () => game.fixBack(), 'primary');
   const close = iconise(button('fix-close', W.close, () => game.closeFix()));

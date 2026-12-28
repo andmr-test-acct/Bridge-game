@@ -1,6 +1,6 @@
 # M20: Visual redesign, Acceptance Criteria
 
-*Revised 2026-12-24 (the user agreed):* **once a slice has merged, its size test checks only the overall limit** (AC-M14-27, now **470,000 bytes**). So the limits written in AC-M20-06 and 15 no longer apply; the slices met them when built.
+*Revised 2026-12-24 (the user agreed):* **once a slice has merged, its size test checks only the overall limit** (AC-M14-27, now **531,000 bytes**; *revised 2026-12-25*, was 470,000). So the limits written in AC-M20-06 and 15 no longer apply; the slices met them when built.
 
 **Status:** **M20c1 built and signed off by the user 2026-12-23 (AC-M20-07, play-tested; no iPad check reported).** **M20c2 built and signed off by the user on the laptop 2026-12-23 (AC-M20-16); the iPad checks (items 9 to 14) are owed.** **M20c: approved 2026-12-23 (the user),** in two slices, with every recommendation accepted ("Answers", at the end). M20a (toolbar, budget, grid) and M20b (Test bar, win panel, hint height) aren't written yet; each gets its own section here, with IDs that carry on from the last one used.
 
@@ -50,7 +50,7 @@
 - **New test IDs:** `menu-continue`; `menu-message`, `menu-message-title`, `menu-message-stars`, `menu-message-how`; `title-board` (one per word of the title); `level-picture` (the canvas in a tile); `level-next` (the arrow); `level-pack-dot` with `data-filled="true"` or `"false"` (a closed collection's dots).
 - **The scenery** is one inline `<svg aria-hidden="true">` in `[data-testid="screen-scenery"]`, with `data-light="morning"` or `"golden"` on the `<svg>`. Its solid parts are groups with `data-part`: `cliff`, `deck`, `viaduct`, `near-tree`, `truss`, `top-beam`, `truck`.
 - **Test hook:** `getStartState()` (what `startState` returns) and `getLevelPictures()`: `{ drawn: string[], ms: number[], maxPerFrame: number }`, in the order drawn since the page loaded.
-- **Nine world levels in tests:** `window.__bridgePackOverrides` (M18a1) with nine copies of a fixture level, one of them named "Covered wooden truss".
+- **Nine world levels in tests:** `window.__bridgePackOverrides` (M18a1) with nine copies of a fixture level, one of them named "Covered truss".
 - **Screen sizes, "the six sizes":** 1366 × 768, 1280 × 720, 1180 × 820, 1024 × 768, 1366 × 650 and 1024 × 690.
 
 ---
@@ -116,9 +116,9 @@
   - The scenery is removed from the page when a level or the sandbox opens, so it costs nothing while you build or test.
   - Making and laying out the opening takes at most **150 ms** in the browser tests (median of 5). *Measured 2026-12-23 on the mock-up: 14 ms here, 61 ms at a quarter of the speed. The limit is loose on purpose, for CI.*
 
-- **AC-M20-05** `[Browser]` (M12; decisions 1, 2). **The opening fits, and nothing overlaps.**
+- **AC-M20-05** `[Browser]` (M12; decisions 1, 2). **The opening fits, and nothing overlaps.** *Revised 2026-12-28 (the long name made the win panel scroll on iPad)*
   - At each of the six sizes, in every state (the three-line message is the tallest), in the wide test font: the title, the message and all the buttons are on screen without scrolling.
-  - No button or message is within **8 px** of a `cliff`, `deck`, `viaduct`, `near-tree` or `truss` part, or of each other. No text is cut off. The longest label counts too: "Bridges of the world 2 · Covered wooden truss" takes two lines on Continue.
+  - No button or message is within **8 px** of a `cliff`, `deck`, `viaduct`, `near-tree` or `truss` part, or of each other. No text is cut off. The longest label counts too: "Bridges of the world 2 · Covered truss" takes two lines on Continue.
   - Every button is at least 44 × 44 px.
   - Resizing or turning the screen redraws the scenery to fit, and keeps the keyboard focus where it was.
   - *Measured on the mock-up, all six sizes, two fonts: the tightest gap is 11 px.*
@@ -181,10 +181,10 @@
   - A locked card can still be reached with Tab, and has `aria-disabled="true"`.
   - Pictures and scenery are hidden from screen readers. The screen's title is a level 1 heading, and each collection's is level 2.
 
-- **AC-M20-12** `[Browser]` (M12). **It fits, or it scrolls to the last card.** With nine world levels, all ten main passed, in the wide test font:
+- **AC-M20-12** `[Browser]` (M12). **It fits, or it scrolls to the last card.** With nine world levels, all ten main passed, in the wide test font: *Revised 2026-12-28 (the long name made the win panel scroll on iPad)*
   - At 1366 × 768, 1280 × 720, 1180 × 820 and 1024 × 768, everything fits without scrolling.
   - At 1366 × 650 and 1024 × 690 the cards scroll over the scenery, which stays still. The last card comes **fully** into view by **Tab** alone, and by a **touch drag** that starts on a card. Such a drag opens no level.
-  - Every card and button is at least 44 × 44 px. Nothing is cut off or overlaps, "Covered wooden truss" included (it takes two lines in this font). Nothing scrolls sideways.
+  - Every card and button is at least 44 × 44 px. Nothing is cut off or overlaps, "Covered truss" included (it takes two lines in this font). Nothing scrolls sideways.
   - The keyboard focus is clearly visible on every card, locked ones and the marked one included.
   - *Measured on the mock-up: at 1280 × 720 the last card ends at 697 px; cards are 141 px tall, and 130 to 131 px on short screens. A real fault was found: without a scroll margin, Tab stopped 1.5 px short of showing the last row.*
 
@@ -196,6 +196,7 @@
   - **The cards come first.** Names, stars and buttons work before any picture is ready, and no frame draws more than one picture.
   - **Time limits in the browser tests:** each picture at most **60 ms** (median), and all 13 shown within **1.5 s** of the screen opening. *Measured 2026-12-23: about 5 ms each here, 68 ms for 15; 287 ms for 15 at a quarter of the speed. The limits are loose, for CI. The one that matters is AC-M20-16's, on a real iPad.*
   - Drawing a picture leaves the level's own drawing and its cache as they were: after a visit to the level selection, a level's first frame is the same as without one.
+  - *Revised 2026-12-28 (your play-test)* The pictures themselves are unchanged. A passed First bridges tile has a finish flag laid over its picture (AC-M18-64).
 
 - **AC-M20-14** `[Browser]` (§14.4; AC-M14-21; both screens). **Contrast and motion.**
   - **Contrast, measured in both lights:** every word on a card, button, message, pill or row is at least **4.5:1** against its own background, locked cards included. The title's and heading's letters are at least 4.5:1 against their own dark edge. A locked card's border, the filled dots and the purple outline are at least **3:1** against what they sit on. *Measured on the mock-up: words at least 7.6:1; a locked card's border 4.5:1.*

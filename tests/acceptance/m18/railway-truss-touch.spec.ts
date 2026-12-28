@@ -1,5 +1,5 @@
 // M18b2 acceptance: the Railway truss by touch (AC-M18-26). iPad landscape (1024 x 768, DPR 2), the shipped second pack, from a save
-// with stars on 8 main levels and on both stone levels (tests/fixtures/progress/m18-stars-1-to-8-and-two-stone.json). Fake clock.
+// with stars on the main levels and on every world level before it (M18c revision: it was the two stone levels). Fake clock.
 //
 // Contract (docs/acceptance/M18-real-bridges.md, AC-M18-26):
 //   Level select: section data-pack="world" holds the tile data-level-id="railway-truss", open. Build: the material buttons are
@@ -10,15 +10,17 @@ import { expect, test, type Page } from '@playwright/test';
 import { byTestId, design, level, useTestBuild } from '../../support/game';
 import { loadSolution, nextFrame } from '../../support/help';
 import { openApp, runTest, screen } from '../../support/loop';
-import { useSavedProgressOn, WORLD_TITLE } from '../../support/m18-packs';
+import { WORLD_TITLE } from '../../support/m18-packs';
 import { IPAD, IPAD_LANDSCAPE } from '../../support/touch';
+import { worldLevelIds } from '../../support/world-ids'; // M18c revision
+import { useWorldStarsOn } from './support/m18c'; // M18c revision
 
 const build = useTestBuild();
 test.use(IPAD);
 
 async function openTruss(page: Page) {
   await page.setViewportSize(IPAD_LANDSCAPE);
-  await useSavedProgressOn(page, 'm18-stars-1-to-8-and-two-stone');
+  await useWorldStarsOn(page, worldLevelIds().slice(0, worldLevelIds().indexOf('railway-truss'))); // M18c revision
   await openApp(page, build.url());
   await byTestId(page, 'menu-play').tap();
   await expect(byTestId(page, 'level-select')).toBeVisible();

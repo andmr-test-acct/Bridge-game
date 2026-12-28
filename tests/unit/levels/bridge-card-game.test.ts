@@ -81,19 +81,22 @@ describe('ResultInfo.firstPass and card', () => {
   });
 });
 
+/** The world pack's levels, in order (M18c revision: no count is typed here). */
+const WORLD = PACKS.find((p) => p.id === 'world')!.levels.map((l) => l.id);
+
 describe('the bridge book', () => {
   it('lists the pack in order, locked until a level has a star; only an open entry opens a card from the book', () => {
     const { game, reference } = openWorld();
     expect(PACKS.find((p) => p.id === 'world')!.levels.length).toBeGreaterThanOrEqual(2);
     game.openBook('world');
-    expect(game.bookEntries().map((e) => [e.levelId, e.state])).toEqual([['stone-arch', 'locked'], ['stone-viaduct', 'locked'], ['railway-truss', 'locked']]);
+    expect(game.bookEntries().map((e) => [e.levelId, e.state])).toEqual(WORLD.map((id) => [id, 'locked']));
     game.openCard('stone-arch', 'book');
     expect(game.cardView, 'a locked entry opens nothing').toBeNull();
     game.closeBook();
     runLevel(game, reference);
-    expect(game.bookCount('world')).toEqual({ have: 1, total: 3 });
+    expect(game.bookCount('world')).toEqual({ have: 1, total: WORLD.length });
     game.openBook('world');
-    expect(game.bookEntries().map((e) => e.state)).toEqual(['open', 'locked', 'locked']);
+    expect(game.bookEntries().map((e) => e.state)).toEqual(WORLD.map((_, i) => (i ? 'locked' : 'open')));
     game.openCard('stone-arch', 'book');
     expect(game.cardView).toEqual({ levelId: 'stone-arch', from: 'book' });
     game.closeBook();
@@ -114,7 +117,7 @@ describe('the bridge book', () => {
     expect(game.bookAtEnd, 'the Stone arch is not the last level now').toBe(false);
     const last = PACKS.find((p) => p.id === 'world')!.levels.at(-1)!;
     // The last level opens once the one before it has a star.
-    game.progress.recordResult('stone-viaduct', { stars: 1, cost: 1, design: { schemaVersion: 1, joints: [], members: [] } as Design, assisted: false });
+    game.progress.recordResult(WORLD.at(-2)!, { stars: 1, cost: 1, design: { schemaVersion: 1, joints: [], members: [] } as Design, assisted: false });
     game.navigate('levels');
     game.openLevel(indexOf(last.id));
     runLevel(game, last.reference);

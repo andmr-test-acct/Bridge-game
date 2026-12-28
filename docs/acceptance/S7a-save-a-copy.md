@@ -84,6 +84,7 @@ You can now keep a bridge you made from the starter. In Destroy it, **Save a cop
   - The same inputs give the same save, every time (the clock injected).
 
 - **AC-S7-03** `[Browser]` **Save a copy of the starter.**
+  - *Revised 2026-12-27 (S12: the free build has its own Save a copy, reusing this form (AC-S12-02); "starter only" is about Destroy it; applies from the S12 build; the user agreed)*
   - **Where:** in Destroy it, while the starter is on show, **Save a copy** (`destroy-save-copy`) sits in the top bar beside "Temporary copy". In Edit it sits in Edit's bar. It shows in every view of Destroy it (ready, shaking, replay, card, "Why") *(check in play-test)*. It doesn't show for one of your bridges.
   - **The form** (as `screens-22`): the heading "Save a copy", a line such as "It joins your bridges in Sandbox. Changes to it then save by themselves." *(check in play-test)*, a labelled Name field ready-filled with `copyName` and selected, Cancel and Save. **Enter** in the field does what Save does (AC-S1-25). Cancel and Escape close it with nothing written, focus back on Save a copy.
   - **On Save,** in place, with nothing reloaded:
@@ -132,13 +133,14 @@ You can now keep a bridge you made from the starter. In Destroy it, **Save a cop
 ### For everyone, size and you
 
 - **AC-S7-06** `[Browser]` **Keyboard, screen reader, touch and layouts.**
+  - *Revised 2026-12-27 (S12: the free build reuses this form, with its own focus return (AC-S12-02, AC-S12-07); applies from the S12 build; the user agreed)*
   - Both forms are native dialogs with labelled controls. Focus goes to the Name field (selected) and to **Stay** respectively, so Enter on the question never leaves or saves *(check in play-test)*. Tab stays inside; Escape is Cancel or Stay; Enter activates; Space types in the field and otherwise stays the pan key. Closing returns focus to the control that opened it, or after Save to the bridge's name in the top bar.
   - The headings and messages are read out once.
   - **Touch:** every new control is at least 44 × 44 CSS px.
   - **Layouts:** iPad landscape 1024 × 768 and 1180 × 820 at DPR 2, and laptop 1280 × 800, 1366 × 768 and 1280 × 720, with S1's wide test font. The top bar fits Back, "Starter bridge", "Temporary copy", Save a copy and Menu in one row; Edit's bar fits Back, Back to Destroy it and Save a copy without covering the toolbar; both dialogs fit with a 40-character name and the longest message. Nothing overlaps, is clipped or scrolls sideways. *To be measured:* S4's top bar has not been measured with a fifth control.
   - iPad portrait may need panning, but nothing is cut off or unreachable.
 
-- **AC-S7-07** `[Build]` **Small.** This slice adds at most **2,500 bytes** to the single file over its merge base (question 6), measured as in AC-S3-10 (same Node, `npm ci`, `npm run build:single`, both SHAs recorded).
+- **AC-S7-07** `[Build]` **Small.** This slice adds at most **5,000 bytes** to the single file over its merge base (question 6), measured as in AC-S3-10 (same Node, `npm ci`, `npm run build:single`, both SHAs recorded). *Revised 2026-12-27 (the build measured 4,422; the user agreed)*
   - The file stays within the overall limit in force when it merges (531,000, or the raised figure agreed with the main lane).
   - **Evidence:** the prototype's "campaign route, save and leave dialogues" measured **5,339** together (`docs/sandbox/prototype-size.md` on `codex/sb-prototype`). S7a has the save form, the leave question and the store change, but not the victory-screen button, the return route or the result restore; about 40 to 50% of it, so 2,100 to 2,700 (*estimate*). The architect estimated the store part at 60 to 120 and the button and name form at 400 to 800.
 

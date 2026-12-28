@@ -947,11 +947,11 @@
   "hints": {
     "text": [
       "There's only 1 m of room above the road, so this bridge has to be low. Start with the road and a row of triangles, then test it to see which pieces give way.",
-      "Wood along the top can't take the squeeze here. Steel is stronger but costs more, so use it only in the middle of the top, where the squeeze is hardest."
+      "Wood along the top can't take the squeeze here. Steel is stronger but costs more, so use it only where wood isn't enough."
     ],
     "why": [
       "A low bridge is squeezed much harder along its top than a tall one.",
-      "Force Analysis shows where: look for the darkest red pieces. All in wood, the worst one is at 132% of what it can hold."
+      "Force Analysis shows where: look for the striped pieces. All in wood, the worst one is at 132% of what it can hold."
     ]
   },
   "why": "With so little room for depth, the top chord takes a lot of squeeze, and wood buckles under it. Steel is far stiffer, so the middle of the top chord is steel, while the end pieces and diagonals carry less and stay in cheap, light wood. Put steel where the force is.",

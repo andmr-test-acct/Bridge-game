@@ -1,5 +1,5 @@
-// The celebration for something earned (AC-M23-26): paper confetti and small things of what you've earned, falling once down the whole
-// scene. What falls is worked out from the time, with no DOM; src/ui/celebration.ts runs it.
+// The celebration for something earned (AC-M23-26), and in the Sandbox for a bridge that holds at Extreme (AC-S4-07, paper only): paper
+// confetti and small things of what you've earned, falling once down the whole scene. What falls is worked out from the time, with no DOM; src/ui/celebration.ts runs it.
 import { MATERIALS, type MaterialId } from '../core/materials';
 import { CONFETTI_COLOURS, seeded } from './effects';
 
@@ -32,13 +32,16 @@ export interface Falling {
   turn: number;
 }
 
+/** What falls: `paper` is only the confetti. */
+export type Rain = 'badge' | 'paper' | MaterialId;
+
 /** What's on a scene `w` by `h` px, this long after it began. */
-export function rain(what: 'badge' | MaterialId, seconds: number, w: number, h: number): Falling[] {
-  const own: Shape[] = what === 'badge' ? ['hat', 'ribbon'] : what === 'cable' ? ['loop'] : ['beam', 'bolt'];
+export function rain(what: Rain, seconds: number, w: number, h: number): Falling[] {
+  const own: Shape[] = what === 'badge' ? ['hat', 'ribbon'] : what === 'cable' ? ['loop'] : what === 'paper' ? ['paper'] : ['beam', 'bolt'];
   const rnd = seeded(1);
   return Array.from({ length: PIECES }, (_, i): Falling => {
     const shape = i % 3 ? 'paper' : own[i % own.length];
-    const colour = i % 3 ? CONFETTI_COLOURS[i % 6] : what === 'badge' ? BADGE[shape as 'hat'] : MATERIALS[what].colour;
+    const colour = i % 3 || what === 'paper' ? CONFETTI_COLOURS[i % 6] : what === 'badge' ? BADGE[shape as 'hat'] : MATERIALS[what].colour;
     const fallen = (seconds - STARTS * rnd()) / (RAIN_SECONDS - STARTS);
     const x = REACH + rnd() * (w - 2 * REACH);
     return { shape, colour, x, y: (h + 2 * REACH) * fallen - REACH, turn: rnd() * 6.28 + (rnd() * 8 - 4) * fallen };

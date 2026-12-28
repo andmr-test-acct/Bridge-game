@@ -5,15 +5,17 @@ import { screen } from '../../support/loop';
 import { PROGRESS_KEY } from '../../support/m18-packs';
 import { FIRST, STONE } from '../m22/support/saves';
 import {
-  action, back, boot, cleared, confirmDelete, dialog, entry, free, inBuild, list, menu, nameBox,
+  action, back, boot, cleared, confirmDelete, dialog, emptyList, entry, free, inBuild, list, menu, nameBox,
   openRow, reload, remix, row, rows, sandbox, saved, seed, snapshot, source, submit, twins,
 } from '../s01/ui';
 import { recordWrites } from './storage';
 
 const build = useTestBuild();
 test.use({ hasTouch: true, viewport: { width: 1024, height: 768 }, deviceScaleFactor: 2 });
-const yours = (p: Page) => sandbox(p).getByRole('heading', { name: 'Your remixes', exact: true });
-const explanation = 'Open your last bridge or start on an empty site.';
+// Revised 2026-12-26 (S6: "Your bridges"; Build it's own line replaces the fixed one; the user agreed)
+const yours = (p: Page) => sandbox(p).getByRole('heading', { name: 'Your bridges', exact: true });
+// Revised 2026-12-27 (new door subtitles; the user agreed)
+const explanation = /Your free build, Unlimited spending, Experiment!/;
 
 for (const state of ['fresh', 'main4', 'all31Helped2'] as const) {
   test(`AC-S2-01: ${state} has one Sandbox destination on entry, return and reload`, async ({ page }) => {
@@ -32,8 +34,11 @@ for (const state of ['fresh', 'main4', 'all31Helped2'] as const) {
       expect(await opening.ariaSnapshot()).not.toMatch(/\bRemixes\b/i);
       await list(page);
       await expect(opening).toBeHidden();
-      await expect(free(page)).toHaveAccessibleName(/^Free build\b/);
+      // Revised 2026-12-26 (S6: the Free build choice is the Build it door; the user agreed)
+      await expect(free(page)).toHaveAccessibleName(/^Build it\b/);
       await expect(remix(page)).toBeVisible();
+      // Revised 2026-12-26 (S4: third Sandbox choice; the user agreed)
+      await expect(page.getByTestId('sandbox-destroy')).toHaveAccessibleName(/^Destroy it\b/);
       await expect(yours(page)).toBeVisible();
       await expect(sandbox(page)).toContainText(/unlimited|no (spending )?limit|no budget/i);
       await expect(sandbox(page)).toContainText(/campaign.*(?:alone|unchanged|safe)|(?:won.t|never|without|doesn.t).*campaign/i);
@@ -48,8 +53,8 @@ const old = { schemaVersion: 1, joints: [{ id: 'j1', x: 6, y: 1 }],
 const campaign = profile({ [FIRST]: [1, 1] }, { sandbox: old });
 const progress = (page: Page) => page.evaluate(k => localStorage.getItem(k), PROGRESS_KEY);
 async function enterFree(page: Page) {
-  await expect(sandbox(page).getByText(explanation, { exact: false })).toBeVisible();
-  await expect(free(page).locator('img, canvas, svg')).toHaveCount(0);
+  // Revised 2026-12-26 (S6: the line is on the Build it door, which has a decorative picture, not a preview of your bridge; the user agreed)
+  await expect(free(page)).toContainText(explanation);
   await free(page).tap();
   await expect.poll(() => screen(page)).toBe('build');
   expect((await level(page)).id).toBe('sandbox');
@@ -74,7 +79,9 @@ test('AC-S2-02: two taps restore the legacy bridge and edits stay in progress th
   await list(page);
   await enterFree(page);
   expect(await design(page)).toEqual(edited);
-  expect(await snapshot(page)).toEqual(data);
+  // Revised 2026-12-26 (S6: opening your free build records it for Carry on, in one new key; the user agreed)
+  const { 'bridge-game.sandbox.last': _last, ...kept } = await snapshot(page);
+  expect(kept).toEqual(data);
 });
 
 test('AC-S2-02: cancel and edit a remix without touching the old bridge or writing outside sandbox storage', async ({ page }) => {
@@ -159,9 +166,21 @@ test('AC-S2-04: identify twins, open in two taps and manage the chosen ID to the
   await boot(page, build.url(), seed(twins), cleared);
   await list(page);
   await expect(yours(page)).toBeVisible();
+  // Revised 2026-12-26 (S6: "Your bridges" is below the two doors, with Remix a level on its line; the user agreed)
+  const heading = (await yours(page).boundingBox())!;
+  for (const choice of [free(page), page.getByTestId('sandbox-destroy')]) {
+    await expect(choice).toBeVisible();
+    const box = (await choice.boundingBox())!;
+    expect(box.y + box.height).toBeLessThanOrEqual(heading.y);
+  }
+  const beside = (await remix(page).boundingBox())!;
+  expect(beside.x).toBeGreaterThan(heading.x + heading.width);
+  expect(beside.y).toBeLessThan(heading.y + heading.height);
+  expect(beside.y + beside.height).toBeGreaterThan(heading.y);
   await expect(sandbox(page)).toContainText('Most recently changed first');
   await expect(sandbox(page)).not.toContainText(/\bs[12]\b/);
-  await expect(sandbox(page).locator('img, picture, canvas')).toHaveCount(0);
+  // Revised 2026-12-26 (S6: rows now have a small picture; the user agreed)
+  for (const item of await rows(page).all()) await expect(item.getByTestId('sandbox-row-picture')).toHaveCount(1);
   const twin = row(page, 's2');
   const open = action(twin, /^open/i);
   await expect(open).toHaveCSS('background-color', 'rgb(90, 45, 130)');
@@ -181,6 +200,7 @@ test('AC-S2-04: identify twins, open in two taps and manage the chosen ID to the
     await confirmDelete(page).tap();
     await expect(row(page, id)).toHaveCount(0);
   }
-  await expect(sandbox(page)).toContainText('No remixes yet');
-  await expect(free(page)).toBeFocused();
+  // Revised 2026-12-26 (S6: the empty list shows the starter row and its line; focus goes to its Open a copy; the user agreed)
+  await expect(sandbox(page)).toContainText(emptyList);
+  await expect(page.getByTestId('sandbox-starter')).toBeFocused();
 });

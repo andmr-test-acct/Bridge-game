@@ -1,6 +1,6 @@
 # M20b: The Test bar, the win panel and the hint panel, Acceptance Criteria
 
-*Revised 2026-12-24 (the user agreed):* **once a slice has merged, its size test checks only the overall limit** (AC-M14-27, now **470,000 bytes**). So the limits written in AC-M20-36 no longer apply; the slice met them when built.
+*Revised 2026-12-24 (the user agreed):* **once a slice has merged, its size test checks only the overall limit** (AC-M14-27, now **531,000 bytes**; *revised 2026-12-25*, was 470,000). So the limits written in AC-M20-36 no longer apply; the slice met them when built.
 
 **Status:** **approved 2026-12-23 (the user),** in one slice, with every recommendation accepted and three changes ("Answers", at the end). **Failing tests written 2026-12-23,** once M20a was merged: `tests/m20-updates/README.md` (M20b) lists them and what was checked. **Built 2026-12-23** on `claude/bridge-m20b-build`; **signed off on the laptop 2026-12-24** (the user); the iPad part of AC-M20-37 is owed.
 
@@ -45,6 +45,8 @@ All agreed; the numbers are the answers at the end.
 ## The Test bar
 
 - **AC-M20-28** `[Browser]` (agreed 1, 4; revises AC-M13-03, AC-M5-17, AC-M5-22, AC-M7-09). **What's in it.**
+  - *Revised 2026-12-25 (M23, Force Analysis; the user agreed), [M23-force-analysis.md](M23-force-analysis.md):* the key's red swatch has stripes (AC-M23-66). Its words stay.
+  - *Revised 2026-12-25 (M23, Clear and honest; the user agreed), [M23-clear-and-honest.md](M23-clear-and-honest.md):* the outcome uses the vehicle's real state, in the words of AC-M23-53. The longest, "Everyone made it across, but it cost too much", must fit.
   - While a test runs, the toolbar and the budget aren't shown. In their place is one row, from the left: the clock ("3.2 s"), the level's title, **Fit view**, the stress key (<60%, 60–90%, >90%) and the outcome when it comes; then, at the right, **Pause**, **Slow-mo ¼×** and **Back to build**.
   - The title stays exactly where it was in the toolbar. **Back to build** is grape, and stands where Test stood.
   - **Everything else is out of reach**, by mouse, touch and Tab: the tools, materials, Undo, Force Analysis, Hint, Speed, the grid and the vehicle picker. The buttons stay disabled as well, as today.
@@ -53,9 +55,9 @@ All agreed; the numbers are the answers at the end.
   - The Test bar no longer floats over the scene.
   - No amber or green in it, except in the stress key.
 
-- **AC-M20-29** `[Browser]` (agreed 1; revises AC-M13-01, AC-M14-34, AC-M20-19). **It fits, and the bridge doesn't move.**
+- **AC-M20-29** `[Browser]` (agreed 1; revises AC-M13-01, AC-M14-34, AC-M20-19). **It fits, and the bridge doesn't move.** *Revised 2026-12-28 (the long name made the win panel scroll on iPad)*
   - **One row,** 46 px high with compact rows and 56 px with tall ones (±0.5), from the start of the test until you're back in Build. *(Answer 1. Measured on M20a's real toolbar.)*
-  - Every control is wholly inside it, none overlaps another and no word is cut off, with the longest title ("Bridges of the world 2 · Covered wooden truss"), "Slow-mo ¼×" on, and the longest outcome ("Success: every vehicle made it across"). The outcome may take two lines on the iPad. With touch, every button is at least 44 × 44 px. *Measured in the widest font: it all fits at the three sizes.*
+  - Every control is wholly inside it, none overlaps another and no word is cut off, with the longest title ("Bridges of the world 2 · Covered truss"), "Slow-mo ¼×" on, and the longest outcome ("Success: every vehicle made it across"). The outcome may take two lines on the iPad. With touch, every button is at least 44 × 44 px. *Measured in the widest font: it all fits at the three sizes.*
   - **The camera is the same** before, during and after a test: the same centre and zoom, so every joint is drawn at the same point. *Measured: the same at 1366 × 768 and on the iPad.*
   - **With Force Analysis open,** the bridge moves up when its bar closes and comes back with it, as today. *Measured: 36 px, on the laptop and the iPad. (Answer 4)*
   - **Back in Build,** every toolbar control is in the box it had before (within 0.5 px), and everything AC-M6-13 lists is as it was.
@@ -98,14 +100,15 @@ All agreed; the numbers are the answers at the end.
   - If the browser refuses to save, it compares with your best since the page opened.
   - Nothing about what is saved, or when, changes. *(Exact words: check in play-test.)*
 
-- **AC-M20-33** `[Logic]` + `[Browser]` (agreed 2; revises AC-M13-14, AC-M14-33). **The next level's name.**
+- **AC-M20-33** `[Logic]` + `[Browser]` (agreed 2; revises AC-M13-14, AC-M14-33). **The next level's name.** *Revised 2026-12-28 (the long name made the win panel scroll on iPad)*
   - The button reads **"Next level: River crossing"**, with its arrow after the words. It still goes to that level, comes first, is the main button and has the focus.
   - **`[Logic]`** Whenever there's a name, that level is open, and it's the one Next opens. Checked for every level of every collection, with and without help, and for a world level that has a star while its collection is closed. *Checked 2026-12-23 on all 13 levels: always open. A starred Stone arch with the collection closed shows no Next button at all.*
   - **No Next button,** and so no name, after a loss, over budget, or at the last level of a collection. At Last crossing, Back to build is the main button. At the last world level, Bridge book is.
-  - **The longest name,** "Covered wooden truss", shows in full: on one line on the laptop, and on two lines inside the same 44 px button on the iPad. A longer name takes two lines too, and never makes the panel scroll sideways.
+  - **The longest name,** "Covered truss", shows in full: on one line on the laptop, and on two lines inside the same 44 px button on the iPad. A longer name takes two lines too, and never makes the panel scroll sideways.
   - The guide's words, "Press **Next level** to carry on.", still match the button.
 
 - **AC-M20-34** `[Browser]` (agreed 2; revises AC-M13-01, AC-M18-05). **It fits, and clears the piers.**
+  - *Revised 2026-12-25 (M23, Clear and honest; the user agreed), [M23-clear-and-honest.md](M23-clear-and-honest.md):* one star target at most, the next one, with what's left to save (AC-M23-58). None at three stars, over budget or after a loss. The size limits stay.
   - *Revised 2026-12-24 (M17a; the user agreed), from the build of M17a ([M17a-engineers-badge.md](M17a-engineers-badge.md)):* when the line about the engineer's cost shows (three stars, on your own), it takes the place of "★★ at … or less", and only the ★★★ target is left (AC-M17-37). Without that line, both show, as here.
   - **Left:** the title; the collection's name; the stars and the cost on one line; your best; the hints used; the star targets; "New: Bridges of the world is open". **Right:** the buttons, or the banner and the buttons; under them, the line about help. The words don't change, except between the star targets.
   - **Each star target has a line of its own:** "★★ at $2,800 or less", then "★★★ at $2,350 or less", with no dot between them. *(Change B. Measured: the panel is no taller in any state, because the two together already took two lines.)*

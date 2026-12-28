@@ -25,28 +25,34 @@ import { failureLine } from './scoring/banner';
 import { bestText } from './scoring/best';
 import { BADGE_EARNED, engineerText, hasBadge } from './scoring/engineer';
 import { evaluateLevel } from './scoring/objectives';
-import { starStates, type StarState } from './scoring/stars';
+import { goalText, starStates, type StarState } from './scoring/stars';
 import { SandboxStore, type SandboxStorage } from './sandbox/store';
 import type { CampaignView } from './sandbox/campaign-view';
 import { campaignView } from './storage/campaign-view';
 import { MAX_HINTS, Progress } from './storage/progress';
 import { AnalysisView } from './ui/analysis-view';
-import { Builder } from './ui/builder';
+import type { Moment } from './learning/forces';
+import { Builder, type Selection } from './ui/builder';
 import { ReplayView } from './ui/replay-view';
 import { ResultScene } from './ui/result-scene';
-import { TestSession } from './ui/test-session';
+import { outcomeText, TestSession } from './ui/test-session';
+import { formatMoney } from './ui/hud';
+import { DestroyRoom } from './ui/sandbox/destroy-room';
+import { STARTER } from './sandbox/starter';
+import { MATERIALS } from './core/materials';
+import { ToolState, offersPick } from './learning/tool-state';
 
-export type Screen = 'menu' | 'levels' | 'sandbox' | 'build';
+export type Screen = 'menu' | 'levels' | 'sandbox' | 'destroy' | 'build';
 
 /**
- * What is open in Build: a bundled level, the sandbox, one of its saves (M22), or a level loaded some other way (tests,
- * later the editor).
+ * What is open in Build: a bundled level, the sandbox, one of its saves (M22), Destroy it's starter bridge (S4: a copy that's never saved),
+ * or a level loaded some other way (tests, later the editor).
  */
-export type Place = { kind: 'level'; index: number } | { kind: 'sandbox' } | { kind: 'sandbox-save'; saveId: string } | { kind: 'custom' };
+export type Place = { kind: 'level'; index: number } | { kind: 'sandbox' } | { kind: 'sandbox-save'; saveId: string } | { kind: 'sandbox-copy' } | { kind: 'custom' };
 
 /** The default sandbox or one of its saves: no scoring, no help, no Next. */
 export function inSandbox(place: Place): boolean {
-  return place.kind === 'sandbox' || place.kind === 'sandbox-save';
+  return place.kind.startsWith('sandbox');
 }
 
 /** Where a design is saved; null where nothing is (M22). A new kind of place doesn't compile until it's routed. */
@@ -64,6 +70,7 @@ export function destinationOf(place: Place, levelId: string): SaveDestination {
       return { store: 'legacy-sandbox' };
     case 'sandbox-save':
       return { store: 'sandbox', saveId: place.saveId };
+    case 'sandbox-copy':
     case 'custom':
       return null;
   }
@@ -129,7 +136,9 @@ export class Game {
   /** The Test run, or null while building. */
   test: TestSession | null = null;
   /** The replay of the stopped run, while it's open over the result panel (M7). */
-  replay: ReplayView | null = null;
+  replay: Pick<ReplayView, 'player' | 'highlight' | 'banner' | 'info'> | null = null;
+  /** Destroy it, while it's open, its Edit included (S4). Its run is drawn as `test` and `replay`. */
+  destroy: DestroyRoom | null = null;
   /** The vehicle picked in the sandbox (used only when the level allows a choice). */
   vehicleChoice: VehicleChoice = 'car';
   /** Speed a test starts at: 1, or SLOW_MOTION (AC-M5-24). */
@@ -155,6 +164,8 @@ export class Game {
   bestLine = '';
   /** The line about the engineer's cost, beside it (AC-M17-36), or ''. */
   engineerLine = '';
+  /** The next star's target (AC-M23-58), or ''. */
+  goalLine = '';
   /** What the scene shows behind the result panel (AC-M13-13). */
   resultScene: ResultScene | null = null;
   /** Restores the camera after a test (set by the app). */
@@ -212,6 +223,7 @@ export class Game {
   private still = 0;
   /** The builder's selection as last seen. */
   private selected: string | null = null;
+  private lastSelection: Selection | null = null;
   // ---- Help me fix it (M23). None of it is saved. ----
   /** The step of the strip that's open, or null while it's closed (AC-M23-41). */
   fixStep: FixStep | null = null;
@@ -329,6 +341,7 @@ export class Game {
   /** Start Test mode on the current design (the design itself is never changed). */
   startTest(): void {
     if (this.test || this.screen !== 'build') return;
+    if (this.destroy) return this.destroy.leaveEdit(true);
     this.closeCompare();
     this.tip = null;
     this.focus = null;
@@ -390,7 +403,8 @@ export class Game {
     const bestBefore = bestCost(); // before this pass is saved
     if (this.place.kind === 'level' && evaluation) this.progress.recordResult(this.level.id, { stars, cost, design, assisted });
     this.bestLine = passed && this.place.kind === 'level' ? bestText(cost, assisted, bestBefore, bestCost()) : '';
-    this.engineerLine = passed && this.place.kind === 'level' ? engineerText(this.level.engineerCost, stars, assisted, bestBefore, bestCost()) : '';
+    this.engineerLine = passed && this.place.kind === 'level' ? engineerText(this.level.engineerCost, stars, assisted, bestBefore, bestCost(), cost) : '';
+    this.goalLine = passed && !sandbox ? goalText(cost, stars, assisted, this.place.kind === 'level' ? this.progress.ownStars(this.level.id) : 0, this.level.stars) : '';
     this.badge = this.engineerLine !== BADGE_EARNED ? '' : hadBadge ? WORDS.badge.text : WORDS.badge.first;
     const opened = PACKS.find((p, i) => !openBefore[i] && packOpen(p, this.progress));
     const next = this.place.kind === 'level' ? this.place.index + 1 : -1;
@@ -422,6 +436,8 @@ export class Game {
     this.earned = unlocks && !this.progress.stars(unlocks.level) ? unlocks : null;
     this.building = 0;
     this.losses = passed ? 0 : this.losses + 1;
+    // It folded, and nothing broke (AC-M23-53).
+    if (!f?.memberId && !f?.anchorId && this.fix?.rule === 'mechanism') this.result.banner = `Your bridge folded. ${this.result.banner}`;
     if (passed) this.offered = false;
     if (this.losses >= OFFER.losses) this.offerHint();
     // The guide hears of the run: a pass it saw, a loss, or a bridge that held and still didn't pass (over budget).
@@ -524,14 +540,14 @@ export class Game {
     this.emit('change');
   }
 
-  /** Leave the result panel. Every way out returns to Build first (AC-M6-13). */
+  /** Leave the result panel. Every way out returns to Build first (AC-M6-13). 'levels' opens the level select, or the Sandbox screen from the sandbox (AC-S2-09). */
   leaveResult(action: 'back' | 'next' | 'levels'): void {
     if (!this.test) return;
     this.cardView = null;
     const canGoNext = this.result?.canGoNext ?? false;
     this.resetTest();
     if (action === 'next' && canGoNext && this.place.kind === 'level') this.openLevel(this.place.index + 1);
-    else if (action === 'levels') this.navigate('levels');
+    else if (action === 'levels') this.navigate(inSandbox(this.place) ? 'sandbox' : 'levels');
   }
 
   // ---- screens and places (AC-M6-06) ----
@@ -540,7 +556,8 @@ export class Game {
   navigate(screen: Screen, place: Place = this.place): void {
     // A sandbox save is read first: one that can't be opened changes nothing but the message (M22, AC-M22-01).
     let save;
-    if (screen === 'build' && place.kind === 'sandbox-save') {
+    const opens = screen === 'build' || screen === 'destroy';
+    if (opens && place.kind === 'sandbox-save') {
       save = this.sandboxStore?.open(place.saveId) ?? { ok: false as const, reason: "Sandbox saves can't be used here." };
       if (!save.ok) {
         this.sandboxMessage = save.reason;
@@ -548,19 +565,23 @@ export class Game {
         return;
       }
     }
+    this.destroy = null;
     if (this.test) this.resetTest();
     this.cardView = null; // a card or the book never outlives a navigation (M18b1)
     this.bookPack = null;
     this.resetVisit(); // every navigation ends the visit; one that opens Build begins a new one (AC-M8-23)
     this.builder.newVisit(); // back on Build tool and Road, no chain (AC-M13-06, AC-M13-07)
     this.analysis.setOpen(false, false); // a level always opens in the normal view (AC-M19-23)
-    if (screen === 'build') {
+    if (opens) {
       if (place.kind === 'level') {
         const level = ALL_LEVELS[place.index];
         if (!level || !levelOpen(level.id, this.progress)) return;
         this.enter(place, level, this.progress.last(level.id));
       } else if (place.kind === 'sandbox') {
         this.enter(place, DEFAULT_LEVEL, this.progress.last(SANDBOX_ID));
+      } else if (place.kind === 'sandbox-copy') {
+        this.place = { kind: 'custom' }; // always as it was built
+        this.enter(place, { ...STARTER.level, name: STARTER.name }, STARTER.design, STARTER.vehicle);
       } else if (save) {
         // The copy keeps its level's own name; the game shows the save's.
         this.enter(place, { ...save.level, name: save.name }, save.design, save.vehicle);
@@ -572,6 +593,17 @@ export class Game {
     // Only a pack level: not the sandbox, and not a custom one.
     if (screen === 'build' && place.kind === 'level' && this.level.gridSpacing === 0.25) this.gridNote = this.progress.seeGrid(this.level.id);
     this.screen = screen;
+    if (screen === 'destroy') this.destroy = new DestroyRoom(this);
+    this.emit('screen');
+    this.emit('change');
+  }
+
+  /** Destroy it's Edit, on the whole bridge, and back (S4). The bridge stays open, so nothing is read or written. */
+  editDestroy(editing: boolean): void {
+    if (editing) this.resetTest();
+    this.builder.newVisit();
+    this.analysis.setOpen(false, false);
+    this.screen = editing ? 'build' : 'destroy';
     this.emit('screen');
     this.emit('change');
   }
@@ -594,8 +626,25 @@ export class Game {
     this.emit('change');
   }
 
+  /** Adopt a saved copy without leaving the room or resetting its editor. */
+  adoptSave(saveId: string, name: string): boolean {
+    if (this.place.kind !== 'sandbox-copy') return false;
+    this.place = { kind: 'sandbox-save', saveId };
+    this.level.name = name;
+    this.picked = this.vehicleChoice;
+    this.unsaved = this.sandboxMessage = '';
+    this.destroy?.clearStarter();
+    this.emit('change');
+    return true;
+  }
+
   /** One screen back: Build → level select (or menu from the sandbox), level select → menu. */
   back(): void {
+    if (this.destroy) {
+      this.destroy.leave('menu');
+      this.emit('change');
+      return;
+    }
     if (this.screen === 'levels' || this.screen === 'sandbox') this.navigate('menu');
     else if (this.screen === 'build') this.navigate(inSandbox(this.place) ? 'menu' : 'levels');
   }
@@ -631,6 +680,33 @@ export class Game {
     if (!r) return starStates(0, 0);
     const own = r.assisted ? (this.place.kind === 'level' ? this.progress.ownStars(this.level.id) : 0) : r.stars;
     return starStates(own, r.stars);
+  }
+
+  /** What the Test bar says happened, or '' while it runs (AC-M23-53). It uses the vehicle's own state, and doesn't change once it's there. */
+  get outcomeLine(): string {
+    const t = this.test;
+    if (!t?.sim.outcome) return '';
+    const { vehicles } = t.sim;
+    const v = vehicles[t.off] ?? vehicles.find((q) => !q.finished) ?? vehicles[0];
+    return outcomeText(t.sim.outcome, vehicleWord(v?.id ?? 'car'), v?.state === 'hanging', !inSandbox(this.place) && this.editor.cost() > this.level.budget);
+  }
+
+  /** The label of the piece you're placing (AC-M23-56): by its end, or by its start after a tap. */
+  get pieceLabel(): { lines: string[]; by: 'end' | 'start'; at: Vec2; ok: boolean; over: boolean } | null {
+    const { placing, preview, quote, pointerType, pressing, material } = this.builder;
+    if (!placing) return null;
+    const { from } = placing;
+    const m = MATERIALS[material];
+    const length = preview ? Math.hypot(preview.to.x - from.x, preview.to.y - from.y) : 0;
+    if (pointerType === 'touch' && (!pressing || !length)) return { lines: [`${m.name} · $${m.costPerMetre} a metre`, `Up to ${m.maxLength.toFixed(1)} m`], by: 'start', at: from, ok: true, over: false };
+    if (!preview) return null;
+    if (!preview.valid || !quote) return { lines: [preview.reason ?? 'Invalid'], by: 'end', at: preview.to, ok: false, over: false };
+    const { budget } = this.level;
+    const price = formatMoney(Math.round(quote.cost) - Math.round(this.editor.cost()));
+    const lines = [`${length.toFixed(2)} m · ${m.name} · ${price}${quote.other ? ' for both' : ''}`];
+    const over = !inSandbox(this.place) && quote.cost > budget;
+    if (!inSandbox(this.place)) lines.push(over ? `${formatMoney(quote.cost - budget)} over budget` : `Leaves ${formatMoney(budget - quote.cost)}`);
+    return { lines, by: 'end', at: preview.to, ok: true, over };
   }
 
   // ---- hints and the guide (M8) ----
@@ -718,7 +794,39 @@ export class Game {
   // ---- what's new (M23) ----
 
   /** The one thing that may show now: each waits for those above it (AC-M23-17). */
-  private get news(): 'help' | 'guide' | 'demo' | 'tip' | 'intro' | 'badge' | 'unlock' | 'discovery' | 'support' | 'offer' | null {
+  readonly tool = new ToolState(this);
+  poke(): void {
+    this.emit('change');
+  }
+  get materialPrices() {
+    return this.tool.prices;
+  }
+  get buildLine() {
+    return this.tool.line;
+  }
+  get canPickPiece(): boolean {
+    return !!this.fixNote && offersPick(this.fixNote);
+  }
+  pickPiece(): void {
+    if (!this.canPickPiece) return;
+    this.tip = null;
+    this.builder.setTool('select');
+    this.builder.selection = null;
+    this.tool.fixing = 'on';
+    this.poke();
+  }
+  get mirrorIntro(): boolean {
+    return this.news === 'mirror';
+  }
+  closeMirrorIntro(): void {
+    this.tool.mirrorDue = false;
+    this.poke();
+  }
+  /** Something else is up. */
+  get quietNews(): boolean {
+    return !!this.result || !!this.replay || this.compareOpen || (this.news !== null && !['support', 'offer', 'discovery'].includes(this.news));
+  }
+  private get news(): 'mirror' | 'help' | 'guide' | 'demo' | 'tip' | 'intro' | 'badge' | 'unlock' | 'discovery' | 'support' | 'offer' | null {
     // Help and the demo it plays are asked for, so they go over anything else in Build.
     if (this.helpOpen) return 'help';
     if (this.demoAsked) return 'demo';
@@ -731,6 +839,7 @@ export class Game {
     if (fresh && card.demo && !progress.hasSeen('demo')) return 'demo';
     if (this.tip) return 'tip';
     if (card && (this.introAsked || (fresh && !progress.hasSeen(card.level)))) return 'intro';
+    if (this.tool.mirrorDue && !this.editor.mirror) return 'mirror';
     if (this.found) return 'discovery';
     if (this.supportWords) return 'support';
     return this.offered ? 'offer' : null;
@@ -852,9 +961,9 @@ export class Game {
     return rings.filter((id) => !this.editor.isPierBought(id));
   }
 
-  /** The card for the badge this result earned, and its button's words: "Next" when it brings up what's unlocked (AC-M23-24). */
+  /** The card for the badge this result earned, and its button's words: "See what's new" when it brings up what's unlocked (AC-M23-59). */
   get badgeCard(): { title: string; text: string; button: string } | null {
-    return this.news === 'badge' ? { title: WORDS.badge.title, text: this.badge, button: this.earned ? WORDS.next : WORDS.badge.close } : null;
+    return this.news === 'badge' ? { title: WORDS.badge.title, text: this.badge, button: this.earned ? WORDS.badge.next : WORDS.badge.close } : null;
   }
 
   /** The badge card's button. What waited for it comes now: the unlock, the guide's last card, or the real bridge's card. */
@@ -917,7 +1026,7 @@ export class Game {
     if (!t || !result || result.passed) return null;
     if (this.fixCache?.[0] !== result) {
       const vehicles = t.sim.vehicles.map((v) => ({ id: v.id, state: v.state }));
-      this.fixCache = [result, fixFor({ level: this.vehicleLevel, design: t.design, result: t.sim.result(), vehicles, line: result.banner ?? '', again: this.losses > 1, hints: this.hintsAvailable })];
+      this.fixCache = [result, fixFor({ level: this.vehicleLevel, design: t.design, result: t.sim.result(), vehicles, line: result.banner ?? '', again: this.losses > 1, hints: this.hintsAvailable, seen: this.hintsRevealed() })];
     }
     return this.fixCache[1];
   }
@@ -956,8 +1065,8 @@ export class Game {
     const step = this.fixStep;
     if (!fix || !step || !fix.steps[step]!.more) return;
     if (step === 'try') {
-      if (fix.steps.try.more === FIX_WORDS.more.hint) this.showTwoHints();
-      else this.showFix('where');
+      if (fix.steps.try.more === FIX_WORDS.more.where) this.showFix('where');
+      else this.showHint();
     } else if (step === 'where') this.openForces(fix);
     else {
       if (step === 'why') this.fixPhysics = !this.fixPhysics;
@@ -979,13 +1088,13 @@ export class Game {
 
   /** What Where outlines on the scene now, or null. */
   get fixMarks(): Focus | null {
-    return this.fixStep === 'where' ? this.fix!.marks : null;
+    return this.destroy ? this.destroy.mark : this.fixStep === 'where' ? this.fix!.marks : null;
   }
 
-  /** Show me a hint (AC-M23-44): back to Build with hints 1 and 2, which count as used. Never 3 or 4. */
-  private showTwoHints(): void {
+  /** Show me a hint (AC-M23-54): back to Build with one more of hints 1 and 2, which counts as used. Never 3 or 4. */
+  private showHint(): void {
     this.leaveResult('back');
-    while (this.hintsRevealed() < 2) this.revealNext();
+    if (this.hintsRevealed() < 2) this.revealNext();
     this.hintsCollapsed = false;
     this.offered = false;
     this.hintAsked++;
@@ -996,13 +1105,32 @@ export class Game {
   private openForces(fix: Fix): void {
     const target = fix.seeIt!;
     if (target.kind !== 'analysis') return;
+    // The moment on Where, unless it broke before the test had a frame with any force in it.
+    const failure = this.result?.failure;
+    const member = failure?.memberId;
+    const anchor = failure?.anchorId;
+    const broke = member ?? anchor;
+    const player = this.resultScene?.player;
+    const frame = player?.current();
+    let moment: Moment | null = null;
+    if (broke && player && frame?.index && frame.pull) {
+      const { pull, utilisation } = frame;
+      const states = ['compression', 'slack', 'tension'] as const;
+      const { members, vehicles } = player.sim;
+      const lead = vehicles.find((v) => v.state !== 'finished') ?? vehicles[0];
+      moment = {
+        members: new Map(members.map((id, i) => [id, { utilisation: utilisation[i], state: states[pull[i] + 1] }])),
+        vehicles,
+        broke,
+        vehicle: vehicleWord(lead?.id ?? 'car'),
+      };
+    }
     this.leaveResult('back');
     this.analysis.setLoadCase(target.loadCase);
     if (target.s !== null) this.analysis.setPosition(target.s);
-    this.analysis.setOpen(true);
-    // Not if it's already Select: that would count as your pick, and lose the tool Force Analysis is holding for you.
-    if (this.builder.tool !== 'select') this.builder.setTool('select');
-    this.builder.selection = target.joint ? { kind: 'joint', id: target.joint } : null;
+    this.openMoment(moment, member, anchor);
+    if (this.analysis.simple) return;
+    this.lastSelection = this.builder.selection = target.joint ? { kind: 'joint', id: target.joint } : null;
     this.builder.say('The Select tool is on: tap a joint to see its forces.');
     const focus = target.focus;
     this.focus = focus;
@@ -1010,6 +1138,19 @@ export class Game {
     this.focusSelection = sel ? `${sel.kind}:${sel.id}` : null;
     const points = this.focusPoints(focus, this.builder.selection);
     if (points.length) this.frameRequest = points;
+    this.emit('change');
+  }
+
+  /** Force Analysis on a recorded moment, or on the estimate with none, with what broke picked. */
+  openMoment(moment: Moment | null, member?: string | null, anchor?: string | null): void {
+    this.analysis.setOpen(true);
+    // Not if it's already Select: that would count as your pick, and lose the tool Force Analysis is holding for you.
+    if (this.builder.tool !== 'select') this.builder.setTool('select');
+    this.analysis.moment = moment;
+    this.analysis.pick = member ? { kind: 'member', id: member } : anchor && moment ? { kind: 'anchor', id: anchor } : null;
+    if (!this.analysis.simple) return;
+    // The piece is selected too, so a material changes it.
+    this.lastSelection = this.builder.selection = member ? { kind: 'member', id: member } : null;
     this.emit('change');
   }
 
@@ -1098,9 +1239,11 @@ export class Game {
     return data;
   }
 
+  freeCopyOpen = false;
+
   /** A confirmation dialog is open: the canvas and the keyboard shortcuts are left alone until it's answered. */
   get modalOpen(): boolean {
-    return this.confirm !== null || this.clearConfirm || this.helpOpen;
+    return this.freeCopyOpen || this.confirm !== null || this.clearConfirm || this.helpOpen;
   }
 
   /** There is something to clear: a member, a joint or a bought pier. */
@@ -1237,6 +1380,7 @@ export class Game {
     this.visitAssisted = false;
     this.fixStep = null;
     this.tip = null;
+    this.tool.reset();
     this.focus = null;
     this.whyOpen = false;
     if (this.compareOpen) this.closeCompare();
@@ -1306,7 +1450,10 @@ export class Game {
       this.onPlaced?.(ends);
       if (ends.length) this.discover(ends[0].at);
     };
+    this.builder.onHand = () => this.tool.placed();
+    this.builder.undoing = (on) => (this.tool.undoing = on);
     this.builder.guidePoints = () => this.guideJoints();
+    this.builder.piecesFirst = () => this.analysis.open && this.analysis.simple;
     this.builder.keepRoad = () => this.builder.material === 'wood' && this.tourShown;
     this.builder.chainEnds = (before) => this.tourShown && finishes(before, this.editor.design);
     this.unsubscribe = [
@@ -1321,6 +1468,11 @@ export class Game {
       this.builder.subscribe(() => {
         const sel = this.builder.selection;
         const selected = sel ? `${sel.kind}:${sel.id}` : null;
+        // Pressing a piece picks it; dragging its joint keeps it (AC-M23-68).
+        if (sel !== this.lastSelection) {
+          this.lastSelection = sel;
+          if (this.analysis.open && sel?.kind !== 'joint') this.analysis.pick = sel?.kind === 'member' ? { kind: 'member', id: sel.id } : null;
+        }
         if (this.focus && selected !== this.focusSelection) this.focus = null; // selecting something else
         if (this.builder.telling) this.found = null; // another message takes its place
         if (selected !== this.selected && this.supportWords) {
@@ -1341,6 +1493,7 @@ export class Game {
   }
 
   private emit(kind: 'change' | 'level' | 'screen'): void {
+    if (kind === 'change') this.tool.update();
     if (kind === 'change' && !this.settling) {
       this.settling = true;
       this.settle();

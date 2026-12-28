@@ -4,7 +4,7 @@ import { choiceVehicles, combinedVehicle, CONVOY_GAP, isVehicleChoice, VEHICLE_C
 
 describe('vehicle choices', () => {
   it('maps each choice to the vehicles that drive, and back', () => {
-    expect(VEHICLE_CHOICES.map(choiceVehicles)).toEqual([['car'], ['truck'], ['heavy-truck'], ['truck', 'truck'], ['locomotive', 'wagon', 'wagon']]); // M18b2 revision
+    expect(VEHICLE_CHOICES.map(choiceVehicles)).toEqual([['car'], ['truck'], ['heavy-truck'], ['monster-truck'], ['truck', 'truck'], ['locomotive', 'wagon', 'wagon']]); // M18b2 revision
     for (const c of VEHICLE_CHOICES) expect(vehicleChoiceOf(choiceVehicles(c))).toBe(c);
     expect(vehicleChoiceOf(['car', 'truck'])).toBeNull();
     expect(isVehicleChoice('truck-convoy')).toBe(true);
@@ -12,7 +12,7 @@ describe('vehicle choices', () => {
   });
 
   it('labels choices with their mass', () => {
-    expect(VEHICLE_CHOICES.map(vehicleChoiceLabel)).toEqual(['Car (1.2 t)', 'Truck (3.6 t)', 'Heavy truck (7.2 t)', 'Two trucks (convoy)', 'Train (28.0 t)']); // M18b2 revision
+    expect(VEHICLE_CHOICES.map(vehicleChoiceLabel)).toEqual(['Car (1.2 t)', 'Truck (3.6 t)', 'Heavy truck (7.2 t)', 'Monster truck (8.2 t)', 'Two trucks (convoy)', 'Train (28.0 t)']); // M18b2 revision
   });
 });
 

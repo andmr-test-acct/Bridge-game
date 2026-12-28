@@ -392,6 +392,8 @@ describe('AC-M23-17: one thing at a time', () => {
 
   it('AC-M23-17: Level 2: the demo, then the card, then an offer that was waiting; the discovery waits for its next piece', () => {
     const { game } = on(GAP);
+    // M23 revision (AC-M23-17, 82): these pieces mirror each other. Mirror has been used, so its introduction stays away.
+    for (let i = 0; i < 2; i++) game.builder.toggleMirror();
     piece(game, { x: 0, y: 0 }, { x: 1, y: -1 });
     expect(showing(game), 'building below while the demo plays').toEqual(['demo']);
     for (let i = 0; i < 3; i++) {

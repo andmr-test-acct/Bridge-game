@@ -189,6 +189,7 @@ describe('createTestHook: explanations (M9)', () => {
     hook.loadDesign(JSON.stringify(fx.designJson));
     runToEnd(game);
     game.showFix('where');
+    game.analysis.setView('all'); // M23 revision: what was all of Force Analysis
     game.fixMore();
     expect(hook.getFocus()).toMatchObject({ kind: 'member', ids: [fx.expect.failure!.memberId] });
   });

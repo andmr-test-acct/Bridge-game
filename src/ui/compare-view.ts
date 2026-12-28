@@ -9,6 +9,7 @@ import { Camera, frameScene } from '../render/camera';
 import { sceneOfInterest } from '../render/scene-of-interest';
 import { backingSize } from '../render/canvas-size';
 import { drawComparePane } from '../render/compare-view';
+import type { DrawnVehicle } from '../render/vehicle-looks';
 import { CameraInput } from './input';
 import { iconise } from './chrome';
 import { el } from './dom';
@@ -49,6 +50,7 @@ export interface CompareView {
   /** Draw both panes (called each frame by the app while the view is open). */
   draw(dpr: number): void;
   info(): CompareInfo | null;
+  drawnVehicles(): DrawnVehicle[] | null;
   dispose(): void;
 }
 
@@ -258,7 +260,9 @@ export function mountCompareView(root: HTMLElement, game: Game, mainCanvas: HTML
     return rect.width > 0 && rect.height > 0;
   };
 
+  let mineVehicles: DrawnVehicle[] = [];
   const draw = (dpr: number) => {
+    mineVehicles = [];
     if (view.hidden) return;
     const data = game.compareData();
     const ref = referenceOf(game.level);
@@ -282,7 +286,7 @@ export function mountCompareView(root: HTMLElement, game: Game, mainCanvas: HTML
       needsFit = false;
     }
     const level = game.vehicleLevel;
-    drawComparePane(mine.ctx, camera, level, game.editor.design, data.mine, dpr, highlightedIn(mine, data.materials.diffs.map((d) => d.yours)));
+    mineVehicles = drawComparePane(mine.ctx, camera, level, game.editor.design, data.mine, dpr, highlightedIn(mine, data.materials.diffs.map((d) => d.yours)));
     drawComparePane(solution.ctx, camera, level, ref, data.solution, dpr, highlightedIn(solution, data.materials.diffs.map((d) => d.solution)));
   };
 
@@ -320,6 +324,7 @@ export function mountCompareView(root: HTMLElement, game: Game, mainCanvas: HTML
     update,
     draw,
     info,
+    drawnVehicles: () => view.hidden ? null : mineVehicles,
     dispose() {
       off();
       shut();

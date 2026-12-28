@@ -27,7 +27,7 @@ Drafted 2026-12-22. **Approved by the user 2026-12-22**, all ten levels, the thr
 | | Today | New | Why? |
 |---|---|---|---|
 | Hint 1 | You only have 1 m of room above the road, so the truss has to be shallow. A shallow truss squeezes its top chord hard. Start with the road and a row of triangles. | There's only 1 m of room above the road, so this bridge has to be low. Start with the road and a row of triangles, then test it to see which pieces give way. | A low bridge is squeezed much harder along its top than a tall one. |
-| Hint 2 | Thin wood buckles under that squeeze. Steel is stiffer and stronger but dearer, so use it only where the force is: steel for the middle of the top chord, wood for the diagonals and the end pieces. | Wood along the top can't take the squeeze here. Steel is stronger but costs more, so use it only in the middle of the top, where the squeeze is hardest. | Force Analysis shows where: look for the darkest red pieces. All in wood, the worst one is at 132% of what it can hold. |
+| Hint 2 | Thin wood buckles under that squeeze. Steel is stiffer and stronger but dearer, so use it only where the force is: steel for the middle of the top chord, wood for the diagonals and the end pieces. | Wood along the top can't take the squeeze here. Steel is stronger but costs more, so use it only where wood isn't enough. *(Revised 2026-12-25, the user agreed: AC-M23-63.)* | Force Analysis shows where: look for the darkest red pieces. All in wood, the worst one is at 132% of what it can hold. |
 
 *Checked:* All wood: "M25 wood compression 132%". Reference (four steel pieces in the middle of the top): 74%.
 

@@ -33,10 +33,9 @@ test('AC-M6-12: an over-budget design can be tested, and the result is "Not pass
   await expect(byTestId(page, 'result-next')).toBeHidden();
 });
 
-test('AC-M6-13: after a win the panel shows stars and the cost against the thresholds, over the frozen scene', async ({ page }) => {
+test('AC-M6-13: after a win the panel shows stars and the cost, over the frozen scene; the target is the next star’s', async ({ page }) => {
   await openApp(page, build.url());
   await startLevel(page, 1);
-  const level = starterLevel(1) as unknown as { stars: { two: number; three: number } };
   const r = await passWithReference(page, 1);
   expect((await sim(page))!.ended, 'the panel appears once the run has stopped').toBe(true);
   expect(r.stars).toBeGreaterThanOrEqual(1);
@@ -45,8 +44,8 @@ test('AC-M6-13: after a win the panel shows stars and the cost against the thres
   // M17a revision (AC-M17-37): with three stars, the line about the engineer's cost takes the place of the two-star target.
   expect(r.stars, 'fixture check').toBe(3);
   await expect(byTestId(page, 'result-engineer')).toBeVisible();
-  await expect(byTestId(page, 'result-thresholds')).not.toContainText(money(level.stars.two));
-  await expect(byTestId(page, 'result-thresholds')).toContainText(money(level.stars.three));
+  // M23 revision (Clear and honest): the next star's target only (AC-M23-58), so with three stars there's none.
+  await expect(byTestId(page, 'result-thresholds')).toBeHidden();
   for (const b of ['result-back', 'result-next', 'result-levels']) await expect(byTestId(page, b)).toBeVisible();
   await expect(byTestId(page, 'scene-canvas')).toBeVisible();
 });

@@ -65,13 +65,16 @@ function liveRun(game: Game, t: TestSession, camera: Camera, fx: FxContext): Eff
   return run;
 }
 
-/** The effects on the frame being drawn, in priority order (a break first); empty where effects are off. */
-export function frameEffects(game: Game, camera: Camera, fx: FxContext | undefined): Effect[] {
+/**
+ * The effects on the frame being drawn, in priority order (a break first); empty where effects are off. `still` is the player's own
+ * camera, when the ground moves under `camera` (S3): the view's bottom edge doesn't move with it.
+ */
+export function frameEffects(game: Game, camera: Camera, fx: FxContext | undefined, still = camera): Effect[] {
   if (!fx || game.screen !== 'build' || game.analysis.open || game.compareOpen) return [];
   const view: EffectView = { camera, freeRect: fx.freeRect, clipY: fx.scenery.floor.clipY, reducedMotion: fx.reducedMotion };
   const t = game.test;
   if (!t) return snapEffects(fx.snaps, fx.clock, view);
-  if (game.replay) return effectsAt(liveRun(game, t, camera, fx), game.replay.player.frame, view);
+  if (game.replay) return effectsAt(liveRun(game, t, still, fx), game.replay.player.frame, view);
   if (game.result) return []; // the result scene shows no effects (AC-M13-13)
   return effectsAt(liveRun(game, t, camera, fx), t.sim.frameIndex, view);
 }

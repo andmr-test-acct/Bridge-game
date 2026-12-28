@@ -14,6 +14,7 @@ const LEVEL = parseLevelSpec(JSON.parse(read('levels/m4-analysis.json')));
 
 function setup(design = 'm4-king-post') {
   const game = new Game(LEVEL);
+  game.analysis.setView('all'); // M23 revision: what was all of Force Analysis
   game.editor.loadDesign(read(`designs/${design}.json`));
   const camera = new Camera({ center: { x: 2, y: 1 }, zoom: 80, viewport: { width: 1000, height: 700 } });
   return { game, camera, view: game.analysis };

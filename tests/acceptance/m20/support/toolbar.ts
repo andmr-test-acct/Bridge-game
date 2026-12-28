@@ -85,7 +85,10 @@ export const cutOff = (page: Page): Promise<string[]> =>
       if (!shown(e)) continue;
       const r = e.getBoundingClientRect();
       const id = e.dataset.testid ?? '';
-      if (e.scrollWidth > e.clientWidth + 0.5) out.push(`${id}: its words are ${e.scrollWidth - e.clientWidth} px too wide`);
+      // M23 revision (AC-M23-78): the tick on the material in use may sit across its corner, so there only its words count.
+      const ticked = id.startsWith('material-') && e.getAttribute('aria-pressed') === 'true';
+      const words = [...e.querySelectorAll('span, small')].map((w) => w.getBoundingClientRect().right);
+      if (ticked ? Math.max(...words) > r.right : e.scrollWidth > e.clientWidth + 0.5) out.push(`${id}: its words are ${e.scrollWidth - e.clientWidth} px too wide`);
       if (r.left < 0 || r.right > innerWidth + 0.5 || r.top < edge.top || r.bottom > edge.bottom + 0.5) out.push(`${id}: outside the bar`);
     }
     for (const box of [bar.querySelector('[data-testid="level-title"]'), bar.querySelector('.hud')]) {
@@ -136,6 +139,6 @@ export const writeWidest = (page: Page) =>
     const put = (id: string, text: string) => (document.querySelector(`[data-testid="${id}"]`)!.textContent = text);
     put('hud-cost', '$99,999');
     put('hud-budget', '$88,888');
-    put('hud-over-budget', 'Over budget by $11,111');
+    put('hud-over-budget', 'Over by $11,111'); // M23 revision (AC-M23-87)
     put('hud-members', '999');
   });

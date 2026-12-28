@@ -30,7 +30,8 @@ describe('AC-M23-42: over budget', () => {
     expect(tried(['road', 'wood', 'steel'], 'steel')).toBe(FIX.budget.cheaper);
   });
 
-  it('AC-M23-42: "Try fewer pieces." only when none could: all wood, with nothing cheaper on the level', () => {
+  it('AC-M23-42: "Try a different shape, or fewer pieces." only when none could: all wood, with nothing cheaper on the level', () => {
+    // M23 revision (AC-M23-42; the user agreed 2026-12-26): the words, in fix-words.json.
     expect(tried(['road', 'wood', 'steel'], 'wood')).toBe(FIX.budget.fewer);
     expect(tried(['road', 'steel'], 'steel'), 'wood isn’t on the level, so the steel piece has nothing cheaper to be').toBe(FIX.budget.fewer);
   });

@@ -82,7 +82,7 @@ test.describe('laptop (mouse)', () => {
   test('AC-M19-13: no prompt on a bridge that isn’t stable, or with Force Analysis closed', async ({ page }) => {
     await open(page, V_LAPTOP, loadFixture('m19/road-only.json'));
     await byTestId(page, 'analysis-toggle').click();
-    await expect(byTestId(page, 'analysis-message'), 'fixture check: unstable').toBeVisible();
+    await expect(byTestId(page, 'forces-title'), 'fixture check: unstable').toBeVisible(); // M23 revision (AC-M23-70; the user agreed)
     await expect(prompt(page)).toBeHidden();
     await useDesign(page, BRIDGE);
     await expect(prompt(page), 'there for a stable one').toBeVisible();

@@ -1,6 +1,6 @@
 # M20a: The toolbar, the budget and the grid, Acceptance Criteria
 
-*Revised 2026-12-24 (the user agreed):* **once a slice has merged, its size test checks only the overall limit** (AC-M14-27, now **470,000 bytes**). So the limits written in AC-M20-26 no longer apply; the slice met them when built.
+*Revised 2026-12-24 (the user agreed):* **once a slice has merged, its size test checks only the overall limit** (AC-M14-27, now **531,000 bytes**; *revised 2026-12-25*, was 470,000). So the limits written in AC-M20-26 no longer apply; the slice met them when built.
 
 **Status:** **approved 2026-12-23 (the user),** in one slice, with every recommendation accepted ("Answers", at the end). **Built 2026-12-23** (`claude/bridge-m20a-build`); **signed off by the user on the laptop 2026-12-23** (AC-M20-27; the iPad items 8 to 10 are still owed). **Failing tests written 2026-12-23,** in `tests/acceptance/m20/`, with a patch to earlier tests; `tests/m20-updates/README.md` has what was checked.
 
@@ -34,7 +34,7 @@ AC-M20-17, 18, 22, 23, 24 and 25 say what that changes. Where older text says "t
 | On the iPad, the bar is 7 px high, with clear space between it and the words under it | They almost touched (answer 9) |
 | Undo and Redo keep their words on the iPad | There's room: 35 px is spare in the first row, in the widest font |
 | Small text is 11.5 px (was 10.5) | Easier to read |
-| The level's name takes a second line on the iPad when it needs one | "Covered wooden truss" was cut short |
+| The level's name takes a second line on the iPad when it needs one | "Covered truss" was cut short |
 
 ## Conventions (M20a)
 - **Sizes tested:** laptop 1366 × 768 and 1280 × 720 (mouse); iPad 1024 × 768 and 1180 × 820 (touch, DPR 2). Also a narrow window, 1024 × 768 with a mouse, and a large iPad, 1366 × 1024 (touch), where the criterion says so. Always in the wide test font.
@@ -54,6 +54,8 @@ AC-M20-17, 18, 22, 23, 24 and 25 say what that changes. Where older text says "t
 ## The toolbar
 
 - **AC-M20-17** `[Browser]` (agreed 1, 3; revises AC-M19-06, 08). *Revised 2026-12-25 (Help; the user agreed): row 1 has Help before Force Analysis (AC-M23-33).* **Where everything is.**
+  - *Revised 2026-12-27 (S12: in the free build only, Save a copy (AC-S12-01) comes after the cost in row 1 and in the Tab order; applies from the S12 build; the user agreed)*
+  - *Revised 2026-12-25 (M23, the toolbar H+ Light; the user agreed), [M23-toolbar.md](M23-toolbar.md), from the build of that slice:* the new order of both rows (AC-M23-77): Hint is between Help and Force Analysis, the budget is in row 1, and Undo, Redo and Clear start row 2.
   - *Revised 2026-12-23 (M20b; the user agreed), from the build of M20b ([M20b-test-and-results.md](M20b-test-and-results.md)):* this is for Build. During a test, on the result panel and in the replay, AC-M20-28 says what's shown.
   - **Row 1:** Levels, the level's title, Undo, Redo, Clear, Fit view with the grid arrow joined to it; then, at the right, Force Analysis, Hint, Speed, Test.
   - *Revised 2026-12-24 (the View button; the user agreed, after the iPad checks):* row 1 has **View** instead of Fit view and its arrow. In Test mode, Fit view works from the Test bar and View doesn't.
@@ -65,6 +67,7 @@ AC-M20-17, 18, 22, 23, 24 and 25 say what that changes. Where older text says "t
   - *Revised 2026-12-23 (S1 UI, AC-S1-14 to 22; the user agreed): In a named sandbox save, show cost alone in the budget's place under Test.*
 
 - **AC-M20-18** `[Browser]` (agreed 1, 4; revises AC-M14-31, 33, 43). **How it looks.**
+  - *Revised 2026-12-25 (M23, the toolbar H+ Light; the user agreed), [M23-toolbar.md](M23-toolbar.md), from the build of that slice:* the light look (AC-M23-78): no dark outline or lip on the buttons, one dark block for the tool in use, a purple tick and outline for the material in use, more icons, and Hint's pale yellow while a hint is offered.
   - Buttons are white with a 2 px ink outline, the lip and 8 px corners. Test is grape, with larger words, and at least 88 px wide. What's on has the grape tint and outline, as now.
   - **Undo, Redo and Clear** have no visible outline or lip. They keep their size, press and greyed-out look, and Tab shows the focus on them as clearly as on the others.
   - *Revised 2026-12-24 (the View button; the user agreed, after the iPad checks):* only **Clear** has no outline or lip. Undo and Redo look like the other buttons. View has the down chevron after its word, and all four corners are 8 px. In the menu, Fit view's icon is 16 px.
@@ -74,6 +77,8 @@ AC-M20-17, 18, 22, 23, 24 and 25 say what that changes. Where older text says "t
   - *Revised 2026-12-23 (S1 UI, AC-S1-14 to 22; the user agreed): A named sandbox save hides the budget. Its cost keeps the ordinary text colour even above the source budget.*
 
 - **AC-M20-19** `[Browser]` (agreed 2, 4; M12; revises AC-M13-03, AC-M14-34). *Revised 2026-12-25 (Help; the user agreed): row 1 has Help before Force Analysis (AC-M23-33).* **It fits, and nothing moves.**
+  - *Revised 2026-12-27 (S12: the free build gains Save a copy, AC-S12-01; its comparison of controls leaves that one out, and every place and size check stays; applies from the S12 build; the user agreed)*
+  - *Revised 2026-12-25 (M23, the toolbar H+ Light; the user agreed), [M23-toolbar.md](M23-toolbar.md), from the build of that slice:* new widest cases (AC-M23-79), with the speed as a dial and "Normal" or "Slow-mo ¼×", and "Over by $11,111". The heights, the two rows, the 20 px and "nothing moves" stay.
   - *Revised 2026-12-23 (M20b; the user agreed), from the build of M20b ([M20b-test-and-results.md](M20b-test-and-results.md)):* this is for Build. During a test, AC-M20-29 gives the bar's height.
   - **Height:** 84 px (±0.5) with compact rows and 104 px with tall ones. That's what it is today on the laptop and the iPad, so no level is framed differently.
   - **Exactly two rows.** Every control is wholly inside the bar and the screen, none overlaps another, and no label is cut off. With touch, every control is at least 44 × 44 px.
@@ -85,16 +90,18 @@ AC-M20-17, 18, 22, 23, 24 and 25 say what that changes. Where older text says "t
   - Resizing the window puts everything in place at once, with no mouse move needed.
   - *Revised 2026-12-23 (S1 UI, AC-S1-14 to 22; the user agreed): For a named sandbox save, check the two rows, spacing and stable controls with only the cost visible in the budget area. Keep the full budget example elsewhere.*
 
-- **AC-M20-20** `[Browser]` (agreed 2; revises AC-M13-04, AC-M18-05 and 14). **The level's title has room.**
+- **AC-M20-20** `[Browser]` (agreed 2; revises AC-M13-04, AC-M18-05 and 14). **The level's title has room.** *Revised 2026-12-28 (the long name made the win panel scroll on iPad)*
   - Two parts, one above the other: "Level 4" in small text, then **Soft ground**. On a world level: "Bridges of the world 2", then **Stone viaduct**. These are the words Continue uses (AC-M20-02).
   - The sandbox shows only **Sandbox**. A custom level shows only its name.
-  - **"Covered wooden truss"**, the longest name planned, is shown in full: on one line on the laptop, and on one or two on the iPad. *Measured in the widest font: one line, and two.*
+  - **"Covered truss"**, the longest name planned, is shown in full: on one line on the laptop, and on one or two on the iPad. *Measured in the widest font: one line, and two.*
   - A longer name (a custom level) stops after two lines with "…", and its tooltip has the whole name. It never pushes a button.
   - Read as text, it's one line: "Level 4 · Soft ground", and "Bridges of the world 2 · Stone viaduct". The result panel's title doesn't change.
 
 ## The budget
 
 - **AC-M20-21** `[Logic]` + `[Browser]` (agreed 2, 4; revises AC-M3-11, AC-M13-03). **The budget and its bar.**
+  - *Revised 2026-12-27 (S12: the free build shows the cost alone, as a named save does (AC-S12-01); campaign figures stay; applies from the S12 build; the user agreed)*
+  - *Revised 2026-12-25 (M23, the toolbar H+ Light; the user agreed), [M23-toolbar.md](M23-toolbar.md), from the build of that slice:* the budget is in row 1, and past it the words are "Over by $11,111", not "Over budget by $11,111" (AC-M23-87). Its numbers, bar and stripes stay.
   - **`[Logic]`** `hudModel`:
 
     | Cost | Budget | Members | Text | Bar |
@@ -149,6 +156,7 @@ AC-M20-17, 18, 22, 23, 24 and 25 say what that changes. Where older text says "t
 ## The rest
 
 - **AC-M20-25** `[Browser]` (section 7; AC-M19-17, 18, 21). **The guide and the cards still point at the right place.** *Revised 2026-12-25 (the user's play-test of M23): a text may name "Escape", as the demo does (AC-M23-21).*
+  - *Revised 2026-12-25 (M23, the toolbar H+ Light; the user agreed), [M23-toolbar.md](M23-toolbar.md), from the build of that slice:* the same buttons are outlined, in their new places (AC-M23-77).
   - *Revised 2026-12-25 (M23, Help me fix it; the user agreed):* a text may name Help me fix it, and none names Explain.
   - In every step of the guide, the outlined button is the one the card names, at both row heights. Its whole outline is visible (it reaches 5 px beyond the button) and isn't cut off by the edge of the bar.
   - Checked for each button the guide outlines in the toolbar: Lay road, Test, Wood, Build, Select, Force Analysis, and Cancel by touch.

@@ -1,5 +1,5 @@
 {
- "note": "Written 2026-12-18 by M18a2 test-writer, from tests/fixtures/m18/stone-arch-draft.json with the stone entry of AC-M18-09 (scratch copy; src/ untouched): the Stone arch reference and its wrong attempt. Same format and hash as hashes.json (tests/support/m18-determinism.ts). Rewrite deliberately only, as hashes.json. Revised 2026-12-19 (the user: the Stone arch's ledges at -2 m, 0.25 m grid, the $3,111 reference): both runs re-hashed from tests/fixtures/m18/stone-arch-draft.json. Added 2026-12-19 (M18b1): stone-viaduct/reference and wrong/stone-viaduct, hashed from the shipped Stone viaduct (tests/support/m18-determinism.ts). Added 2026-12-23 (M18b2): railway-truss/reference and wrong/railway-truss, hashed from the shipped Railway truss.",
+ "note": "Written 2026-12-18 by M18a2 test-writer, from tests/fixtures/m18/stone-arch-draft.json with the stone entry of AC-M18-09 (scratch copy; src/ untouched): the Stone arch reference and its wrong attempt. Same format and hash as hashes.json (tests/support/m18-determinism.ts). Rewrite deliberately only, as hashes.json. Revised 2026-12-19 (the user: the Stone arch's ledges at -2 m, 0.25 m grid, the $3,111 reference): both runs re-hashed from tests/fixtures/m18/stone-arch-draft.json. Added 2026-12-19 (M18b1): stone-viaduct/reference and wrong/stone-viaduct, hashed from the shipped Stone viaduct (tests/support/m18-determinism.ts). Added 2026-12-23 (M18b2): railway-truss/reference and wrong/railway-truss, hashed from the shipped Railway truss. Revised 2026-12-27 (M18c): added the three new references and their wrong attempts.",
  "runs": {
   "stone-arch/reference": {
    "frames": 330,
@@ -65,6 +65,72 @@
    "checkpoints": [
     "4ccf5759e532700b",
     "f85720f388f7b7be"
+   ]
+  },
+  "covered-truss/reference": {
+   "frames": 440,
+   "checkpoints": [
+    "10761a45831b8313",
+    "ab82dd8f6889bcb5",
+    "20f83d4c8678e104",
+    "08d0f7dc768f22ae",
+    "9892bb43d3d897f6",
+    "991082516472f1a7",
+    "74e85e5e2ce1cd49",
+    "40558c0b4485c098"
+   ]
+  },
+  "wrong/covered-truss": {
+   "frames": 202,
+   "checkpoints": [
+    "c1497b834b8015b6",
+    "af3bf27f338c79de",
+    "db274f2bdcaaa168",
+    "6092ea0adf061724"
+   ]
+  },
+  "tied-arch/reference": {
+   "frames": 520,
+   "checkpoints": [
+    "63aadae5c933314a",
+    "a4b89aa9a2678e8e",
+    "1bf86366aa2c7a60",
+    "9ef5919c23fe9921",
+    "28a19b0f8665924b",
+    "5f4f96c6929a8daa",
+    "76d094cf8815ddef",
+    "13a9b7b2d5b2e29b",
+    "762d5d7449bb8c42"
+   ]
+  },
+  "wrong/tied-arch": {
+   "frames": 132,
+   "checkpoints": [
+    "4826622fbffc9967",
+    "dcabc8705a1cf0e8",
+    "c3c7fcae53fe315f"
+   ]
+  },
+  "steel-arch/reference": {
+   "frames": 630,
+   "checkpoints": [
+    "e0651c4ce410a669",
+    "00a479125741e61e",
+    "dfa954ce96e8050e",
+    "611c1551483fb9de",
+    "5858c3118fd36072",
+    "a035905aa3d27ee5",
+    "2c5baede8977b38a",
+    "f83cdf089e6fe435",
+    "700cd8b5aff2d0af",
+    "93b04f0d2bc73d21",
+    "3562a9fe53aa4e72"
+   ]
+  },
+  "wrong/steel-arch": {
+   "frames": 39,
+   "checkpoints": [
+    "59da33be0c05addc"
    ]
   }
  }

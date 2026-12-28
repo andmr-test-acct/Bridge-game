@@ -21,8 +21,7 @@ const build = useTestBuild();
 const GAP = '$180 more than our engineer\'s bridge. Match it to earn the engineer\'s badge.';
 const EARNED = 'Engineer\'s badge earned!';
 const HAVE = 'Engineer\'s badge';
-const TWO = '★★ at $7,660 or less';
-const THREE = '★★★ at $6,520 or less';
+// M23 revision (Clear and honest): one star target, the next one, and none at three stars (AC-M23-58).
 
 for (const view of [LAPTOP, IPAD_VIEW]) {
   test.describe(view.name, () => {
@@ -46,7 +45,7 @@ for (const view of [LAPTOP, IPAD_VIEW]) {
       const plain = await best.evaluate((e) => [getComputedStyle(e).color, Number(getComputedStyle(e).fontWeight)]);
       expect(await style(), 'the gap is plain text, like "Your best so far"').toEqual(plain);
       await expect(panelBadge(page), 'no picture with the gap').toBeHidden();
-      expect(await targets(page), 'the line takes the place of the two-star target').toEqual([THREE]);
+      expect(await targets(page), 'three stars: no target is left').toEqual([]);
 
       await runWith(page, view, RIVER_BRIDGES[6212]);
       const expectEarned = async (when: string) => {
@@ -61,7 +60,7 @@ for (const view of [LAPTOP, IPAD_VIEW]) {
         expect(picture.y, `${when}: beside the cost`).toBeLessThan(bottom(cost));
         expect(bottom(picture)).toBeGreaterThan(cost.y);
         expect(await panelFaults(page), when).toEqual([]);
-        expect(await targets(page), when).toEqual([THREE]);
+        expect(await targets(page), when).toEqual([]);
       };
       await expectEarned('earned');
       await expectAfterBest();
@@ -99,10 +98,10 @@ test.describe('the picture, and when there’s no line', () => {
 
     expect(await runWith(page, LAPTOP, RIVER_BRIDGES[6612]), 'fixture check').toMatchObject({ passed: true, stars: 2 });
     await expectNoLine(page, 'two stars');
-    expect(await targets(page), 'both targets, as today').toEqual([TWO, THREE]);
+    expect(await targets(page), 'your best has three stars').toEqual([]);
     expect(await runWith(page, LAPTOP, helped(RIVER_BRIDGES[6212])), 'fixture check').toMatchObject({ passed: true, stars: 3 });
     await expectNoLine(page, 'with help');
-    expect(await targets(page), 'both targets, as today').toEqual([TWO, THREE]);
+    expect(await targets(page), 'your best has three stars').toEqual([]);
     expect(await runWith(page, LAPTOP, inSteel(kept(RIVER), 99)), 'fixture check').toMatchObject({ outcome: 'win', passed: false });
     await expectNoLine(page, 'over budget');
     expect((await runWith(page, LAPTOP, roadOnly(kept(RIVER)))).outcome, 'fixture check').toBe('lose');
@@ -114,7 +113,7 @@ test.describe('the picture, and when there’s no line', () => {
   });
 
   // Revised 2026-12-24 (S2: Sandbox opens the Sandbox screen; the user agreed)
-  test('AC-M17-36: a custom level and the sandbox have no line; a custom level shows both star targets', async ({ page }) => {
+  test('AC-M17-36: a custom level and the sandbox have no line; a custom level has no target left at three stars', async ({ page }) => {
     await openAt(page, build.url(), RIVER, saveWith({ [RIVER]: savedRecord(3, 6212, kept(RIVER)) }));
     await runWith(page, LAPTOP, RIVER_BRIDGES[6212]);
     await expect(engineerLine(page), 'fixture check: a level of the game has one').toHaveText(HAVE);
@@ -126,7 +125,7 @@ test.describe('the picture, and when there’s no line', () => {
     expect(r, 'fixture check').toMatchObject({ passed: true, stars: 3 });
     expect(r.cost, 'fixture check: below the figure').toBeLessThan(29_000);
     await expectNoLine(page, 'a custom level');
-    expect(await targets(page), 'both targets, as today').toHaveLength(2);
+    expect(await targets(page), 'three stars').toEqual([]);
 
     await page.reload();
     await openFreeBuild(page);
@@ -150,7 +149,7 @@ test.describe('the picture, and when there’s no line', () => {
       }
       await expectNoLine(page, 'no figure');
       await expect(byTestId(page, 'result-best')).toHaveText('Your best so far');
-      expect(await targets(page)).toEqual(['★★ at $2,330 or less', '★★★ at $1,910 or less']);
+      expect(await targets(page), 'three stars').toEqual([]);
     }
   });
 });

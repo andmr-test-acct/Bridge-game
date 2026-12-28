@@ -15,6 +15,8 @@ const ids = ALL_LEVELS.map((l) => l.id);
 const EARNED = 'Engineer\'s badge earned!';
 const HAVE = 'Engineer\'s badge';
 const GAP = '$180 more than our engineer\'s bridge. Match it to earn the engineer\'s badge.';
+// M23 revision (Clear and honest): a pass that isn't your best says so (AC-M23-59).
+const BEST_GAP = `Your best is ${GAP}`;
 
 /** A game on a save from before M17a: one star on the first four levels, and these records. */
 function gameWith(records: Readonly<Record<string, Raw>> = {}) {
@@ -41,7 +43,7 @@ const river = (best: number | null, stars: 0 | 1 | 2 | 3 = 3) => ({ [RIVER]: sav
 describe('AC-M17-36: the criterion’s table, on River crossing', () => {
   it('AC-M17-36: the gap, a dearer pass, the badge earned, then kept', () => {
     const { game } = gameWith();
-    for (const [cost, line] of [[6392, GAP], [6500, GAP], [6212, EARNED], [6500, HAVE], [6212, HAVE]] as const) {
+    for (const [cost, line] of [[6392, GAP], [6500, BEST_GAP], [6212, EARNED], [6500, HAVE], [6212, HAVE]] as const) {
       expect(lineFor(game, RIVER_BRIDGES[cost]), `$${cost}`).toBe(line);
       expect(game.result, 'fixture check').toMatchObject({ passed: true, stars: 3, cost, assisted: false });
     }
@@ -59,7 +61,7 @@ describe('AC-M17-36: the criterion’s table, on River crossing', () => {
       expect(lineFor(game, roadOnly(kept(RIVER))), 'a loss').toBe('');
       expect(game.result, 'fixture check').toMatchObject({ outcome: 'lose' });
       expect(progress.best(RIVER)!.cost, 'your best stays').toBe(best);
-      expect(lineFor(game, RIVER_BRIDGES[6500]), 'a three-star pass has one').toBe(best === 6212 ? HAVE : GAP);
+      expect(lineFor(game, RIVER_BRIDGES[6500]), 'a three-star pass has one').toBe(best === 6212 ? HAVE : BEST_GAP);
     }
   });
 
@@ -113,7 +115,7 @@ describe('AC-M17-35: who has the badge', () => {
     expect(startState(badge.progress)).toEqual(startState(none.progress));
     expect(startState(badge.progress).next!.id, 'fixture check: there is a next level').toBe('cable-stays');
     // The two saves do differ in the badge.
-    expect([badge, none].map((g) => lineFor(g.game, RIVER_BRIDGES[6500]))).toEqual([HAVE, '$1 more than our engineer\'s bridge. Match it to earn the engineer\'s badge.']);
+    expect([badge, none].map((g) => lineFor(g.game, RIVER_BRIDGES[6500]))).toEqual([HAVE, 'Your best is $1 more than our engineer\'s bridge. Match it to earn the engineer\'s badge.']);
   });
 
   for (const id of ['first-crossing', 'marsh', 'stone-arch'])

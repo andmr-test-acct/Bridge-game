@@ -385,6 +385,7 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
 
 ## Selling a pier with the Select tool (added 2026-11-29, from M9 play-testing)
 - **AC-M9-24** `[Browser]` (§3, §7.1). *New (decision 16).* **Select a bought pier, then Delete sells it.**
+  - *Revised 2026-12-26 (M23, the toolbar; the user agreed), [M23-toolbar.md](M23-toolbar.md), from the build of that slice:* a picked pier is purple, not amber (AC-M23-81).
   - *Revised by AC-M13-09 (2026-11-30):* the sold message says "The pier was sold…", and Delete reads "Sell pier ($1,500)" while a pier is selected.
   - **Why this is an M9 criterion, not an amendment to AC-M6-04:** M6 is done, so a new test of AC-M6-04 would block CI until the build caught up. M9 is in progress, so its new tests are reported without blocking (TESTING.md §3). AC-M6-04 points here.
   - **Selecting it:** with the Select tool, a click or tap inside a **bought** pier's block selects the pier. The block is the slot's rectangle, x ± 0.5 m from `bottomY` up to `y`, as drawn.

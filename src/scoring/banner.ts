@@ -19,7 +19,7 @@ export interface Tested {
 const NEARLY = 1 / 3;
 
 /** What the player would call the piece that gave way, from where it is in the bridge (AC-M23-30). */
-function pieceName(id: string, { members, at, road }: Tested): string {
+export function pieceName(id: string, { members, at, road }: Tested): string {
   const ends = (m: Design['members'][number]) => [at.get(m.a)!, at.get(m.b)!].sort((p, q) => p.x - q.x);
   const piece = members.find((m) => m.id === id)!;
   if (piece.material === 'road') return 'The road';
@@ -47,7 +47,7 @@ export function failureLine(result: SimResult, vehicles: Vehicles, vehicleName: 
   const f = result.failure;
   if (result.outcome !== 'lose' || !(f?.memberId || f?.anchorId)) return unbroken(result, vehicles, vehicleName);
   if (!f.memberId) return 'A soft ground support carried too much and pulled out.';
-  return `${pieceName(f.memberId, tested)} was ${f.mode === 'tension' ? 'pulled too hard and snapped' : 'squeezed too hard and gave way'}.`;
+  return `${pieceName(f.memberId, tested)} was ${f.mode === 'tension' ? 'stretched too far and snapped' : 'squeezed too hard and gave way'}.`;
 }
 
 /** The lower-case name of the vehicle the failure refers to: the leading one. */

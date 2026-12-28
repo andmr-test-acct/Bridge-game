@@ -7,6 +7,8 @@ import { runAt } from '../../support/test-speed'; // M20b revision
 import { analysis, byTestId, clickAt, design, editor, loadFixture, openLevel, toScreen, useTestBuild } from '../../support/game';
 import type { SimInfo } from '../../support/hook';
 import { Fingers, IPAD, IPAD_LANDSCAPE, IPAD_PORTRAIT } from '../../support/touch';
+import { openFreeBuild } from '../../support/free-build';
+import { openApp } from '../../support/loop';
 import { setGrid } from '../../support/grid'; // M20a revision
 
 const build = useTestBuild();
@@ -19,6 +21,16 @@ const sim = (page: Page): Promise<SimInfo | null> => page.evaluate(() => window.
 
 async function openSandbox(page: Page) {
   await openLevel(page, build.url(), { ...loadFixture<Record<string, unknown>>('levels/balance-12m.json'), vehicleChoice: true });
+  const d = loadFixture<{ members: { material: string }[] }>('designs/balance-warren.json');
+  for (const m of d.members) if (m.material === 'wood') m.material = 'steel';
+  await page.evaluate((json) => window.__bridgeTest!.loadDesign(json), JSON.stringify(d));
+}
+
+// Revised 2026-12-27 (S8's wider vehicle picker: only the made-up level showed both the picker and Hint, which no real screen does;
+// AC-M12-13 and -17 now use the real Free build; the user agreed)
+async function openFree(page: Page) {
+  await openApp(page, build.url());
+  await openFreeBuild(page);
   const d = loadFixture<{ members: { material: string }[] }>('designs/balance-warren.json');
   for (const m of d.members) if (m.material === 'wood') m.material = 'steel';
   await page.evaluate((json) => window.__bridgeTest!.loadDesign(json), JSON.stringify(d));
@@ -45,7 +57,7 @@ const overlap = (a: { x: number; y: number; width: number; height: number }, b: 
 
 for (const [name, size] of ORIENTATIONS) {
   test(`AC-M12-13: iPad ${name}: toolbar and cost display don't overlap, nothing is cut off, buttons are at least 44 px`, async ({ page }) => {
-    await openSandbox(page);
+    await openFree(page);
     await page.setViewportSize(size);
     await page.waitForTimeout(100);
     const hud = (await page.locator('.hud').boundingBox())!;
@@ -64,7 +76,7 @@ for (const [name, size] of ORIENTATIONS) {
   });
 
   test(`AC-M12-17: iPad ${name}: Test mode controls are finger-sized and visible`, async ({ page }) => {
-    await openSandbox(page);
+    await openFree(page);
     await page.setViewportSize(size);
     // Revised 2026-12-24 (a race: the controls were sometimes measured before the new layout; the user agreed). Wait as AC-M12-13 does.
     await page.waitForTimeout(100);
@@ -150,14 +162,19 @@ test('AC-M12-18: Force Analysis by touch: finger-sized slider that drags; tappin
   await byTestId(page, 'tool-select').tap();
   await fingers.tap(await toScreen(page, { x: 6, y: 0 }));
   await expect(byTestId(page, 'fbd-panel')).toBeVisible();
-  const panel = byTestId(page, 'fbd-panel');
+  const panel = byTestId(page, 'forces-panel'); // M23 revision (AC-M23-72; the user agreed): it's in the strip, which scrolls inside
   const p = (await panel.boundingBox())!;
   const vp = page.viewportSize()!;
   expect(p.y).toBeGreaterThanOrEqual(0);
   expect(p.y + p.height, 'panel bottom inside the screen').toBeLessThanOrEqual(vp.height + 0.5);
   expect(p.x + p.width).toBeLessThanOrEqual(vp.width + 0.5);
-  const overflow = await panel.evaluate((el) => ({ tall: el.scrollHeight > el.clientHeight + 1, y: getComputedStyle(el).overflowY }));
-  if (overflow.tall) expect(['auto', 'scroll']).toContain(overflow.y);
+  // M23 revision: every line of the free body diagram can be reached.
+  for (const id of ['fbd-sum-x', 'fbd-sum-y']) {
+    await byTestId(page, id).scrollIntoViewIfNeeded();
+    const line = (await byTestId(page, id).boundingBox())!;
+    expect(line.y, id).toBeGreaterThanOrEqual(p.y);
+    expect(line.y + line.height, id).toBeLessThanOrEqual(p.y + p.height + 1);
+  }
 });
 
 test('AC-M12-19: every keyboard shortcut has an on-screen control that works by touch', async ({ page }) => {

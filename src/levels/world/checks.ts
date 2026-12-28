@@ -11,6 +11,7 @@ export const WORLD_LESSONS: Record<string, LessonCheck[]> = {
     { lesson: 'Short arches need piers', kind: 'matters', with: 'level', without: 'pier-without', dearer: 'without' },
     { lesson: 'One pier is not enough', kind: 'matters', with: 'level', without: 'one-pier', dearer: 'without' },
   ],
+  'tied-arch': [{ lesson: 'On soft ground, tie the arch (soil against rock)', kind: 'matters', with: 'level', without: 'rock-anchors', dearer: 'with' }],
 };
 // The Railway truss (M18b2, AC-M18-25) has no lesson row and no restricted run: its wrong attempt and card carry its lesson.
-export const WORLD_RESTRICTED_RUNS: Record<string, RestrictedRunId[]> = { 'stone-arch': [], 'stone-viaduct': ['pier-without', 'one-pier'] };
+export const WORLD_RESTRICTED_RUNS: Record<string, RestrictedRunId[]> = { 'stone-arch': [], 'stone-viaduct': ['pier-without', 'one-pier'], 'tied-arch': ['rock-anchors'] };

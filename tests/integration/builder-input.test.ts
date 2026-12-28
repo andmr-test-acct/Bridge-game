@@ -62,7 +62,7 @@ describe('BuilderInput + Builder + Editor', () => {
     expect(game.builder.info().preview).toEqual({ to: { x: 2.5, y: 0 }, valid: false, reason: 'Max length 2.0 m' });
     click(2.5, 0);
     expect(game.editor.design.members).toHaveLength(0);
-    expect(game.builder.message?.text).toBe('Max length 2.0 m');
+    expect(game.builder.message?.text).toBe('Max length 2.0 m. Put a joint inside the circle first, then go on from it.'); // M23 revision (AC-M23-55)
   });
 
   it('snaps to an existing joint within 12 px', () => {

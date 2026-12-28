@@ -46,6 +46,11 @@ export const PACKS: readonly PackDef[] = [
 /** Main's ten first, so indices 0 to 9 are `LEVELS`'s; then each further pack's levels in order. */
 export const ALL_LEVELS: readonly LoadedLevel[] = PACKS.flatMap((p) => p.levels);
 
+/** The numbers of the bridges still to come: Bridges of the world counts up to ten (AC-M18-61). */
+export function comingSoon(packId: string, count: number): number[] {
+  return packId === 'world' ? Array.from({ length: Math.max(0, 10 - count) }, (_, i) => count + 1 + i) : [];
+}
+
 /** The pack a level is listed in; null for an unknown ID. `packs` here and below: longer packs in tests (M20c). */
 export function packOf(levelId: string, packs: readonly PackDef[] = PACKS): PackDef | null {
   return packs.find((p) => p.levels.some((l) => l.id === levelId)) ?? null;

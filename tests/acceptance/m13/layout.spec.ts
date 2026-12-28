@@ -43,7 +43,7 @@ for (const [name, size, dims] of VIEWPORTS) {
   test.describe(`${name} (${size.width} × ${size.height})`, () => {
     // ---- AC-M13-01 ----
 
-    test(`AC-M13-01: ${name}: the top bar holds the title on the left, the toolbar and the HUD on the right, at most ${dims.topBar} px high; Force Analysis's bar under it, at most 72 px`, async ({ page }) => {
+    test(`AC-M13-01: ${name}: the top bar holds the title on the left, the toolbar and the HUD on the right, at most ${dims.topBar} px high; Force Analysis has the bottom of the screen, not a bar under it`, async ({ page }) => {
       await openAt(page, build.url(), size, 'first-crossing');
       const l = await expectLayoutClean(page, 'Build');
       const top = region(l, 'top-bar');
@@ -52,15 +52,16 @@ for (const [name, size, dims] of VIEWPORTS) {
       const title = await boxOf(page, 'level-title');
       const hud = (await page.locator('.hud').boundingBox())!;
       expect(title.x, 'the title on the left').toBeLessThan(hud.x);
-      expect(hud.x + hud.width, 'the HUD at the right end').toBeGreaterThanOrEqual(size.width - 24);
+      expect(hud.y + hud.height, 'M23 revision (AC-M23-77, 87): the HUD is in the first row').toBeLessThan((await boxOf(page, 'tool-build')).y + 1);
 
       await byTestId(page, 'analysis-toggle').click();
       const a = await expectLayoutClean(page, 'Force Analysis open');
-      const bar = region(a, 'analysis-bar');
-      expect(bar.open).toBe(true);
-      expect(bar.rect.y, 'directly under the top bar').toBeCloseTo(region(a, 'top-bar').rect.y + region(a, 'top-bar').rect.height, 0);
-      expect(bar.rect.width, 'across the full width').toBeCloseTo(size.width, 0);
-      expect(bar.rect.height).toBeLessThanOrEqual(72);
+      // M23 revision (AC-M23-64; the user agreed): a strip along the bottom in place of the 72 px bar, which the compare view keeps (below).
+      expect(region(a, 'analysis-bar').open).toBe(false);
+      const strip = await boxOf(page, 'forces-panel');
+      expect(strip.y + strip.height, 'at the bottom').toBeGreaterThan(size.height - 13);
+      expect(strip.width, 'across the full width').toBeGreaterThan(size.width - 40);
+      expect(strip.height).toBeLessThanOrEqual(200.5);
     });
 
     test(`AC-M13-01: ${name}: the left rail is ${dims.left} px wide under the top bar, shown with a level note or a hint; Hide collapses it to a 44 px tab and opens it again`, async ({ page }) => {
@@ -172,6 +173,12 @@ for (const [name, size, dims] of VIEWPORTS) {
       await byTestId(page, 'why-compare').click();
       await expect(byTestId(page, 'compare-view')).toBeVisible();
       const l = await expectLayoutClean(page, 'the compare view');
+      // M23 revision: Force Analysis's bar is under the top bar here, as it was.
+      const bar = region(l, 'analysis-bar');
+      expect(bar.open).toBe(true);
+      expect(bar.rect.y, 'directly under the top bar').toBeCloseTo(region(l, 'top-bar').rect.y + region(l, 'top-bar').rect.height, 0);
+      expect(bar.rect.width, 'across the full width').toBeCloseTo(size.width, 0);
+      expect(bar.rect.height).toBeLessThanOrEqual(72);
       const view = await boxOf(page, 'compare-view');
       for (const k of ['x', 'y', 'width', 'height'] as const) expect(Math.abs(view[k] - l.freeRect[k]), `compare-view ${k}`).toBeLessThanOrEqual(1);
     });
@@ -327,6 +334,7 @@ for (const [name, size, dims] of VIEWPORTS) {
       await byTestId(page, 'levels-button').click();
       await byTestId(page, 'level-select-back').click();
       await openFreeBuild(page);
+      delete idle['analysis-toggle']; // M23 revision (AC-M23-77): with no Help or Hint, and the picker after it, it's elsewhere
       await expectSame(idle, 'the sandbox');
 
       // M20a revision: each separator has a control on both sides, in its own row.
@@ -342,7 +350,7 @@ for (const [name, size, dims] of VIEWPORTS) {
       expect(between, 'a row starts or ends with a separator').not.toContain(false);
     });
 
-    test(`AC-M13-03: ${name}: the HUD sits at the top bar's right end, wide enough for each of its widest lines, and overlaps no control`, async ({ page }) => {
+    test(`AC-M13-03: ${name}: the HUD is wide enough for each of its widest lines, and overlaps no control`, async ({ page }) => {
       await openAt(page, build.url(), size, 'first-crossing');
       const hud = (await page.locator('.hud').boundingBox())!;
       const top = region(await layout(page), 'top-bar').rect;
@@ -356,7 +364,7 @@ for (const [name, size, dims] of VIEWPORTS) {
         probe.style.position = 'absolute';
         document.body.append(probe);
         // M20a revision: the figures and the words under them, each on a line (AC-M20-19).
-        const w = ['$99,999 / $99,999', 'Over budget by $11,111 · 999 members'].map((t) => {
+        const w = ['$99,999 / $99,999', 'Over by $11,111 · 999 members' /* M23 revision (AC-M23-87) */].map((t) => {
           probe.textContent = t;
           return probe.getBoundingClientRect().width;
         });

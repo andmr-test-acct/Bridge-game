@@ -20,7 +20,7 @@ describe('hudModel', () => {
 describe('hudModel: the budget bar (M20a)', () => {
   it('says what is left, or by how much you are over, and how full the bar is', () => {
     expect(hudModel({ cost: 250, budget: 1000, members: 2 })).toMatchObject({ left: '$750 left', used: 25 });
-    expect(hudModel({ cost: 1200, budget: 1000, members: 2 })).toMatchObject({ over: 'Over budget by $200', used: 100 });
+    expect(hudModel({ cost: 1200, budget: 1000, members: 2 })).toMatchObject({ over: 'Over by $200' /* M23 revision (AC-M23-87) */, used: 100 });
     expect(hudModel({ cost: 0, budget: 0, members: 0 }).used).toBe(0);
   });
 });

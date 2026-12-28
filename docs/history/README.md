@@ -12,5 +12,6 @@ Past builds and planning chats, moved out of the two handoff files so that a new
 | `M20c1-build.md` | M20c1 (the opening): build record and checks |
 | `M21-build.md` | M21 (save resilience): build record and checks |
 | `M22-build.md` | M22 (sandbox integration): build record and checks |
+| `REQUIREMENTS-backlog-to-2026-12-28.md` | The old backlog table, with its longer notes and the card each row became |
 
 **Adding to it:** when a slice merges, move its section from the live handoff file to `docs/history/<MNN>-build.md` or `<MNN>-planning.md`, unchanged.

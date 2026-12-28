@@ -4,6 +4,7 @@ import type { Game } from '../game';
 import { starsLabel } from '../learning/hints';
 import type { StarState } from '../scoring/stars';
 import { starStates } from '../scoring/stars';
+import { comingSoon } from '../levels/packs';
 import { badge } from './badge';
 import { icon, ICON_PX, iconise, starSvg } from './chrome';
 import { drawPictures, pictureOf } from './level-pictures';
@@ -11,6 +12,9 @@ import { button, el } from './dom';
 import { PLAY } from './opening';
 import { selectorScene } from './opening-scene';
 import { selectorLight, startState } from './start-state';
+
+// AC-M18-64: the finish flag over a passed First bridges scene.
+const FINISH_FLAG = '<svg class="level-passed" data-testid="level-passed" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="44" height="34" viewBox="0 0 44 34" fill="none"><g stroke-linejoin="round" stroke-linecap="round"><path d="M9 32V3M10 4Q18 0 25 4T40 4V22Q32 26 25 22T10 22Z" stroke="#1e1b2e" stroke-width="5" opacity=".25"/><g opacity=".75"><path d="M9 32V3" stroke="#fff" stroke-width="3"/><path d="M10 4Q18 0 25 4T40 4V22Q32 26 25 22T10 22Z" fill="#fff"/></g><path d="M10 4Q15 1.500 20 2.500V11.500Q15 10.500 10 13ZM30 5.500Q35 6.500 40 4V13Q35 15.500 30 14.500ZM20 11.500Q25 13 30 14.500V23.500Q25 22 20 20.500Z" fill="#1e1b2e" opacity=".35"/></g></svg>';
 
 /** Three star elements, each one drawn star (M14e2, AC-M14-36); `px` is the size: 20 on the result panel, 16 on tiles. */
 export function starElements(testId: string, states: readonly StarState[], px: number): HTMLElement[] {
@@ -99,7 +103,14 @@ export function mountLevelSelect(game: Game): { screen: HTMLElement; update(show
             if (l.stars) row.append(...starElements('level-star', starStates(l.ownStars, l.stars), 16));
             const body = el('span', { class: 'level-body' });
             body.append(el('span', { class: 'level-name' }, l.name), row);
-            tile.append(pictureOf(l.id), number, body);
+            const picture = pictureOf(l.id, l.pack === 'world' && l.stars > 0);
+            if (p.id === 'main' && l.stars > 0) {
+              const frame = el('span', { class: 'level-picture-frame' });
+              frame.append(picture);
+              frame.insertAdjacentHTML('beforeend', FINISH_FLAG);
+              tile.append(frame);
+            } else tile.append(picture);
+            tile.append(number, body);
             if (l.badge) tile.append(badge('level-badge'));
             pictured.push(l.id);
           }
@@ -115,6 +126,16 @@ export function mountLevelSelect(game: Game): { screen: HTMLElement; update(show
           });
           grid.append(tile);
         });
+        // Bridges still to come (AC-M18-61): not buttons, and one line for a screen reader.
+        const soon = p.open ? comingSoon(p.id, n) : [];
+        grid.append(
+          ...soon.map((number, i) => {
+            const words = `${soon.length} more bridge${soon.length > 1 ? 's' : ''} coming soon`;
+            const card = el('div', { class: 'level-soon', 'data-testid': 'level-soon', ...(i ? { 'aria-hidden': 'true' } : { role: 'img', 'aria-label': words }) });
+            card.append(el('span', { class: 'level-number' }, String(number)), 'Coming soon');
+            return card;
+          }),
+        );
         section.append(line, ...(grid.childElementCount ? [grid] : []));
         return section;
       }),

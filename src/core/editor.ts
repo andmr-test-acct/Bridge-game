@@ -52,6 +52,8 @@ export class Editor {
   mirror = false;
   private current: Design = emptyDesign();
   private undoStack: Design[] = [];
+  /** Changes when the whole bridge is replaced or history moves. */
+  replacement = 0;
   private redoStack: Design[] = [];
   private readonly listeners = new Set<() => void>();
 
@@ -83,7 +85,18 @@ export class Editor {
 
   /** Total cost: members plus bought piers. */
   cost(): number {
-    return designCost(this.current, this.anchors(), this.materials) + pierCost(this.level, this.current.piers);
+    return this.costOf(this.current);
+  }
+
+  /** Quote a material swap with the same rounding as an actual edit. */
+  costWithMaterial(id: string, material: MaterialId): number {
+    const next = this.design;
+    next.members.find((m) => m.id === id)!.material = material;
+    return this.costOf(next);
+  }
+
+  private costOf(design: Design): number {
+    return designCost(design, this.anchors(), this.materials) + pierCost(this.level, design.piers);
   }
 
   positions(): Map<string, Vec2> {
@@ -135,6 +148,7 @@ export class Editor {
 
   /** Replace the design without an undo step and clear the history (opening a level with its saved design). */
   restore(design: Design): void {
+    this.replacement++;
     this.current = structuredClone(design);
     this.undoStack = [];
     this.redoStack = [];
@@ -155,15 +169,22 @@ export class Editor {
    * one undo step. With the mirror tool on, the reflected member is added too, and
    * splits the reflected members where its ends land on their spans.
    */
-  addMember(a: Vec2, b: Vec2, material: MaterialId, splits: readonly SpanSplit[] = [], keepRoad = false): EditResult {
+  addMember(...piece: Parameters<Editor['plan']>): EditResult {
+    const r = this.plan(...piece);
+    return typeof r === 'string' ? fail(r) : this.commit(r.design);
+  }
+
+  /** What adding it would give, with nothing changed: the design, its cost, and the other half's ends if Mirror adds one; or why it can't be added. */
+  plan(a: Vec2, b: Vec2, material: MaterialId, splits: readonly SpanSplit[] = [], keepRoad = false): { design: Design; cost: number; other: [Vec2, Vec2] | null } | string {
     let base = this.current;
+    let other: [Vec2, Vec2] | null = null;
     for (const sp of splits) {
       const r = this.withSplit(base, sp.member, sp.at);
-      if (typeof r === 'string') return fail(r);
+      if (typeof r === 'string') return r;
       base = r;
     }
     const check = this.validateMember(a, b, material, base);
-    if (!check.ok) return check;
+    if (!check.ok) return check.reason!;
     let next = this.withMember(base, a, b, material);
 
     if (this.mirror) {
@@ -183,11 +204,13 @@ export class Editor {
           }
         }
         const r = this.validateMember(ra, rb, material, mirrored);
-        if (r.ok) next = this.withMember(mirrored, ra, rb, material);
-        else if (!/already connected/.test(r.reason ?? '')) return fail(`Mirrored member: ${r.reason}`);
+        if (r.ok) {
+          next = this.withMember(mirrored, ra, rb, material);
+          other = [ra, rb];
+        } else if (!/already connected/.test(r.reason ?? '')) return `Mirrored member: ${r.reason}`;
       }
     }
-    return this.commit(next);
+    return { design: next, cost: this.costOf(next), other };
   }
 
   /** Lay road is offered: Road is allowed, the level isn't a world one, and no road is on the bridge yet (AC-M19-05). */
@@ -314,6 +337,7 @@ export class Editor {
    * free joint there instead, so the road stays whole. A design with nothing to remove changes nothing and adds no undo step.
    */
   clear(opts: { keepRoad: boolean } = { keepRoad: false }): EditResult {
+    this.replacement++;
     const c = this.current;
     if (!opts.keepRoad) {
       if (!c.members.length && !c.joints.length && !c.piers?.length) return UNCHANGED;
@@ -350,12 +374,14 @@ export class Editor {
     next.origin = 'solution';
     if (!next.members.length) delete next.origin;
     if (sameDesign(this.current, next)) return UNCHANGED;
+    this.replacement++;
     return this.commit(next);
   }
 
   /** Replace the whole design from JSON. All-or-nothing; undoable. Throws DesignError. */
   loadDesign(json: string): void {
     const parsed = parseDesign(json, { anchorIds: [...this.level.anchors, ...(this.level.pierSlots ?? [])].map((a) => a.id) });
+    this.replacement++;
     this.commit(parsed);
   }
 
@@ -366,6 +392,7 @@ export class Editor {
   undo(): boolean {
     const prev = this.undoStack.pop();
     if (!prev) return false;
+    this.replacement++;
     this.redoStack.push(this.current);
     this.current = prev;
     this.emit();
@@ -375,6 +402,7 @@ export class Editor {
   redo(): boolean {
     const next = this.redoStack.pop();
     if (!next) return false;
+    this.replacement++;
     this.undoStack.push(this.current);
     this.current = next;
     this.emit();

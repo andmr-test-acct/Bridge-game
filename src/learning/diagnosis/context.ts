@@ -1,6 +1,7 @@
 // What the rules need to know about a failed run, built once per diagnosis (M9, Conventions). DOM-free.
 // Everything here is worked out from the design, the level and the SimResult: no randomness, no clock.
 import type { Design } from '../../core/design';
+import type { EventCause } from '../../core/event-plan';
 import type { Vec2 } from '../../core/geometry';
 import { anchorsWithPiers, type LevelSpec } from '../../core/level';
 import { MATERIALS } from '../../core/materials';
@@ -41,6 +42,8 @@ export interface Context {
   vehicleName(id: string): string;
   /** The vehicle the banner names: the leading one that didn't finish. */
   lead: { id: string; name: string };
+  /** For a run with events (S3): ' during the earthquake', ' after the earthquake stopped' or ' before the earthquake began', or the same of the monster (S5); '' for an ordinary run. */
+  during: string;
   /** The failure position as Force Analysis's slider value; null under self-weight or with no failure. */
   s: number | null;
   geometry(id: string): MemberGeometry | undefined;
@@ -56,6 +59,15 @@ const EPS = 1e-9;
 /** Solved with cables able to push, so a cable doing a strut's job isn't mistaken for a mechanism. */
 export function solvePushing(level: LevelSpec, design: Design) {
   return solveTruss(modelFromDesign(level, { ...design, members: design.members.map((m) => (m.material === 'cable' ? { ...m, material: 'steel' as const } : m)) }));
+}
+
+/** When in a run with events it happened: while the disaster was acting, before the first one, or after the latest. */
+function duringEvent({ kind, strength, acting, before }: EventCause): string {
+  if (kind === 'monster') return acting ? " during the monster's visit" : before ? ' before the monster came' : ' after the monster left';
+  if (kind === 'rock') return strength === 'extreme'
+    ? acting ? ' during the meteor strike' : before ? ' before the meteor came' : ' after the meteor strike'
+    : acting ? ' during the rock fall' : before ? ' before the rocks came' : ' after the rock fall ended';
+  return acting ? ' during the earthquake' : before ? ' before the earthquake began' : ' after the earthquake stopped';
 }
 
 export function buildContext(input: DiagnosisInput): Context {
@@ -103,6 +115,7 @@ export function buildContext(input: DiagnosisInput): Context {
     positions,
     vehicleName: vehicleWord,
     lead,
+    during: result.event ? duringEvent(result.event) : '',
     s,
     geometry: (id) => geometries.get(id),
     coverage: () => {

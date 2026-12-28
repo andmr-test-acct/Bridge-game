@@ -174,3 +174,245 @@ In the list, and not changed: `m18/card`, `bridge-book`, `b3-card-drawing.spec` 
 - **The iPad's layout tests** draw at one device pixel to a CSS pixel, which is faster. An earlier form of them passed at two.
 
 *CI time:* 38 browser tests, about 3 to 4 minutes with two workers; the 105 logic tests take about 20 seconds.
+
+## "Clear and honest" (2026-12-25, AC-M23-53 to 61 and 63)
+Criteria: `docs/acceptance/M23-clear-and-honest.md` (approved 2026-12-25). Every new test is in `tests/acceptance/m23/`, in files starting `clear-`, and none is under `built` in `tests/milestones.json` yet, so nothing runs in CI. The build adds AC-M23-53 to 61 and 63 there. AC-M23-62 is the user's play-test.
+
+| Criterion | Tests |
+|---|---|
+| AC-M23-53 one account | `clear-story.test` (every failure that can be played, and every wrong attempt), `clear-bar.spec` |
+| AC-M23-54 one hint at a time | `clear-hints.test`, `clear-hints.spec` |
+| AC-M23-55 how far you can reach | `clear-placing.test`, `clear-placing.spec` |
+| AC-M23-56 the price | `clear-placing.test`, `clear-placing.spec` |
+| AC-M23-57 Help | `clear-help.test`, `clear-help.spec` |
+| AC-M23-58 one star goal | `clear-result.test`, `clear-result.spec` |
+| AC-M23-59 the engineer's line, the badge's button | `clear-result.test`, `clear-result.spec` |
+| AC-M23-60 size, and nothing else changes | `size-clear.spec`, `clear-same.test` |
+| AC-M23-61 for everyone | `clear-everyone.spec`; by keyboard and by touch in the other browser files |
+| AC-M23-63 level 3's hint | `clear-help.test` |
+
+**To change a sentence:** one line in `tests/fixtures/m23/clear-words.json`, and one in the game. A sentence that an earlier test also checks is in that test's fixture too (`fix-words.json`, `words.json`, `m19/hint-wording.json`).
+
+**The contract** is in the headers of `support/clear.ts` (the game) and `support/clear-page.ts` (test IDs and the test hook).
+
+### Earlier tests: `clear-and-honest.patch`
+`git apply --3way tests/m23-updates/clear-and-honest.patch`, with the build. Changed places are marked "M23 revision" or "Revised 2026-12-25 (M23, Clear and honest; the user agreed)". The criteria are marked already.
+
+| File (`tests/`) | For | What changes |
+|---|---|---|
+| `fixtures/m23/fix-words.json`, `acceptance/m23/support/fix.ts`, `fix-words.test` | AC-M23-45 | Where's words with a slack cable and when nothing broke; the button's three labels |
+| `acceptance/m23/fix-game.test`, `fix-build.spec` | AC-M23-44, 49 | One hint a press. `fix-build` presses twice to reach hint 2 |
+| `fixtures/m23/words.json` | AC-M23-15, 24, 35 | Help's new entry and three texts; "See what's new" and "Got it". `s2-finding`, `fixes-game` and `fixes-cards` read it, and need no other change |
+| `acceptance/m23/s2-help.spec` | AC-M23-35 | One more entry from level 3; "click" by mouse |
+| `acceptance/m23/size-help-me-fix.spec` | AC-M23-51 | Only the overall limit, as it has merged |
+| `fixtures/m19/hint-wording.json` | AC-M19-10 | Level 3's hint 2 |
+| `acceptance/m17/engineer-text`, `engineers-badge.test`; `unit/scoring/engineer.test` | AC-M17-36 | "Your best is" when this pass isn't your best. `engineerText` is given this pass's cost |
+| `acceptance/m17/win-panel`, `win-panel-fit.spec`, `support/panel.ts` | AC-M17-37 | No star target at three stars, or once your best has three |
+| `acceptance/m20/win-panel.spec` | AC-M20-34 | One star target at most |
+| `acceptance/m06/result.spec` | AC-M6-13 | No target at three stars |
+| `integration/builder-input.test` | AC-M23-55 | The longer message |
+| `acceptance/m13/cards.spec` † | AC-M13-21 | The star target's text can still be selected: checked after a pass, as a fall has none now |
+| `acceptance/m18/train.test` † | AC-M18-23 | "Your bridge folded." before "The train was left hanging off the edge." |
+
+† Not in the criteria's list: found by running the earlier tests. Each follows directly from AC-M23-58 or 53. No criterion's meaning changes, so neither is marked in its own file.
+
+`m12/placing.spec` needs no change, as the criteria expected.
+
+### For the build
+- **The result panel needs two small style changes, or it's taller than today.** Measured: with the longer "Your bridge folded." sentence, a fall with 4 hints used is 12 px taller on the laptop and 18 px on the iPad; a narrower left column lets the four buttons share a row, and it's then 22 to 31 px shorter than today. And "Your best is $1,190 more…" takes three lines at today's 44% column, where AC-M23-23 allows two; at 52% it takes two.
+- **Work out "it folded" after the falls are counted.** `game.fix` keeps what it said about a result, so asking for it earlier makes a second fall look like a first.
+- **The bar must name the first vehicle off the road and not look again.** In `convoy-pullout` the second truck falls, then the first is left hanging, before the result shows.
+- **The price is the difference between two rounded totals,** not the piece's own rounded cost: they can differ by a dollar.
+- **By touch the last preview stays** after a finger lifts, and a finger that trembles gives a piece of no length. The label by the start must show in both cases.
+- **Mirror (M) while pointing** must work the price out again.
+- **`BEFORE`** in `size-clear.spec.ts` is `main` at 9209742, 454,938 bytes. Measure it again when the build starts.
+- **`clear-results.json` and `clear-panels.json`** were recorded on `main` at 9209742, by the tests themselves with `RECORD` set (see the top of `clear-same.test.ts` and `clear-result.spec.ts`). If something else merges first and moves a cost or a panel, record them again on that `main`, before the build starts.
+
+### Choices the criteria leave open
+Each is easy to change; the test that depends on it is named.
+1. **Another material after a refused press** changes the number in the message as well as the circle, so the two agree (`clear-placing.test`).
+2. **With help, and no star of your own yet,** the goal is ★★, as in the table's row (`clear-result.test`).
+3. **A pass with fewer stars than your best** (one star, best two) shows this run's next star. Only a best with three hides it (`clear-result.test`).
+4. **A slack cable with nothing broken** may say anything but "gave way" (`clear-story.test`). Where's second line isn't tested when a cable is slack: the patch keeps today's.
+5. **After you place a piece by touch, the next one starts at its end.** Whether the start's label shows there at once isn't tested.
+6. **An end that's both too far and outside the build area** keeps today's words, "Outside the build area", with no circle (`clear-placing.test`).
+7. **"Got it" replaces "Great"** wherever no unlock follows, also when the guide's last card or the real bridge's card comes next (`clear-result.test`).
+
+### Checked 2026-12-25
+- **On today's code** 87 of the 107 logic tests fail, and all 41 browser tests, each because the feature is missing. The 20 that pass are guards on what must stay: the 13 of `clear-same`; the tools' own banner; that a gap or a step still shows its place; that nothing names hints 3 and 4; that opening, closing and leaving spend no hint; where the hint button is; that the nudge stays away once a hint is used; and that the goal isn't in the result itself.
+- **Against a throwaway version, with the patch applied:** all 148 pass. It isn't pushed.
+- **Earlier tests on it:** all the unit and integration tests, all the logic tests, all the browser tests and the 20 end-to-end tests. Two failed that weren't in the patch, and now are (†); both pass since.
+- **Size:** 459,155 bytes, 4,217 more than `main` (the limit is 4,500). So there's little to spare: 283 bytes.
+- **The result panel,** its tallest state at each size, with the wide test font. The limit for the panel is 188 px on the laptop and 168 px on the iPad.
+
+  | State | Laptop, both sizes | iPad | Before (laptop, iPad) |
+  |---|---|---|---|
+  | The longest gap, a pass that opens the collection, 4 hints | 142 px | 158 px | 159, 159 |
+  | The longest gap, not your best, 4 hints | 124 px | 158 px | 160, 160 |
+  | With help, a world level, 4 hints (the tallest of all) | 147 px (1366 only) | 163 px | 147, 163 |
+  | A fall, 4 hints | 100 px (1366 only) | 115 px | 121, 146 |
+
+  "Your best is" and a pass that opens the collection can't come together: a best means the level already counted.
+- **Deliberate faults:** 42, all caught: 29 in the game's logic and 13 on the page. Two showed a weak test, now tightened: hint 2 not being scrolled to got past, and a pointer that splits a piece and undoes it was caught only by chance, by another test. Among them the five asked for: both hints at once, a reopened hint counted, the circle at a joint of the answer, "fell" for a hanging vehicle, and the ★★★ line kept at three stars.
+- **Not checked:** a real iPad; a real screen reader; the determinism run (no physics changes); the patch with other work merged first.
+
+*CI time:* 41 browser tests, about 3 minutes with two workers; the 107 logic tests take about 15 to 20 seconds.
+
+## Force Analysis, the simple view first (2026-12-25, AC-M23-64 to 75)
+Criteria: `docs/acceptance/M23-force-analysis.md` (approved 2026-12-25). Every new test is in `tests/acceptance/m23/`, and none is under `built` in `tests/milestones.json` yet, so nothing runs in CI. AC-M23-76 is the user's play-test.
+
+**Two slices, A first.** Each can be built and tested by itself.
+
+| Slice | Files | Criteria for `built` | Earlier tests |
+|---|---|---|---|
+| **A, the stripes** | `forces-stripes-*` | AC-M23-66 | `forces-stripes.patch` |
+| **B, the strip** | `forces-*` without `stripes`, and `size-forces.spec` | AC-M23-64, 65, 67 to 75 | `forces-strip.patch` |
+
+`forces-stripes-frame.spec` is named AC-M23-75 but needs only A. Run it with slice A by its file.
+
+| Criterion | Tests |
+|---|---|
+| AC-M23-64 the strip | `forces-strip.spec`; the view that's remembered, also `forces-views.test` |
+| AC-M23-65 How hard? | `forces-views.test`, `forces-moment.test`, `forces-strip.spec` |
+| AC-M23-66 stripes | `forces-stripes-drawn.test`, `forces-stripes-scene.spec` |
+| AC-M23-67 From your test or Estimate | `forces-moment.test`, `forces-strip.spec` |
+| AC-M23-68 it stays on your piece | `forces-views.test`, `forces-moment.test` (a support), `forces-strip.spec` |
+| AC-M23-69 Pulled or squeezed? | `forces-views.test`, `forces-strip.spec` |
+| AC-M23-70 a bridge that can move | `forces-views.test`, `forces-moment.test`, `forces-strip.spec` |
+| AC-M23-71 the words elsewhere | `forces-never.test`, `forces-strip.spec` |
+| AC-M23-72 All the forces | `forces-all.spec` |
+| AC-M23-73 never the answer | `forces-never.test` |
+| AC-M23-74 for everyone | `forces-everyone.spec` |
+| AC-M23-75 size, and nothing else changes | `size-forces.spec`, `forces-stripes-frame.spec`, `forces-moment.test` |
+
+**To change a sentence:** one line in `tests/fixtures/m23/forces-words.json`, and one in the game. Where's words and level 3's hint are also in `fix-words.json` and `m19/hint-wording.json`.
+
+**The contract** is in the headers of `support/forces.ts` (the game, and slice A) and `support/forces-page.ts` (test IDs and the page).
+
+**What engineers have today** is `tests/fixtures/m23/forces-today.json`: every word and number of 35 states, read from today's page (`main` at 9209742). How to record it again is at the top of `forces-all.spec.ts`.
+
+### Earlier tests: `forces-stripes.patch`, `forces-strip.patch`
+`git apply --3way tests/m23-updates/<patch>`, each with its slice, after `clear-and-honest.patch`. Checked in that order. The stripes' patch also applies to `main` on its own. Changed places are marked "M23 revision".
+
+**One helper does most of it.** `support/guide-flag.ts` chooses All the forces for every page that the shared openers open, so tests that open Force Analysis see what they always saw. The new views' tests opt out with `keepForces(page)`. `support/game.ts` calls it for the tests that skip the menu.
+
+| Patch | File (`tests/`) | For | What changes |
+|---|---|---|---|
+| stripes | `acceptance/m14/structure-run.test` | AC-M14-04 | A piece over 90% has no material marks |
+| strip | `support/guide-flag.ts`, `support/game.ts` | AC-M23-64 | The helper above |
+| | `integration/analysis-view`, `explain-flow`; `unit/testing/test-hook`; `acceptance/m23/fix-game.test`, `m14/structure-run.test` | AC-M23-64, 45 | One line: All the forces open. The checks stay |
+| | `acceptance/m04/analysis-view.spec`, `m18/cable-loop-guard.spec`, `m19/analysis-touch.spec`; `e2e/wf02-analyse`; `support/m14e-states.ts` | AC-M4-16, AC-M13-25 | The new message, in the strip |
+| | `acceptance/m13/unstable-warning.spec` | AC-M13-25 | The same, wholly inside the strip, not a 72 px bar. What's hidden and what comes back stay |
+| | `acceptance/m13/layout.spec`, `m14/chrome-fit.spec`; `support/m13-browser.ts`, `ui-only.ts` | AC-M13-01, AC-M14-34 † | The bar across the top only in the compare view, checked there; the strip along the bottom |
+| | `acceptance/m14/chrome-panels.spec` | AC-M14-30 † | The strip is a panel; the free body diagram isn't one of its own. With no bar, the left panel starts higher |
+| | `acceptance/m09/touch.spec`, `m12/layout.spec` | AC-M9-21 †, AC-M12-18 † | The free body diagram's last line is reached by scrolling the strip |
+| | `acceptance/m19/support/guide-texts.ts`; `fixtures/m19/hint-wording.json`, `fixtures/m23/fix-words.json` | AC-M23-71 | The three texts |
+
+**`forces-stretched.patch`** comes after both, in the same commit as the new words (2026-12-25, after the play-test; the user agreed): "stretched", was "pulled", in `m04/analysis-view.spec`, `m18/stone-look.spec` and `m19/analysis-words.spec` (AC-M23-69, 72; AC-M19-14; AC-M18-11). The new tests and their fixtures already say it.
+
+† Not in the criteria's list. Each follows directly from AC-M23-64 or 72: no bar across the top, and the free body diagram in the strip.
+
+### For the build
+- **Size:** the user raised the limit to 10,500 bytes on 2026-12-25. A rough version, `src/` only, is `docs/design/force-analysis/rough.patch`. It was refreshed the same day to apply on top of Clear and honest.
+- **How hard each piece worked is already recorded,** and the tests want that number. Only pulled or squeezed is missing; it may be recorded or worked out for that frame, but Cable stays has nothing to work it out from.
+- **On the iPad a tap often misses the piece.** Today a finger within 28 px of a joint picks the joint, and a 2 m piece is under 56 px long when Cable stays, Marsh, Heavy river and Railway truss open. So no 2 m piece there could be picked at all. AC-M23-65 says a tap does: in the first two views, a press that doesn't drag should go to the piece. A drag still moves the joint.
+- **Under All the forces the load case must stay while the bridge can move.** With cables, a bridge can stand in one load case and not in another (`m18/cable-loop-guard`).
+- **Don't give the strip the class `fix-panel`,** or change `app.ts`: it finds Help me fix it's strip by that class, and would move the view to the wrong place.
+- **A replay frame's new field must be optional,** or `m14/support/effects-run.ts` no longer type-checks.
+- **`BEFORE`** in `size-forces.spec.ts` is Clear and honest's build, 459,289 bytes. Measure `main` again when the build starts. When it has merged, keep only the overall limit.
+- **No level's cable gets near its limit** (77% at most, with any vehicle), so the dashes will hardly be seen in play. The tests use a small level of their own.
+
+### Choices the criteria leave open
+1. **A cable that's loose in the test** is grey and dashed (AC-M23-65), though on Where it's green (AC-M23-67 says "the colour it had there"). The tests take grey.
+2. **A soft support's label from your test:** its kN is worked out, not recorded. Not tested there.
+3. **After Undo of an erased piece,** or when a picked piece is split, the tests accept the same piece (or a half of it) or none, never another.
+4. **Pointing at a piece:** whether it gets the outline too isn't tested, only that a picked one does.
+5. **100.4% reads "This piece: 100% of its limit … more than it can take".** The number is rounded, as today.
+6. **From your test, on a bridge the estimate finds can move:** under All the forces, whether the first two buttons stay on isn't tested. They should, or you can't go back to the test's picture.
+7. **Level 1's guide draws its numbers over some rings,** so there can be fewer rings than the message says. Not tested.
+
+### Checked 2026-12-25
+- **On today's code** 67 of the 69 logic tests fail, and 50 of the 51 browser tests, each because the feature is missing. Three pass: the check of the "never the answer" rules themselves, the check of what was recorded in `forces-today.json`, and that the test's own frames are bit for bit the simulation's.
+- **Against the throwaway version** (`docs/design/force-analysis/rough.patch`) all 69 logic tests and 50 of the 51 browser tests pass. The other is size.
+- **Size: 465,239 bytes, 10,301 more than `main`,** so 5,301 over the limit. The stripes alone are 660. Before a tidy-up that saved about 560, the largest parts were the strip's page code 2,400, its styles 2,100, the views' logic 2,000, the words 1,600, the game's side of From your test 900, and the view moving up 500. Nothing big is left to tidy; the features cost this. **With Clear and honest's rough version (459,155) the game would be about 469,460 of 470,000.**
+- **Earlier tests,** with the strip's patch applied: all 837 unit and integration tests, every logic test, and every browser and end-to-end test pass, in pieces, not in one run: files that failed were run again after a fix. The exceptions are the size tests (this one, and Help me fix it's own growth limit, which Clear and honest's patch removes), and AC-M2-10, which failed in the long run on a type since fixed and on three `probe.test` tests under load. The type check and those unit tests pass by themselves; AC-M2-10 itself wasn't run again.
+- **Deliberate faults:** 56, one at a time, all caught, the nine in the brief among them (with the worst case and the frame after the break, as corrected).
+- **The patches** apply after `clear-and-honest.patch` with `--3way`, in the order given. Both features' code together was tried by the coordinator later the same day: 420 M23 logic tests and the 90 browser tests of the two slices passed, 469,477 bytes before the amber label.
+- **Not checked:** a real iPad, a real screen reader, colour-blind players, CI's times, and slice A's build by itself against every earlier test.
+
+*CI time:* 51 browser tests, about a minute and a half here with two workers; the 69 logic tests take about 10 seconds.
+
+## The new toolbar, H+ Light (2026-12-25, AC-M23-77 to 91)
+Criteria: `docs/acceptance/M23-toolbar.md` (approved 2026-12-25). Every new test is in `tests/acceptance/m23/`, and none is under `built` in `tests/milestones.json` yet, so nothing runs in CI. AC-M23-92 is the user's play-test.
+
+| Criterion | Tests |
+|---|---|
+| AC-M23-77 where things are | `toolbar-places.spec`; what's greyed out, and the outlines of the guide, the demos and the cards: the earlier tests, with the patch |
+| AC-M23-78 the light look | `toolbar-look.spec` |
+| AC-M23-79 it fits, and nothing moves | `toolbar-fit.spec` |
+| AC-M23-80 what each material costs | `toolbar-prices.test`, `toolbar-prices.spec` |
+| AC-M23-81 what a change would cost | `toolbar-prices.test`, `toolbar-prices.spec` |
+| AC-M23-82 Mirror | `toolbar-mirror.test`, `toolbar-mirror.spec` |
+| AC-M23-83 short messages | `toolbar-line.test`, `toolbar-line.spec` |
+| AC-M23-84 the tip at the bottom | `toolbar-card.spec` |
+| AC-M23-85 Select a piece | `toolbar-card.test`, `toolbar-card.spec` |
+| AC-M23-86 one thing at the bottom | `toolbar-card.test`, `toolbar-card.spec` |
+| AC-M23-87 the budget | `toolbar-never.test`, `toolbar-hints.spec` |
+| AC-M23-88 more hints | `toolbar-hints.spec` |
+| AC-M23-89 for everyone | `toolbar-everyone.spec` |
+| AC-M23-90 never the answer | `toolbar-never.test`; every level's results, costs and stars: `clear-same.test`, which stays |
+| AC-M23-91 size | `size-toolbar.spec` |
+
+**To change a sentence:** one line in `tests/fixtures/m23/toolbar-words.json`, and one in the game. **The contract** is in the headers of `support/toolbar-words.ts` (the game) and `support/toolbar-page.ts` (test IDs and the page).
+
+### Earlier tests: `toolbar.patch`
+`git apply --3way tests/m23-updates/toolbar.patch` with the build, after Force Analysis is in. Checked: it applies to `codex/force-analysis-build` at 0a675e0. Changed places are marked "M23 revision". `support/hint-label.ts` is new: the Hint button's words.
+
+| For | Files (`tests/`) | What changes |
+|---|---|---|
+| AC-M23-77, 79: new places | `m13/layout`, `m14/chrome-fit`, `m19/toolbar-fit` †, `m20/toolbar-fit`, `toolbar-places`, `m22/sandbox-look` †, `m23/s2-help`, `s01/ui-layout` | The order; the budget in row 1; the sandbox's picker before Speed. `m19/toolbar-fit` no longer compares with where things were on `main` |
+| AC-M23-78: the light look | `m14/chrome-buttons` †, `chrome-fit`, `chrome-icons` (both) †, `m20/toolbar-look`, `test-bar-controls` †, `support/toolbar`, `support/toolbar-labels` | No outline, lip or tint in the toolbar; eight more icons; words under the icon on the iPad; the tick may cross its button's corner; "Normal" |
+| AC-M23-80: prices | `m20/toolbar-places`, `m22/sandbox-look` | A price follows the material's name |
+| AC-M23-82: Mirror's turn | `m23/s2-finding`, `s1-build` | Two pieces in each mirror each other, so Mirror counts as used |
+| AC-M23-84, 85: the card | `m23/fix-build` | At the bottom, and it may have Select a piece |
+| AC-M23-87: "Over by" | `unit/ui/hud`, `m03/materials-hud` †, `m13/layout`, `m20/hud-model`, `budget`, `support/toolbar`, `m23/clear-placing` (both) | The words; no "8 px under Test" |
+| AC-M23-88: "4 left" | `m08/confirm`, `hints` †, `m14/hints-show`, `chrome-fit` †, `m19/hint-rail` †, `m20/toolbar-fit`, `m23/clear-hints`, `fix-build` | "Hint" and "4 left", not "Hint (4 left)" |
+| AC-M23-81: purple for what you pick | `m23/forces-strip`, `integration/design-renderer`, `m14/structure-build` (AC-M14-05, 06), `m09/pier-select` | A piece, a joint, a bought pier |
+| AC-M23-42, 46: it cost too much | `fixtures/m23/fix-words.json`, `m23/support/fix`, `fix-choices`, `fix-tips` | The new tips, and Why with nothing cheaper |
+
+† The criterion the test is named after isn't in the criteria's table, but the reason is.
+
+### For the build
+- **Earlier tests that stay and that the rough version breaks:** a hint label must never widen its button ("No more hints" is wider than "Hint 4 left"); the guide's outlines need 5 px under row 2; icons in the toolbar are 14 px; a 40-character sandbox name has two lines on the iPad; under 1000 px wide the rows wrap; Help, Hint and the vehicle picker together, on the tests' own custom level, fit at 1024.
+- **A price is the difference between two rounded totals,** not the piece's own rounded cost. The rough version is a dollar out on some pieces.
+- **Too long:** the tests accept a button that's off, or one that says why. AC-M3-12's test presses it and expects "Max length…", so keep it pressable.
+- **After a third fall** the offer of a hint comes when the card goes, and moves the view to make room, as today.
+- **The title when a test starts** (AC-M20-28) can stay still, shown on the throwaway with the toolbar's fit and title tests passing too. It has to be where the Test bar puts it: its left 90 px in on the laptop and 84 px on the iPad (Levels then starts at 10 px, not 9), and its top 4.5 px (laptop) or 8.5 px (iPad) below the first row's buttons' top, aligned to the top and not the middle.
+- **What's left, said once:** turning the budget's `aria-live` off for that change, and back on after half a second, was enough. At rest it must stay `polite` (AC-M20-21).
+- **A complete version to start from:** `docs/design/toolbar/complete-h-plus.patch`, `src/` only, on Force Analysis with `main` at 0e7ff73. It's written quickly and isn't tidied. There the game goes from 469,813 to 483,742 bytes: 13,929 more, against a limit of 13,000.
+  - **The whole suite on it, with `toolbar.patch`, 2026-12-26:** all pass but the 28 size tests, and the sandbox's S3 tests, whose feature isn't built (86 logic, 5 browser).
+  - **Where the bytes are,** roughly, before the bundler shortens names: the styles 5,800; `src/ui/tool-state.ts` 4,000; `toolbar.ts` 1,400; the icons 600; the view moving up for the card, in `app.ts`, 600.
+  - **Where to save:** the styles say many things twice, as later rules correct earlier ones, and repeat long `data-testid` selectors; `keepClearOfTip` in `app.ts` is nearly `keepClearOfForces`; the toolbar still builds what `ToolState` already knows.
+  - **Known to be rough:** `game.ts` imports `ui/tool-state.ts`, which imports the toolbar, so the game depends on the page: move it out of `ui/`. The same change made twice running isn't read out the second time, as the sentence hasn't changed. Mirror's introduction remembers your last piece even if the bridge is replaced in between. The budget is quietened by a timer. Colours and widths are written straight into the styles.
+  - **Two cases with no test,** done as recommended: a material pressed with a bought pier picked goes to Build; past the budget it says "Changed to steel. Over by $120." Both were tried once in a scratch test.
+- **`BEFORE`** in `size-toolbar.spec.ts` is `main` at 0e7ff73 with Force Analysis, 469,813 bytes. *Now 473,239 (the user agreed, 2026-12-26): it follows `main` when another PR merges first.*
+
+### Choices the criteria leave open
+1. **"And then its mirror image"** means the next piece you build, roads aside. A piece in between isn't tested.
+2. **On the iPad** only Undo, Redo, Build, Select and Erase must have the icon above the label; the others may have it beside.
+3. **"It's been shown"** is the word `mirror` in `bridge-game.seen`, also once Mirror has been used.
+4. **Not tested:** a material pressed with a bought pier picked; the short messages in Force Analysis; what's said after a change that goes over the budget.
+
+### Checked 2026-12-25 and 26
+- **On the base** (3deb568 with Force Analysis's rough version) all 115 new tests fail, 34 logic and 81 browser, each because the feature is missing.
+- **On the rough version** (`rough-h-plus.patch`, with only a test ID added) 47 of the 81 browser tests pass. The 34 logic tests fail there, because it keeps all this in the page and hasn't the contract.
+- **On an extended throwaway** (the contract and the gaps filled in; not pushed) all 34 logic tests pass and 80 browser tests. The other is size.
+- **Earlier tests:** the whole suite ran on the throwaway with the patch: 3,443 unit, integration and logic tests, and 1,329 browser and end-to-end tests. All pass but the 27 size tests (it's 483,497 bytes, against 470,000 there), and five that passed after a fix each: `m23/s1-build`, now in the patch, and `m20/hint-height`, four tests: the hint count's own margin made the panel 5 px too tall, so it needs none. The run after both fixes, with 0e7ff73 in it, is under "For the build".
+- **Not checked:** a real iPad, a real screen reader, CI's times. The 13-level tests of the card (`toolbar-card.spec`) are the slowest.
+
+## "Stretched" in the rest of the game (2026-12-26, AC-M23-93)
+- **The new test:** `tests/acceptance/m23/stretched.test.ts`, 20 tests: each of the 19 lines where the game reads it, and no text that says a piece is pulled. All 20 fail on today's words.
+- **The earlier tests:** `git apply --3way tests/m23-updates/stretched-rest.patch`, after `toolbar.patch`: 13 files, only those words. `m18/world-wording-b2.test` (AC-M18-55) puts the old word back before it compares the stone levels, so it still guards everything else.
+- **The game's side:** `docs/design/toolbar/stretched-words.patch`, 10 files in `src/`. It adds 64 bytes.
+- **Checked 2026-12-26** with both patches on Force Analysis (30318f7): every logic, unit and integration test that failed needs the toolbar or the sandbox's disasters, which aren't built. Browser tests weren't run.
+- `size-forces.spec` now checks only the overall limit (on this branch), so it's no longer in `toolbar.patch`.

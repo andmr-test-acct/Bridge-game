@@ -1,0 +1,132 @@
+/* Destroy it (S4). The scene shows through between the strip and the dock. */
+#ui .destroy {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  pointer-events: none;
+  color: var(--ink);
+  font-size: 15px;
+  line-height: 1.4;
+}
+#ui :is(.destroy, .destroy-editbar)[hidden], #ui .destroy [hidden] { display: none; }
+#ui .destroy > *, #ui .destroy-editbar { pointer-events: auto; }
+#ui :is(.destroy, .destroy-editbar) button { min-width: 44px; min-height: 44px; }
+#ui :is(.destroy, .destroy-editbar) :focus-visible { outline: 3px solid #6542ac; outline-offset: 2px; }
+.destroy-top, .destroy-dock, .destroy-actions, .destroy-replay, #ui .destroy-editbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.destroy-top, .destroy-dock {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  padding: 6px 12px;
+  background: var(--panel);
+  border-bottom: 2px solid #d5dbe5;
+}
+.destroy-tag { margin-right: auto; font-size: 13px; }
+.destroy-dock {
+  top: auto;
+  bottom: 0;
+  justify-content: center;
+  padding: 8px 12px;
+  border: 0;
+  gap: 4px;
+  background: #f3f3f9;
+  box-shadow: inset 0 1px #dcdce8;
+}
+/* The top strip's and the row's buttons look like the top toolbar's: pale, no outline or lip. Its groups, lines and switch are the
+   toolbar's own (.seg, .sep, .switch). */
+#ui .destroy :is(.destroy-top, .destroy-dock) button { border: 0; border-radius: 8px; padding: 2px 8px; font-size: 13px; font-weight: 600; white-space: nowrap; }
+#ui .destroy :is(.destroy-top, .destroy-dock) button:not(.primary) { background: none; box-shadow: none; color: var(--ink); }
+#ui .destroy button.destroy-pale[type] { background: #f0f0f7; }
+#ui .destroy .destroy-dock button.primary { min-width: 88px; font-size: 14px; }
+@media (max-width: 1199.98px) {
+  #ui .destroy :is(.destroy-top, .destroy-dock) button { padding: 2px 5px; font-size: 12px; }
+  .destroy-tag { font-size: 12px; }
+}
+.destroy-more::after { content: '▾' / ''; }
+.destroy-status {
+  position: absolute;
+  top: 60px;
+  left: 12px;
+  max-width: calc(100% - 24px);
+  box-sizing: border-box;
+  padding: 4px 12px;
+  background: var(--panel);
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  font-weight: 600;
+}
+.destroy-replay { position: absolute; top: 60px; right: 12px; }
+.destroy-card, .destroy-why-card {
+  position: absolute;
+  bottom: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(760px, calc(100% - 24px));
+  box-sizing: border-box;
+  padding: 14px 18px;
+  background: var(--panel);
+  border: 2px solid var(--ink);
+  border-radius: 14px;
+}
+.destroy-card h2, .destroy-why-card h2 { margin: 0; font-size: 22px; font-weight: 800; }
+.destroy-card h2 [aria-hidden] { margin-right: 8px; vertical-align: middle; }
+.destroy-card p, .destroy-why-card p { margin: 6px 0 10px; }
+#ui .destroy-stamp { width: fit-content; color: #2e7d32; }
+@media (prefers-reduced-motion: no-preference) {
+  .destroy-stamp { animation: destroy-stamp 0.3s ease-out; }
+  @keyframes destroy-stamp { from { transform: scale(1.6); opacity: 0; } }
+}
+#ui .destroy [aria-disabled='true'] { opacity: var(--off); box-shadow: none; cursor: not-allowed; }
+.destroy [aria-hidden] { display: inline-flex; }
+.destroy svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2; }
+.destroy-dock .seg { position: relative; }
+/* Above the Aim and Random pair, so nothing in the row moves. */
+.destroy-aim-slider { position: absolute; bottom: 100%; width: 100%; height: 44px; margin: 0; accent-color: var(--grape); filter: drop-shadow(0 0 2px #fff); }
+#ui .destroy-disasters {
+  position: absolute;
+  bottom: 80px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  width: min(460px, calc(100% - 24px));
+  box-sizing: border-box;
+  padding: 12px 16px;
+  background: var(--panel);
+  border: 2px solid var(--ink);
+  border-radius: 14px;
+}
+.destroy-disasters h2 { width: 100%; margin: 0; font-size: 16px; text-align: center; }
+#ui .destroy-disasters [aria-pressed] { flex: 1; flex-direction: column; justify-content: center; }
+#ui .destroy-editbar { position: fixed; left: 12px; z-index: 5; }
+#ui .destroy-shelf {
+  position: absolute;
+  z-index: 1;
+  top: 60px;
+  left: 12px;
+  width: min(480px, calc(100% - 24px));
+  max-height: calc(100% - 80px);
+  overflow: auto;
+  box-sizing: border-box;
+  padding: 12px 16px;
+  background: var(--panel);
+  border: 2px solid var(--ink);
+  border-radius: 14px;
+}
+.destroy-shelf h2, .destroy-shelf p { margin: 0 0 8px; font-size: 16px; }
+#ui .destroy-shelf button { display: block; width: 100%; margin-bottom: 8px; text-align: left; overflow-wrap: anywhere; }
+@media (forced-colors: active) {
+  #ui .destroy :is(.destroy-top, .destroy-dock) button { border: 1px solid; }
+  #ui .destroy .seg button[type][aria-pressed='true'] { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+}
+.destroy-copy-reason { display: none; }
+#ui .destroy-editbar [hidden] { display: none; }
+#ui [data-testid=destroy-save-copy]:focus + .destroy-copy-reason { display: inline; }
+.destroy-dialog h2 { margin-top: 0; }

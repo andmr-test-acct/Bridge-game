@@ -11,6 +11,16 @@ export const SEEN_KEY = 'bridge-game.seen';
 export const ALL_SEEN = ['wider-gap', 'stronger-stuff', 'soft-ground', 'river-crossing', 'cable-stays', 'heavy-river', 'stone-arch', 'discovery', 'demo', 'hint-offer'].join();
 const introducing = new WeakSet<Page>();
 
+// M23 revision (Force Analysis): it opens on the view used last. The openers choose All the forces, which has everything it had before, so a test that
+// isn't about the new views sees what it always saw; the new views' own tests opt out with keepForces() first.
+export const FORCES_KEY = 'bridge-game.forces';
+const viewing = new WeakSet<Page>();
+
+/** This page's test is about Force Analysis's views: it starts as a new player does. Call before opening the app. */
+export function keepForces(page: Page): void {
+  viewing.add(page);
+}
+
 /** This page's test is about what's new: the openers leave its key alone. Call before opening the app. */
 export function keepIntros(page: Page): void {
   introducing.add(page);
@@ -23,7 +33,7 @@ export function keepGuide(page: Page): void {
 
 /** Mark the guide done and what's new as seen, now and on every later load of this page. */
 export async function skipGuide(page: Page): Promise<void> {
-  const flags = [...(keeping.has(page) ? [] : [[GUIDE_KEY, 'done']]), ...(introducing.has(page) ? [] : [[SEEN_KEY, ALL_SEEN]])];
+  const flags = [...(keeping.has(page) ? [] : [[GUIDE_KEY, 'done']]), ...(introducing.has(page) ? [] : [[SEEN_KEY, ALL_SEEN]]), ...(viewing.has(page) ? [] : [[FORCES_KEY, 'all']])]; // M23 revision
   if (!flags.length) return;
   const set = (pairs: string[][]) => {
     try {

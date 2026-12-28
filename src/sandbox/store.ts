@@ -1,5 +1,6 @@
 import { isVehicleId, vehicleChoiceOf, type VehicleChoice } from '../core/vehicles';
 import { newSave, readSave, savePrefix, unreadable, type Save } from './save-format';
+import { forgetCarryOn } from './carry-on';
 import { blocked, readOnly, SaveIndex } from './save-index';
 import type { Design } from '../core/design';
 import type { LevelSpec } from '../core/level';
@@ -24,7 +25,8 @@ export interface Remix {
   level: LevelSpec;
   packId: string;
   name: string;
-  start: 'empty' | 'road' | 'best' | 'last';
+  start: 'empty' | 'road' | 'best' | 'last' | 'copy';
+  vehicle?: VehicleChoice;
   design: Design;
 }
 
@@ -41,7 +43,7 @@ export type Entry = { id: string } & (
   { name: string; packId: string; levelId: string; levelName: string; updatedAt: string; status?: never; reason?: never }
   | { name?: never; status: 'unreadable' | 'newer'; reason: string }
 );
-export type Result<T = unknown> = ({ ok: true } & T) | { ok: false; reason: string };
+export type Result<T = unknown> = ({ ok: true } & T) | { ok: false; reason: string; recordWritten?: true };
 
 const duplicateName = 'This level already has a remix with that name.';
 
@@ -103,20 +105,24 @@ export class SandboxStore {
 
   remove(id: string): Result {
     const scan = this.scan();
-    return scan.ok ? scan.index.remove(id) : scan;
+    if (!scan.ok) return scan;
+    const result = scan.index.remove(id);
+    if (!scan.index.records.has(id)) forgetCarryOn(this.storage, id);
+    return result;
   }
 
-  load(repairIndex = true): { saves: Entry[]; reason?: string } {
+  load(repairIndex = true, picture?: (id: string, level: LevelSpec, design: Design) => void): { saves: Entry[]; reason?: string } {
     const scan = this.scan();
     if (!scan.ok) return { saves: [], reason: scan.reason };
     const saves = Array.from(scan.index.records, ([id, record]): Entry => {
       if (record.ok) {
+        picture?.(id, record.level, record.save.design);
         const { name, source: { packId, levelId }, updatedAt } = record.save;
         return { id, name, packId, levelId, levelName: record.level.name, updatedAt };
       }
       return { id, status: record.status, reason: record.status === 'newer' ? record.reason : unreadable };
     });
-    if (!repairIndex) return { saves };
+    if (!repairIndex) return { saves, reason: scan.index.locked ? readOnly : undefined };
     const repair = scan.index.write();
     return repair.ok ? { saves } : { saves, reason: repair.reason };
   }

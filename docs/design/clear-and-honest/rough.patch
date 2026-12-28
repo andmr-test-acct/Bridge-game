@@ -1,0 +1,878 @@
+diff --git a/src/core/editor.ts b/src/core/editor.ts
+index 3ce26ff..e886512 100644
+--- a/src/core/editor.ts
++++ b/src/core/editor.ts
+@@ -83,7 +83,11 @@ export class Editor {
+ 
+   /** Total cost: members plus bought piers. */
+   cost(): number {
+-    return designCost(this.current, this.anchors(), this.materials) + pierCost(this.level, this.current.piers);
++    return this.costOf(this.current);
++  }
++
++  private costOf(design: Design): number {
++    return designCost(design, this.anchors(), this.materials) + pierCost(this.level, design.piers);
+   }
+ 
+   positions(): Map<string, Vec2> {
+@@ -155,15 +159,22 @@ export class Editor {
+    * one undo step. With the mirror tool on, the reflected member is added too, and
+    * splits the reflected members where its ends land on their spans.
+    */
+-  addMember(a: Vec2, b: Vec2, material: MaterialId, splits: readonly SpanSplit[] = [], keepRoad = false): EditResult {
++  addMember(...piece: Parameters<Editor['plan']>): EditResult {
++    const r = this.plan(...piece);
++    return typeof r === 'string' ? fail(r) : this.commit(r.design);
++  }
++
++  /** What adding it would give, with nothing changed: the design, its cost, and the other half's ends if Mirror adds one; or why it can't be added. */
++  plan(a: Vec2, b: Vec2, material: MaterialId, splits: readonly SpanSplit[] = [], keepRoad = false): { design: Design; cost: number; other: [Vec2, Vec2] | null } | string {
+     let base = this.current;
++    let other: [Vec2, Vec2] | null = null;
+     for (const sp of splits) {
+       const r = this.withSplit(base, sp.member, sp.at);
+-      if (typeof r === 'string') return fail(r);
++      if (typeof r === 'string') return r;
+       base = r;
+     }
+     const check = this.validateMember(a, b, material, base);
+-    if (!check.ok) return check;
++    if (!check.ok) return check.reason!;
+     let next = this.withMember(base, a, b, material);
+ 
+     if (this.mirror) {
+@@ -183,11 +194,13 @@ export class Editor {
+           }
+         }
+         const r = this.validateMember(ra, rb, material, mirrored);
+-        if (r.ok) next = this.withMember(mirrored, ra, rb, material);
+-        else if (!/already connected/.test(r.reason ?? '')) return fail(`Mirrored member: ${r.reason}`);
++        if (r.ok) {
++          next = this.withMember(mirrored, ra, rb, material);
++          other = [ra, rb];
++        } else if (!/already connected/.test(r.reason ?? '')) return `Mirrored member: ${r.reason}`;
+       }
+     }
+-    return this.commit(next);
++    return { design: next, cost: this.costOf(next), other };
+   }
+ 
+   /** Lay road is offered: Road is allowed, the level isn't a world one, and no road is on the bridge yet (AC-M19-05). */
+diff --git a/src/game.ts b/src/game.ts
+index ce0de17..127865d 100644
+--- a/src/game.ts
++++ b/src/game.ts
+@@ -25,7 +25,7 @@ import { failureLine } from './scoring/banner';
+ import { bestText } from './scoring/best';
+ import { BADGE_EARNED, engineerText, hasBadge } from './scoring/engineer';
+ import { evaluateLevel } from './scoring/objectives';
+-import { starStates, type StarState } from './scoring/stars';
++import { goalText, starStates, type StarState } from './scoring/stars';
+ import { SandboxStore, type SandboxStorage } from './sandbox/store';
+ import type { CampaignView } from './sandbox/campaign-view';
+ import { campaignView } from './storage/campaign-view';
+@@ -34,7 +34,9 @@ import { AnalysisView } from './ui/analysis-view';
+ import { Builder } from './ui/builder';
+ import { ReplayView } from './ui/replay-view';
+ import { ResultScene } from './ui/result-scene';
+-import { TestSession } from './ui/test-session';
++import { outcomeText, TestSession } from './ui/test-session';
++import { formatMoney } from './ui/hud';
++import { MATERIALS } from './core/materials';
+ 
+ export type Screen = 'menu' | 'levels' | 'sandbox' | 'build';
+ 
+@@ -155,6 +157,8 @@ export class Game {
+   bestLine = '';
+   /** The line about the engineer's cost, beside it (AC-M17-36), or ''. */
+   engineerLine = '';
++  /** The next star's target (AC-M23-58), or ''. */
++  goalLine = '';
+   /** What the scene shows behind the result panel (AC-M13-13). */
+   resultScene: ResultScene | null = null;
+   /** Restores the camera after a test (set by the app). */
+@@ -390,7 +394,8 @@ export class Game {
+     const bestBefore = bestCost(); // before this pass is saved
+     if (this.place.kind === 'level' && evaluation) this.progress.recordResult(this.level.id, { stars, cost, design, assisted });
+     this.bestLine = passed && this.place.kind === 'level' ? bestText(cost, assisted, bestBefore, bestCost()) : '';
+-    this.engineerLine = passed && this.place.kind === 'level' ? engineerText(this.level.engineerCost, stars, assisted, bestBefore, bestCost()) : '';
++    this.engineerLine = passed && this.place.kind === 'level' ? engineerText(this.level.engineerCost, stars, assisted, bestBefore, bestCost(), cost) : '';
++    this.goalLine = passed && !sandbox ? goalText(cost, stars, assisted, this.place.kind === 'level' ? this.progress.ownStars(this.level.id) : 0, this.level.stars) : '';
+     this.badge = this.engineerLine !== BADGE_EARNED ? '' : hadBadge ? WORDS.badge.text : WORDS.badge.first;
+     const opened = PACKS.find((p, i) => !openBefore[i] && packOpen(p, this.progress));
+     const next = this.place.kind === 'level' ? this.place.index + 1 : -1;
+@@ -422,6 +427,8 @@ export class Game {
+     this.earned = unlocks && !this.progress.stars(unlocks.level) ? unlocks : null;
+     this.building = 0;
+     this.losses = passed ? 0 : this.losses + 1;
++    // It folded, and nothing broke (AC-M23-53).
++    if (!f?.memberId && !f?.anchorId && this.fix?.rule === 'mechanism') this.result.banner = `Your bridge folded. ${this.result.banner}`;
+     if (passed) this.offered = false;
+     if (this.losses >= OFFER.losses) this.offerHint();
+     // The guide hears of the run: a pass it saw, a loss, or a bridge that held and still didn't pass (over budget).
+@@ -633,6 +640,33 @@ export class Game {
+     return starStates(own, r.stars);
+   }
+ 
++  /** What the Test bar says happened, or '' while it runs (AC-M23-53). It uses the vehicle's own state, and doesn't change once it's there. */
++  get outcomeLine(): string {
++    const t = this.test;
++    if (!t?.sim.outcome) return '';
++    const { vehicles } = t.sim;
++    const v = vehicles[t.off] ?? vehicles.find((q) => !q.finished) ?? vehicles[0];
++    return outcomeText(t.sim.outcome, vehicleWord(v?.id ?? 'car'), v?.state === 'hanging', !inSandbox(this.place) && this.editor.cost() > this.level.budget);
++  }
++
++  /** The label of the piece you're placing (AC-M23-56): by its end, or by its start after a tap. */
++  get pieceLabel(): { lines: string[]; by: 'end' | 'start'; at: Vec2; ok: boolean; over: boolean } | null {
++    const { placing, preview, quote, pointerType, pressing, material } = this.builder;
++    if (!placing) return null;
++    const { from } = placing;
++    const m = MATERIALS[material];
++    const length = preview ? Math.hypot(preview.to.x - from.x, preview.to.y - from.y) : 0;
++    if (pointerType === 'touch' && (!pressing || !length)) return { lines: [`${m.name} · $${m.costPerMetre} a metre`, `Up to ${m.maxLength.toFixed(1)} m`], by: 'start', at: from, ok: true, over: false };
++    if (!preview) return null;
++    if (!preview.valid || !quote) return { lines: [preview.reason ?? 'Invalid'], by: 'end', at: preview.to, ok: false, over: false };
++    const { budget } = this.level;
++    const price = formatMoney(Math.round(quote.cost) - Math.round(this.editor.cost()));
++    const lines = [`${length.toFixed(2)} m · ${m.name} · ${price}${quote.other ? ' for both' : ''}`];
++    const over = !inSandbox(this.place) && quote.cost > budget;
++    if (!inSandbox(this.place)) lines.push(over ? `${formatMoney(quote.cost - budget)} over budget` : `Leaves ${formatMoney(budget - quote.cost)}`);
++    return { lines, by: 'end', at: preview.to, ok: true, over };
++  }
++
+   // ---- hints and the guide (M8) ----
+ 
+   /** The level has hints: not the sandbox, and the level lists them. */
+@@ -854,7 +888,7 @@ export class Game {
+ 
+   /** The card for the badge this result earned, and its button's words: "Next" when it brings up what's unlocked (AC-M23-24). */
+   get badgeCard(): { title: string; text: string; button: string } | null {
+-    return this.news === 'badge' ? { title: WORDS.badge.title, text: this.badge, button: this.earned ? WORDS.next : WORDS.badge.close } : null;
++    return this.news === 'badge' ? { title: WORDS.badge.title, text: this.badge, button: this.earned ? WORDS.badge.next : WORDS.badge.close } : null;
+   }
+ 
+   /** The badge card's button. What waited for it comes now: the unlock, the guide's last card, or the real bridge's card. */
+@@ -917,7 +951,7 @@ export class Game {
+     if (!t || !result || result.passed) return null;
+     if (this.fixCache?.[0] !== result) {
+       const vehicles = t.sim.vehicles.map((v) => ({ id: v.id, state: v.state }));
+-      this.fixCache = [result, fixFor({ level: this.vehicleLevel, design: t.design, result: t.sim.result(), vehicles, line: result.banner ?? '', again: this.losses > 1, hints: this.hintsAvailable })];
++      this.fixCache = [result, fixFor({ level: this.vehicleLevel, design: t.design, result: t.sim.result(), vehicles, line: result.banner ?? '', again: this.losses > 1, hints: this.hintsAvailable, seen: this.hintsRevealed() })];
+     }
+     return this.fixCache[1];
+   }
+@@ -956,8 +990,8 @@ export class Game {
+     const step = this.fixStep;
+     if (!fix || !step || !fix.steps[step]!.more) return;
+     if (step === 'try') {
+-      if (fix.steps.try.more === FIX_WORDS.more.hint) this.showTwoHints();
+-      else this.showFix('where');
++      if (fix.steps.try.more === FIX_WORDS.more.where) this.showFix('where');
++      else this.showHint();
+     } else if (step === 'where') this.openForces(fix);
+     else {
+       if (step === 'why') this.fixPhysics = !this.fixPhysics;
+@@ -982,10 +1016,10 @@ export class Game {
+     return this.fixStep === 'where' ? this.fix!.marks : null;
+   }
+ 
+-  /** Show me a hint (AC-M23-44): back to Build with hints 1 and 2, which count as used. Never 3 or 4. */
+-  private showTwoHints(): void {
++  /** Show me a hint (AC-M23-54): back to Build with one more of hints 1 and 2, which counts as used. Never 3 or 4. */
++  private showHint(): void {
+     this.leaveResult('back');
+-    while (this.hintsRevealed() < 2) this.revealNext();
++    if (this.hintsRevealed() < 2) this.revealNext();
+     this.hintsCollapsed = false;
+     this.offered = false;
+     this.hintAsked++;
+diff --git a/src/learning/fix-words.ts b/src/learning/fix-words.ts
+index 9bf4504..90ba02e 100644
+--- a/src/learning/fix-words.ts
++++ b/src/learning/fix-words.ts
+@@ -36,16 +36,17 @@ export const FIX_WORDS = {
+   back: 'Back to build',
+   close: 'Close',
+   ok: 'Got it',
+-  more: { where: 'Show me where', hint: 'Show me a hint', forces: 'Open Force Analysis', physics: 'The physics', again: 'Play again' },
++  more: { where: 'Show me where', hint: 'Show me a hint', nextHint: 'Show me the next hint', hints: 'See my hints again', forces: 'Open Force Analysis', physics: 'The physics', again: 'Play again' },
+   noSupport: 'Try a lighter bridge.',
+   list: { stronger: 'a stronger material', taller: 'a taller bridge', support: 'more support', none: 'a different shape' },
+   budget: ['It holds! Now make it cheaper', 'Try cheaper materials, or fewer pieces.', 'Try fewer pieces.'],
+   where: {
+     piece: ['This piece gave way', `${MARKED} Force Analysis shows how hard the others work.`],
++    slack: ['A cable went slack, then this piece gave way', `${MARKED} Force Analysis shows how hard the others work.`],
+     support: ['This support carried too much', MARKED],
+     joints: ['These joints can move', "They're marked on your bridge."],
+     place: ["Here's where it went wrong", MARKED],
+-    none: ['Look for the reddest pieces', 'Force Analysis shows how hard each one works.'],
++    none: ['Nothing gave way', 'Rewatch shows where the traffic stopped.'],
+     budget: ['Look for the palest pieces', 'Force Analysis shows which ones hardly work.'],
+   },
+   whyBudget: ['Stronger pieces cost more', 'Use them only where a piece works hard. Something cheaper is enough for the rest.'],
+diff --git a/src/learning/fix.ts b/src/learning/fix.ts
+index 5c7e49e..fa47ce7 100644
+--- a/src/learning/fix.ts
++++ b/src/learning/fix.ts
+@@ -37,6 +37,8 @@ export interface FixInput extends DiagnosisInput {
+   again: boolean;
+   /** The level has hints. */
+   hints: boolean;
++  /** How many of them you've seen. */
++  seen?: number;
+ }
+ 
+ const step = ([title, text]: readonly [string, string], more: string | null = null): StepWords => ({ title, text, more });
+@@ -95,14 +97,14 @@ export function fixFor(input: FixInput): Fix {
+   let text: string = advice.replace('{list}', () => possible(input));
+   if (row === 'support' && !spareSupport(input)) text = W.noSupport;
+   const first = !input.again;
+-  const tryThis = first ? step([asks.replace('{line}', () => input.line), question], W.more.where) : step([tip, text], input.hints ? W.more.hint : null);
++  const tryThis = first ? step([asks.replace('{line}', () => input.line), question], W.more.where) : step([tip, text], input.hints ? [W.more.hint, W.more.nextHint][input.seen ?? 0] ?? W.more.hints : null);
+ 
+   // Only the piece that broke is ever marked; for a fall with no broken piece, what shows the problem.
+   const focus = d.seeIt.focus && (d.seeIt.focus.ids.length || d.seeIt.focus.from) ? d.seeIt.focus : null;
+   const piece = ['piece', 'road', 'stonePulled', 'stoneCrushed', 'slack'].includes(row);
+   const none = ['stuck', 'timeout', 'other'].includes(row);
+   const marks: Focus | null = piece && failure?.memberId ? { kind: 'member', ids: [failure.memberId] } : none ? null : focus;
+-  const where = !marks ? W.where.none : piece ? W.where.piece : marks.kind === 'anchor' ? W.where.support : marks.kind === 'joints' ? W.where.joints : W.where.place;
++  const where = !marks || (piece && !failure?.memberId) ? W.where.none : row === 'slack' ? W.where.slack : piece ? W.where.piece : marks.kind === 'anchor' ? W.where.support : marks.kind === 'joints' ? W.where.joints : W.where.place;
+ 
+   return {
+     rule: d.rule,
+diff --git a/src/learning/intros.ts b/src/learning/intros.ts
+index e48193e..74f06a9 100644
+--- a/src/learning/intros.ts
++++ b/src/learning/intros.ts
+@@ -124,8 +124,10 @@ export const WORDS = {
+     title: "You earned the engineer's badge!",
+     first: 'You built it for as little as our engineer did. Every level has a badge: can you match the engineer again?',
+     text: 'You matched our engineer: a bridge that holds, for the least money.',
+-    close: 'Great',
++    close: 'Got it',
++    next: "See what's new",
+   },
++  reach: 'Put a joint inside the circle first, then go on from it.',
+   discovery: "You're building below the road!",
+   pierBought: 'Pier bought. Join your road to its top.',
+   soft: { title: 'Soft ground support.', text: `${HOLD}It pulls out if it carries more than {n} kN.` },
+@@ -163,7 +165,7 @@ export const BUTTONS: { title: string; rows: [string, string][] }[] = [
+       ['Build', 'Choose where a piece starts, then where it ends'],
+       ['Lay road', 'Lays the whole road in one go'],
+       ['Mirror', 'Builds both sides at once'],
+-      ['Select', 'Pick a piece, or drag a joint to move it'],
++      ['Select', 'Tap a piece to change its material, or drag a joint to move it'],
+     ],
+   },
+   {
+@@ -204,15 +206,16 @@ export const BUILD_TIPS: HelpTip[] = [
+   { level: 'first-crossing', title: 'Triangles', text: "They can't fold. Join their tops too", picture: TRIANGLES },
+   { level: 'wider-gap', title: 'Build taller', text: 'Over a longer gap, a taller bridge is stronger', picture: picture(bar('M10 62L30 14L50 62L70 14L90 62M30 14H70', wood.colour) + bar('M-4 62H104', road.colour) + dot(30, 14) + dot(50, 62) + dot(70, 14)) },
+   { level: 'wider-gap', title: 'Mirror', text: 'Builds both sides at once', picture: MIRRORED },
++  { level: 'stronger-stuff', title: 'Change a piece', text: 'Press Select, tap a piece, then a material. Undo puts it back', picture: picture(bar('M8 60L36 20', wood.colour) + bar('M36 20L64 60', MATERIALS.steel.colour) + bar('M64 60L92 20', wood.colour) + dot(36, 20) + dot(64, 60)) },
+   { level: 'soft-ground', title: 'Building below', text: 'Prop the road from lower supports' },
+-  { level: 'river-crossing', title: 'Piers', text: 'Supports you can buy' },
++  { level: 'river-crossing', title: 'Piers', text: 'If you want one, tap its price tag. Build up from it. Erase sells it back' },
+ ];
+ 
+ /** "Materials", in Help. */
+ export const MATERIAL_TIPS: HelpTip[] = [
+   { level: 'first-crossing', title: 'Road', text: 'The only one wheels can roll on', picture: ROAD },
+   { level: 'first-crossing', title: 'Wood', text: 'Light and cheap', picture: picture(bar('M8 38H92', wood.colour, 9) + dot(8, 38) + dot(92, 38)) },
+-  { level: 'stronger-stuff', title: 'Steel', text: 'Stronger and dearer than wood' },
++  { level: 'stronger-stuff', title: 'Steel', text: 'Much stronger than wood, at three times the price and weight. You can mix them' },
+   { level: 'cable-stays', title: 'Cable', text: 'Pulls, but never pushes' },
+   { level: 'stone-arch', title: 'Stone', text: "Strong when it's squeezed" },
+ ];
+diff --git a/src/levels/stronger-stuff.json b/src/levels/stronger-stuff.json
+index ee19308..87a6790 100644
+--- a/src/levels/stronger-stuff.json
++++ b/src/levels/stronger-stuff.json
+@@ -947,7 +947,7 @@
+   "hints": {
+     "text": [
+       "There's only 1 m of room above the road, so this bridge has to be low. Start with the road and a row of triangles, then test it to see which pieces give way.",
+-      "Wood along the top can't take the squeeze here. Steel is stronger but costs more, so use it only in the middle of the top, where the squeeze is hardest."
++      "Wood along the top can't take the squeeze here. Steel is stronger but costs more, so use it only where wood isn't enough."
+     ],
+     "why": [
+       "A low bridge is squeezed much harder along its top than a tall one.",
+diff --git a/src/render/design-renderer.ts b/src/render/design-renderer.ts
+index d031e09..851fcd7 100644
+--- a/src/render/design-renderer.ts
++++ b/src/render/design-renderer.ts
+@@ -80,6 +80,10 @@ export interface DrawnFixMark {
+ let lastFixMarks: Omit<DrawnFixMark, 'colour' | 'edge'>[] = [];
+ export const getFixMarks = (): DrawnFixMark[] => structuredClone(lastFixMarks).map((m) => ({ ...m, colour: MARK_COLOUR, edge: '#ffffff' }));
+ 
++/** The reach circle on the last frame, or null (M23, AC-M23-55; read by the test hook). Screen pixels. */
++let lastReach: { at: Vec2; radius: number; area: { x: number; y: number; width: number; height: number } } | null = null;
++export const getReach = () => structuredClone(lastReach);
++
+ /** The width of a drawn member with its outline (px). */
+ const outlinedWidth = (m: DrawnMember): number => m.width + (m.outline ? OUTLINE_PX * 2 : 0);
+ 
+@@ -111,6 +115,7 @@ function drawDesignLayers(ctx: CanvasRenderingContext2D, camera: Camera, game: G
+   lastVehicles = [];
+   lastMarks = [];
+   lastFixMarks = [];
++  lastReach = null;
+   const effects = frameEffects(game, camera, fx);
+   lastEffects = effects;
+   if (builder.drag?.valid) pos.set(builder.drag.jointId, builder.drag.to);
+@@ -223,8 +228,21 @@ function drawDesignLayers(ctx: CanvasRenderingContext2D, camera: Camera, game: G
+   for (const m of (lastMarks = game.tourShown ? game.tourStep().marks : [])) drawMark(ctx, s(m), m);
+ 
+   // Placement preview.
+-  const preview = ds.members.find((m) => m.id === null);
+-  if (preview) drawMember(ctx, preview);
++  for (const m of ds.members) if (m.id === null) drawMember(ctx, m);
++  // How far the material reaches from your start: an outline, inside the build area (AC-M23-55).
++  const { reach } = builder;
++  lastReach = reach && { at: s(reach.at), radius: reach.radius * camera.zoom, area: { x: tl.x, y: tl.y, width: br.x - tl.x, height: br.y - tl.y } };
++  if (reach) {
++    const { at, radius, area } = lastReach!;
++    ctx.save();
++    ctx.beginPath();
++    ctx.rect(area.x, area.y, area.width, area.height);
++    ctx.clip();
++    circle(ctx, at, radius, null, '#ffffff', 5);
++    ctx.setLineDash([8, 6]);
++    circle(ctx, at, radius, null, INK, 2.5);
++    ctx.restore();
++  }
+ 
+   // Invalid drag target.
+   if (builder.drag && !builder.drag.valid) {
+diff --git a/src/render/structure.ts b/src/render/structure.ts
+index 2efff64..eb54c61 100644
+--- a/src/render/structure.ts
++++ b/src/render/structure.ts
+@@ -252,6 +252,8 @@ export function drawnStructure(game: Game, camera: Camera): DrawnStructure {
+     const from = s(builder.placing.from);
+     const to = s(builder.preview.to);
+     members.push(builder.preview.valid ? wholeMember({ id: null, material: builder.material, look: 'preview', from, to, zoom }) : invalidMember(from, to, builder.material));
++    const other = builder.preview.valid && builder.quote?.other;
++    if (other) members.push(wholeMember({ id: null, material: builder.material, look: 'preview', from: s(other[0]), to: s(other[1]), zoom }));
+   }
+ 
+   const joints: DrawnJoint[] = design.joints.map((j) => ({
+diff --git a/src/scoring/engineer.ts b/src/scoring/engineer.ts
+index 9d5aecf..4718218 100644
+--- a/src/scoring/engineer.ts
++++ b/src/scoring/engineer.ts
+@@ -12,9 +12,10 @@ export const hasBadge = (engineerCost: number | undefined, bestCost: number | nu
+  * `stars` are this pass's; `before` and `after` are the saved best cost just before and just after it, as in `bestText`.
+  * The gap is from your best, not from this pass.
+  */
+-export function engineerText(engineerCost: number | undefined, stars: number, assisted: boolean, before: number | null, after: number | null): string {
++export function engineerText(engineerCost: number | undefined, stars: number, assisted: boolean, before: number | null, after: number | null, cost = after): string {
+   if (engineerCost === undefined || after === null || assisted || stars < 3) return '';
+   if (hasBadge(engineerCost, before)) return "Engineer's badge";
+   if (hasBadge(engineerCost, after)) return BADGE_EARNED;
+-  return `${money(Math.round(after) - engineerCost)} more than our engineer's bridge. Match it to earn the engineer's badge.`;
++  const best = Math.round(cost!) > Math.round(after) ? 'Your best is ' : '';
++  return `${best}${money(Math.round(after) - engineerCost)} more than our engineer's bridge. Match it to earn the engineer's badge.`;
+ }
+diff --git a/src/scoring/stars.ts b/src/scoring/stars.ts
+index 1dcd573..d5aa84a 100644
+--- a/src/scoring/stars.ts
++++ b/src/scoring/stars.ts
+@@ -1,4 +1,5 @@
+ // How a level's three stars are drawn (M8, decision 10). DOM-free.
++import { money } from './best';
+ 
+ /** Solid: earned on your own. Assisted (semi-solid): earned only with help. Empty: not earned. */
+ export type StarState = 'solid' | 'assisted' | 'empty';
+@@ -7,3 +8,12 @@ export type StarState = 'solid' | 'assisted' | 'empty';
+ export function starStates(own: number, withHelp: number): StarState[] {
+   return [1, 2, 3].map((k) => (k <= own ? 'solid' : k <= withHelp ? 'assisted' : 'empty'));
+ }
++
++/** The next star's target, and what's left to save (AC-M23-58): one goal, or none. `own` is the most stars you've earned on your own. */
++export function goalText(cost: number, stars: number, assisted: boolean, own: number, at: { two: number; three: number } | undefined): string {
++  const have = assisted ? own : stars;
++  if (!at || !stars || own > 2 || have > 2) return '';
++  const target = have === 2 ? at.three : at.two;
++  const goal = `${have === 2 ? '★★★' : '★★'} at ${money(target)} or less`;
++  return assisted ? goal : `${goal}: ${money(Math.max(1, Math.round(cost) - Math.round(target)))} to save`;
++}
+diff --git a/src/testing/test-hook.ts b/src/testing/test-hook.ts
+index 2266ec0..e90b929 100644
+--- a/src/testing/test-hook.ts
++++ b/src/testing/test-hook.ts
+@@ -3,7 +3,7 @@
+ // production builds drop this module entirely (AC-M2-14).
+ // The shape must satisfy tests/support/hook.ts (checked at compile time by
+ // tests/unit/testing/test-hook.test.ts).
+-import { getDrawOrder, getDrawnStructure, getDrawnVehicles, getEffects, getFixMarks, getTourMarks, markRadiusPx } from '../render/design-renderer';
++import { getDrawOrder, getDrawnStructure, getDrawnVehicles, getEffects, getFixMarks, getReach, getTourMarks, markRadiusPx } from '../render/design-renderer';
+ import type { DrawnFixMark } from '../render/design-renderer';
+ import type { FixStep } from '../learning/fix';
+ import type { RuleId } from '../learning/diagnosis';
+@@ -149,6 +149,8 @@ export interface TestHook {
+   getFix(): { step: FixStep; rule: RuleId | null; variant: string | null; rewatch: { frame: number; to: number; playing: boolean; speed: number } | null } | null;
+   /** M23: what the last frame outlined for Where, in screen pixels. */
+   getFixMarks(): DrawnFixMark[];
++  /** M23: the reach circle on the last frame, in screen pixels, with the build area it's kept inside; or null. */
++  getReach(): ReturnType<typeof getReach>;
+   /** M9: what See it marks in Build, or null. */
+   getFocus(): Focus | null;
+   /** M9: "Why this works" in hint 4: its text, facts and what they mark on the guide; null unless it is open. */
+@@ -373,6 +375,10 @@ export function createTestHook(app: HookTarget): TestHook {
+       app.flushRender?.();
+       return getFixMarks();
+     },
++    getReach: () => {
++      app.flushRender?.();
++      return getReach();
++    },
+     getFocus: () => (app.game.focus ? structuredClone(app.game.focus) : null),
+     getWhy: () => {
+       const g = app.game;
+diff --git a/src/ui/builder.ts b/src/ui/builder.ts
+index 4e227fb..cf060a6 100644
+--- a/src/ui/builder.ts
++++ b/src/ui/builder.ts
+@@ -5,7 +5,7 @@ import type { EditResult, Editor, SpanSplit } from '../core/editor';
+ import type { Design } from '../core/design';
+ import type { Vec2 } from '../core/geometry';
+ import { waterLineOf } from '../core/moods';
+-import type { MaterialId } from '../core/materials';
++import { MATERIALS, type MaterialId } from '../core/materials';
+ import { snapPoint, snapToGrid, type SnapTarget } from '../core/snap';
+ import { WORDS } from '../learning/intros';
+ import { memberPickPx } from '../render/looks';
+@@ -15,6 +15,7 @@ import { snapRadii, type PointerType } from './snap-radii';
+ export type Tool = 'build' | 'select' | 'erase';
+ /** How long a press on a free joint is held before Erase removes it (AC-M19-01). */
+ export const ERASE_HOLD_MS = 500;
++const TOO_LONG = /^Max length/;
+ /** How long a message shows. */
+ export const MESSAGE_MS = 3000;
+ export const GRID_SIZES = [1, 0.5, 0.25] as const;
+@@ -86,7 +87,11 @@ export class Builder {
+   /** Snapped cursor position in the Build tool. */
+   hover: Vec2 | null = null;
+   drag: Drag | null = null;
+-  message: { text: string; at: number } | null = null;
++  message: { text: string; at: number; stays?: boolean } | null = null;
++  /** What the previewed piece brings the cost to, and the other half that Mirror adds. */
++  quote: { cost: number; other: [Vec2, Vec2] | null } | null = null;
++  /** The start of a piece that was refused because it's too long, until the next press. */
++  private refused: Vec2 | null = null;
+   /** Raw (unsnapped) pointer position and the world size of a pixel, for hover info. */
+   pointer: PointerAt | null = null;
+   /** What the snapped cursor will connect to, in the Build tool. */
+@@ -114,6 +119,8 @@ export class Builder {
+   private placedByPress = false;
+   /** The member to split where the placement started, if it started on a span. */
+   private fromSplit: SpanSplit | undefined;
++  /** The member to split where the pointer is. */
++  private hoverSplit: SpanSplit | undefined;
+   private readonly listeners = new Set<() => void>();
+ 
+   constructor(readonly editor: Editor) {
+@@ -123,6 +130,27 @@ export class Builder {
+     editor.subscribe(() => this.dropStale());
+   }
+ 
++  /** How far this material reaches from your start, while the end is too far away, and after a press there (AC-M23-55). */
++  get reach(): { at: Vec2; radius: number } | null {
++    const at = this.refused ?? (TOO_LONG.test(this.preview?.reason ?? '') ? this.placing!.from : null);
++    return at && { at, radius: MATERIALS[this.material].maxLength };
++  }
++
++  /** A finger or button that's down in the Build tool. */
++  get pressing(): boolean {
++    return !!this.buildPress;
++  }
++
++  private refuse(from: Vec2): void {
++    this.refused = from;
++    this.message = { text: `Max length ${MATERIALS[this.material].maxLength.toFixed(1)} m. ${WORDS.reach}`, at: Date.now(), stays: true };
++  }
++
++  private forget(): void {
++    this.refused = null;
++    if (this.message?.stays) this.message = null;
++  }
++
+   /** A new visit: the Build tool, the starting material and grid, nothing half placed, and nothing selected (AC-M13-06, AC-M19-04). */
+   newVisit(): void {
+     this.held = null;
+@@ -201,7 +229,8 @@ export class Builder {
+     if (this.tool === 'select' && this.selection?.kind === 'member') {
+       this.report(this.editor.setMemberMaterial(this.selection.id, id));
+     }
+-    if (this.placing && this.hover) this.updatePreview(this.hover);
++    if (this.refused) this.refuse(this.refused);
++    this.repreview();
+     this.emit();
+   }
+ 
+@@ -217,6 +246,7 @@ export class Builder {
+ 
+   toggleMirror(): void {
+     this.editor.mirror = !this.editor.mirror;
++    this.repreview();
+     this.emit();
+   }
+ 
+@@ -340,6 +370,8 @@ export class Builder {
+       this.pressed = null;
+     } else if (this.placing) {
+       this.cancelPlacement();
++    } else if (this.refused) {
++      this.forget();
+     } else {
+       this.selection = null;
+     }
+@@ -351,6 +383,7 @@ export class Builder {
+   pointerDown(at: PointerAt): void {
+     this.pointerType = at.pointerType ?? 'mouse';
+     this.placedByPress = false;
++    this.forget();
+     if (this.tool === 'build') this.buildDown(at);
+     else if (this.tool === 'select') this.selectDown(at);
+     else this.eraseDown(at);
+@@ -368,7 +401,8 @@ export class Builder {
+       const snapped = this.snap(world, pxToWorld, type);
+       this.hover = snapped.point;
+       this.snapTarget = snapped.target;
+-      if (this.placing) this.updatePreview(this.hover);
++      this.hoverSplit = snapped.split;
++      this.repreview();
+       const press = this.buildPress;
+       if (press && !press.moved && Math.hypot(world.x - press.start.x, world.y - press.start.y) > dragThreshold(type) * pxToWorld) press.moved = true;
+     } else if (this.pressed) {
+@@ -399,9 +433,10 @@ export class Builder {
+     this.buildPress = null;
+     if (press?.began && press.moved && this.placing && this.pointer) {
+       const end = this.snap(this.pointer.world, this.pointer.pxToWorld, this.pointer.pointerType ?? 'mouse');
++      const { from } = this.placing;
+       const r = this.place(end);
+-      if (!r.ok) this.report(r);
+-      this.cancelPlacement(); // placed, or not allowed: either way nothing is left half done (AC-M12-07)
++      this.cancelPlacement();
++      this.reportPiece(r, from); // placed, or not allowed: either way nothing is left half done (AC-M12-07)
+     }
+     this.emit();
+   }
+@@ -481,7 +516,7 @@ export class Builder {
+       this.chain = { ...p.point };
+       this.preview = null;
+       this.fromSplit = undefined;
+-    } else this.report(r);
++    } else this.reportPiece(r, this.placing.from);
+   }
+ 
+   /** The slot whose Build-tool tap area (AC-M16-11) holds p. */
+@@ -492,8 +527,7 @@ export class Builder {
+ 
+   /** Add the member from the placement start to `end`, splitting members where either end is on a span. */
+   private place(end: Snapped): EditResult {
+-    const splits = [this.fromSplit, end.split].filter((s): s is SpanSplit => !!s);
+-    const r = this.editor.addMember(this.placing!.from, end.point, this.material, splits, this.keepRoad());
++    const r = this.editor.addMember(this.placing!.from, end.point, this.material, this.splits(end.split), this.keepRoad());
+     if (r.ok && this.onPlaced) this.onPlaced(this.endsOf(end.point));
+     return r;
+   }
+@@ -581,13 +615,28 @@ export class Builder {
+     return best ? { ...best } : null;
+   }
+ 
+-  private updatePreview(to: Vec2): void {
+-    if (!this.placing) return;
+-    const r = this.editor.validateMember(this.placing.from, to, this.material);
+-    this.preview = { to, valid: r.ok, ...(r.ok ? {} : { reason: r.reason }) };
++  private splits(end?: SpanSplit): SpanSplit[] {
++    return [this.fromSplit, end].filter((s): s is SpanSplit => !!s);
++  }
++
++  /** The preview again, as something it depends on has changed. */
++  private repreview(): void {
++    if (!this.placing || !this.hover) return;
++    const to = this.hover;
++    const r = this.editor.plan(this.placing.from, to, this.material, this.splits(this.hoverSplit), this.keepRoad());
++    const bad = typeof r === 'string';
++    this.quote = bad ? null : r;
++    this.preview = { to, valid: !bad, ...(bad && { reason: r }) };
++  }
++
++  /** Why a piece wasn't placed; for one that's too long, what to do next, with the circle (AC-M23-55). */
++  private reportPiece(r: EditResult, from: Vec2): void {
++    if (TOO_LONG.test(r.reason ?? '')) this.refuse(from);
++    else this.report(r);
+   }
+ 
+   private cancelPlacement(): void {
++    this.forget();
+     this.placing = null;
+     this.chain = null;
+     this.preview = null;
+@@ -603,7 +652,7 @@ export class Builder {
+ 
+   /** A message is showing. */
+   get telling(): boolean {
+-    return !!this.message && Date.now() - this.message.at < MESSAGE_MS;
++    return !!this.message && (!!this.message.stays || Date.now() - this.message.at < MESSAGE_MS);
+   }
+ 
+   private report(r: EditResult): void {
+@@ -627,7 +676,7 @@ export class Builder {
+             : this.editor.isAnchor(s.id) || d.joints.some((j) => j.id === s.id);
+       if (!exists) this.selection = null;
+     }
+-    if (this.placing && this.hover) this.updatePreview(this.hover);
++    this.repreview();
+     this.emit();
+   }
+ 
+diff --git a/src/ui/help-panel.ts b/src/ui/help-panel.ts
+index 728c29c..7f9b9e3 100644
+--- a/src/ui/help-panel.ts
++++ b/src/ui/help-panel.ts
+@@ -1,7 +1,7 @@
+ // Help (M23, AC-M23-34 to 36): the sheet that the toolbar's Help button opens, with its four tabs. The words and pictures are data
+ // (src/learning/intros.ts). DOM.
+ import type { Game } from '../game';
+-import { BUILD_TIPS, BUTTONS, DEMOS, introOf, MATERIAL_TIPS, WORDS, type DemoKind, type HelpTip } from '../learning/intros';
++import { BUILD_TIPS, BUTTONS, DEMOS, forPointer, introOf, MATERIAL_TIPS, WORDS, type DemoKind, type HelpTip } from '../learning/intros';
+ import { levelOpen } from '../levels/packs';
+ 
+ export interface HelpPanel {
+@@ -26,26 +26,26 @@ export function mountHelpPanel(root: HTMLElement, game: Game): HelpPanel {
+ 
+   const item = (picture: string, title: string, rest: string) => `<div data-testid=help-item>${picture}<p><b>${title}</b>${rest}</div>`;
+   // What a level brings in is yours once the level is open; what's still to come has no name yet.
+-  const met = (all: HelpTip[]) => {
++  const met = (all: HelpTip[], unlocks = false) => {
+     const open = all.filter((t) => levelOpen(t.level, game.progress));
+     return (
+       open
+         .map(({ level, title, text, picture }) => {
+           const card = introOf(level);
+-          return item(picture ?? card!.picture, title, `${card?.unlock ? ` <i>${WORDS.unlocked}</i>` : ''}<br>${text}</p>`);
++          return item(picture ?? card!.picture, title, `${unlocks && card?.unlock ? ` <i>${WORDS.unlocked}</i>` : ''}<br>${text}</p>`);
+         })
+         .join('') + (open.length < all.length ? `<div data-testid=help-item>${w.later}</div>` : '')
+     );
+   };
+   const PAGES: Record<(typeof TABS)[number], () => string> = {
+     build: () => met(BUILD_TIPS),
+-    materials: () => met(MATERIAL_TIPS),
++    materials: () => met(MATERIAL_TIPS, true),
+     buttons: () => BUTTONS.map((c) => `<div><b>${c.title}</b>${c.rows.map(([name, does]) => `<p data-testid=help-item><b>${name}:</b> ${does}</p>`).join('')}</div>`).join(''),
+     demos: () => DEMOS.map((d) => item(d.picture, d.title, `<br>${d.text}</p><button data-testid=help-play-${d.kind} data-demo=${d.kind}>${w.play}</button>`)).join(''),
+   };
+   const show = (which: number) => {
+     tabs.forEach((b, i) => b.setAttribute('aria-pressed', String(i === which)));
+-    page.innerHTML = PAGES[TABS[which]]();
++    page.innerHTML = forPointer(PAGES[TABS[which]](), game.builder.pointerType);
+     for (const b of page.querySelectorAll('button')) b.onclick = () => game.playDemo(b.dataset.demo as DemoKind);
+   };
+   tabs.forEach((b, i) => (b.onclick = () => show(i)));
+diff --git a/src/ui/hint-panel.ts b/src/ui/hint-panel.ts
+index 1e1ea00..39174f4 100644
+--- a/src/ui/hint-panel.ts
++++ b/src/ui/hint-panel.ts
+@@ -165,8 +165,8 @@ export function mountHintPanel(root: HTMLElement, game: Game): HintPanel {
+       twoAsked = game.hintAsked;
+       queueMicrotask(() => {
+         openRail();
+-        const second = hintItems()[1];
+-        if (second) reveal(second);
++        const newest = hintItems()[Math.min(game.hintsRevealed(), 2) - 1];
++        if (newest) reveal(newest);
+         syncMore();
+       });
+     }
+diff --git a/src/ui/screens.ts b/src/ui/screens.ts
+index 7f5e02a..52fea09 100644
+--- a/src/ui/screens.ts
++++ b/src/ui/screens.ts
+@@ -203,9 +203,8 @@ export function mountScreens(root: HTMLElement, game: Game, closeReplay: () => v
+       // Drawn once, and on the page only while it shows.
+       if (!haveBadge) badgePicture.remove();
+       else if (!badgePicture.isConnected) left.append(badgePicture);
+-      // The engineer's line takes the place of the two-star target (AC-M17-37).
+-      thresholds.hidden = !r.thresholds;
+-      setText(thresholds, r.thresholds ? `${game.engineerLine ? '' : `★★ at ${money(r.thresholds.two)} or less\n`}★★★ at ${money(r.thresholds.three)} or less` : '');
++      thresholds.hidden = !game.goalLine;
++      setText(thresholds, game.goalLine);
+       banner.hidden = !r.banner;
+       setText(banner, r.banner ?? '');
+       next.hidden = !r.canGoNext;
+diff --git a/src/ui/styles.css b/src/ui/styles.css
+index 9996fae..f4dcd28 100644
+--- a/src/ui/styles.css
++++ b/src/ui/styles.css
+@@ -352,7 +352,7 @@
+   background: var(--ink);
+   color: #fff;
+   font-size: 12px;
+-  white-space: nowrap;
++  white-space: pre;
+ }
+ 
+ #ui .tooltip.invalid {
+@@ -984,7 +984,11 @@
+ }
+ /* The gap from the engineer's cost fits on two lines (AC-M23-23). */
+ #ui .result-panel:has([data-testid='result-engineer']:not(.new, [hidden])) {
+-  grid-template-columns: fit-content(44%) minmax(0, 1fr);
++  grid-template-columns: fit-content(52%) minmax(0, 1fr);
++}
++/* After a fall the buttons get one row, which makes room for a longer sentence (AC-M23-53). */
++#ui .result-panel:has(.failure-banner:not([hidden])) {
++  grid-template-columns: fit-content(31%) minmax(0, 1fr);
+ }
+ #ui .result-left .badge {
+   right: -4px;
+@@ -2088,7 +2092,7 @@
+ #ui [data-testid=demo-skip], #ui [data-testid=help-close] { float: right; }
+ #ui .help { box-sizing: border-box; width: 940px; max-width: 96vw; padding: 0; background: var(--panel); border: 2px solid; border-radius: 14px; color: var(--ink); pointer-events: auto; }
+ #ui .help > div { padding: 14px 18px; }
+-#ui .help section { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 12px 20px; margin-top: 16px; min-height: 212px; align-content: start; }
++#ui .help section { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 12px 20px; margin-top: 16px; min-height: 270px; align-content: start; }
+ #ui .help section button { margin-top: 6px; }
+ #ui .help b { font-weight: 800; }
+ #ui .help p { margin: 6px 0; }
+diff --git a/src/ui/test-session.ts b/src/ui/test-session.ts
+index 054bb73..a9c8af9 100644
+--- a/src/ui/test-session.ts
++++ b/src/ui/test-session.ts
+@@ -51,6 +51,8 @@ export class TestSession {
+   paused = false;
+   speed = 1;
+   private pending = 0;
++  /** Which vehicle left the road first, or -1. */
++  off = -1;
+   private readonly log: RunLog;
+   /** Every frame of the run so far, frame 0 first: the effects are worked out from them (M14b), and the replay shows them. */
+   readonly frames: ReplayFrame[];
+@@ -95,6 +97,7 @@ export class TestSession {
+       this.sim.step();
+       this.log.capture();
+       this.frames.push(frameOf(this.sim));
++      if (this.off < 0) this.off = this.sim.vehicles.findIndex((v) => v.fallen);
+       this.pending -= this.sim.dt;
+       frames++;
+     }
+@@ -144,15 +147,15 @@ export class TestSession {
+ }
+ 
+ /** A one-line description of the outcome for the Test bar. */
+-export function outcomeText(o: Outcome | null): string {
++export function outcomeText(o: Outcome | null, vehicle = 'vehicle', hanging = false, dear = false): string {
+   if (!o) return '';
+   switch (o.reason) {
+     case 'reached_goal':
+-      return 'Success: every vehicle made it across';
++      return dear ? 'Everyone made it across, but it cost too much' : 'Success: every vehicle made it across';
+     case 'vehicle_fell':
+-      return 'Failed: a vehicle fell';
++      return `Failed: the ${vehicle} ${hanging ? 'was left hanging' : 'fell'}`;
+     case 'stalled':
+-      return 'Failed: a vehicle got stuck';
++      return `Failed: the ${vehicle} got stuck`;
+     case 'timeout':
+       return 'Failed: out of time';
+   }
+diff --git a/src/ui/toolbar.ts b/src/ui/toolbar.ts
+index f1007bd..c12db1f 100644
+--- a/src/ui/toolbar.ts
++++ b/src/ui/toolbar.ts
+@@ -2,6 +2,7 @@
+ // of the M3 test contract (docs/acceptance/M03-builder.md).
+ import { MATERIAL_IDS, MATERIALS, type MaterialId } from '../core/materials';
+ import type { LevelSpec } from '../core/level';
++import type { Vec2 } from '../core/geometry';
+ import { VEHICLE_CHOICES, isVehicleChoice, vehicleChoiceLabel } from '../core/vehicles';
+ import { inSandbox, type Game } from '../game';
+ import { HINT_COUNT, NO_HINTS_TITLE, hintButtonLabel, hintButtonTitle } from '../learning/hints';
+@@ -12,7 +13,7 @@ import { hudModel } from './hud';
+ import { levelTitle } from './level-title';
+ import { leftRail, topBar } from './layout-dom';
+ import { ALL_LEVELS, packLabelOf, packOf } from '../levels/packs';
+-import { outcomeText, SLOW_MOTION } from './test-session';
++import { SLOW_MOTION } from './test-session';
+ import { setText } from './set-text';
+ import { ICON_PX, icon, iconise, setIcon, setLabel } from './chrome';
+ import { mountGridMenu } from './grid-menu';
+@@ -47,6 +48,22 @@ export function levelNoteText(level: { description?: string; pierSlots?: { cost:
+   return parts.join(' ');
+ }
+ 
++/**
++ * Where the label goes: beside the piece's end, above and to the left of a finger (AC-M12-02), else the first place on the scene that covers
++ * neither end (AC-M23-56).
++ */
++function besidePiece(w: number, h: number, at: Vec2, from: Vec2, touch: boolean, area: { x: number; y: number; right: number; bottom: number }): Vec2 {
++  const gap = touch ? 24 : 14;
++  const [l, r, t, b] = [at.x - gap - w, at.x + gap, at.y - gap - h, at.y + gap];
++  const clamp = (v: number, min: number, max: number) => Math.max(min, Math.min(v, max));
++  const [cx, cy] = [clamp(at.x - w / 2, area.x, area.right - w), clamp(at.y - h / 2, area.y, area.bottom - h)];
++  const corners = touch ? [[l, t], [r, t], [l, b], [r, b]] : [[r, b], [l, b], [r, t], [l, t]];
++  const beside = [[Math.min(at.x, from.x) - gap - w, cy], [Math.max(at.x, from.x) + gap, cy], [cx, Math.min(at.y, from.y) - gap - h], [cx, Math.max(at.y, from.y) + gap]];
++  const clear = (x: number, y: number) => [at, from].every((p) => p.x < x - 8 || p.x > x + w + 8 || p.y < y - 8 || p.y > y + h + 8);
++  const [x, y] = [...corners, ...beside].find(([x, y]) => x >= area.x && y >= area.y && x + w <= area.right && y + h <= area.bottom && clear(x, y)) ?? corners[0];
++  return { x, y };
++}
++
+ export interface Toolbar {
+   update(): void;
+   dispose(): void;
+@@ -322,7 +339,7 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
+       slow.setAttribute('aria-pressed', String(!ended && session.speed !== 1));
+       setText(clock, `${session.time.toFixed(1)} s`);
+       const o = session.sim.outcome;
+-      setText(status, outcomeText(o));
++      setText(status, game.outcomeLine);
+       status.dataset.outcome = o?.outcome ?? '';
+     }
+ 
+@@ -349,30 +366,27 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
+       if (rail.dataset.collapsed === 'true') rail.querySelector<HTMLElement>('[data-testid="left-rail-toggle"]')!.click();
+     }
+ 
+-    const preview = builder.placing ? builder.preview : null;
+-    if (preview) {
+-      const at = camera.worldToScreen(preview.to);
+-      const from = builder.placing!.from;
+-      const len = Math.hypot(preview.to.x - from.x, preview.to.y - from.y);
+-      setText(tooltip, preview.valid ? `${len.toFixed(2)} m · ${MATERIALS[builder.material].name}` : (preview.reason ?? 'Invalid'));
+-      tooltip.classList.toggle('invalid', !preview.valid);
+-      // On touch, above and to the left of the finger so it isn't hidden (AC-M12-02).
+-      tooltip.style.transform =
+-        builder.pointerType === 'touch'
+-          ? `translate(calc(${Math.round(at.x - 24)}px - 100%), calc(${Math.round(at.y - 24)}px - 100%))`
+-          : `translate(${Math.round(at.x + 14)}px, ${Math.round(at.y + 14)}px)`;
++    const label = game.pieceLabel;
++    if (label) {
++      setText(tooltip, label.lines.join('\n'));
++      tooltip.classList.toggle('invalid', !label.ok || label.over);
+       tooltip.hidden = false;
++      const touch = builder.pointerType === 'touch';
++      const from = camera.worldToScreen(builder.placing!.from);
++      const at = camera.worldToScreen(label.at);
++      const { x, y } = besidePiece(tooltip.offsetWidth, tooltip.offsetHeight, at, from, touch, { x: 4, y: top.getBoundingClientRect().bottom + 4, right: camera.viewport.width - 4, bottom: camera.viewport.height - 4 });
++      tooltip.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
+     } else {
+       tooltip.hidden = true;
+     }
+ 
+     const msg = builder.message;
+     const age = msg ? Date.now() - msg.at : Infinity;
+-    if (msg && age < MESSAGE_MS) {
++    if (msg && builder.telling) {
+       setText(message, msg.text);
+       message.hidden = false;
+       clearTimeout(messageTimer);
+-      messageTimer = setTimeout(update, MESSAGE_MS - age + 10);
++      if (!msg.stays) messageTimer = setTimeout(update, MESSAGE_MS - age + 10);
+     } else {
+       message.hidden = true;
+       setText(message, '');

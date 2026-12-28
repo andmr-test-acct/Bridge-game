@@ -1,0 +1,95 @@
+{
+ "note": "S3 (AC-S3-03): the starter bridge and First crossing in an earthquake, recorded when the disaster engine was built (2026-12-25). Written from fingerprintAll(eventCases()) in tests/acceptance/s03, in Node. The ordinary fingerprints are in hashes.json and hashes-world.json.",
+ "runs": {
+  "starter/strong": {
+   "frames": 600,
+   "checkpoints": [
+    "15fdf095eb05b9bf",
+    "f30f54dbada34596",
+    "c8cb3926d850b08e",
+    "0bca1593b38c0830",
+    "4139a2d102117fca",
+    "7da6c5e4aa53ea10",
+    "bda8a5813eb8271a",
+    "c21abe9f32933ab2",
+    "049900ef8ac6fd07",
+    "e42f36f05108b75f"
+   ]
+  },
+  "starter/severe": {
+   "frames": 600,
+   "checkpoints": [
+    "b8724267fe6ad7bc",
+    "1f9352c44bd3cd45",
+    "98146996491b8065",
+    "cc711439adf33e18",
+    "b500d3552c0d405f",
+    "36a110d19416c431",
+    "a59e944f049f274c",
+    "26e319860ae61151",
+    "73f340b87091782c",
+    "042750fefcd5263b"
+   ]
+  },
+  "starter/extreme": {
+   "frames": 600,
+   "checkpoints": [
+    "254468d9f656eeba",
+    "0c1657eb08d066c2",
+    "f18e71487364f70e",
+    "f53d4bbb9c2fcd66",
+    "d8a6c9a99499b902",
+    "b9ab4f2120b62fc3",
+    "8d55969b420b7bd7",
+    "ea2e9fe0162dbc3a",
+    "820a70bba59e9b4f",
+    "4370cb0e2a053dcb"
+   ]
+  },
+  "first-crossing/strong": {
+   "frames": 600,
+   "checkpoints": [
+    "b77936170c1d5cdb",
+    "5d676f006116b067",
+    "69577c7ef024c21c",
+    "db23a741fb36d768",
+    "ac0cdaeb80e93e67",
+    "9bd68d3a44290d2e",
+    "68dc81ba7f3b2553",
+    "c2d9321834a7a121",
+    "59fcaeac8c3d222e",
+    "dad87da8d2da1c05"
+   ]
+  },
+  "first-crossing/severe": {
+   "frames": 600,
+   "checkpoints": [
+    "c6f02f64b599ddb3",
+    "f2fd0b1ee5755e71",
+    "7c52d8e18ee6626b",
+    "7763eab7a38ad31a",
+    "b85a9bbab19750f7",
+    "fd0652ac1b3c4e57",
+    "1ac7a15a47596721",
+    "9b1c1fe0c420b5d2",
+    "f5a6c4561144c147",
+    "f8ef3df48bac275b"
+   ]
+  },
+  "first-crossing/extreme": {
+   "frames": 600,
+   "checkpoints": [
+    "8326ae63379f7936",
+    "42d308a4d30b72b8",
+    "030abee257c782be",
+    "4f59a76fedae55bb",
+    "230d5ff181ded479",
+    "7aec97fe5ab51d97",
+    "436d662273d91e1d",
+    "f4619af2d0688598",
+    "50e5ee19b9990a19",
+    "374ecd5fa8aa2817"
+   ]
+  }
+ }
+}

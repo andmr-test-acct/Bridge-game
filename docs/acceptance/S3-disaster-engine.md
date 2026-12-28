@@ -27,6 +27,7 @@ This slice adds earthquakes to the simulation, and replay and drawing of them. *
   - `parseEventPlan` accepts every valid plan and survives a JSON round trip unchanged.
   - It returns a clear refusal, without throwing, for an unknown version, kind or strength, and for a missing, negative, fractional or non-numeric start frame or seed.
   - The types live in `core`, so a later campaign level or Survive it challenge can use the same plan.
+  - *Revised 2026-12-27 (rock fall, [S9-rock-fall.md](S9-rock-fall.md), approved by the user; from the S9 PR A build):* `kind` may be `'rock'`, with a required `aim`. Every quake and monster plan and refusal is unchanged, and `'meteor'` is still refused.
 
 - **AC-S3-03** `[Logic]` **The same shake every time.** The same plan, seed and list of commands always give the same run.
   - Checkpoints match exactly in Node, Chromium and WebKit, from a new fixture, `tests/fixtures/determinism/hashes-events.json`. It holds the starter and First crossing's reference design at each strength, with fixed seeds.
@@ -41,25 +42,29 @@ This slice adds earthquakes to the simulation, and replay and drawing of them. *
   - Because the margin is thin, a sweep of press frames 0 to 479 at Severe keeps a record. It fails if fewer than 470 of the 480 cut the road (the trial gave 479).
 
 - **AC-S3-05** `[Logic]` **Disaster damage has its own cause.** In a run with events:
-  - Every `FailureInfo` carries `event: { kind, strength, acting }`. `acting` says whether the ground was shaking at that moment; `false` means the damaged bridge gave way after the shake stopped.
+  - Every `FailureInfo` carries `event: { kind, strength, acting }`. `acting` says whether the ground was shaking at that moment; `false` means the damaged bridge gave way after the shake stopped, or that no shake had started yet; then the cause also has `before: true` (no such key otherwise). *Revised 2026-12-26 (A and B: wording true in every case; found in the PR A build; the user agreed).*
   - `loadCase` still says truthfully where the vehicle was (`self-weight` or `vehicle`), with its position.
   - `SimResult` carries the same cause even when no piece broke, for example when the vehicle left the road or the run timed out. Then `acting` is judged at the outcome's own time.
   - Static analysis (Force Analysis's solver) is never given events.
+  - *Revised 2026-12-27 (rock fall, [S9-rock-fall.md](S9-rock-fall.md), approved by the user; from the S9 PR A build):* `acting` covers rock fall's 5.5 s, and `cause.kind` may be `'rock'`.
 
 - **AC-S3-06** `[Logic]` **Messages say what happened, and never blame the bridge's own weight.** For a run with events, the "What happened" sentence adds when it happened, after today's figures:
   - shaking, with the vehicle on the bridge: "…during the earthquake, when the car's front wheels were 40% across."
-  - shaking, before the vehicle reached the bridge: "…during the earthquake, before the car reached the bridge."
-  - after the shaking stopped: "…after the earthquake stopped, when the car's front wheels were 40% across." or "…after the earthquake stopped, before the car reached the bridge."
-  - the vehicle left the road, or didn't get across: today's sentence, with "during the earthquake" or "after the earthquake stopped".
+  - shaking, with no vehicle on the bridge (it hasn't arrived, it's between crossings, or traffic is off): "…during the earthquake, with no vehicle on the bridge."
+  - after the shaking stopped: "…after the earthquake stopped, when the car's front wheels were 40% across." or "…after the earthquake stopped, with no vehicle on the bridge."
+  - before any shake has started: "…before the earthquake began, when the car's front wheels were 40% across." or "…before the earthquake began, with no vehicle on the bridge."
+  - the vehicle left the road, or didn't get across: today's sentence, with "during the earthquake", "after the earthquake stopped" or "before the earthquake began".
+  - *Revised 2026-12-26 (A and B: wording true in every case; found in the PR A build; the user agreed).*
 
   And for a run with events:
   - No sentence says "the bridge's own weight".
   - The static-estimate sentence ("Force Analysis … shows …%") is left out.
   - No sentence names a piece to change or an amount.
-  - **The longer explanations (why and physics) are replaced by one event version.** Today's text assumes ordinary loads (for example, anchor-pullout's "the bridge's weight and the vehicle's push", and bottom-chord-tension's and anchor-pullout's advice that a taller or lighter bridge would do better). The event version reads: "The earthquake shook the ground under the supports while the bridge was carrying the car. A bridge that is fine for ordinary traffic can still break when the ground moves." When the vehicle was not on the bridge (it hadn't reached it, or traffic was off), the clause "while the bridge was carrying the car" is left out. *Revised 2026-12-25 (the clause was untrue without a vehicle on the bridge; found while writing the tests; the user agreed).* It gives no advice on what to build.
+  - **The longer explanations (why and physics) are replaced by one event version.** Today's text assumes ordinary loads (for example, anchor-pullout's "the bridge's weight and the vehicle's push", and bottom-chord-tension's and anchor-pullout's advice that a taller or lighter bridge would do better). The event version reads: "The earthquake shook the ground under the supports while the bridge was carrying the car. A bridge that is fine for ordinary traffic can still break when the ground moves." When the vehicle was not on the bridge (it hadn't reached it, it was between crossings, or traffic was off), the clause "while the bridge was carrying the car" is left out. *Revised 2026-12-25 (the clause was untrue without a vehicle on the bridge; found while writing the tests; the user agreed).* It gives no advice on what to build. Before any shake has started, the card keeps the ordinary rule's why and physics text, since only ordinary loads acted. *Revised 2026-12-26 (C: before any shake, the ordinary explanation; found in the PR A build; the user agreed).*
   - A test lists which diagnosis rules may speak for an event run, covering the "What happened" line, the why and physics text, and any advice. The cable-slack rule (which reads the ordinary static analysis) does not match.
   - See it's target carries `disaster: true` (shown in S4).
   - Ordinary runs keep exactly today's words.
+  - *Revised 2026-12-27 (rock fall, [S9-rock-fall.md](S9-rock-fall.md), approved by the user; from the S9 PR A build):* rock fall and the meteor have their own words and explanation (AC-S9-05). Every quake, monster and ordinary sentence is unchanged.
 
 - **AC-S3-07** `[Logic]` **Kept in its place.**
   - `src/physics/events/` and `src/core/event-plan.ts` are DOM-free.
@@ -72,8 +77,9 @@ This slice adds earthquakes to the simulation, and replay and drawing of them. *
   - The break frame is recorded with its cause, so replay and Force Analysis can mark the disaster moment.
   - A long session keeps only its last 20 s (1,200 frames), and the oldest frames go first. **The first break's frame, with its forces, is always kept, whatever its age,** so "From your test" and the disaster moment still work.
   - An ordinary run's replay frames have no `event` key and are identical to today's.
+  - *Revised 2026-12-27 (rock fall, [S9-rock-fall.md](S9-rock-fall.md), approved by the user; from the S9 PR A build):* `ReplayFrame.event` gains the optional `rocks` fields. Quake, monster and ordinary frames are unchanged, byte for byte.
 
-- **AC-S3-09** `[Browser]` **A disaster is drawn.** In a replay of an earthquake run, the ground, supports and road ends are drawn moved by the recorded offset at each frame, and stepping or scrubbing shows the same picture for the same frame. Ordinary test and replay drawing is unchanged: same canvas pixels at the same frames as before this slice. With Reduce Motion, the offset is still drawn, but no extra shake is added to the camera.
+- **AC-S3-09** `[Browser]` **A disaster is drawn.** In a replay of an earthquake run, the ground, supports and road ends are drawn moved by the recorded offset at each frame, and stepping or scrubbing shows the same picture for the same frame. Ordinary test and replay drawing is unchanged: same canvas pixels at the same frames as before this slice. With Reduce Motion, the offset is still drawn, but no extra shake is added to the camera. Each support is drawn where the simulation has it on that frame, plus the offset. *Revised 2026-12-26 (supports drawn where the simulation has them, after a break drags a roller; found in the PR B build; the user agreed).*
 
 - **AC-S3-10** `[Build]` **Small.** PR A and PR B together add at most 6,500 bytes to the single file over their merge base, measured as in AC-S2-08 (same Node, `npm ci`, `npm run build:single`, both SHAs recorded). The file stays within the overall limit (AC-M14-27). Phase 1's total across S3 to S7, excluding the monster, stays within 30,000 bytes over 459,356.
 

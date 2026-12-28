@@ -70,6 +70,7 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
 
 ## Layout: fixed places for panels
 - **AC-M13-01** `[Browser]` (§2, decision 6; brief §0). **Every panel has a fixed place.**
+  - *Revised 2026-12-25 (M23, Force Analysis; the user agreed), [M23-force-analysis.md](M23-force-analysis.md):* Force Analysis's 72 px bar gives way to a strip along the bottom (AC-M23-64), except in the compare view.
   - *Revised 2026-12-25 (M23, Help me fix it; the user agreed):* the right rail has nothing in it; the strip of Help me fix it is in the bottom band (AC-M23-41).
   - *Revised 2026-12-23 (M20b; the user agreed), from the build of M20b ([M20b-test-and-results.md](M20b-test-and-results.md)):* the result panel is at most 680 px wide (AC-M20-34). From the start of a test until you're back in Build, the top bar is one row high (AC-M20-29).
   - *Revised 2026-12-23 (M20a; the user agreed), from the build of M20a ([M20a-toolbar.md](M20a-toolbar.md)):* in the top bar, the title comes after Levels and the HUD sits under Test (AC-M20-17). The top bar is at most 96 px with compact rows, and 104 px with touch at any width (AC-M20-19).
@@ -100,6 +101,7 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
   - Fit view has no keyboard shortcut, so AC-M12-19 needs nothing extra.
   - *Revised by AC-M14-38 (2026-12-08; added 2026-12-09):* the framed box is the scene of interest widened on the right to leave room for the goal flag's cloth past its pole (`max(30, flagClothPx(zoom).width + 6)` px, revised 2026-12-09); centring and the largest zoom apply to that box.
 - **AC-M13-03** `[Browser]` (audit #7; revises AC-M12-06 and AC-M12-13). *Revised 2026-12-25 (Help; the user agreed): the toolbar's controls gain Help (AC-M23-33).* **The toolbar and the HUD don't move.**
+  - *Revised 2026-12-25 (M23, the toolbar H+ Light; the user agreed), [M23-toolbar.md](M23-toolbar.md), from the build of that slice:* the list of states gains the materials' prices, ticks, "Current" and "Too long" (AC-M23-79).
   - *Revised 2026-12-23 (M20b; the user agreed), from the build of M20b ([M20b-test-and-results.md](M20b-test-and-results.md)):* in Test mode, on the result panel and in the replay the toolbar isn't shown. Its controls come back in the same places (AC-M20-28, 29). Nothing moves in Build, as before.
   - *Revised 2026-12-23 (M20a; the user agreed), from the build of M20a ([M20a-toolbar.md](M20a-toolbar.md)):* the widest case the HUD must fit is AC-M20-19's. The rule that nothing moves stays, for the controls.
   - *Revised 2026-12-07 (the user's agreement, from the M13b build):* AC-M13-03 is built and checked in slice M13c, not M13b, because its Delete-label case needs AC-M13-09's "Sell pier ($1,500)" label. The criterion and its test are unchanged; the test stays failing until M13c.
@@ -239,6 +241,7 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
 
 ## Force Analysis, See it and the compare view
 - **AC-M13-16** `[Browser]` (decision 8; revises AC-M4-21). **A fixed "% of capacity" colour mode.**
+  - *Revised 2026-12-25 (M23, Force Analysis; the user agreed), [M23-force-analysis.md](M23-force-analysis.md):* both modes are in All the forces, with stripes over 90% (AC-M23-72).
   - Force Analysis's bar gains two toggles: **Scaled** (`analysis-mode-scaled`), the default, and **% of capacity** (`analysis-mode-capacity`).
   - **Scaled** works as AC-M4-21: colours are scaled to the most-loaded member, and the label reads "Darkest = N% of capacity".
   - **In % of capacity**, the darkest shade always means 100%: each member's shade is `analysisColour(state, u, 1)`. The scale label reads "Darkest = 100% of capacity (fixed scale)". So a bridge at 36% looks pale.
@@ -247,6 +250,7 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
   - *Revised 2026-12-08 (M13e build; the user agreed):* the overload note ("N overloaded (drawn thick)") is its own span, `analysis-overloaded`, beside `analysis-scale`, so the scale label reads exactly as above in both modes. "For the session" means until the page reloads: the mode lives in memory only. The third test unlocks Soft ground before it sets the mode, because the unlock helper reloads the page.
   - *Revised 2026-12-22 (M19b First steps, approved by the user; [M19-usability.md](M19-usability.md)):* "% of capacity" is the default, and one line explains the mode that's on (AC-M19-14).
 - **AC-M13-17** `[Browser]` (audit #9 and §5; revises AC-M9-14). **See it zooms in, and its labels don't pile up.**
+  - *Revised 2026-12-25 (M23, Force Analysis; the user agreed), [M23-force-analysis.md](M23-force-analysis.md):* Open Force Analysis opens the view you used last. With All the forces it does what's below; otherwise it shows the test's own moment with the piece picked (AC-M23-65, 67).
   - *Revised 2026-12-25 (M23, Help me fix it; the user agreed):* this is Open Force Analysis now (AC-M23-45).
   - **The zoom:** after See it, the camera frames the focus (the member, anchor, joints, gap line or point) together with the free body diagram's joint. They sit inside the free scene rectangle, with their box (at least 4 m wide) filling at most half its width, within the zoom limits. `autoFrame` is then false, so opening panels doesn't undo the zoom.
   - **The labels:** in a free body diagram, no two force labels (the kN values) overlap, and no force label overlaps an ID label (AC-M4-23). That's checked through `getDrawnLabels()`'s boxes, on the starter levels' See it targets. Labels move outwards along their arrows to make room.
@@ -267,6 +271,7 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
 
 ## Explanations
 - **AC-M13-19** `[Logic]` + `[Browser]` (decision 17; revises AC-M9-10). **Cards lead with plain words.**
+  - *Revised 2026-12-26 (M23, "stretched", not "pulled"; the user agreed), [M23-toolbar.md](M23-toolbar.md), from the build of the toolbar slice:* the `generic`, `deck-overload` and `bottom-chord-tension` texts say stretched for a piece in tension (AC-M23-93).
   - *Revised 2026-12-25 (M23, Help me fix it; the user agreed):* the plain leads and the physics stay, on the step Why. The titles are new (AC-M23-46), and the fixes go, the cable one included (AC-M23-42, 43).
   - **The new parts:** each card's **Why** (`card-why`) is a plain lead of at most 3 sentences, each at most 25 words. **The physics** (`card-physics-toggle`, collapsed by default for every new card) opens `card-physics`, which holds the card's previous Why text unchanged.
   - **The plain lead uses none of these words** (ignoring case): chord, ∝, moment, ÷, compression, tension, utilisation, capacity, kN, strut. AC-M9-10's key phrases ("∝ 1/L²", "÷ depth", "only pull" and so on) now appear in **The physics**, and its tests move there.
@@ -335,6 +340,7 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
   - iPad portrait isn't a target: it may need panning, but nothing may crash or stop working.
 
 - **AC-M13-25** `[Browser]` + `[Logic]` (§4; audit: the user's play-test of First crossing, 2026-12-08; revises AC-M4-16; design mock-up `docs/design/fa-unstable-mockup.jpg`, version 2). **An unstable design's warning is always in view, and says why nothing is shown.** *Added 2026-12-08 (the user's play-test of First crossing, raised by the M13d build chat; the user agreed).*
+  - *Revised 2026-12-25 (M23, Force Analysis; the user agreed), [M23-force-analysis.md](M23-force-analysis.md):* the words, and their place in the strip (AC-M23-70). The rings stay.
   - **The warning comes first.** With Force Analysis open on an unstable design (`getAnalysis().stable` is `false`), the bar (`analysis-bar`) shows only the load-case choice (`load-case`) and the warning (`analysis-message`), on its first row, in the existing warning box (pink background, dark red bold text). The vehicle slider (`vehicle-position`, `vehicle-position-label`), the legend (`analysis-legend`, a new test ID), the scale label (`analysis-scale`), the explainer (`analysis-explainer`) and the colour-mode toggles (`analysis-mode-scaled`, `analysis-mode-capacity`, AC-M13-16) are hidden, since none of them means anything without a solution.
   - **Always in view:** at 1024 × 768, 1280 × 800 and in iPad landscape, the whole of `analysis-message` lies inside the bar's visible box (its scroll position at 0), within 1 px, with the bar still within its 72 px cap (AC-M13-01). The bar doesn't need scrolling to show it.
   - **The wording** (replaces AC-M4-16's): "This bridge isn't stable, so no vehicle or forces are shown. The ringed joints can move freely: join each one to another joint with a new member; triangles are strongest." `getAnalysis().message` reports the same text.

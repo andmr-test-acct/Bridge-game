@@ -1,4 +1,5 @@
-// M19b1 revision, 2026-12-22: the legend and tooltip are in plain words (AC-M19-14): "pulled"/"squeezed", "can take"; the stone line is unchanged.
+// Revised 2026-12-25 (M23, Force Analysis; the user agreed): "stretched", was "pulled" (AC-M23-69, 72).
+// M19b1 revision, 2026-12-22: the legend and tooltip are in plain words (AC-M19-14): "stretched"/"squeezed", "can take"; the stone line is unchanged.
 // M18a2 acceptance, the browser half of AC-M18-11: stone's button, its look on the bridge and its Force Analysis tooltip.
 // Uses the shipped second pack (no fixture pack), opened from a save with stars on 8 main levels.
 //
@@ -11,7 +12,7 @@
 //   <n>% used" (member-tooltip); the legend keeps "Tension Compression Slack": no slack wording for stone.
 // Revised 2026-12-19 (the user: Force Analysis should say a little blue stone is allowed; AC-M18-11): on a level whose materials include
 //   masonry, Force Analysis shows one line under the legend, data-testid="analysis-legend-stone", reading exactly "Stone: red is
-//   squeezed, as it should be. A little blue (pulled) is allowed, but its limit is low." It is hidden whenever the legend is (an unstable
+//   squeezed, as it should be. A little blue (stretched) is allowed, but its limit is low." It is hidden whenever the legend is (an unstable
 //   design) and absent on a level without stone; it lies inside the viewport at 1024 × 768 and 1280 × 800. Before: "no legend change".
 //   No stone colour, mortar or guide test changes here (that is decided in another chat).
 import { expect, test, type Page } from '@playwright/test';
@@ -100,7 +101,7 @@ test('AC-M18-11: on the bridge a stone member draws as stone: fill #aca69c, patt
   for (const m of roads) expect(m.pattern, `${m.id} is still road`).toBe('road-dashes');
 });
 
-test('AC-M18-11: Force Analysis: a stone member is shown pulled or squeezed like any member; its tooltip reads "<ID>: pulled <f> kN · can take 20.0 kN · <n>% used"; no stone wording in the legend', async ({ page }) => {
+test('AC-M18-11: Force Analysis: a stone member is shown stretched or squeezed like any member; its tooltip reads "<ID>: stretched <f> kN · can take 20.0 kN · <n>% used"; no stone wording in the legend', async ({ page }) => {
   await openStoneArch(page);
   const reference = referenceFixture() as { members: { id: string; material: string }[] };
   await useDesign(page, reference);
@@ -114,24 +115,24 @@ test('AC-M18-11: Force Analysis: a stone member is shown pulled or squeezed like
   expect(a.members.some((m) => m.dashed && stoneIds.has(m.id)), 'no dashed (slack) stone member').toBe(false);
   const legend = ((await byTestId(page, 'analysis-legend').textContent()) ?? '').replace(/\s+/g, ' ').trim();
   // Revised 2026-12-19: the stone line sits under the legend (it may or may not be inside its element), so the entries are checked at the start.
-  expect(legend, legend).toBe('Blue: being pulled · Red: being squeezed · Grey: loose'); // M19b1 revision
+  expect(legend, legend).toBe('Blue: being stretched · Red: being squeezed · Grey: loose'); // M19b1 revision
 
   // Hover the stone member that pulls hardest and the one squeezed hardest: each tooltip is today's wording.
-  const pulled = stones.filter((m) => m.state === 'tension').sort((x, y) => y.utilisation - x.utilisation)[0];
+  const stretched = stones.filter((m) => m.state === 'tension').sort((x, y) => y.utilisation - x.utilisation)[0];
   const squeezed = stones.filter((m) => m.state === 'compression').sort((x, y) => y.utilisation - x.utilisation)[0];
-  expect(pulled, 'fixture check: some stone piece pulls at the worst car position (4 posts and 2 braces do)').toBeDefined();
+  expect(stretched, 'fixture check: some stone piece pulls at the worst car position (4 posts and 2 braces do)').toBeDefined();
   expect(squeezed, 'fixture check: some stone piece is squeezed').toBeDefined();
   const d = await design(page);
   const lv = await level(page);
   const pos = (id: string) => d.joints.find((j) => j.id === id) ?? lv.anchors.find((q) => q.id === id)!;
   const tip = byTestId(page, 'member-tooltip');
-  for (const target of [pulled, squeezed]) {
+  for (const target of [stretched, squeezed]) {
     const mem = d.members.find((m) => m.id === target.id)!;
     const [pa, pb] = [pos(mem.a), pos(mem.b)];
     await moveTo(page, { x: 6, y: -3 }); // empty space, so the tooltip is re-made for the next member
     await moveTo(page, { x: (pa.x + pb.x) / 2, y: (pa.y + pb.y) / 2 });
     await expect(tip, `${target.id}'s tooltip`).toBeVisible();
-    const word = target.state === 'tension' ? 'pulled' : 'squeezed'; // M19b1 revision
+    const word = target.state === 'tension' ? 'stretched' : 'squeezed'; // M19b1 revision
     const cap = target.state === 'tension' ? MATERIALS.masonry.tensionCapacity : target.capacity;
     expect(cap, `${target.id}'s capacity is a real figure`).toBeGreaterThan(0);
     await expect(tip).toHaveText(`${target.id}: ${word} ${Math.abs(target.force).toFixed(1)} kN · can take ${cap.toFixed(1)} kN · ${Math.round(target.utilisation * 100)}% used`);
@@ -140,7 +141,7 @@ test('AC-M18-11: Force Analysis: a stone member is shown pulled or squeezed like
 });
 
 // Revised 2026-12-19 (the user): the stone line in the Force Analysis legend (AC-M18-11).
-const STONE_LEGEND = 'Stone: red is squeezed, as it should be. A little blue (pulled) is allowed, but its limit is low.';
+const STONE_LEGEND = 'Stone: red is squeezed, as it should be. A little blue (stretched) is allowed, but its limit is low.';
 
 for (const viewport of [VIEWPORT, { width: 1280, height: 800 }]) {
   test(`AC-M18-11: on the Stone arch, with the reference loaded and Force Analysis open, the stone legend line is visible with its exact text and inside the ${viewport.width} × ${viewport.height} viewport`, async ({ page }) => {

@@ -23,12 +23,17 @@ test('AC-S2-06: Enter opens the named screen, Tab and Shift+Tab visit the native
   await expect(sandbox(page).getByRole('heading', { name: 'Sandbox', exact: true })).toBeVisible();
   await expect(sandbox(page)).toHaveAccessibleName(/Sandbox/i);
   await keyboardFocus(free(page));
-  const order = [back(page), free(page), remix(page)];
+  // Revised 2026-12-26 (S6: Back, Build it, Destroy it, Remix a level, then each row's buttons as they show, ending with Open a copy; the user agreed)
+  const order = [back(page), free(page), page.getByTestId('sandbox-destroy'), remix(page)];
   await expect(rows(page)).toHaveCount(2);
   for (const row of await rows(page).all()) {
     await expect(row).toHaveAccessibleName(/Twin/);
-    for (const verb of [/^open/i, /^rename/i, /^delete/i]) order.push(action(row, verb));
+    const buttons = [/^open/i, /^rename/i, /^delete/i].map(verb => action(row, verb));
+    const boxes = await Promise.all(buttons.map(async b => (await b.boundingBox())!));
+    order.push(...buttons.map((b, i) => ({ b, at: boxes[i] }))
+      .sort((a, z) => (Math.abs(a.at.y - z.at.y) > 8 ? a.at.y - z.at.y : a.at.x - z.at.x)).map(x => x.b));
   }
+  order.push(page.getByTestId('sandbox-starter'));
   await page.keyboard.press('Shift+Tab');
   await keyboardFocus(order[0]);
   for (const button of order.slice(1)) {
@@ -69,13 +74,20 @@ for (const view of [LAPTOP, LAPTOP_SMALL, IPAD_VIEW, IPAD_AIR]) {
       await target(back(page));
       const left = await target(free(page));
       const rightChoice = await target(remix(page));
-      expect(right(left)).toBeLessThanOrEqual(rightChoice.x);
-      expect(Math.abs(left.y - rightChoice.y)).toBeLessThanOrEqual(1);
-      const heading = sandbox(page).getByRole('heading', { name: 'Your remixes', exact: true });
-      const top = (await heading.boundingBox())!.y;
-      expect(Math.max(left.y + left.height, rightChoice.y + rightChoice.height)).toBeLessThanOrEqual(top);
+      // Revised 2026-12-26 (S6: two doors side by side, then "Your bridges" with Remix a level on its line, above three rows; the user agreed)
+      const third = await target(page.getByTestId('sandbox-destroy'));
+      expect(right(left)).toBeLessThanOrEqual(third.x);
+      expect(Math.abs(left.y - third.y)).toBeLessThanOrEqual(1);
+      const heading = sandbox(page).getByRole('heading', { name: 'Your bridges', exact: true });
+      await expect(heading).toBeVisible();
+      const headingBox = (await heading.boundingBox())!;
+      const top = headingBox.y;
+      expect(Math.max(third.y + third.height, left.y + left.height)).toBeLessThanOrEqual(top);
+      expect(rightChoice.x).toBeGreaterThan(headingBox.x + headingBox.width);
+      expect(rightChoice.y).toBeLessThan(headingBox.y + headingBox.height);
+      expect(rightChoice.y + rightChoice.height).toBeGreaterThan(headingBox.y);
       await expect(rows(page)).toHaveCount(100);
-      const bounds = [left, rightChoice];
+      const bounds = [left, rightChoice, third];
       for (let i = 0; i < 3; i++) {
         const item = rows(page).nth(i);
         await expect(item).toBeInViewport({ ratio: 0.99 });
@@ -98,6 +110,7 @@ for (const view of [LAPTOP, LAPTOP_SMALL, IPAD_VIEW, IPAD_AIR]) {
       await target(action(last, /^delete/i));
       expect(await target(free(page))).toEqual(left);
       expect(await target(remix(page))).toEqual(rightChoice);
+      expect(await target(page.getByTestId('sandbox-destroy'))).toEqual(third);
       await press(remix(page));
       const lastLevel = source(page, 'Railway truss');
       await lastLevel.scrollIntoViewIfNeeded();

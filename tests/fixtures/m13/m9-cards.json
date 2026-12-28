@@ -118,7 +118,7 @@
     "rule": "generic",
     "variant": null,
     "what": "Wood member M26 failed in tension at 100% of its capacity (60.0 kN against 60.0 kN) when the truck's front wheels were 24% across. Force Analysis, with the truck in the same place, shows 99%. The test can go higher, because the bridge moves and bounces as the truck drives on.",
-    "why": "A member in tension is being pulled apart, and it broke because it was pulled harder than its material can take. Every material has a limit like this, and wood's is lower than steel's. The force in a member depends on the shape of the bridge as well as on the load.",
+    "why": "A member in tension is being pulled apart, and it broke because it was stretched harder than its material can take. Every material has a limit like this, and wood's is lower than steel's. The force in a member depends on the shape of the bridge as well as on the load.",
     "seeIt": {
       "kind": "analysis",
       "loadCase": "vehicle",

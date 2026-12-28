@@ -1,7 +1,7 @@
 // Help (M23, AC-M23-34 to 36): the sheet that the toolbar's Help button opens, with its four tabs. The words and pictures are data
 // (src/learning/intros.ts). DOM.
 import type { Game } from '../game';
-import { BUILD_TIPS, BUTTONS, DEMOS, introOf, MATERIAL_TIPS, WORDS, type DemoKind, type HelpTip } from '../learning/intros';
+import { BUILD_TIPS, BUTTONS, DEMOS, forPointer, introOf, MATERIAL_TIPS, WORDS, type DemoKind, type HelpTip } from '../learning/intros';
 import { levelOpen } from '../levels/packs';
 
 export interface HelpPanel {
@@ -26,26 +26,26 @@ export function mountHelpPanel(root: HTMLElement, game: Game): HelpPanel {
 
   const item = (picture: string, title: string, rest: string) => `<div data-testid=help-item>${picture}<p><b>${title}</b>${rest}</div>`;
   // What a level brings in is yours once the level is open; what's still to come has no name yet.
-  const met = (all: HelpTip[]) => {
+  const met = (all: HelpTip[], unlocks = false) => {
     const open = all.filter((t) => levelOpen(t.level, game.progress));
     return (
       open
         .map(({ level, title, text, picture }) => {
           const card = introOf(level);
-          return item(picture ?? card!.picture, title, `${card?.unlock ? ` <i>${WORDS.unlocked}</i>` : ''}<br>${text}</p>`);
+          return item(picture ?? card!.picture, title, `${unlocks && card?.unlock ? ` <i>${WORDS.unlocked}</i>` : ''}<br>${text}</p>`);
         })
         .join('') + (open.length < all.length ? `<div data-testid=help-item>${w.later}</div>` : '')
     );
   };
   const PAGES: Record<(typeof TABS)[number], () => string> = {
     build: () => met(BUILD_TIPS),
-    materials: () => met(MATERIAL_TIPS),
+    materials: () => met(MATERIAL_TIPS, true),
     buttons: () => BUTTONS.map((c) => `<div><b>${c.title}</b>${c.rows.map(([name, does]) => `<p data-testid=help-item><b>${name}:</b> ${does}</p>`).join('')}</div>`).join(''),
     demos: () => DEMOS.map((d) => item(d.picture, d.title, `<br>${d.text}</p><button data-testid=help-play-${d.kind} data-demo=${d.kind}>${w.play}</button>`)).join(''),
   };
   const show = (which: number) => {
     tabs.forEach((b, i) => b.setAttribute('aria-pressed', String(i === which)));
-    page.innerHTML = PAGES[TABS[which]]();
+    page.innerHTML = forPointer(PAGES[TABS[which]](), game.builder.pointerType);
     for (const b of page.querySelectorAll('button')) b.onclick = () => game.playDemo(b.dataset.demo as DemoKind);
   };
   tabs.forEach((b, i) => (b.onclick = () => show(i)));

@@ -65,8 +65,8 @@ You press Sandbox and see two big doors, **Build it** and **Destroy it**, with *
 - **AC-S6-01** `[Browser]` **Two doors, then your bridges.** Sandbox (`menu-sandbox`) opens the full screen headed **Sandbox**, in all three opening states, as AC-S2-01 requires (never skipped). From top to bottom:
   - **The top bar:** Back, the heading, and Carry on at the right when it shows (AC-S6-04).
   - **Two doors side by side, centred:** **Build it** (`sandbox-free`) on the left and **Destroy it** (`sandbox-destroy`) on the right. Each is one native button holding a picture, its name and one line.
-    - Build it's line: "Start on an empty site · unlimited spending" when your free build has no pieces, "Your free build · unlimited spending" when it has (question 4) *(check in play-test)*. Reading your free build writes nothing.
-    - Destroy it's line stays S4's "Shake a bridge until it breaks." *(check in play-test)*, so AC-S4-01's test is unchanged.
+    - Build it's line: "Start on an empty site · unlimited spending" when your free build has no pieces, "Your free build · unlimited spending" when it has (question 4) *(check in play-test)*. Reading your free build writes nothing. *Revised 2026-12-27 (the user asked for a new subtitle): the line is **"Your free build, Unlimited spending, Experiment!"**, whatever your free build holds.*
+    - Destroy it's line stays S4's "Shake a bridge until it breaks." *(check in play-test)*, so AC-S4-01's test is unchanged. *Revised 2026-12-27 (the user asked): the line is **"Earthquakes, monsters and more!"**.*
     - The pictures are decorative (hidden from screen readers), drawn by the game's code (no image file, web font or network request), and don't move.
   - **"Your bridges"** (an `h2`), with **Remix a level** (`sandbox-remix`) at the right of the same line, and the order label "Most recently changed first" beside the heading when there are saves.
     - Remix a level keeps AC-S2-03 whole: the line "A level you've cleared. Your campaign stays unchanged." (associated with the button), disabled with "Earn a star first. Help counts too." when no level is eligible, the chooser, the form and every message.
@@ -89,6 +89,7 @@ You press Sandbox and see two big doors, **Build it** and **Destroy it**, with *
     - None is drawn on the opening, in a level, in Build or in Destroy it.
     - **The level pictures stay exactly as they are:** row pictures have their own log (`getSandboxPictures()`), and `pictureLog`, `getLevelPictures()` and the level cards are unchanged, with AC-M20-04's and AC-M20-13's time limits. If the build reuses anything from `src/ui/level-pictures.ts` (`pictureView` or its queue), it tells the main lane first.
     - **Time limits in the browser tests:** each picture at most **60 ms** (median); the rows in view at 1024 × 768 all drawn within **1.5 s** of the screen opening; with **100 saves**, the screen (without pictures) is laid out within **150 ms** (median of 5). *Targets, loose for CI, copied from AC-M20-04 and 13; not measured for this screen yet.* **The build measures them with 100 saves early, before the rest of the screen,** and brings the numbers back if a target is missed. *Checked 2026-12-26:* `SaveIndex` already reads and parses every save on each visit (`src/sandbox/save-index.ts`), so the pictures need no new reads.
+  - *Revised 2026-12-26 (S7a: the starter row’s line says you can save a copy; applies from the S7a build, whose tests are in `tests/s7a-updates/`; the user agreed)*
 
 ### Carry on
 

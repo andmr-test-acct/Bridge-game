@@ -2,6 +2,8 @@
 // frozen scene, and the "can't save" notice. DOM. Test IDs are part of the M6
 // contract (docs/acceptance/M06-game-loop.md).
 import { inSandbox, type Game } from '../game';
+import type { Camera } from '../render/camera';
+import { mountDestroy } from './sandbox/destroy';
 import { mountRemixes } from './sandbox/remixes';
 import { assistedLine } from '../learning/hints';
 import { FIX_WORDS } from '../learning/fix-words';
@@ -38,12 +40,15 @@ export interface Screens {
   back(state: unknown): boolean;
   saveHistory(): boolean;
   update(): void;
+  /** Where Destroy it's scene shows, between its strip and its dock (S4). */
+  destroyFree(): DOMRect;
   dispose(): void;
 }
 
 /** `closeReplay` leaves the replay for the result panel; the app passes it so it can keep browser history in step. */
-export function mountScreens(root: HTMLElement, game: Game, closeReplay: () => void = () => game.closeReplay()): Screens {
-  const remixes = mountRemixes(root, game);
+export function mountScreens(root: HTMLElement, game: Game, camera: Camera, closeReplay: () => void = () => game.closeReplay()): Screens {
+  const destroy = mountDestroy(root, game, camera);
+  const remixes = mountRemixes(root, game, destroy.back);
   const opening = mountOpening(game);
   const menu = opening.menu;
 
@@ -123,7 +128,7 @@ export function mountScreens(root: HTMLElement, game: Game, closeReplay: () => v
 
   const onKey = (e: KeyboardEvent) => {
     if (e.key !== 'Escape') return;
-    if (game.screen === 'menu') return;
+    if (game.screen === 'menu' || game.destroy) return;
     if (game.cardView || game.bookPack !== null) {
       if (game.cardView) game.closeCard();
       else game.closeBook();
@@ -150,6 +155,7 @@ export function mountScreens(root: HTMLElement, game: Game, closeReplay: () => v
     const onMenu = game.screen === 'menu';
     opening.update(onMenu);
     remixes.update();
+    destroy.update();
     // Written only when it changes, so that screen readers aren't told again (AC-M21-07).
     const words = storageNotice(game.progress, game.screen === 'build' && game.empty, game.progress.stars(game.level.id));
     setText(notice, words);
@@ -203,14 +209,15 @@ export function mountScreens(root: HTMLElement, game: Game, closeReplay: () => v
       // Drawn once, and on the page only while it shows.
       if (!haveBadge) badgePicture.remove();
       else if (!badgePicture.isConnected) left.append(badgePicture);
-      // The engineer's line takes the place of the two-star target (AC-M17-37).
-      thresholds.hidden = !r.thresholds;
-      setText(thresholds, r.thresholds ? `${game.engineerLine ? '' : `★★ at ${money(r.thresholds.two)} or less\n`}★★★ at ${money(r.thresholds.three)} or less` : '');
+      thresholds.hidden = !game.goalLine;
+      setText(thresholds, game.goalLine);
       banner.hidden = !r.banner;
       setText(banner, r.banner ?? '');
       next.hidden = !r.canGoNext;
       if (r.canGoNext) setLabel(next, `Next level: ${game.nextLevelName}`);
       placeActions(r.passed && !!r.card, game.bookAtEnd);
+      // In the sandbox it goes back to the Sandbox screen, not the campaign's levels (AC-S2-09).
+      setText(toLevels, inSandbox(game.place) ? 'Sandbox' : 'Level select');
       setPrimary(r.canGoNext, game.bookAtEnd);
       // Enter goes on to the next level: it has the keyboard focus when the panel appears.
       if (focusedFor !== r) {
@@ -227,10 +234,12 @@ export function mountScreens(root: HTMLElement, game: Game, closeReplay: () => v
     update,
     back: remixes.back,
     saveHistory: remixes.saveHistory,
+    destroyFree: destroy.free,
     dispose() {
       off();
       window.removeEventListener('keydown', onKey, true);
       remixes.dispose();
+      destroy.dispose();
       opening.dispose();
       levelSelect.dispose();
       backdrop.remove();

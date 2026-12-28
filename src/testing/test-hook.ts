@@ -3,7 +3,7 @@
 // production builds drop this module entirely (AC-M2-14).
 // The shape must satisfy tests/support/hook.ts (checked at compile time by
 // tests/unit/testing/test-hook.test.ts).
-import { getDrawOrder, getDrawnStructure, getDrawnVehicles, getEffects, getFixMarks, getTourMarks, markRadiusPx } from '../render/design-renderer';
+import { getGroundCamera, getDrawOrder, getDrawnStructure, getDrawnVehicles, getEffects, getFixMarks, getReach, getTourMarks, markRadiusPx } from '../render/design-renderer';
 import type { DrawnFixMark } from '../render/design-renderer';
 import type { FixStep } from '../learning/fix';
 import type { RuleId } from '../learning/diagnosis';
@@ -18,6 +18,11 @@ import { lineCrossings, type Crossing, type Scenery } from '../render/scenery';
 import { setSceneryClock } from '../render/scenery-env';
 import { frameStatsOf, type FrameStatsInfo } from '../render/frame-stats';
 import { frameOf, type ReplayFrame } from '../replay/frame';
+import type { DestroyRoom } from '../ui/sandbox/destroy-room';
+import type { MonsterLook } from '../core/event-plan';
+import { monsterPose } from '../render/monster';
+import { rockPose } from '../render/rocks';
+import type { DisasterRun } from '../ui/sandbox/disaster-run';
 import type { ResultSceneInfo } from '../ui/result-scene';
 import type { ReplayInfo } from '../ui/replay-view';
 import type { Bounds, Vec2 } from '../core/geometry';
@@ -25,6 +30,7 @@ import { mirrorAxisOf, parseLevelSpec, type LevelSpec } from '../core/level';
 import { loadLevel as loadLevelJson } from '../core/level-schema';
 import { serializeDesign } from '../core/design';
 import type { Game } from '../game';
+import { sandboxPictureLog } from '../ui/sandbox/bridge-picture';
 import { pictureLog } from '../ui/level-pictures';
 import { startState, type StartState } from '../ui/start-state';
 import type { GuideMark } from '../learning/guide';
@@ -33,6 +39,7 @@ import { analysisArrows, type DrawnArrow } from '../render/analysis-arrows';
 import { analysisLabels, type DrawnLabel } from '../render/analysis-labels';
 import { anchorSymbols } from '../render/design-renderer';
 import type { AnalysisInfo } from '../ui/analysis-view';
+import type { ForcesInfo } from '../learning/forces';
 import type { Camera, CameraState } from '../render/camera';
 import type { Focus } from '../learning/diagnosis';
 import type { CompareInfo } from '../ui/compare-view';
@@ -41,7 +48,10 @@ import { overlayShapes, type DrawnOverlay } from '../render/solution-overlay';
 import { partialIds, solutionCost } from '../learning/solution';
 import type { StarState } from '../scoring/stars';
 import type { Tool } from '../ui/builder';
-import type { SimInfo } from '../ui/test-session';
+import { TestSession, type SimInfo } from '../ui/test-session';
+import { ReplayView } from '../ui/replay-view';
+import type { EventMoment, EventPlan } from '../core/event-plan';
+import { levelRoad } from '../physics/dynamic/simulation';
 
 export interface TestHook {
   getScene(): { terrain: { banks: { polygon: Vec2[] }[] }; grid: { spacing: number } };
@@ -114,6 +124,16 @@ export interface TestHook {
   getSim(): SimInfo | null;
   /** The replay, or null unless it's open (M7). */
   getReplay(): ReplayInfo | null;
+  /** S3: test the current design with this earthquake for `frames` frames at once, and open their replay, paused on frame 0. */
+  openEventReplay(plan: EventPlan, frames: number): void;
+  /** S4: Destroy it's run and what it shows; null while it's closed. */
+  getDestroyState(): DestroyState | null;
+  /** S4: this many frames of its live run, at once. */
+  stepDestroy(frames: number): void;
+  /** S3: what the ground is doing on the replay's frame, or null. */
+  getReplayEvent(): EventMoment | null;
+  /** S3: how far the last frame drew the ground from its place, and the road's two ends, in CSS px. */
+  getDrawnGround(): { shift: Vec2; roadEnds: Vec2[] };
   getScreen(): Game['screen'];
   /** M18: every pack's levels, main first; `pack` is the pack's id and `number` the level's place within it, from 1. */
   getProgress(): { id: string; name: string; stars: number; ownStars: number; assistedStars: number; hintsUsed: number; unlocked: boolean; bestCost: number | null; pack: string; number: number }[];
@@ -147,8 +167,12 @@ export interface TestHook {
   getBook(): { open: boolean; page: number | null; levelId: string | null; entries: { levelId: string; state: 'open' | 'locked' }[] };
   /** M23: what Help me fix it shows; null while the strip is closed. */
   getFix(): { step: FixStep; rule: RuleId | null; variant: string | null; rewatch: { frame: number; to: number; playing: boolean; speed: number } | null } | null;
-  /** M23: what the last frame outlined for Where, in screen pixels. */
+  /** M23: the Force Analysis strip's state and plain text. */
+  getForces(): ForcesInfo | null;
+  /** M23: what the last frame outlined for Where or Force Analysis, in screen pixels. */
   getFixMarks(): DrawnFixMark[];
+  /** M23: the reach circle on the last frame, in screen pixels, with the build area it's kept inside; or null. */
+  getReach(): ReturnType<typeof getReach>;
   /** M9: what See it marks in Build, or null. */
   getFocus(): Focus | null;
   /** M9: "Why this works" in hint 4: its text, facts and what they mark on the guide; null unless it is open. */
@@ -176,8 +200,19 @@ export interface TestHook {
   /** M22: open a sandbox save that's in storage, as the sandbox's screens will. */
   openSandboxSave(saveId: string): void;
   /** M20c2: the level pictures drawn since the page loaded, in order. */
+  getSandboxPictures(): { drawn: string[]; ms: number[]; maxPerFrame: number };
   getLevelPictures(): { drawn: string[]; ms: number[]; maxPerFrame: number };
 }
+
+type DestroyState = Pick<DisasterRun, 'phase' | 'strength' | 'traffic' | 'frame' | 'firstBreak' | 'ending' | 'tally' | 'closest' | 'history' | 'disaster' | 'spot' | 'look'> & {
+  bridge: DestroyRoom['bridge'];
+  edited: boolean;
+  monster: ({ look: MonsterLook } & ReturnType<typeof monsterPose>) | null;
+  rocks: ReturnType<typeof rockPose>;
+  replaying: boolean;
+  still: number | null;
+  cardButtons: string[];
+};
 
 /** Level JSON in any version: current levels go through the schema; older v1 test fixtures that predate it still load. */
 function levelFromJson(raw: unknown): LevelSpec {
@@ -199,7 +234,7 @@ export interface HookTarget {
   resetFrameStats?(): void;
   setSceneryCache?(on: boolean): void;
   /** The compare view's info, when the UI is mounted. */
-  compare?: { info(): CompareInfo | null } | null;
+  compare?: { info(): CompareInfo | null; drawnVehicles(): DrawnVehicle[] | null } | null;
 }
 
 /** The crossings of the current run, or of the replay up to the frame shown; none otherwise. Re-runs the simulation, so it's for tests only. */
@@ -258,7 +293,7 @@ export function createTestHook(app: HookTarget): TestHook {
     },
     getDrawnVehicles: () => {
       app.flushRender?.();
-      return getDrawnVehicles();
+      return structuredClone(app.compare?.drawnVehicles() ?? getDrawnVehicles());
     },
     getEffects: () => {
       app.flushRender?.();
@@ -321,6 +356,40 @@ export function createTestHook(app: HookTarget): TestHook {
     getDrawnAnchors: () => anchorSymbols(app.game.level.anchors),
     getSim: () => app.game.test?.info() ?? null,
     getReplay: () => app.game.replay?.info() ?? null,
+    openEventReplay: (plan, frames) => {
+      const { game } = app;
+      game.startTest();
+      const t = (game.test = new TestSession(game.vehicleLevel, game.editor.design, 1, plan));
+      for (let i = 0; i < frames; i++) t.advance(t.sim.dt);
+      const replay = new ReplayView(t, t.design, null, 1);
+      replay.player.pause();
+      replay.player.seek(0);
+      game.replay = replay;
+      app.requestRender();
+    },
+    getDestroyState: () => {
+      const room = app.game.destroy;
+      if (!room) return null;
+      const { phase, strength, traffic, frame, firstBreak, ending, tally, closest, history, disaster, spot, look, span } = room.run;
+      // The monster as it's drawn: null when it isn't.
+      const visit = room.view === 'edit' ? undefined : app.game.replay?.player.current().event?.monster;
+      const monster = visit ? { look: visit.look, ...monsterPose(visit.since, visit.aim, span, app.game.reducedMotion()) } : null;
+      const cardButtons = [...document.querySelectorAll('[data-testid=destroy-card] button')].map((b) => b.textContent ?? '');
+      return { phase, strength: phase === 'ready' ? room.chosen : strength, traffic, frame, firstBreak, ending, tally, closest, history: { frames: history.frames, firstBreak: history.firstBreak } as DisasterRun['history'], bridge: room.bridge, edited: room.edited, replaying: room.view === 'replay', still: room.clip?.still ?? null, cardButtons, disaster, spot, look, monster, rocks: rockPose(app.game) };
+    },
+    stepDestroy: (frames) => {
+      app.game.destroy?.step(frames);
+      app.requestRender();
+      app.flushRender?.();
+    },
+    getReplayEvent: () => structuredClone(app.game.replay?.player.current().event ?? null),
+    getDrawnGround: () => {
+      app.flushRender?.();
+      const ground = getGroundCamera() ?? app.camera;
+      const [still, moved] = [app.camera, ground].map((c) => c.worldToScreen({ x: 0, y: 0 }));
+      const road = levelRoad(app.game.level);
+      return { shift: { x: moved.x - still.x, y: moved.y - still.y }, roadEnds: road ? [road.start, road.end].map((p) => ground.worldToScreen(p)) : [] };
+    },
     getScreen: () => app.game.screen,
     getProgress: () => app.game.levelList(),
     getPacks: () => app.game.packList(),
@@ -369,9 +438,17 @@ export function createTestHook(app: HookTarget): TestHook {
       const rewatch = step === 'rewatch' && p && to != null ? { frame: p.frame, to, playing: p.playing, speed: p.speed } : null;
       return { step, rule: fix.rule, variant: fix.variant, rewatch };
     },
+    getForces: () => {
+      const f = app.game.analysis.forces();
+      return f && { ...f, text: f.text.replace(/<\/?b>/g, '') };
+    },
     getFixMarks: () => {
       app.flushRender?.();
       return getFixMarks();
+    },
+    getReach: () => {
+      app.flushRender?.();
+      return getReach();
     },
     getFocus: () => (app.game.focus ? structuredClone(app.game.focus) : null),
     getWhy: () => {
@@ -386,6 +463,7 @@ export function createTestHook(app: HookTarget): TestHook {
     },
     getStartState: () => startState(app.game.progress),
     openSandboxSave: (saveId) => app.game.navigate('build', { kind: 'sandbox-save', saveId }),
+    getSandboxPictures: () => ({ ...sandboxPictureLog }),
     getLevelPictures: () => ({ drawn: [...pictureLog.drawn], ms: [...pictureLog.ms], maxPerFrame: pictureLog.maxPerFrame }),
   };
 }

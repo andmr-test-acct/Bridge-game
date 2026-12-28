@@ -4,9 +4,9 @@ Record the full build SHA, date, tester, device, OS and browser or app version. 
 
 | Session | Result | Still owed |
 |---|---|---|
-| Laptop browser | Not run | All checks |
-| Real landscape iPad browser | Not run | All checks |
-| Claude app on the same iPad | Not run | On-screen navigation and any stuck steps |
+| Laptop browser | Passed (the user, 2026-12-25, main 3deb568 with sample saves) | Nothing; one issue found and fixed as AC-S2-09 |
+| Real landscape iPad browser | Passed (the user, 2026-12-25) | Nothing; same issue, AC-S2-09 |
+| Claude app on the same iPad | Passed (the user, 2026-12-25) | Nothing |
 
 - [ ] Without instructions find the old bridge and a saved remix. Explain where each edit goes. Edit each and verify after reload.
 - [ ] Follow [the S1 checklist](../../../docs/sandbox/S1-ui-manual.md) for creation, test, rename, cancellation, deletion, storage failure and recovery. Use keyboard only on laptop, touch and the on-screen keyboard on iPad.

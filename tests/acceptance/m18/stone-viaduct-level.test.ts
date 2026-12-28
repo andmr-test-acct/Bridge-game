@@ -36,8 +36,8 @@ const spec = () => stoneViaduct() as Spec;
 const stars = (level: LevelSpec, cost: number) => (cost > level.budget ? 0 : cost <= level.stars!.three ? 3 : cost <= level.stars!.two ? 2 : 1);
 
 describe('AC-M18-19: the level’s geometry', () => {
-  it('AC-M18-19: the world pack lists the Stone arch, then the Stone viaduct; id "stone-viaduct", name "Stone viaduct", pack "world", difficulty 4, mood "river-dusk" (Revised 2026-12-20: Heavy river\'s background)', () => {
-    expect(worldPack().levels.map((l) => l.id).slice(0, 2)).toEqual(['stone-arch', 'stone-viaduct']);
+  it('AC-M18-19: the world pack lists the Stone arch, then (after the Covered truss) the Stone viaduct; id "stone-viaduct", name "Stone viaduct", pack "world", difficulty 4, mood "river-dusk" (Revised 2026-12-20: Heavy river\'s background)', () => {
+    expect(worldPack().levels.map((l) => l.id).slice(0, 3)).toEqual(['stone-arch', 'covered-truss', 'stone-viaduct']); // M18c revision
     const l = spec();
     expect([l.id, l.name, l.pack]).toEqual(['stone-viaduct', 'Stone viaduct', 'world']);
     expect(l.difficulty, 'difficulty 4 (check in play-test), and never below the Stone arch’s 3').toBe(4);
@@ -272,18 +272,18 @@ describe('AC-M18-19: the lesson check', () => {
 });
 
 describe('AC-M18-19: the tools on the world pack', () => {
-  it('AC-M18-19: validate-levels --pack world passes the Stone viaduct with no errors (reference, margin, calibration, budget, stars, hints, card)', { timeout: 150_000 }, () => {
-    const r = npmScript('validate-levels', ['--pack', 'world'], 140_000);
+  it('AC-M18-19: validate-levels --pack world passes the Stone viaduct with no errors (reference, margin, calibration, budget, stars, hints, card)', { timeout: 400_000 }, () => {
+    const r = npmScript('validate-levels', ['--pack', 'world'], 390_000); // M18c revision: six levels take longer
     expect(r.status, r.stdout + r.stderr).toBe(0);
     expect(r.stdout).toContain('stone-viaduct');
-    expect(r.stdout).toMatch(/3 levels: 3 passed, 0 failed/); // M18b2 revision
+    expect(r.stdout).toContain('6 levels: 6 passed, 0 failed'); // M18c revision: all six levels
     expect(r.stdout).not.toMatch(/✗/);
   });
 
-  it('AC-M18-19: lessons --pack world prints both rows, "Short arches need piers" and "One pier is not enough", with the verdict "passes" (no design on the dearer side)', { timeout: 120_000 }, () => {
-    const r = npmScript('lessons', ['--pack', 'world'], 100_000);
+  it('AC-M18-19: lessons --pack world prints both rows, "Short arches need piers" and "One pier is not enough", with the verdict "passes" (no design on the dearer side)', { timeout: 400_000 }, () => {
+    const r = npmScript('lessons', ['--pack', 'world'], 390_000); // M18c revision: six levels take longer
     expect(r.status, r.stdout + r.stderr).toBe(0);
-    expect(r.stdout).toMatch(/^\s*2 Stone viaduct\s+Short arches need piers\s+\$9,177\s+no design\s+–\s+passes\s*$/m);
-    expect(r.stdout).toMatch(/^\s*2 Stone viaduct\s+One pier is not enough\s+\$9,177\s+no design\s+–\s+passes\s*$/m);
+    expect(r.stdout).toMatch(/^\s*3 Stone viaduct\s+Short arches need piers\s+\$9,177\s+no design\s+–\s+passes\s*$/m);
+    expect(r.stdout).toMatch(/^\s*3 Stone viaduct\s+One pier is not enough\s+\$9,177\s+no design\s+–\s+passes\s*$/m);
   });
 });

@@ -191,9 +191,9 @@ for (const view of [LAPTOP, LAPTOP_SMALL, IPAD_VIEW, IPAD_AIR]) {
       const hud = await hudBox(page);
       expect(new Set(Object.values(boxes).map(b => Math.round(b.y + b.height / 2))).size).toBe(2);
       expect(Math.abs((await barBox(page)).height - (view.tall ? 104 : 84))).toBeLessThanOrEqual(0.5);
-      expect(boxes['analysis-toggle'].x - right(boxes['grid-size'])).toBeGreaterThanOrEqual(20);
-      expect(hud.x - right(boxes['cancel-placement'])).toBeGreaterThanOrEqual(20);
-      expect(hud.y - bottom(boxes['test-start'])).toBeGreaterThanOrEqual(7.5);
+      // M23 revision (AC-M23-77, 79; the user agreed 2026-12-25): the cost is in the first row, after View.
+      expect(boxes['analysis-toggle'].x - right(hud)).toBeGreaterThanOrEqual(20);
+      expect(bottom(hud)).toBeLessThanOrEqual(boxes.undo.y + 1);
       for (const b of Object.values(boxes)) expect(meet(hud, b)).toBe(false);
       await press(page, view, 'test-start');
       expect(Math.abs((await barBox(page)).height - (view.tall ? 56 : 46))).toBeLessThanOrEqual(0.5);

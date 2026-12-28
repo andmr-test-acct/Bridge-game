@@ -19,7 +19,10 @@ import { drawPierWater } from './pier-water';
 import { drawAnchor, drawFlag, drawJoint, drawMember, drawPier, drawPierTag, type Under } from './structure-draw';
 import { drawEffects } from './effects-draw';
 import { flagWave, type Effect } from './effects';
+import { groundCamera } from './ground-shift';
 import { frameEffects, type FxContext } from './effects-frame';
+import { drawMonster, drawRing } from './monster';
+import { drawRocks } from './rocks';
 import { drawVehicle } from './vehicle-draw';
 import { drawnVehicles, type DrawnVehicle } from './vehicle-looks';
 
@@ -65,6 +68,7 @@ export const getTourMarks = (): GuideMark[] => structuredClone(lastMarks);
 /** A mark's outer radius in px, rings included: the next one is bigger and has a second ring, not only another colour. */
 export const markRadiusPx = (state: GuideMark['state']): number => (state === 'next' ? 28 : 18);
 const MARK_COLOUR = '#b34f00';
+let markColour = MARK_COLOUR;
 
 /** What the last frame outlined for Help me fix it's Where (M23, AC-M23-45; read by the test hook). Screen pixels. */
 export interface DrawnFixMark {
@@ -78,7 +82,15 @@ export interface DrawnFixMark {
   edge: string;
 }
 let lastFixMarks: Omit<DrawnFixMark, 'colour' | 'edge'>[] = [];
-export const getFixMarks = (): DrawnFixMark[] => structuredClone(lastFixMarks).map((m) => ({ ...m, colour: MARK_COLOUR, edge: '#ffffff' }));
+export const getFixMarks = (): DrawnFixMark[] => structuredClone(lastFixMarks).map((m) => ({ ...m, colour: markColour, edge: '#ffffff' }));
+
+/** The reach circle on the last frame, or null (M23, AC-M23-55; read by the test hook). Screen pixels. */
+let lastReach: { at: Vec2; radius: number; area: { x: number; y: number; width: number; height: number } } | null = null;
+export const getReach = () => structuredClone(lastReach);
+
+/** The camera the last frame drew the ground and the bridge through (AC-S3-09; read by the test hook). */
+let lastGround: Camera | null = null;
+export const getGroundCamera = (): Camera | null => lastGround;
 
 /** The width of a drawn member with its outline (px). */
 const outlinedWidth = (m: DrawnMember): number => m.width + (m.outline ? OUTLINE_PX * 2 : 0);
@@ -102,16 +114,19 @@ export function drawDesign(ctx: CanvasRenderingContext2D, camera: Camera, game: 
   ctx.restore();
 }
 
-function drawDesignLayers(ctx: CanvasRenderingContext2D, camera: Camera, game: Game, scenery: string[], clip: () => void, fx?: FxContext): void {
+function drawDesignLayers(ctx: CanvasRenderingContext2D, still: Camera, game: Game, scenery: string[], clip: () => void, fx?: FxContext): void {
+  const camera = groundCamera(still, game);
   const { editor, builder } = game;
   const level = game.level;
   const design = editor.design;
   const pos = editor.positions();
+  lastGround = camera;
   lastDrawOrder = scenery;
   lastVehicles = [];
   lastMarks = [];
   lastFixMarks = [];
-  const effects = frameEffects(game, camera, fx);
+  lastReach = null;
+  const effects = frameEffects(game, camera, fx, still);
   lastEffects = effects;
   if (builder.drag?.valid) pos.set(builder.drag.jointId, builder.drag.to);
   const s = (p: Vec2) => camera.worldToScreen(p);
@@ -151,6 +166,13 @@ function drawDesignLayers(ctx: CanvasRenderingContext2D, camera: Camera, game: G
   ctx.lineCap = 'round';
   // A level without a riverbed hides its piers below the water line; one with a riverbed draws them down to the bed first (M16b).
   const underwater = !!level.riverbed;
+  // Destroy it's monster (S5): its body and resting arm stand behind the whole bridge.
+  if (game.destroy) {
+    ctx.save();
+    clip();
+    drawMonster(ctx, camera, game, !!fx?.reducedMotion, false);
+    ctx.restore();
+  }
   if (!underwater) clip();
   drawPiersAndGoal(ctx, camera, game, ds, effects);
   // The solution guide (M8, decisions 14 and 17): its see-through piers go under the player's members, its dashed
@@ -162,7 +184,7 @@ function drawDesignLayers(ctx: CanvasRenderingContext2D, camera: Camera, game: G
   if (underwater) clip();
 
   if (game.test) {
-    drawSimulation(ctx, camera, game, ds, effects);
+    drawSimulation(ctx, camera, game, ds, effects, !!fx?.reducedMotion);
     return;
   }
 
@@ -171,7 +193,7 @@ function drawDesignLayers(ctx: CanvasRenderingContext2D, camera: Camera, game: G
   const highlight = analysis.open ? analysis.highlight() : null;
   const drawBuildMember = (m: DrawnMember): void => {
     const under: Under[] = [];
-    if (m.selected) under.push({ colour: DESIGN_COLOURS.selection, extra: 6 });
+    if (m.selected || (analysis.open && analysis.simple && analysis.pick?.kind === 'member' && analysis.pick.id === m.id)) under.push({ colour: '#ffffff', extra: 14 }, { colour: '#5a2d82', extra: 10 }, { colour: '#ffffff', extra: 3 });
     if (highlight?.kind === 'member' && highlight.id === m.id) under.push({ colour: DESIGN_COLOURS.highlight, extra: 10 });
     drawMember(ctx, m, under);
   };
@@ -192,13 +214,13 @@ function drawDesignLayers(ctx: CanvasRenderingContext2D, camera: Camera, game: G
   lastDrawOrder.push('anchors');
   for (const a of ds.anchors) {
     drawAnchor(ctx, a);
-    if (builder.selection?.kind === 'joint' && builder.selection.id === a.id) circle(ctx, a.at, jointR + 4, null, DESIGN_COLOURS.selection, 3);
+    if (builder.selection?.kind === 'joint' && builder.selection.id === a.id) circle(ctx, a.at, jointR + 4, null, "#5a2d82", 3);
   }
 
   // Joints.
   lastDrawOrder.push('joints');
   for (const j of ds.joints) {
-    if (builder.selection?.kind === 'joint' && builder.selection.id === j.id) circle(ctx, j.at, j.radius + 4, null, DESIGN_COLOURS.selection, 3);
+    if (builder.selection?.kind === 'joint' && builder.selection.id === j.id) circle(ctx, j.at, j.radius + 4, null, "#5a2d82", 3);
     drawJoint(ctx, j);
   }
   // The ring that fills while a joint is held with Erase (AC-M19-01).
@@ -213,6 +235,7 @@ function drawDesignLayers(ctx: CanvasRenderingContext2D, camera: Camera, game: G
   }
 
   drawEffectsLayer(ctx, effects);
+  drawFixMarks(ctx, camera, game, ds);
 
   // The guide's dashed members and rings, over the bridge; then what See it marks, so the guide never hides it (M9).
   if (guide) drawOverlayLines(ctx, camera, game, guide);
@@ -223,8 +246,21 @@ function drawDesignLayers(ctx: CanvasRenderingContext2D, camera: Camera, game: G
   for (const m of (lastMarks = game.tourShown ? game.tourStep().marks : [])) drawMark(ctx, s(m), m);
 
   // Placement preview.
-  const preview = ds.members.find((m) => m.id === null);
-  if (preview) drawMember(ctx, preview);
+  for (const m of ds.members) if (m.id === null) drawMember(ctx, m);
+  // How far the material reaches from your start: an outline, inside the build area (AC-M23-55).
+  const { reach } = builder;
+  lastReach = reach && { at: s(reach.at), radius: reach.radius * camera.zoom, area: { x: tl.x, y: tl.y, width: br.x - tl.x, height: br.y - tl.y } };
+  if (reach) {
+    const { at, radius, area } = lastReach!;
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(area.x, area.y, area.width, area.height);
+    ctx.clip();
+    circle(ctx, at, radius, null, '#ffffff', 5);
+    ctx.setLineDash([8, 6]);
+    circle(ctx, at, radius, null, INK, 2.5);
+    ctx.restore();
+  }
 
   // Invalid drag target.
   if (builder.drag && !builder.drag.valid) {
@@ -253,7 +289,7 @@ function drawDesignLayers(ctx: CanvasRenderingContext2D, camera: Camera, game: G
   }
 
   // Force Analysis: joints free to move (unstable), then force arrows.
-  const result = analysis.open ? analysis.result : null;
+  const result = analysis.open && !(analysis.simple && analysis.moment) ? analysis.result : null;
   if (result && !result.stable) {
     for (const id of result.freeJoints) {
       const p = pos.get(id);
@@ -342,7 +378,7 @@ const HALO_PX = 8;
  * Test mode: the simulated bridge in live stress colours, broken members, anchors and vehicles. In the replay
  * (M7), the frame shown, with the first failure haloed and the vehicles' outlines at the moment of failure.
  */
-function drawSimulation(ctx: CanvasRenderingContext2D, camera: Camera, game: Game, ds: DrawnStructure, effects: readonly Effect[]): void {
+function drawSimulation(ctx: CanvasRenderingContext2D, camera: Camera, game: Game, ds: DrawnStructure, effects: readonly Effect[], reducedMotion: boolean): void {
   const replay = game.replay;
   const scene = game.resultScene?.player ? game.resultScene : null;
   const sim = replay?.player.sim ?? scene?.player?.sim ?? game.test!.sim;
@@ -371,13 +407,20 @@ function drawSimulation(ctx: CanvasRenderingContext2D, camera: Camera, game: Gam
     const r = jointRadiusPx(camera.zoom) + 5;
     for (const id of highlight.joints) circle(ctx, s(sim.position(id)), r, null, DESIGN_COLOURS.highlight, 3.5);
   }
+  // The monster's one striking arm comes over the bridge; the first break's outline and the ring go over that.
+  if (game.destroy) {
+    drawMonster(ctx, camera, game, reducedMotion, true);
+    drawRocks(ctx, camera, game, reducedMotion);
+  }
   drawEffectsLayer(ctx, effects);
   drawFixMarks(ctx, camera, game, ds);
+  if (game.destroy) drawRing(ctx, camera, game);
 }
 
 /** An outline round what Where marks: dark orange with a white edge, so it reads without colour. It stands still and follows its piece. */
 function drawFixMarks(ctx: CanvasRenderingContext2D, camera: Camera, game: Game, ds: DrawnStructure): void {
-  const f = game.fixMarks;
+  const { open, simple, pick, moving } = game.analysis;
+  const f: Pick<Focus, 'kind' | 'ids' | 'from' | 'to'> | null = game.fixMarks ?? (open && simple && pick && pick.kind !== 'member' && !moving ? { kind: pick.kind, ids: [pick.id] } : null);
   if (!f) return;
   const add = (id: string | null, from: Vec2, to: Vec2, reach: number) => lastFixMarks.push({ kind: f.kind, id, from, to, reach });
   if (f.from) {
@@ -393,6 +436,7 @@ function drawFixMarks(ctx: CanvasRenderingContext2D, camera: Camera, game: Game,
     else if (anchor) add(id, anchor.at, anchor.at, anchor.size + 6);
     else if (joint) add(id, joint.at, joint.at, joint.radius + 7);
   }
+  markColour = game.fixMarks ? MARK_COLOUR : SELECTION_COLOUR;
   if (!lastFixMarks.length) return;
   lastDrawOrder.push('fix-marks');
   ctx.save();
@@ -402,7 +446,7 @@ function drawFixMarks(ctx: CanvasRenderingContext2D, camera: Camera, game: Game,
     ctx.arc(from.x, from.y, reach, a + Math.PI / 2, a + 1.5 * Math.PI);
     ctx.arc(to.x, to.y, reach, a - Math.PI / 2, a + Math.PI / 2);
     ctx.closePath();
-    for (const [colour, width] of [['#ffffff', 7], [MARK_COLOUR, 3.5]] as const) {
+    for (const [colour, width] of [['#ffffff', 7], [game.fixMarks ? MARK_COLOUR : SELECTION_COLOUR, 3.5]] as const) {
       ctx.strokeStyle = colour;
       ctx.lineWidth = width;
       ctx.stroke();

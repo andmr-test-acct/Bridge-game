@@ -1,0 +1,32 @@
+{
+ "laptop 1366 x 768": {
+  "a pass, with a best": 126.4,
+  "the same, with help": 144.6,
+  "over budget": 146.9,
+  "the longest engineer’s gap, a pass that opens the collection, 4 hints": 159.2,
+  "one star to go, 4 hints": 143.3,
+  "a pass that opens the collection, with 4 hints": 161.5,
+  "a world level, with help and 4 hints": 146.9,
+  "a loss, with 4 hints": 121.2,
+  "the longest engineer’s gap, not your best, 4 hints": 160.2,
+  "two stars to go, a pass that opens the collection, 4 hints": 161.5
+ },
+ "laptop 1280 x 720": {
+  "the longest engineer’s gap, a pass that opens the collection, 4 hints": 159.2,
+  "one star to go, 4 hints": 143.3,
+  "the longest engineer’s gap, not your best, 4 hints": 160.2,
+  "two stars to go, a pass that opens the collection, 4 hints": 161.5
+ },
+ "iPad 1024 x 768": {
+  "a pass, with a best": 126.4,
+  "the same, with help": 162.7,
+  "over budget": 146.9,
+  "the longest engineer’s gap, a pass that opens the collection, 4 hints": 159.2,
+  "one star to go, 4 hints": 143.3,
+  "a pass that opens the collection, with 4 hints": 161.5,
+  "a world level, with help and 4 hints": 162.7,
+  "a loss, with 4 hints": 146.2,
+  "the longest engineer’s gap, not your best, 4 hints": 160.2,
+  "two stars to go, a pass that opens the collection, 4 hints": 161.5
+ }
+}

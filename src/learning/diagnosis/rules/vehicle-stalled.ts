@@ -59,7 +59,7 @@ export const vehicleStalled: Rule = {
     if (w.variant === 'slope') {
       return {
         title: 'Wheels slip on a steep road',
-        what: `The ${v} got stuck: road member ${w.memberId} rises ${pct(w.rise!)}%, more than the 25% a vehicle can climb.`,
+        what: `The ${v} got stuck${ctx.during}: road member ${w.memberId} rises ${pct(w.rise!)}%, more than the 25% a vehicle can climb.`,
         why: 'That part of the road is too steep to drive up. Vehicles can climb a slope of 1 in 4 at most.',
         physics: PHYSICS,
       };
@@ -67,14 +67,14 @@ export const vehicleStalled: Rule = {
     if (w.variant === 'step') {
       return {
         title: "Wheels can't climb a step",
-        what: `The ${v} got stuck at a step and the climb back up to the road: where the road meets the bridge at x = ${num(w.x!)} m, the bridge is ${num(Math.abs(w.drop!))} m ${w.drop! > 0 ? 'lower' : 'higher'} than the road.`,
+        what: `The ${v} got stuck${ctx.during} at a step and the climb back up to the road: where the road meets the bridge at x = ${num(w.x!)} m, the bridge is ${num(Math.abs(w.drop!))} m ${w.drop! > 0 ? 'lower' : 'higher'} than the road.`,
         why: "There's a step where the road meets the bridge, and the vehicle can't climb over it.",
         physics: PHYSICS,
       };
     }
     return {
       title: 'Wheels need a smooth road',
-      what: `The ${v} stopped moving forward for ${num(ctx.level.stallSeconds ?? 5)} s.`,
+      what: `The ${v} stopped moving forward for ${num(ctx.level.stallSeconds ?? 5)} s${ctx.during}.`,
       why: "The vehicle stopped and couldn't get going again. Look along the road for a steep part or a step.",
       physics: PHYSICS,
     };

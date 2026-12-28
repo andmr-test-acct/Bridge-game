@@ -49,13 +49,13 @@ for (const view of MAIN_VIEWS) {
       expect(await lines(page)).toEqual(['Sandbox']);
     });
 
-    test(`AC-M20-20: ${view.name}: “Covered wooden truss” is shown in full, and moves no button`, async ({ page }) => {
+    test(`AC-M20-20: ${view.name}: “Covered truss” is shown in full, and moves no button`, async ({ page }) => {
       const [first, second] = fixtureLevels();
-      await usePackFixtureOn(page, [{ ...first, name: 'Covered wooden truss' }, second]);
+      await usePackFixtureOn(page, [{ ...first, name: 'Covered truss' }, second]);
       await openToolbar(page, build.url(), first.id as string);
       const drawn = await lines(page);
       expect(drawn[0]).toBe('Bridges of the world 1');
-      expect(drawn.slice(1).join(' ')).toBe('Covered wooden truss');
+      expect(drawn.slice(1).join(' ')).toBe('Covered truss');
       expect(drawn.length - 1, 'lines for the name').toBeLessThanOrEqual(view.tall ? 2 : 1);
       expect(await cutOff(page)).toEqual([]);
       const long = await controlBoxes(page);

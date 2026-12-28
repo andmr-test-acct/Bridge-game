@@ -1,8 +1,8 @@
 // Toolbar, HUD, placement tooltip and message toast (DOM). The test IDs are part
 // of the M3 test contract (docs/acceptance/M03-builder.md).
-import { MATERIAL_IDS, MATERIALS, type MaterialId } from '../core/materials';
-import type { LevelSpec } from '../core/level';
+import { MATERIAL_IDS, MATERIALS } from '../core/materials';
 import { VEHICLE_CHOICES, isVehicleChoice, vehicleChoiceLabel } from '../core/vehicles';
+import { DESTROY_WORDS as W } from '../learning/destroy-words';
 import { inSandbox, type Game } from '../game';
 import { HINT_COUNT, NO_HINTS_TITLE, hintButtonLabel, hintButtonTitle } from '../learning/hints';
 import { forPointer, WORDS } from '../learning/intros';
@@ -11,28 +11,17 @@ import { MESSAGE_MS } from './builder';
 import { hudModel } from './hud';
 import { levelTitle } from './level-title';
 import { leftRail, topBar } from './layout-dom';
-import { ALL_LEVELS, packLabelOf, packOf } from '../levels/packs';
-import { outcomeText, SLOW_MOTION } from './test-session';
+import { ALL_LEVELS, packLabelOf } from '../levels/packs';
+import { SLOW_MOTION } from './test-session';
 import { setText } from './set-text';
 import { ICON_PX, icon, iconise, setIcon, setLabel } from './chrome';
 import { mountGridMenu } from './grid-menu';
+import { placeLabel } from './piece-label';
 import { button, el } from './dom';
+import { mountFreeCopy } from './sandbox/free-copy';
 import { money } from '../scoring/best';
 
-/** The main pack's toolbar: every material, the level's unavailable ones locked (as before M18). */
-const MAIN_BUTTONS: readonly MaterialId[] = ['road', 'wood', 'steel', 'cable'];
-
-/**
- * The material buttons a level's toolbar shows, in material-table order (M18a1, AC-M18-06). A pack with 'all-materials' (main,
- * the sandbox, a custom level) shows the four, and the level's unavailable ones are locked; one with 'own-materials' shows only
- * the level's own, and always Road, since wheels roll only on Road.
- */
-export function toolbarMaterials(level: Pick<LevelSpec, 'id' | 'materials'>): MaterialId[] {
-  // A sandbox save: the four, and its level's own, such as Stone (M22, AC-M22-09).
-  if (level.id.startsWith('sandbox:')) return MATERIAL_IDS.filter((id) => level.materials.includes(id));
-  if (packOf(level.id)?.toolbar !== 'own-materials') return [...MAIN_BUTTONS];
-  return MATERIAL_IDS.filter((id) => id === 'road' || level.materials.includes(id));
-}
+export { toolbarMaterials } from '../learning/tool-state';
 
 /** The level's description, and with pier slots what they cost and how to sell one (AC-M6-23; shorter since AC-M23-03, as the card and the tags say how to buy). */
 export function levelNoteText(level: { description?: string; pierSlots?: { cost: number; priced?: string }[]; riverbed?: unknown }, pointerType = 'mouse'): string {
@@ -58,18 +47,22 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
   const bar = el('div', { class: 'toolbar', role: 'toolbar', 'aria-label': 'Builder tools' });
   const levelsBtn = iconise(button('levels-button', 'Levels', () => game.back()), ICON_PX.toolbar);
   levelsBtn.title = 'Back to level select';
-  const toolBuild = button('tool-build', 'Build', () => b().setTool('build'));
-  const toolSelect = button('tool-select', 'Select', () => b().setTool('select'));
+  const tool = (x: HTMLButtonElement) => iconise(x, ICON_PX.toolbar);
+  const toolBuild = tool(button('tool-build', 'Build', () => b().setTool('build')));
+  const toolSelect = tool(button('tool-select', 'Select', () => b().setTool('select')));
   toolBuild.title = 'Build tool (B): click start, click end';
   toolSelect.title = 'Select tool (V): select, drag joints, Delete to remove';
   const materials = MATERIAL_IDS.map((id) => {
     const btn = button(`material-${id}`, MATERIALS[id].name, () => b().setMaterial(id));
     const swatch = el('span', { class: 'swatch', 'aria-hidden': 'true' });
     swatch.style.background = MATERIALS[id].colour;
-    btn.prepend(swatch);
+    btn.classList.add('mat');
+    swatch.dataset.material = id;
+    btn.replaceChildren(swatch, el('span', {}, MATERIALS[id].name), el('small'));
     return btn;
   });
-  const mirror = button('mirror-toggle', 'Mirror', () => b().toggleMirror());
+  const mirror = tool(button('mirror-toggle', 'Mirror', () => b().toggleMirror()));
+  mirror.append(el('i', { class: 'switch' }));
   mirror.title = 'Mirror tool (M): also place the reflected member';
   // View opens a menu with Fit view and the grid's sizes; to a screen reader it also says the size in use (AC-M20-22).
   const grid = button('grid-size', 'View', () => {});
@@ -80,21 +73,23 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
   cancelPlacing.title = 'Stop placing this member (Esc)';
   const erase = iconise(button('tool-erase', 'Erase', () => b().setTool('erase')), ICON_PX.toolbar);
   erase.title = 'Erase tool (E): click a piece to remove it';
-  const road = button('lay-road', 'Lay road', () => b().layRoad());
-  const analysis = button('analysis-toggle', 'Force Analysis', () => game.analysis.toggle());
+  const road = tool(button('lay-road', 'Lay road', () => b().layRoad()));
+  const analysis = tool(button('analysis-toggle', 'Force Analysis', () => game.analysis.toggle()));
   analysis.title = 'Force Analysis (F): see tension and compression; select a joint for its free body diagram';
   const fit = iconise(button('fit-view', 'Fit view', () => root.dispatchEvent(new CustomEvent('fit-view'))), ICON_PX.toolbar);
   fit.title = 'Frame the whole scene again';
   const gridMenu = mountGridMenu(root, grid, fit, b);
   const clear = button('clear-design', 'Clear', () => game.clearDesign());
   clear.title = 'Clear the whole bridge (asks first; Undo brings it back)';
+  const hintLeft = el('small');
   const hint = button('hint-button', 'Hint', () => (game.hintsRevealed() >= HINT_COUNT ? root.dispatchEvent(new CustomEvent('show-hints')) : game.revealHint()));
+  hint.classList.add('hint-control');
+  tool(hint).append(hintLeft);
   const undo = iconise(button('undo', 'Undo', () => b().undo()), ICON_PX.toolbar);
   undo.title = 'Undo (Ctrl+Z)';
   const redo = iconise(button('redo', 'Redo', () => b().redo()), ICON_PX.toolbar);
   redo.title = 'Redo (Ctrl+Y or Ctrl+Shift+Z)';
   const testStart = iconise(button('test-start', 'Test', () => game.startTest()), ICON_PX.toolbar);
-  testStart.title = 'Test (T): drive the vehicles across and see if the bridge holds';
   testStart.classList.add('primary');
   // Sandbox only: which vehicle crosses (AC-M5-20).
   const vehicle = el('select', { 'data-testid': 'vehicle-picker', 'aria-label': 'Vehicle' });
@@ -102,21 +97,35 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
   vehicle.addEventListener('change', () => isVehicleChoice(vehicle.value) && game.setVehicleChoice(vehicle.value));
   vehicle.title = 'The vehicle that crosses in Test mode and loads the bridge in Force Analysis';
   // Starting speed (AC-M5-24).
-  const startSpeed = button('test-speed', '', () => game.setStartSpeed(game.startSpeed === 1 ? SLOW_MOTION : 1));
+  const startSpeed = button('test-speed', 'Normal', () => game.setStartSpeed(game.startSpeed === 1 ? SLOW_MOTION : 1));
+  tool(startSpeed);
   startSpeed.title = 'Speed the test starts at: normal, or slow motion to watch closely';
-  let shownMaterials = MAIN_BUTTONS.join(',');
+  let shownMaterials = '';
   // Two rows, each with a left and a right group, in Tab order (AC-M20-17).
   const title = el('div', { class: 'level-title', 'data-testid': 'level-title' });
   const hud = el('div', { class: 'hud', 'aria-live': 'polite' });
   const end = el('span', { class: 'tb-end' });
+  const freeCopy = mountFreeCopy(root, game);
   // Help (AC-M23-33): src/ui/help-panel.ts has the sheet.
-  const help = button('help-button', WORDS.help.button, () => game.setHelp(true));
-  end.append(help, analysis, hint, vehicle, startSpeed, testStart);
+  const help = tool(button('help-button', WORDS.help.button, () => game.setHelp(true)));
+  end.append(help, hint, analysis, vehicle, startSpeed, testStart);
   const rows = [el('div', { class: 'tb-row' }), el('div', { class: 'tb-row' })];
   const sep = () => el('span', { class: 'sep', 'aria-hidden': 'true' });
   const lastSep = sep();
-  rows[0].append(levelsBtn, title, undo, redo, clear, grid, end);
-  rows[1].append(toolBuild, toolSelect, erase, sep(), ...materials.filter((_, i) => MAIN_BUTTONS.includes(MATERIAL_IDS[i])), lastSep, road, mirror, cancelPlacing, hud);
+  const seg = el('span', { class: 'seg' });
+  seg.append(toolBuild, toolSelect, erase);
+  rows[0].append(levelsBtn, title, grid, hud, end);
+  rows[1].append(undo, redo, clear, sep(), seg, sep(), lastSep, road, mirror, cancelPlacing);
+  const line = el('div', { class: 'tb-line', 'data-testid': 'tool-line', role: 'status' });
+  root.append(line);
+  const said = el('div', { class: 'sr', role: 'status' });
+  root.append(said);
+  const announce = changeAnnouncement(hud, said);
+  const mirrorTip = el('div', { 'data-testid': 'mirror-tip', role: 'status' }, 'Mirror builds the other side too.');
+  const tellMirror = () => game.closeMirrorIntro();
+  mirrorTip.append(button('mirror-tip-ok', 'Got it', tellMirror, 'primary'));
+  mirrorTip.hidden = true;
+  root.append(mirrorTip);
   bar.append(...rows);
   const buildControls = [toolBuild, toolSelect, erase, mirror, grid, analysis, testStart, startSpeed];
 
@@ -229,12 +238,21 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
       }
     }
     levelsBtn.hidden = game.place.kind === 'custom';
+    // In Destroy it's Edit (S4): the same button, in the same place. The longer words take its icon's room. With the monster chosen
+    // (S5) it calls it.
+    const kind = game.destroy?.run.disaster;
+    setLabel(testStart, kind === 'rock' ? W.dropShort : kind === 'monster' ? W.callShort : kind ? W.shake : 'Test');
+    if (kind && kind !== 'quake') testStart.setAttribute('aria-label', kind === 'rock' ? W.dropName : W.callName);
+    else testStart.removeAttribute('aria-label');
+    testStart.querySelector('svg')!.style.display = game.destroy ? 'none' : '';
+    testStart.title = game.destroy ? '' : 'Test (T): drive the vehicles across and see if the bridge holds';
     setLabel(levelsBtn, inSandbox(game.place) ? 'Menu' : 'Levels');
     levelsBtn.disabled = testing;
     toolBuild.setAttribute('aria-pressed', String(builder.tool === 'build'));
     toolSelect.setAttribute('aria-pressed', String(builder.tool === 'select'));
     erase.setAttribute('aria-pressed', String(builder.tool === 'erase'));
-    const shown = toolbarMaterials(level);
+    const prices = game.materialPrices;
+    const shown = prices.map((p) => p.id);
     // Only the buttons the level shows are on the page (a Stone arch has no Wood button at all, AC-M18-14), in table order.
     const shownKey = shown.join(',');
     if (shownKey !== shownMaterials) {
@@ -244,15 +262,15 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
         else materials[i].remove();
       }
     }
-    MATERIAL_IDS.forEach((id, i) => {
-      const btn = materials[i];
-      btn.hidden = !shown.includes(id);
-      const allowed = level.materials.includes(id);
+    bar.classList.toggle('five', shown.length > 4);
+    for (const { id, locked, on, text } of prices) {
+      const btn = materials[MATERIAL_IDS.indexOf(id)];
       const m = MATERIALS[id];
-      btn.disabled = !allowed;
-      btn.title = allowed ? `${m.name}: $${m.costPerMetre}/m, max ${m.maxLength} m` : 'Locked on this level';
-      btn.setAttribute('aria-pressed', String(allowed && builder.material === id));
-    });
+      btn.disabled = locked;
+      btn.title = locked ? 'Locked on this level' : `${m.name}: $${m.costPerMetre}/m, max ${m.maxLength} m`;
+      btn.setAttribute('aria-pressed', String(on));
+      setText(btn.lastElementChild!, text);
+    }
     mirror.setAttribute('aria-pressed', String(game.editor.mirror));
     setText(gridValue, ` grid ${builder.gridSize} m`);
     gridMenu.update(!building || testing || game.compareOpen || game.modalOpen || menuLevel !== level);
@@ -284,7 +302,11 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
     help.hidden = hint.hidden = inSandbox(game.place);
     // With all four revealed and the hints out of sight (the panel hidden, or the rail collapsed) it brings them back (AC-M14-35).
     const hidden = game.hintsCollapsed || root.querySelector<HTMLElement>('.left-rail')?.dataset.collapsed === 'true';
-    setText(hint, game.hintsAvailable ? hintButtonLabel(revealed, hidden) : 'Hint');
+    const label0 = game.hintsAvailable ? hintButtonLabel(revealed, hidden) : 'Hint';
+    const count = /^Hint \((.*)\)$/.exec(label0);
+    setLabel(hint, count ? 'Hint' : label0);
+    setText(hintLeft, count?.[1] ?? '');
+    hintLeft.hidden = !count;
     hint.title = game.hintsAvailable ? hintButtonTitle(revealed, hidden) : NO_HINTS_TITLE;
     hint.disabled = testing || !game.hintsAvailable || (revealed >= HINT_COUNT && !hidden) || game.modalOpen;
     clear.disabled = !game.canClear;
@@ -293,7 +315,8 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
     vehicle.value = game.vehicleChoice;
     vehicle.disabled = testing;
     const slowStart = game.startSpeed !== 1;
-    setText(startSpeed, slowStart ? 'Speed: Slow-mo ¼×' : 'Speed: Normal');
+    setLabel(startSpeed, slowStart ? 'Slow-mo ¼×' : 'Normal');
+    startSpeed.setAttribute('aria-label', slowStart ? 'Speed: Slow-mo ¼×' : 'Speed: Normal');
     startSpeed.setAttribute('aria-pressed', String(slowStart));
 
     const note = levelNoteText(level, builder.pointerType);
@@ -322,13 +345,18 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
       slow.setAttribute('aria-pressed', String(!ended && session.speed !== 1));
       setText(clock, `${session.time.toFixed(1)} s`);
       const o = session.sim.outcome;
-      setText(status, outcomeText(o));
+      setText(status, game.outcomeLine);
       status.dataset.outcome = o?.outcome ?? '';
     }
 
+    announce.update(game.tool.changeNumber, game.tool.saidChange);
     const model = hudModel({ cost: game.editor.cost(), budget: level.budget, members: game.editor.design.members.length });
     setText(left, model.left);
-    const named = game.place.kind === 'sandbox-save';
+    const free = game.place.kind === 'sandbox';
+    const copy = free && building && !testing && !game.analysis.open;
+    bar.classList.toggle('free-copy', free);
+    freeCopy.update(hud, copy);
+    const named = free || !!game.destroy || game.place.kind === 'sandbox-save';
     limit.hidden = meter.hidden = words.hidden = named;
     left.hidden = model.overBudget;
     setText(over, model.over);
@@ -349,30 +377,37 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
       if (rail.dataset.collapsed === 'true') rail.querySelector<HTMLElement>('[data-testid="left-rail-toggle"]')!.click();
     }
 
-    const preview = builder.placing ? builder.preview : null;
-    if (preview) {
-      const at = camera.worldToScreen(preview.to);
-      const from = builder.placing!.from;
-      const len = Math.hypot(preview.to.x - from.x, preview.to.y - from.y);
-      setText(tooltip, preview.valid ? `${len.toFixed(2)} m · ${MATERIALS[builder.material].name}` : (preview.reason ?? 'Invalid'));
-      tooltip.classList.toggle('invalid', !preview.valid);
-      // On touch, above and to the left of the finger so it isn't hidden (AC-M12-02).
-      tooltip.style.transform =
-        builder.pointerType === 'touch'
-          ? `translate(calc(${Math.round(at.x - 24)}px - 100%), calc(${Math.round(at.y - 24)}px - 100%))`
-          : `translate(${Math.round(at.x + 14)}px, ${Math.round(at.y + 14)}px)`;
-      tooltip.hidden = false;
-    } else {
-      tooltip.hidden = true;
+    mirrorTip.hidden = !game.mirrorIntro;
+    const r = mirror.getBoundingClientRect();
+    mirrorTip.style.cssText = `left:${Math.min(r.left + r.width / 2, innerWidth - 190)}px;top:${r.bottom + 8}px`;
+    const now = game.buildLine;
+    line.hidden = !now;
+    const html = (now?.text ?? '').replace(/^(\w+ picked\.|Changed to \w+\.)/, '<b>$1</b>');
+    line.setAttribute('aria-live', game.tool.fixing === 'end' ? 'off' : 'polite');
+    if (line.innerHTML !== html) line.innerHTML = html;
+    line.classList.toggle('low', now?.at === 'bottom');
+    const label = game.pieceLabel;
+    tooltip.hidden = !label;
+    if (label) {
+      setText(tooltip, label.lines.join('\n'));
+      tooltip.classList.toggle('invalid', !label.ok);
+      tooltip.classList.toggle('over', label.over);
+      const bar = top.getBoundingClientRect().bottom;
+      placeLabel(tooltip, camera.worldToScreen(label.at), camera.worldToScreen(builder.placing!.from), builder.pointerType === 'touch', {
+        x: 4,
+        y: bar + 4,
+        right: camera.viewport.width - 4,
+        bottom: camera.viewport.height - 4,
+      });
     }
 
     const msg = builder.message;
     const age = msg ? Date.now() - msg.at : Infinity;
-    if (msg && age < MESSAGE_MS) {
+    if (msg && builder.telling) {
       setText(message, msg.text);
       message.hidden = false;
       clearTimeout(messageTimer);
-      messageTimer = setTimeout(update, MESSAGE_MS - age + 10);
+      if (!msg.stays) messageTimer = setTimeout(update, MESSAGE_MS - age + 10);
     } else {
       message.hidden = true;
       setText(message, '');
@@ -391,6 +426,11 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
     update,
     dispose() {
       clearTimeout(messageTimer);
+      announce.dispose();
+      freeCopy.dispose();
+      line.remove();
+      said.remove();
+      mirrorTip.remove();
       gridMenu.dispose();
       bar.remove();
       simBar.remove();
@@ -398,5 +438,22 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
       tooltip.remove();
       message.remove();
     },
+  };
+}
+
+/** Each edit is a new announcement even if its words equal the last one. Suppress the duplicate HUD update. */
+export function changeAnnouncement(hud: HTMLElement, said: HTMLElement) {
+  let spoken = 0;
+  let timer: ReturnType<typeof setTimeout>;
+  return {
+    update(number: number, text: string) {
+      if (spoken === number) return;
+      spoken = number;
+      hud.setAttribute('aria-live', 'off');
+      clearTimeout(timer);
+      said.textContent = text;
+      timer = setTimeout(() => hud.setAttribute('aria-live', 'polite'), 500);
+    },
+    dispose() { clearTimeout(timer); },
   };
 }

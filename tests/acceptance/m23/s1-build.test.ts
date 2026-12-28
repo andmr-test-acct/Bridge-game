@@ -244,6 +244,8 @@ describe('AC-M23-09: the discovery', () => {
 
   it('AC-M23-09: another message, or the Level 1 guide, makes it wait for the next piece', () => {
     const { game } = quiet();
+    // M23 revision (AC-M23-17, 82): the two pieces mirror each other. Mirror has been used, so its introduction stays away.
+    for (let i = 0; i < 2; i++) game.builder.toggleMirror();
     game.builder.say('Something else.');
     piece(game, ...LOW);
     expect(game.discovery, 'a message is showing').toBeNull();
@@ -253,6 +255,7 @@ describe('AC-M23-09: the discovery', () => {
     expect(game.discovery, 'the next piece').not.toBeNull();
 
     const one = openOn('first-crossing').game;
+    for (let i = 0; i < 2; i++) one.builder.toggleMirror(); // M23 revision, as above
     one.startTour();
     expect(one.tourShown, 'fixture check: the guide is on').toBe(true);
     piece(one, ...LOW);

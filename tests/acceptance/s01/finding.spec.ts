@@ -219,7 +219,9 @@ test('AC-S1-28: opening, cancelling and a refused save leave the order alone', a
   await expect(dialog(page)).toContainText(/blocked|full/i);
   await back(page).click();
   await ordered(page);
-  expect(await snapshot(page)).toEqual(data);
+  // Revised 2026-12-26 (S6: opening a saved bridge records it for Carry on, in one new key; the user agreed)
+  const { 'bridge-game.sandbox.last': _last, ...kept } = await snapshot(page);
+  expect(kept).toEqual(data);
 });
 
 const heading = (page: Page, name: string) => dialog(page).getByRole('heading', { name, exact: true });
@@ -228,13 +230,19 @@ test('AC-S1-30: Remix a level precedes a long list visually, in reading order an
   await boot(page, build.url(), seed(Array.from({ length: 100 }, () => ({}))), cleared);
   await list(page);
   const make = remix(page);
-  const yours = heading(page, 'Your remixes');
+  // Revised 2026-12-26 (S6: Remix a level sits beside the "Your bridges" heading, after the two doors; the user agreed)
+  const yours = heading(page, 'Your bridges');
   await expect(rows(page)).toHaveCount(100);
-  await above(make, yours);
+  await expect(yours).toBeVisible();
+  expect(await yours.evaluate((a, b) => !!(a.compareDocumentPosition(b!) & Node.DOCUMENT_POSITION_FOLLOWING),
+    await make.elementHandle())).toBe(true);
+  await above(make, rows(page).first());
   await above(yours, rows(page).first());
   await back(page).focus();
   await page.keyboard.press('Tab');
   await expect(free(page)).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(page.getByTestId('sandbox-destroy')).toBeFocused();
   await page.keyboard.press('Tab');
   await expect(make).toBeFocused();
   await make.click();
@@ -244,19 +252,21 @@ test('AC-S1-30: Remix a level precedes a long list visually, in reading order an
   await expect(source(page, 'Soft ground')).toBeFocused();
   await back(page).click();
   await expect(make).toBeFocused();
+  // Revised 2026-12-26 (S6: the rows follow Remix a level, each row's buttons in the order they show; the user agreed)
   await page.keyboard.press('Tab');
-  await expect(action(rows(page).first(), /^open/i)).toBeFocused();
+  expect(await rows(page).first().evaluate(e => e.contains(document.activeElement))).toBe(true);
 });
 
 // Revised 2026-12-24 (S2: Sandbox opens the Sandbox screen; the user agreed)
-test('AC-S1-30: empty messages belong to Remix a level and Your remixes', async ({ page }) => {
+// Revised 2026-12-26 (S6: "Your remixes" is now "Your bridges"; the empty list shows the starter row's line; the user agreed)
+test('AC-S1-30: empty messages belong to Remix a level and Your bridges', async ({ page }) => {
   await boot(page, build.url());
   await list(page);
   const earn = dialog(page).getByText(/earn a star|no levels|win a star/i);
-  const yours = heading(page, 'Your remixes');
+  const yours = heading(page, 'Your bridges');
   await expect(remix(page)).toBeDisabled();
   await expect(remix(page)).toHaveAccessibleDescription(/earn a star/i);
-  await above(earn, yours);
+  await above(earn, dialog(page).getByText(emptyList));
   await above(yours, dialog(page).getByText(emptyList));
 });
 
@@ -267,7 +277,8 @@ test('AC-S1-30: read-only list still identifies and opens saves without offering
   await list(page);
   await expect(remix(page)).toBeVisible();
   await expect(remix(page)).toBeDisabled();
-  await above(heading(page, 'Your remixes'), rows(page).first());
+  // Revised 2026-12-26 (S6: "Your remixes" is now "Your bridges"; the user agreed)
+  await above(heading(page, 'Your bridges'), rows(page).first());
   await openRow(page, 's2');
   expect(await snapshot(page)).toEqual(data);
 });

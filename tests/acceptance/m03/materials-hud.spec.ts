@@ -40,14 +40,14 @@ test('AC-M3-11: the HUD shows cost, budget and member count, updating after ever
   await expect(byTestId(page, 'hud-over-budget')).toBeHidden();
 });
 
-test('AC-M3-11: over budget, the cost turns red and says "Over budget"', async ({ page }) => {
+test('AC-M3-11: over budget, the cost turns red and says "Over by"', async ({ page }) => {
   const level = { ...loadFixture('levels/m3-builder.json'), budget: 1 };
   await openLevel(page, build.url(), level);
   await byTestId(page, 'material-road').click();
   await placeMember(page, { x: 0, y: 0 }, { x: 2, y: 0 });
 
   await expect(byTestId(page, 'hud-over-budget')).toBeVisible();
-  await expect(byTestId(page, 'hud-over-budget')).toHaveText(/Over budget/);
+  await expect(byTestId(page, 'hud-over-budget')).toHaveText(/^Over by \$/); // M23 revision (AC-M23-87)
   const colour = await byTestId(page, 'hud-cost').evaluate((el) => getComputedStyle(el).color);
   const [r, g, b] = (colour.match(/\d+/g) ?? []).map(Number);
   expect(r, `cost colour ${colour} should be red`).toBeGreaterThanOrEqual(170);

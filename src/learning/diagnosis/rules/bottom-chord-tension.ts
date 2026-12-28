@@ -37,9 +37,9 @@ export const bottomChordTension: Rule = {
   matches: isMidSpanBottomChord,
   variant: () => null,
   card: (ctx) => ({
-    title: 'A bridge is pulled hardest along the bottom',
+    title: 'A bridge is stretched hardest along the bottom',
     what: failureWhat(ctx),
-    why: `The bottom of your bridge was stretched until it snapped. A bridge sags most in the middle, so that's where its bottom edge is pulled hardest. A taller bridge is pulled much less, because its top and bottom are further apart.`,
+    why: `The bottom of your bridge was stretched until it snapped. A bridge sags most in the middle, so that's where its bottom edge is stretched hardest. A taller bridge is stretched much less, because its top and bottom are further apart.`,
     physics: 'A bridge bends under load, and the bending is greatest at mid-span, where it pulls the bottom chord apart. The pull in the chord is roughly the bending moment ÷ depth, so a shallow truss needs a much bigger chord force than a deep one. Once that force passes what the material can take in tension, the chord snaps.',
   }),
   seeIt: (ctx) => memberTarget(ctx, ctx.result.failure!.memberId!),

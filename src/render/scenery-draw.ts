@@ -32,6 +32,8 @@ export interface DrawSceneryOptions {
   record?: boolean;
   /** Draw `back` and `front` from these cached layers (M14d) instead of drawing them live. */
   cache?: SceneryLayers | null;
+  /** The banks and props are drawn through this camera, live: the ground moves in a replayed earthquake (S3). */
+  ground?: Camera;
 }
 
 /** What is drawn before the water: sky and sun, the two ridges, the horizon trees, the floor's bed and the gorge's far wall. */
@@ -111,8 +113,9 @@ export function drawScenery(ctx: CanvasRenderingContext2D, camera: Camera, level
     layers.push('water');
     drawWater(ctx, camera, s, mood);
   }
-  if (opts.cache) ctx.drawImage(opts.cache.front, 0, 0, width, height);
-  else drawFrontLayer(ctx, camera, level, s);
+  const ground = opts.ground ?? camera;
+  if (opts.cache && ground === camera) ctx.drawImage(opts.cache.front, 0, 0, width, height);
+  else drawFrontLayer(ctx, ground, level, s);
 
   // Force Analysis's wash: white over the scenery, never over the bridge (drawn after, by drawDesign)
   if (s.wash > 0) {

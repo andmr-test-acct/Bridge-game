@@ -25,10 +25,11 @@ async function costAlone(page: Page) {
 }
 
 // Revised 2026-12-24 (S2: Sandbox opens the Sandbox screen; the user agreed)
-test('AC-S1-16: only named saves hide the budget, even over it and after undo', async ({ page }) => {
+// Revised 2026-12-27 (S12: free Build also shows cost alone; the user agreed)
+test('AC-S1-16: named saves and free Build hide the budget, even over it and after undo', async ({ page }) => {
   await boot(page, build.url(), seed([{ budget: 1 }]), cleared);
   await openFreeBuild(page);
-  await expect(byTestId(page, 'hud-budget')).toHaveText('$10,000');
+  await costAlone(page);
   await menu(page);
   await startLevel(page, 1);
   await expect(byTestId(page, 'hud-budget')).toHaveText('$2,750');

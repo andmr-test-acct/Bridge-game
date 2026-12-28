@@ -165,8 +165,8 @@ export function mountHintPanel(root: HTMLElement, game: Game): HintPanel {
       twoAsked = game.hintAsked;
       queueMicrotask(() => {
         openRail();
-        const second = hintItems()[1];
-        if (second) reveal(second);
+        const newest = hintItems()[Math.min(game.hintsRevealed(), 2) - 1];
+        if (newest) reveal(newest);
         syncMore();
       });
     }
@@ -219,6 +219,7 @@ export function mountHintPanel(root: HTMLElement, game: Game): HintPanel {
         items.push(it);
       }
     }
+    if (revealed) items.push(el('p', { 'data-testid': 'hint-count' }, `${revealed} of 4 hints`));
     list.replaceChildren(...items);
     syncMore();
     const items2 = hintItems();

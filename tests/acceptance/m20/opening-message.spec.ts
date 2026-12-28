@@ -7,7 +7,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { waitForHook } from '../../support/browser';
 import { byTestId, useTestBuild } from '../../support/game';
-import { MAIN_IDS, PROFILES, profile, startStateOf, starsFor, useProfileOn, WORLD_IDS, worldPack, worldPackIds, type SavedProfile } from '../../support/hook-m20';
+import { ALL_STARS, SOME_STARS, MAIN_IDS, PROFILES, profile, startStateOf, starsFor, useProfileOn, WORLD_IDS, worldPack, worldPackIds, type SavedProfile } from '../../support/hook-m20'; // M18c revision: the totals follow the shipped levels
 import type { ResultInfo } from '../../support/hook';
 import { openApp, runTest, screen } from '../../support/loop';
 import { levelJsonById } from '../../support/m18-packs';
@@ -53,11 +53,11 @@ async function expectNoMessage(page: Page, saved: SavedProfile, button: string) 
 test('AC-M20-03: the words for each row, white but for Master builder; no message for a new or continuing player', async ({ page }) => {
   await openApp(page, build.url());
   const rows: [string, SavedProfile, Words][] = [
-    ['stars left, none with help', PROFILES.all31, { title: EVERY, stars: '31 of 39 stars', how: null }],
-    ['stars left, 2 with help', PROFILES.all31Helped2, { title: EVERY, stars: '31 of 39 stars · 2 earned with help', how: null }],
-    ['all 39, 2 with help', PROFILES.all39Helped2, { title: EVERY, stars: '39 of 39 stars · 2 earned with help', how: HOW_MANY }],
-    ['all 39, 1 with help', PROFILES.all39Helped1, { title: EVERY, stars: '39 of 39 stars · 1 earned with help', how: HOW_ONE }],
-    ['all 39 on your own', PROFILES.all39, { title: 'Master builder!', stars: 'All 39 stars earned on your own', how: null }],
+    ['stars left, none with help', PROFILES.all31, { title: EVERY, stars: `${SOME_STARS} of ${ALL_STARS} stars`, how: null }],
+    ['stars left, 2 with help', PROFILES.all31Helped2, { title: EVERY, stars: `${SOME_STARS} of ${ALL_STARS} stars · 2 earned with help`, how: null }],
+    ['all 48, 2 with help', PROFILES.all39Helped2, { title: EVERY, stars: `${ALL_STARS} of ${ALL_STARS} stars · 2 earned with help`, how: HOW_MANY }],
+    ['all 48, 1 with help', PROFILES.all39Helped1, { title: EVERY, stars: `${ALL_STARS} of ${ALL_STARS} stars · 1 earned with help`, how: HOW_ONE }],
+    ['all 48 on your own', PROFILES.all39, { title: 'Master builder!', stars: `All ${ALL_STARS} stars earned on your own`, how: null }],
   ];
   for (const [what, saved, words] of rows) {
     await swapProfile(page, saved);
@@ -101,7 +101,7 @@ test('AC-M20-03: the half-filled stars are on the level selection; passing again
   const all = starsFor([...MAIN_IDS, ...WORLD_IDS], [3, 3]);
   await useProfileOn(page, profile({ ...all, 'first-crossing': [1, 3], 'wider-gap': [2, 3] }));
   await openApp(page, build.url());
-  await expectMessage(page, { title: EVERY, stars: '39 of 39 stars · 3 earned with help', how: HOW_MANY }, 'three with help');
+  await expectMessage(page, { title: EVERY, stars: `${ALL_STARS} of ${ALL_STARS} stars · 3 earned with help`, how: HOW_MANY }, 'three with help');
 
   await byTestId(page, 'menu-play').click();
   await expect(page.locator('[data-testid="level-star"][data-state="assisted"]')).toHaveCount(3);
@@ -109,9 +109,9 @@ test('AC-M20-03: the half-filled stars are on the level selection; passing again
   await byTestId(page, 'level-select-back').click();
 
   await passOnYourOwn(page, 'first-crossing');
-  await expectMessage(page, { title: EVERY, stars: '39 of 39 stars · 1 earned with help', how: HOW_ONE }, 'one with help');
+  await expectMessage(page, { title: EVERY, stars: `${ALL_STARS} of ${ALL_STARS} stars · 1 earned with help`, how: HOW_ONE }, 'one with help');
   await passOnYourOwn(page, 'wider-gap');
-  const master = { title: 'Master builder!', stars: 'All 39 stars earned on your own', how: null };
+  const master = { title: 'Master builder!', stars: `All ${ALL_STARS} stars earned on your own`, how: null };
   await expectMessage(page, master, 'none with help, without a reload');
   await page.reload();
   await waitForHook(page);

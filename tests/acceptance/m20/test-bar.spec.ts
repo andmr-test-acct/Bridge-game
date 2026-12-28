@@ -100,7 +100,7 @@ for (const view of VIEWS) {
       await openApp(page, build.url());
       await startLevelById(page, pack[1].id as string);
       await useDesign(page, pack[1].reference);
-      await expect(byTestId(page, 'level-title')).toHaveText('Bridges of the world 2 · Covered wooden truss');
+      await expect(byTestId(page, 'level-title')).toHaveText('Bridges of the world 2 · Covered truss');
       await press(page, view, 'test-speed');
       await press(page, view, 'test-start');
       await fastForwardUntil(page, async () => !!(await sim(page))?.outcome, 120_000, 1000);

@@ -1,8 +1,10 @@
 // A Test run (REQUIREMENTS §5): the simulation plus play / pause / slow motion,
 // advanced in real time by the app's frame loop. DOM-free.
 import type { Design } from '../core/design';
+import type { EventPlan } from '../core/event-plan';
 import type { LevelSpec } from '../core/level';
 import { createSimulation, type Outcome, type Simulation } from '../physics/dynamic/simulation';
+import { createEvents } from '../physics/events/engine';
 import type { FrameView, ReplaySource } from '../replay/player';
 import { frameOf, type ReplayFrame } from '../replay/frame';
 import { RunLog } from '../replay/run-log';
@@ -51,6 +53,8 @@ export class TestSession {
   paused = false;
   speed = 1;
   private pending = 0;
+  /** Which vehicle left the road first, or -1. */
+  off = -1;
   private readonly log: RunLog;
   /** Every frame of the run so far, frame 0 first: the effects are worked out from them (M14b), and the replay shows them. */
   readonly frames: ReplayFrame[];
@@ -58,12 +62,12 @@ export class TestSession {
   readonly design: Design;
   private readonly make: () => Simulation;
 
-  constructor(level: LevelSpec, design: Design, speed = 1) {
+  constructor(level: LevelSpec, design: Design, speed = 1, plan?: EventPlan) {
     // `make` rebuilds the run from these inputs (for tests and the test hook), so keep copies that later edits can't touch.
     const levelCopy = structuredClone(level);
     const designCopy = structuredClone(design);
     this.design = designCopy;
-    this.make = () => createSimulation(levelCopy, designCopy);
+    this.make = () => createSimulation(levelCopy, designCopy, plan && { events: createEvents(plan) });
     this.sim = this.make();
     this.log = new RunLog(this.sim);
     this.frames = [frameOf(this.sim)];
@@ -95,6 +99,7 @@ export class TestSession {
       this.sim.step();
       this.log.capture();
       this.frames.push(frameOf(this.sim));
+      if (this.off < 0) this.off = this.sim.vehicles.findIndex((v) => v.fallen);
       this.pending -= this.sim.dt;
       frames++;
     }
@@ -144,15 +149,15 @@ export class TestSession {
 }
 
 /** A one-line description of the outcome for the Test bar. */
-export function outcomeText(o: Outcome | null): string {
+export function outcomeText(o: Outcome | null, vehicle = 'vehicle', hanging = false, dear = false): string {
   if (!o) return '';
   switch (o.reason) {
     case 'reached_goal':
-      return 'Success: every vehicle made it across';
+      return dear ? 'Everyone made it across, but it cost too much' : 'Success: every vehicle made it across';
     case 'vehicle_fell':
-      return 'Failed: a vehicle fell';
+      return `Failed: the ${vehicle} ${hanging ? 'was left hanging' : 'fell'}`;
     case 'stalled':
-      return 'Failed: a vehicle got stuck';
+      return `Failed: the ${vehicle} got stuck`;
     case 'timeout':
       return 'Failed: out of time';
   }

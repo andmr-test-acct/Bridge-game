@@ -13,7 +13,9 @@ describe('hasBadge (AC-M17-35)', () => {
 
 describe('engineerText (AC-M17-36)', () => {
   it('gives the gap from your best, then the badge earned, then the badge', () => {
-    expect(engineerText(6212, 3, false, 6392, 6392)).toBe("$180 more than our engineer's bridge. Match it to earn the engineer's badge.");
+    // M23 revision (Clear and honest): when this pass isn't your best, it says so (AC-M23-59).
+    expect(engineerText(6212, 3, false, 6392, 6392, 6500)).toBe("Your best is $180 more than our engineer's bridge. Match it to earn the engineer's badge.");
+    expect(engineerText(6212, 3, false, 6392, 6392, 6392)).toBe("$180 more than our engineer's bridge. Match it to earn the engineer's badge.");
     expect(engineerText(6212, 3, false, 6392, 6212)).toBe("Engineer's badge earned!");
     expect(engineerText(6212, 3, false, 6212, 6212)).toBe("Engineer's badge");
   });

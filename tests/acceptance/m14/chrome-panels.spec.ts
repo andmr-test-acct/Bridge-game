@@ -27,7 +27,7 @@ import {
 const build = useTestBuild();
 const LIP = 'rgba(30, 27, 46, 0.18) 0px 3px 0px 0px';
 const MUTED_RGB = 'rgb(91, 88, 112)';
-const PANEL_IDS = ['level-note', 'hint-panel', 'fix-panel', 'result-panel', 'replay-bar', 'fbd-panel', 'hint-confirm', 'clear-confirm'];
+const PANEL_IDS = ['level-note', 'hint-panel', 'fix-panel', 'result-panel', 'replay-bar', 'forces-panel', 'hint-confirm', 'clear-confirm']; // M23 revision: Force Analysis's strip, which holds the free body diagram
 // M20b revision: the Test bar is part of the top bar, not a panel (AC-M20-28).
 const PANELS = PANEL_IDS.map((t) => `[data-testid="${t}"]`).join(', '); // M20c2 revision: the menu and level select are scenes, not panels (AC-M20-04, 09)
 const BASELINE = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'tests/fixtures/m14e/baseline-boxes.json'), 'utf8')) as Record<string, Record<string, Record<string, number[]>>>;
@@ -63,7 +63,8 @@ for (const vp of [V_LAPTOP, V_IPAD] as Viewport[]) {
         for (const side of ['borderTop', 'borderLeft', 'borderRight'] as const) expect(top.style[side], `${state}: top bar ${side}`).toMatch(/^0px /);
         expect(top.style.shadow, `${state}: top bar lip`).toBe(LIP);
         }
-        for (const bar of await factsOf(page, '[data-testid="analysis-bar"]')) {
+        // M23 revision: across the top only in the compare view.
+        for (const bar of await factsOf(page, '[data-testid="analysis-bar"]:not([data-testid="forces-panel"] *)')) {
           seen.add('analysis-bar');
           expect(bar.style.background, `${state}: analysis bar fill`).toBe(WHITE_RGB);
           expect(bar.style.radius, `${state}: analysis bar square`).toBe('0px');
@@ -150,7 +151,7 @@ for (const vp of VIEWPORTS) {
         const seen: Record<string, number> = {};
         for (const f of await factsOf(page, PANELS)) {
           const k = name(f);
-          if (k === 'fix-panel') continue; // M23 revision: Help me fix it is new, so it has no box from before M14e
+          if (k === 'fix-panel' || k === 'forces-panel') continue; // M23 revision: these strips are new, so they have no box from before M14e
           const n = (seen[k] = (seen[k] ?? 0) + 1);
           const was = base[state]?.[`${k}#${n}`];
           expect(was, `${state}: the baseline has ${k}#${n}`).toBeTruthy();
@@ -165,12 +166,15 @@ for (const vp of VIEWPORTS) {
           // up to 7 px less tall. Its bottom edge stays where it was.
           const shorter = k === 'replay-bar' && state === 'replay-fail';
           if (shorter) expect(near(now[1] + now[3], was[1] + was[3], 0.5), `${state}: ${k} bottom`).toBe(true);
-          const sides = k === 'result-panel' ? [0] : shorter ? [0, 2] : newWords || k === 'hint-panel' ? [0, 1, 2] : [0, 1, 2, 3]; // M19b1 revision
+          // M23 revision (AC-M23-64; the user agreed): with Force Analysis open there's no bar across the top, so the left panel starts higher.
+          const higher = ['fa-stable', 'fa-unstable', 'fix-forces'].includes(state);
+          if (higher) expect(now[1], `${state}: ${k} is higher`).toBeLessThan(was[1]);
+          const sides = higher ? (newWords || k === 'hint-panel' ? [0, 2] : [0, 2, 3]) : k === 'result-panel' ? [0] : shorter ? [0, 2] : newWords || k === 'hint-panel' ? [0, 1, 2] : [0, 1, 2, 3]; // M19b1 revision
           for (const i of sides) expect(near(now[i], was[i], 0.5), `${state}: ${k} ${['x', 'y', 'width', 'height'][i]} was ${was[i]}, now ${now[i]}`).toBe(true); // M18a2 revision
           compared++;
         }
       });
-      expect(compared, 'panels compared').toBeGreaterThan(20); // M23 revision: 22; was 25 and more, with Explain's panel and the result's one-row form
+      expect(compared, 'panels compared').toBeGreaterThanOrEqual(20); // M23 revision: 22; was 25 and more, with Explain's panel and the result's one-row form. M23 revision: 20, as the free body diagram isn't a panel of its own
     });
   });
 }
