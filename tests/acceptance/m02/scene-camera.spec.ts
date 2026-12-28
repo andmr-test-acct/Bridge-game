@@ -89,6 +89,28 @@ test.describe('AC-M2-07: panning keeps the grabbed world point under the cursor'
   }
 });
 
+// Revised 2026-12-28 (the hidden button kept the focus, so Space didn't pan; the user agreed)
+test('AC-M2-07: the pressed Sandbox button lets go of the keyboard focus at once', async ({ page }) => {
+  if (!server) throw setupError;
+  await page.setViewportSize(VIEWPORT);
+  await page.goto(server.url);
+  await waitForHook(page);
+  await expectSceneDrawn(page);
+  await page.getByTestId('menu-sandbox').click();
+  // Fixture check: the button holds the focus before it is pressed.
+  await expect(page.getByTestId('sandbox-free')).toBeFocused();
+  // One call, so that no frame can run between the click and the check.
+  const stillFocused = await page.evaluate(() => {
+    const button = document.querySelector<HTMLElement>('[data-testid=sandbox-free]')!;
+    const screen = button.closest('section')!;
+    button.click();
+    return document.activeElement === button || screen.contains(document.activeElement);
+  });
+  expect(stillFocused).toBe(false);
+  // The press did open Build.
+  await expect(page.getByTestId('sandbox-free')).toBeHidden();
+});
+
 // Revised 2026-12-24 (S2: Sandbox opens the Sandbox screen; the user agreed)
 test('AC-M2-08: wheel zoom is anchored at the cursor and clamped to its limits', async ({ page }) => {
   await openGame(page);
