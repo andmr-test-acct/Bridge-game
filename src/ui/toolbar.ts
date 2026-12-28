@@ -18,6 +18,7 @@ import { ICON_PX, icon, iconise, setIcon, setLabel } from './chrome';
 import { mountGridMenu } from './grid-menu';
 import { placeLabel } from './piece-label';
 import { button, el } from './dom';
+import { mountFreeCopy } from './sandbox/free-copy';
 import { money } from '../scoring/best';
 
 export { toolbarMaterials } from '../learning/tool-state';
@@ -104,6 +105,7 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
   const title = el('div', { class: 'level-title', 'data-testid': 'level-title' });
   const hud = el('div', { class: 'hud', 'aria-live': 'polite' });
   const end = el('span', { class: 'tb-end' });
+  const freeCopy = mountFreeCopy(root, game);
   // Help (AC-M23-33): src/ui/help-panel.ts has the sheet.
   const help = tool(button('help-button', WORDS.help.button, () => game.setHelp(true)));
   end.append(help, hint, analysis, vehicle, startSpeed, testStart);
@@ -350,7 +352,11 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
     announce.update(game.tool.changeNumber, game.tool.saidChange);
     const model = hudModel({ cost: game.editor.cost(), budget: level.budget, members: game.editor.design.members.length });
     setText(left, model.left);
-    const named = !!game.destroy || game.place.kind === 'sandbox-save';
+    const free = game.place.kind === 'sandbox';
+    const copy = free && building && !testing && !game.analysis.open;
+    bar.classList.toggle('free-copy', free);
+    freeCopy.update(hud, copy);
+    const named = free || !!game.destroy || game.place.kind === 'sandbox-save';
     limit.hidden = meter.hidden = words.hidden = named;
     left.hidden = model.overBudget;
     setText(over, model.over);
@@ -421,6 +427,7 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
     dispose() {
       clearTimeout(messageTimer);
       announce.dispose();
+      freeCopy.dispose();
       line.remove();
       said.remove();
       mirrorTip.remove();

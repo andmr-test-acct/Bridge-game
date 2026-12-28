@@ -84,11 +84,11 @@ for (const size of SIX_SIZES) {
   });
 }
 
-test('AC-M20-05: the longest label Continue can have fits too: "Bridges of the world 2 · Covered wooden truss", at all six sizes', async ({ page }) => {
+test('AC-M20-05: the longest label Continue can have fits too: "Bridges of the world 2 · Covered truss", at all six sizes', async ({ page }) => {
   await usePackFixtureOn(page, worldPack(9));
   await openApp(page, build.url());
   await swapProfile(page, profile({ ...starsFor(MAIN_IDS, [1, 1]), 'world-fixture-1': [1, 1] }));
-  await expect(byTestId(page, 'menu-continue'), 'fixture check').toContainText('Covered wooden truss');
+  await expect(byTestId(page, 'menu-continue'), 'fixture check').toContainText('Covered truss');
   for (const size of SIX_SIZES) {
     await page.setViewportSize(size);
     await expect.poll(async () => Math.round((await scenery(page).locator('svg').first().boundingBox())?.width ?? 0)).toBe(size.width);

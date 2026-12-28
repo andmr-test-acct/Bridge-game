@@ -114,7 +114,7 @@ export class SaveIndex {
     for (const [key, value] of writes) {
       try { this.storage.setItem(key, value); } catch {
         const reason = key === indexKey ? 'Could not save the list. ' + blocked : blocked;
-        return { ok: false, reason };
+        return { ok: false, reason, ...(change && key === indexKey ? { recordWritten: true as const } : {}) };
       }
     }
     return { ok: true };

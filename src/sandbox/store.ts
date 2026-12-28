@@ -43,7 +43,7 @@ export type Entry = { id: string } & (
   { name: string; packId: string; levelId: string; levelName: string; updatedAt: string; status?: never; reason?: never }
   | { name?: never; status: 'unreadable' | 'newer'; reason: string }
 );
-export type Result<T = unknown> = ({ ok: true } & T) | { ok: false; reason: string };
+export type Result<T = unknown> = ({ ok: true } & T) | { ok: false; reason: string; recordWritten?: true };
 
 const duplicateName = 'This level already has a remix with that name.';
 

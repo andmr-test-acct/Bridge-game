@@ -35,7 +35,7 @@ Settled by the user's answers, 2026-12-22 (the choices are in the questions file
     - it's disabled once any Road piece is on the bridge (Undo or Clear takes you back);
     - the whole road is one undo step.
 12. *(Q7, answered 2026-12-22: (a))* **Milestone:** M19a, "Editing". Criterion IDs AC-M19-01 onwards; M19b continues the numbering.
-13. *(Q8, answered 2026-12-22: (a))* **Which levels open on 0.5 m:** every level whose `gridSpacing` is 1 opens on 0.5 m (the ten main levels, the sandbox, and the later 1 m world levels: Railway truss, Cable-stayed, Cantilever). A level with a finer `gridSpacing` opens on it (Stone arch and Stone viaduct 0.25 m; Covered wooden truss 0.5 m).
+13. *(Q8, answered 2026-12-22: (a))* **Which levels open on 0.5 m:** every level whose `gridSpacing` is 1 opens on 0.5 m (the ten main levels, the sandbox, and the later 1 m world levels: Railway truss, Cable-stayed, Cantilever). A level with a finer `gridSpacing` opens on it (Stone arch and Stone viaduct 0.25 m; Covered truss 0.5 m).
 14. *(Q9, answered 2026-12-22: (a))* **Keyboard shortcut for Erase:** E (free today: `src/ui/builder-input.ts` uses B, V, M, G, F, T, P, S, Delete, Backspace, Esc and Ctrl/⌘+Z/Y). Lay road gets no shortcut.
 
 ### What we checked (2026-12-21)

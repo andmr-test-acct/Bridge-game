@@ -34,7 +34,7 @@ AC-M20-17, 18, 22, 23, 24 and 25 say what that changes. Where older text says "t
 | On the iPad, the bar is 7 px high, with clear space between it and the words under it | They almost touched (answer 9) |
 | Undo and Redo keep their words on the iPad | There's room: 35 px is spare in the first row, in the widest font |
 | Small text is 11.5 px (was 10.5) | Easier to read |
-| The level's name takes a second line on the iPad when it needs one | "Covered wooden truss" was cut short |
+| The level's name takes a second line on the iPad when it needs one | "Covered truss" was cut short |
 
 ## Conventions (M20a)
 - **Sizes tested:** laptop 1366 × 768 and 1280 × 720 (mouse); iPad 1024 × 768 and 1180 × 820 (touch, DPR 2). Also a narrow window, 1024 × 768 with a mouse, and a large iPad, 1366 × 1024 (touch), where the criterion says so. Always in the wide test font.
@@ -77,6 +77,7 @@ AC-M20-17, 18, 22, 23, 24 and 25 say what that changes. Where older text says "t
   - *Revised 2026-12-23 (S1 UI, AC-S1-14 to 22; the user agreed): A named sandbox save hides the budget. Its cost keeps the ordinary text colour even above the source budget.*
 
 - **AC-M20-19** `[Browser]` (agreed 2, 4; M12; revises AC-M13-03, AC-M14-34). *Revised 2026-12-25 (Help; the user agreed): row 1 has Help before Force Analysis (AC-M23-33).* **It fits, and nothing moves.**
+  - *Revised 2026-12-27 (S12: the free build gains Save a copy, AC-S12-01; its comparison of controls leaves that one out, and every place and size check stays; applies from the S12 build; the user agreed)*
   - *Revised 2026-12-25 (M23, the toolbar H+ Light; the user agreed), [M23-toolbar.md](M23-toolbar.md), from the build of that slice:* new widest cases (AC-M23-79), with the speed as a dial and "Normal" or "Slow-mo ¼×", and "Over by $11,111". The heights, the two rows, the 20 px and "nothing moves" stay.
   - *Revised 2026-12-23 (M20b; the user agreed), from the build of M20b ([M20b-test-and-results.md](M20b-test-and-results.md)):* this is for Build. During a test, AC-M20-29 gives the bar's height.
   - **Height:** 84 px (±0.5) with compact rows and 104 px with tall ones. That's what it is today on the laptop and the iPad, so no level is framed differently.
@@ -89,10 +90,10 @@ AC-M20-17, 18, 22, 23, 24 and 25 say what that changes. Where older text says "t
   - Resizing the window puts everything in place at once, with no mouse move needed.
   - *Revised 2026-12-23 (S1 UI, AC-S1-14 to 22; the user agreed): For a named sandbox save, check the two rows, spacing and stable controls with only the cost visible in the budget area. Keep the full budget example elsewhere.*
 
-- **AC-M20-20** `[Browser]` (agreed 2; revises AC-M13-04, AC-M18-05 and 14). **The level's title has room.**
+- **AC-M20-20** `[Browser]` (agreed 2; revises AC-M13-04, AC-M18-05 and 14). **The level's title has room.** *Revised 2026-12-28 (the long name made the win panel scroll on iPad)*
   - Two parts, one above the other: "Level 4" in small text, then **Soft ground**. On a world level: "Bridges of the world 2", then **Stone viaduct**. These are the words Continue uses (AC-M20-02).
   - The sandbox shows only **Sandbox**. A custom level shows only its name.
-  - **"Covered wooden truss"**, the longest name planned, is shown in full: on one line on the laptop, and on one or two on the iPad. *Measured in the widest font: one line, and two.*
+  - **"Covered truss"**, the longest name planned, is shown in full: on one line on the laptop, and on one or two on the iPad. *Measured in the widest font: one line, and two.*
   - A longer name (a custom level) stops after two lines with "…", and its tooltip has the whole name. It never pushes a button.
   - Read as text, it's one line: "Level 4 · Soft ground", and "Bridges of the world 2 · Stone viaduct". The result panel's title doesn't change.
 

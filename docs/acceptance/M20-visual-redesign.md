@@ -50,7 +50,7 @@
 - **New test IDs:** `menu-continue`; `menu-message`, `menu-message-title`, `menu-message-stars`, `menu-message-how`; `title-board` (one per word of the title); `level-picture` (the canvas in a tile); `level-next` (the arrow); `level-pack-dot` with `data-filled="true"` or `"false"` (a closed collection's dots).
 - **The scenery** is one inline `<svg aria-hidden="true">` in `[data-testid="screen-scenery"]`, with `data-light="morning"` or `"golden"` on the `<svg>`. Its solid parts are groups with `data-part`: `cliff`, `deck`, `viaduct`, `near-tree`, `truss`, `top-beam`, `truck`.
 - **Test hook:** `getStartState()` (what `startState` returns) and `getLevelPictures()`: `{ drawn: string[], ms: number[], maxPerFrame: number }`, in the order drawn since the page loaded.
-- **Nine world levels in tests:** `window.__bridgePackOverrides` (M18a1) with nine copies of a fixture level, one of them named "Covered wooden truss".
+- **Nine world levels in tests:** `window.__bridgePackOverrides` (M18a1) with nine copies of a fixture level, one of them named "Covered truss".
 - **Screen sizes, "the six sizes":** 1366 × 768, 1280 × 720, 1180 × 820, 1024 × 768, 1366 × 650 and 1024 × 690.
 
 ---
@@ -116,9 +116,9 @@
   - The scenery is removed from the page when a level or the sandbox opens, so it costs nothing while you build or test.
   - Making and laying out the opening takes at most **150 ms** in the browser tests (median of 5). *Measured 2026-12-23 on the mock-up: 14 ms here, 61 ms at a quarter of the speed. The limit is loose on purpose, for CI.*
 
-- **AC-M20-05** `[Browser]` (M12; decisions 1, 2). **The opening fits, and nothing overlaps.**
+- **AC-M20-05** `[Browser]` (M12; decisions 1, 2). **The opening fits, and nothing overlaps.** *Revised 2026-12-28 (the long name made the win panel scroll on iPad)*
   - At each of the six sizes, in every state (the three-line message is the tallest), in the wide test font: the title, the message and all the buttons are on screen without scrolling.
-  - No button or message is within **8 px** of a `cliff`, `deck`, `viaduct`, `near-tree` or `truss` part, or of each other. No text is cut off. The longest label counts too: "Bridges of the world 2 · Covered wooden truss" takes two lines on Continue.
+  - No button or message is within **8 px** of a `cliff`, `deck`, `viaduct`, `near-tree` or `truss` part, or of each other. No text is cut off. The longest label counts too: "Bridges of the world 2 · Covered truss" takes two lines on Continue.
   - Every button is at least 44 × 44 px.
   - Resizing or turning the screen redraws the scenery to fit, and keeps the keyboard focus where it was.
   - *Measured on the mock-up, all six sizes, two fonts: the tightest gap is 11 px.*
@@ -181,10 +181,10 @@
   - A locked card can still be reached with Tab, and has `aria-disabled="true"`.
   - Pictures and scenery are hidden from screen readers. The screen's title is a level 1 heading, and each collection's is level 2.
 
-- **AC-M20-12** `[Browser]` (M12). **It fits, or it scrolls to the last card.** With nine world levels, all ten main passed, in the wide test font:
+- **AC-M20-12** `[Browser]` (M12). **It fits, or it scrolls to the last card.** With nine world levels, all ten main passed, in the wide test font: *Revised 2026-12-28 (the long name made the win panel scroll on iPad)*
   - At 1366 × 768, 1280 × 720, 1180 × 820 and 1024 × 768, everything fits without scrolling.
   - At 1366 × 650 and 1024 × 690 the cards scroll over the scenery, which stays still. The last card comes **fully** into view by **Tab** alone, and by a **touch drag** that starts on a card. Such a drag opens no level.
-  - Every card and button is at least 44 × 44 px. Nothing is cut off or overlaps, "Covered wooden truss" included (it takes two lines in this font). Nothing scrolls sideways.
+  - Every card and button is at least 44 × 44 px. Nothing is cut off or overlaps, "Covered truss" included (it takes two lines in this font). Nothing scrolls sideways.
   - The keyboard focus is clearly visible on every card, locked ones and the marked one included.
   - *Measured on the mock-up: at 1280 × 720 the last card ends at 697 px; cards are 141 px tall, and 130 to 131 px on short screens. A real fault was found: without a scroll margin, Tab stopped 1.5 px short of showing the last row.*
 

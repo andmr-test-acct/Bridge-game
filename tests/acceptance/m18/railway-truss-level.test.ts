@@ -32,8 +32,8 @@ const staticMax = (level: LevelSpec, json: unknown) => analyseDesign(level, desi
 const locomotiveOnly = () => ({ ...railwayTruss(), vehicles: ['locomotive'] }) as unknown as LevelSpec;
 
 describe('AC-M18-25: the level', () => {
-  it('AC-M18-25: the world pack lists the Stone arch, the Stone viaduct, then the Railway truss; id, name, pack, difficulty 4, mood and tags', () => {
-    expect(worldPack().levels.map((l) => l.id).slice(0, 3)).toEqual(['stone-arch', 'stone-viaduct', 'railway-truss']);
+  it('AC-M18-25: the world pack lists the Railway truss fifth, after the Tied arch; id, name, pack, difficulty 4, mood and tags', () => {
+    expect(worldPack().levels.map((l) => l.id).slice(0, 5)).toEqual(['stone-arch', 'covered-truss', 'stone-viaduct', 'tied-arch', 'railway-truss']); // M18c revision
     const l = spec();
     expect([l.id, l.name, l.pack, l.difficulty]).toEqual(['railway-truss', 'Railway truss', 'world', 4]);
     expect(MOOD_IDS as readonly string[]).toContain(l.mood);
@@ -194,17 +194,17 @@ describe('AC-M18-25: no lesson to check, and the tools on the world pack', () =>
     expect((shippedRaw('railway-truss').calibration as Cal | undefined)?.restricted ?? {}).toEqual({});
   });
 
-  it('AC-M18-25: validate-levels --pack world passes with no errors (reference, margin, calibration, budget, stars, hints, card)', { timeout: 200_000 }, () => {
-    const r = npmScript('validate-levels', ['--pack', 'world'], 190_000);
+  it('AC-M18-25: validate-levels --pack world passes with no errors (reference, margin, calibration, budget, stars, hints, card)', { timeout: 400_000 }, () => {
+    const r = npmScript('validate-levels', ['--pack', 'world'], 390_000); // M18c revision: six levels take longer
     expect(r.status, r.stdout + r.stderr).toBe(0);
     expect(r.stdout).toContain('railway-truss');
-    expect(r.stdout).toMatch(/(\d+) levels: \1 passed, 0 failed/);
+    expect(r.stdout).toContain('6 levels: 6 passed, 0 failed');
     expect(r.stdout).not.toMatch(/✗/);
   });
 
-  it('AC-M18-25: lessons --pack world prints "3 Railway truss  no lesson to check" and exits 0', { timeout: 120_000 }, () => {
-    const r = npmScript('lessons', ['--pack', 'world'], 100_000);
+  it('AC-M18-25: lessons --pack world prints "5 Railway truss  no lesson to check" and exits 0', { timeout: 400_000 }, () => {
+    const r = npmScript('lessons', ['--pack', 'world'], 390_000); // M18c revision: six levels take longer
     expect(r.status, r.stdout + r.stderr).toBe(0);
-    expect(r.stdout).toMatch(/^\s*3 Railway truss\s+no lesson to check\s*$/m);
+    expect(r.stdout).toMatch(/^\s*5 Railway truss\s+no lesson to check\s*$/m);
   });
 });

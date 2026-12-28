@@ -1,13 +1,57 @@
-# Sandbox handoff · S12 criteria
+# Sandbox handoff · S12 build · ready for coordinator browser review
 
-27 December 2026 · `codex/sb-s12-criteria` · Approved.
+27 December 2026 · `codex/sb-s12-build` · No PR. Start: `94c657578507a462b46d463cd9ffac690da69fb1` (PR #161 merged; S12 criteria and tests approved). Latest main fetched and merged before handoff; already up to date.
 
-- **Approved by the user on 27 December 2026** at `4422eaa` (all six questions as recommended), after two coordinator reviews. Next: the tests phase.
-- Started from main `01a7abd2f0da5f3086b4f3088ef84ac3b4484bd4` after #158 merged. No S12 approval yet.
-- Latest criteria commit `71f749524ca169d17afe40b159be4d8375dfd1dd`. The [branch head](https://github.com/andmr-test-acct/Bridge-game/commits/codex/sb-s12-criteria) adds this handoff only. Review that exact head.
-- [S12 · Save your free build](../acceptance/S12-save-free-build.md) covers AC-S12-01 to 09. Proposed behaviour keeps you in the free build and puts an independent named copy with your chosen vehicle in Your bridges and on the shelf.
-- Open questions 1 to 6 cover the shelf, where you stay, toolbar space, empty sites, name and vehicle, earlier criteria and size. The proposed 3,000-byte limit is unmeasured. Check the cost-only layout with the wide font and the main lane before sign-off.
-- Next, coordinator review, fixes and recheck, then user approval. Tests follow in a separate phase after the approved criteria merge. No code, tests or approved criteria changed. GitHub connector used because there was no local checkout. No npm checks or play-test run.
+- Approved S12 criteria (reviewed at `4422eaa`, agreed 27 December) and tests (review fixes at `51b5478`) are unchanged, except the four earlier tests changed by the supplied `tests/s12-updates/earlier-tests.patch`, applied cleanly with `git apply --3way`. No new or weakened acceptance tests.
+- Tested local code: `e74788ff5ecc026e4489500d9462727debd58fe4`. GitHub code commit: `19bd0a37ee7dc952e4bd47f1c5e12a2042e982c5` (identical tree `cb25e95ed555533cebf5028ecfa6690e8efcfbcd`; connector used because CLI push cannot authenticate). Final branch SHA is the handoff commit containing this record.
+- S12 is in-progress; AC-S12-01 to 08 are marked built as requested. AC-S12-09 is manual and not yet played. Browser verification is outstanding, not signed off.
+
+## Changes
+
+- Only the free Build editor shows Save a copy beside the cost. It stays focusable when unavailable, explains an empty bridge or blocked storage, and leaves the toolbar DOM in other places and modes.
+- Both places share the native copy dialogue. Free Build suggests the lowest unused Free build copy number, warns for another site's name, and stays in Build after saving the original design and current vehicle. Cancel, Escape and retries retain the working bridge. The starter still changes place after success and still offers Try again on index failure.
+- The store tells the caller when a record was written before its list write failed. Free Build then offers OK instead of a second create. No save-format, physics, levels or campaign progress changes.
+
+## Shared files (main-lane review)
+
+- `src/ui/toolbar.ts`: mount/remove free copy control, and show cost alone for free Build.
+- `src/ui/styles.css`: split the free budget space with fixed cost/button widths; keep the campaign and named toolbar sizing rules.
+- `src/game.ts`: include the free copy dialogue in the existing modal-open guard. No other shared source files changed.
+- Sandbox files: `src/sandbox/store.ts`, `src/sandbox/save-index.ts`, `src/ui/sandbox/copy-form.ts`, `src/ui/sandbox/free-copy.ts`, `src/ui/sandbox/destroy.ts`. The held patch changes M20 toolbar-fit/places, M23 toolbar-places and S1 ui-build only.
+
+## Checks on the tested code
+
+| Check | Passed | Failed | Skipped / notes |
+|---|---:|---:|---|
+| Lint | pass | 0 | |
+| Typecheck | pass | 0 | Normal milestone gating; pending acceptance folders excluded |
+| Unit and integration | 905 | 0 | 0 |
+| Coverage | 905 | 0 | 81.02% lines (floor 80%) |
+| Trace | pass | 0 | S12 8/8 automated criteria covered; one manual |
+| S12 logic | 13 | 0 | 0 |
+| S1, S4, S6, S7 logic | 314 / 40 / 26 / 40 | 0 | 0 selected skips |
+| S8 logic | 34 | 0 | 0 selected skips |
+| M20, M23 logic | 75 / 476 | 0 | 0 selected skips |
+| M13 logic | 58 | 0 | 0 selected skips |
+| S12 size spec | 1 | 0 | 0 |
+| S12 browser | 0 | 1 launch failure | 28 not run; no browser assertions executed |
+| S1/S4/S6/S7, S8, M20/M23, M13 browser | 0 | 0 | all not run (no working Chromium) |
+| S12 manual | 0 | 0 | laptop and real iPad/new player checks outstanding |
+
+The CI-mode acceptance runner used `--runners vitest` for each requested group after confirming Chromium was missing. The targeted S12 browser launch fails with executable missing at `chromium_headless_shell-1243`; system Chromium is missing too and Playwright install was denied with HTTP 403. The coordinator must run the browser suites and check the five toolbar sizes. Initial tsx CLI runs failed with IPC EPERM (901/905 unit tests, 4 launcher-related failures); locally replacing only the ignored node_modules launcher with `node --import tsx` restored the regular npm commands and all subsequent checks passed. No dependency or script changes committed.
+
+## Size (AC-S12-08)
+
+`sh tests/acceptance/s12/compare-size.sh`, Node v24.24.0, measured both builds with the same tools:
+- Main/base `94c65757`: **539,895 bytes**.
+- Final code `e74788ff`: **542,251 bytes**, **+2,356** (limit +3,000; 644 spare).
+- Overall limit 550,000 (7,749 spare). Size spec also passed.
+
+## Test cost and next steps
+
+- Local checks: roughly 4 minutes of test execution, including repeated checks. About 20 seconds lost to the first IPC-related unit failure; browser installation was blocked promptly. CI time: none, no PR.
+- Slowest new tests: the browser suite is unmeasured; all S12 logic tests ran in under a second. Lesson: use the loader without IPC on this environment and verify browser availability before the browser tiers.
+- Coordinator: review these exact files, run all requested browser groups, and inspect the cost/Save button at the five sizes, focus on unavailable buttons, repeated Enter, the recovery dialogue and the starter's leave flow. User: AC-S12-09 laptop and iPad play-test, including an on-screen keyboard. No visual or browser sign-off claimed.
 
 ---
 

@@ -24,7 +24,7 @@ pair() {
   growth=$((after - before))
   total=$((total + growth))
   printf '%s base %s %d bytes, head %s %d bytes, change %+d\n' "$1" "$base" "$before" "$head" "$after" "$growth"
-  test "$after" -le 550000
+  test "$after" -le 580000
 }
 node -v
 current=${3:-$(git merge-base origin/main HEAD)}

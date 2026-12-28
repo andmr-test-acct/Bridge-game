@@ -13,7 +13,7 @@ const LONGEST_GAP = '$1,190 more than our engineer\'s bridge. Match it to earn t
 const EARNED = 'Engineer\'s badge earned!';
 const DEAR = '$25,050';
 /** M18c's three, by the names planned. */
-const PLANNED = ['Covered wooden truss', 'Tied arch', 'Steel arch'];
+const PLANNED = ['Covered truss', 'Tied arch', 'Steel arch'];
 const MAIN = COST_IDS.slice(0, 10);
 
 /** The bridge kept for the level, $180 dearer: three stars and no badge. */

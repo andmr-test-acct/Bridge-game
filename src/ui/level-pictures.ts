@@ -1,5 +1,5 @@
-// The pictures on the level cards (M20c2, AC-M20-13): each open level's empty scene, drawn by the game's own scenery code.
-// Drawn once per page load, one per animation frame, and only while the level selection shows.
+// The pictures on the level cards (M20c2, AC-M20-13): empty scenes and earned world cards (AC-M18-64).
+// Cached until the card changes, one per animation frame, and only while the level selection shows.
 import type { LevelSpec } from '../core/level';
 import { ALL_LEVELS } from '../levels/packs';
 import { Camera } from '../render/camera';
@@ -39,11 +39,13 @@ export const pictureLog = { drawn: [] as string[], ms: [] as number[], maxPerFra
 
 const canvases = new Map<string, HTMLCanvasElement>();
 const done = new Set<string>();
+const drawings = new Map<string, HTMLImageElement>();
+const crop: Record<string, number> = { 'stone-arch': 38, 'tied-arch': 32, 'steel-arch': 28 };
 let queue: string[] = [];
 let waiting = 0;
 
 /** The one canvas of a level's picture: it's drawn once and moved between cards as they're made again. */
-export function pictureOf(levelId: string): HTMLCanvasElement {
+export function pictureOf(levelId: string, earned = false): HTMLCanvasElement {
   let c = canvases.get(levelId);
   if (!c) {
     c = document.createElement('canvas');
@@ -51,13 +53,40 @@ export function pictureOf(levelId: string): HTMLCanvasElement {
     c.setAttribute('aria-hidden', 'true');
     canvases.set(levelId, c);
   }
+  // A pass (including one with help) or a progress reset can change an existing tile.
+  if (drawings.has(levelId) !== earned) {
+    const svg = earned && ALL_LEVELS.find(l => l.id === levelId)?.card?.picture;
+    done.delete(levelId);
+    if (svg) {
+      const image = new Image();
+      image.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+      drawings.set(levelId, image);
+      c.style.objectPosition = `50% ${crop[levelId] ?? 50}%`;
+    } else {
+      drawings.delete(levelId);
+      c.getContext('2d')!.clearRect(0, 0, c.width, c.height);
+      c.style.objectPosition = '';
+    }
+  }
   return c;
 }
 
 function step(now: number): void {
   const id = queue.shift()!;
   const t0 = performance.now();
-  draw(pictureOf(id), ALL_LEVELS.find((l) => l.id === id)!);
+  const image = drawings.get(id);
+  if (image && !image.complete) {
+    queue.push(id);
+    waiting = requestAnimationFrame(step);
+    return;
+  }
+  const canvas = canvases.get(id) ?? pictureOf(id);
+  if (image?.naturalWidth) {
+    // Keep the original 200 × 120 proportions at double resolution. CSS cover crops the frame.
+    canvas.width = 400;
+    canvas.height = 240;
+    canvas.getContext('2d')!.drawImage(image, 0, 0, canvas.width, canvas.height);
+  } else draw(canvas, ALL_LEVELS.find((l) => l.id === id)!);
   done.add(id);
   if (typeof __BRIDGE_TEST_HOOK__ === 'undefined' || __BRIDGE_TEST_HOOK__) {
     pictureLog.drawn.push(id);

@@ -53,7 +53,7 @@ Approved on 27 December 2026; each criterion below carries a dated note. They ap
 | AC-M22-05 | Distinguish explicit Save a copy from ordinary free edits. Only the explicit action creates a sandbox save. Keep the free title, site and progress path. |
 | AC-S7-03 and AC-S7-06 | Qualify the scope of the starter-only wording. Free Build reuses the form with its own suggestion, explanation and return focus. Only the starter changes place on success. |
 
-Keep AC-S4-02 and answer 12 (only the named copy joins the shelf), AC-S6-01 to 05 (creating is different from opening), AC-S7-01, 02, 04 and 05, AC-S1-01, 06, 17, 19, 21 and 25, AC-M20-19, AC-M23-79 and AC-S8-04 unchanged. Recheck those and the revised rows above. S7a's answer 1 still sends the starter to Destroy it.
+Keep AC-S4-02 and answer 12 (only the named copy joins the shelf), AC-S6-01 to 05 (creating is different from opening), AC-S7-01, 02, 04 and 05, AC-S1-01, 06, 17, 19, 21 and 25, AC-M20-19, AC-M23-79 and AC-S8-04 unchanged. *Revised 2026-12-27 (tests review; the user agreed): AC-M20-19 carries a dated note, because its comparison of controls must leave out Save a copy. Its places and sizes are unchanged.* Recheck those and the revised rows above. S7a's answer 1 still sends the starter to Destroy it.
 
 ## Questions for you
 

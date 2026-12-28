@@ -1,5 +1,5 @@
 // M20c2 acceptance: it fits, or it scrolls to the last card (AC-M20-12). Nine world levels, all ten main passed, the wide test font.
-// World level 1 is passed too, so that "Covered wooden truss" (world level 2) is open and shows its name.
+// World level 1 is passed too, so that "Covered truss" (world level 2) is open and shows its name.
 //
 // Contract (docs/acceptance/M20-visual-redesign.md, "Conventions (M20c)"): the kept test IDs; the scenery in "screen-scenery".
 import { expect, test, type Page } from '@playwright/test';
@@ -19,7 +19,7 @@ const SHORT = SIX_SIZES.slice(4);
 async function expectLayout(page: Page, where: string) {
   const tiles = byTestId(page, 'level-tile');
   await expect(tiles).toHaveCount(19);
-  await expect(tile(page, IDS[1]).locator('.level-name'), 'fixture check').toHaveText('Covered wooden truss');
+  await expect(tile(page, IDS[1]).locator('.level-name'), 'fixture check').toHaveText('Covered truss');
   const faults = await page.evaluate(() => {
     const out: string[] = [];
     const root = document.querySelector('[data-testid="level-select"]')!;

@@ -46,8 +46,8 @@ const MEASURED = LEVELS.filter((l) => !['the-canyon', 'last-crossing', 'stone-ar
 const ALL = [...LEVELS.map((l) => ({ name: `${l.id}: the wrong attempt`, id: l.id, design: wrong(l.id) })), ...MEASURED];
 
 describe('AC-M23-43: a tip is always possible here', () => {
-  it('AC-M23-43: (fixture check) 13 wrong attempts and over 40 plain bridges, on every level; most fall, some pass, some only cost too much', () => {
-    expect(LEVELS).toHaveLength(13);
+  it('AC-M23-43: (fixture check) 16 wrong attempts and over 40 plain bridges, on every level; most fall, some pass, some only cost too much', () => {
+    expect(LEVELS).toHaveLength(16);
     expect(MEASURED.length).toBeGreaterThan(40);
     const ends = MEASURED.map(({ id, design }) => twice(id, design).result).map((r) => (r.passed ? 'pass' : r.outcome));
     for (const end of ['pass', 'lose', 'win']) expect(ends, end).toContain(end);
