@@ -3,6 +3,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Game } from '../../../src/game';
 import type { Design } from '../../../src/core/design';
+import type { LoadedLevel } from '../../../src/core/level';
 import { ALL_LEVELS, PACKS, type PackDef } from '../../../src/levels/packs';
 import { Progress } from '../../../src/storage/progress';
 import { drawPictures, pictureLog, pictureView } from '../../../src/ui/level-pictures';
@@ -126,10 +127,22 @@ describe('the cards on the page', () => {
       drawPictures([]);
       return soon;
     };
+    // Revised 2026-12-29 (M18d2: two more levels; the user agreed): one placeholder is left, so the label is singular.
     const open = cards(8);
     expect(open).toHaveLength(10 - world);
-    expect(open[0].attrs).toMatchObject({ role: 'img', 'aria-label': `${10 - world} more bridges coming soon` });
-    expect(open[1].attrs['aria-hidden']).toBe('true');
+    expect(open[0].attrs).toMatchObject({ role: 'img', 'aria-label': `${10 - world} more bridge${10 - world > 1 ? 's' : ''} coming soon` });
+    for (const card of open.slice(1)) expect(card.attrs['aria-hidden']).toBe('true');
+    // With fewer levels there are several: still one spoken line for all of them.
+    const levels = PACKS[1].levels as LoadedLevel[];
+    const last = levels.splice(7);
+    try {
+      const several = cards(8);
+      expect(several).toHaveLength(3);
+      expect(several[0].attrs).toMatchObject({ role: 'img', 'aria-label': '3 more bridges coming soon' });
+      expect(several[1].attrs['aria-hidden']).toBe('true');
+    } finally {
+      levels.push(...last);
+    }
     expect(cards(7)).toHaveLength(0);
   });
 });

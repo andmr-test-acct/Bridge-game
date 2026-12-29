@@ -93,7 +93,7 @@ for (const [i, id] of FIRST_SIX.entries()) {
     await picturesShown(page);
     await checkPicture(page, id, true);
     expect(await scenes(page)).toEqual(before);
-    await expect(byTestId(page, 'level-bridge-book')).toContainText(`(${i + 1} of 7)`); // Revised 2026-12-29 (Cable-stayed is the seventh level; the user agreed)
+    await expect(byTestId(page, 'level-bridge-book')).toContainText(`(${i + 1} of 9)`); // Revised 2026-12-29 (M18d2: two more levels; the user agreed)
   });
 }
 

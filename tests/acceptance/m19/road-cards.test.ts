@@ -176,7 +176,7 @@ describe('AC-M19-12: everything else keeps today’s card', () => {
       if (d.rule === 'mechanism') got[`wrong/${id}`] = d.variant;
     }
     // wrong/first-crossing is "a road on its own", which the criterion gives to bare-road by name ("road only").
-    expect(got).toEqual({ 'fixture/square-unbraced': null, 'wrong/first-crossing': 'bare-road', 'wrong/steel-arch': null }); // M18c revision: one steel curve with posts gets the plain card
+    expect(got).toEqual({ 'fixture/square-unbraced': null, 'wrong/first-crossing': 'bare-road', 'wrong/steel-arch': null, 'wrong/suspension': null }); // M18c revision: one steel curve with posts gets the plain card. Revised 2026-12-29 (M18d2: two more levels; the user agreed)
   });
 
   // Revised 2026-12-23 (AC-M18-56: steel levels now get the road cards too), so the level here has neither wood nor steel. // M18b2 revision
