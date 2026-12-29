@@ -310,7 +310,7 @@ export function mountRemixes(root: HTMLElement, game: Game, closeLayer: () => bo
           refresh('', shown === 'menu' ? undefined : site);
           screen.scrollTop = 0;
           const target = typeof returnTo === 'string' ? rowAction(returnTo, '.primary') : returnTo;
-          (shown !== 'menu' && target?.isConnected ? target : place).focus();
+          (shown !== 'menu' && target?.isConnected ? target : shown === 'destroy' ? starter : place).focus();
         } else if (shown === 'sandbox') {
           pictures.stop();
           warn('');

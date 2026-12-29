@@ -62,6 +62,10 @@
 #ui .sandbox button { min-width: 44px; min-height: 44px; }
 #ui .sandbox :focus-visible { outline: 3px solid #6542ac; outline-offset: -3px; }
 .sandbox h1, .sandbox h2, .sandbox p { margin: 0; }
+/* Two lines beside Carry on must fit the bar's 66 px. */
+.sandbox h1 { font-size: 24px; line-height: 1.25; }
+/* The screen scrolls; nothing on it gives way. */
+.sandbox > * { flex-shrink: 0; }
 .sandbox > [role=alert]:empty { display: none; }
 .sandbox > [role=alert] { color: #81224a; font-weight: bold; }
 .remix-list {

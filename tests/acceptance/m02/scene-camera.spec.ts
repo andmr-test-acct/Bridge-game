@@ -1,4 +1,5 @@
 import { openFreeBuild } from '../../support/free-build';
+import { OPEN_KEY } from '../../support/guide-flag';
 // M2 acceptance: scene and camera (docs/acceptance/M02-scaffold.md).
 // Runs against the test build, which exposes window.__bridgeTest.
 import { expect, test, type Page } from '@playwright/test';
@@ -27,6 +28,8 @@ const VIEWPORT = { width: 1024, height: 700 };
 async function openGame(page: Page): Promise<void> {
   if (!server) throw setupError;
   await page.setViewportSize(VIEWPORT);
+  // Revised 2026-12-29 (M27 slice B): Create is locked for a new player; open it as the shared openers do.
+  await page.addInitScript((key) => localStorage.setItem(key, '1'), OPEN_KEY);
   await page.goto(server.url);
   await waitForHook(page);
   await expectSceneDrawn(page);
@@ -93,6 +96,7 @@ test.describe('AC-M2-07: panning keeps the grabbed world point under the cursor'
 test('AC-M2-07: the pressed Sandbox button lets go of the keyboard focus at once', async ({ page }) => {
   if (!server) throw setupError;
   await page.setViewportSize(VIEWPORT);
+  await page.addInitScript((key) => localStorage.setItem(key, '1'), OPEN_KEY); // Revised 2026-12-29 (M27 slice B)
   await page.goto(server.url);
   await waitForHook(page);
   await expectSceneDrawn(page);

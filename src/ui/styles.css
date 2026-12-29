@@ -763,7 +763,7 @@
   pointer-events: none;
 }
 #ui .signs button:not(.primary) {
-  background: repeating-linear-gradient(179deg, #0000 0 24px, #c67f33 24px 27px, #0000 27px 40px) #eeb05c;
+  background: repeating-linear-gradient(179deg, #0000 0 24px, #c67f33 24px 27px, #0000 27px 40px) #edaf6c;
 }
 #ui .signs button[aria-disabled] {
   background: #eaedf5;

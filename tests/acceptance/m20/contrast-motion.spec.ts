@@ -107,11 +107,11 @@ const borderOn = (page: Page, id: string) =>
 test('AC-M20-14: the opening: every word at least 4.5:1, for a returning player and with every level passed', async ({ page }) => {
   await openMenu(page, build.url(), { save: MAIN4 });
   await expect(scenerySvg(page), 'fixture check: the new opening').toHaveAttribute('data-light', 'morning');
-  await expectReadable(page, 'main-menu', [/Choose a level/, /Sandbox/]);
+  await expectReadable(page, 'main-menu', [/Build/, /Create/]); // Revised 2026-12-29 (M27 slice B)
   await page.evaluate((text) => localStorage.setItem('bridge-game.progress', text), JSON.stringify(PROFILES.all31Helped2));
   await page.reload();
   await expect(byTestId(page, 'menu-message')).toBeVisible();
-  await expectReadable(page, 'main-menu', [/Choose a level/, /help/]);
+  await expectReadable(page, 'main-menu', [/Build/, /help/]); // Revised 2026-12-29 (M27 slice B)
 });
 
 for (const [light, save, locked, must] of [
