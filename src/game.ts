@@ -609,7 +609,10 @@ export class Game {
       this.progress.note = '';
     }
     // Only a pack level: not the sandbox, and not a custom one.
-    if (screen === 'build' && place.kind === 'level' && this.level.gridSpacing === 0.25) this.gridNote = this.progress.seeGrid(this.level.id);
+    if (screen === 'build' && place.kind === 'level' && this.level.gridSpacing === 0.25) {
+      const note = this.progress.seeGrid(this.level.id);
+      this.gridNote = this.introHere?.walkthrough ? '' : note;
+    }
     this.screen = screen;
     if (screen === 'destroy') this.destroy = new DestroyRoom(this);
     this.emit('screen');
@@ -864,7 +867,7 @@ export class Game {
     const fresh = card && !progress.stars(card.level);
     if (fresh && card.demo && !progress.hasSeen('demo')) return 'demo';
     if (this.tip) return 'tip';
-    if (card && (this.introAsked || (fresh && !progress.hasSeen(card.level)))) return 'intro';
+    if (card && (this.introAsked || (fresh && !progress.hasSeen(card.level)))) return card.walkthrough ? 'demo' : 'intro';
     if (this.tool.mirrorDue && !this.editor.mirror) return 'mirror';
     if (this.found) return 'discovery';
     if (this.supportWords) return 'support';
@@ -876,9 +879,9 @@ export class Game {
     return this.news === 'demo';
   }
 
-  /** Which one. Level 2's plays by itself; "Your first bridge" only when asked for. */
+  /** Which one. Level 2's and the Stone arch's play by themselves; "Your first bridge" only when asked for. */
   get demoKind(): DemoKind {
-    return this.demoAsked ?? 'faster';
+    return this.demoAsked ?? this.introHere?.walkthrough ?? 'faster';
   }
 
   /** A demo's Play, in Help. */
@@ -891,7 +894,8 @@ export class Game {
   /** Skip, Start building or Esc. */
   closeDemo(): void {
     // "Your first bridge" isn't Level 2's demo, which is still to be seen (AC-M23-37).
-    if (this.demoKind !== 'first') this.progress.see('demo');
+    if (this.demoKind === 'stone') this.dropIntro();
+    else if (this.demoKind !== 'first') this.progress.see('demo');
     this.demoAsked = null;
     this.emit('change');
   }
