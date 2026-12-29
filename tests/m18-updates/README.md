@@ -144,7 +144,7 @@ Still needed at build time after approval and final data: budget, stars, enginee
 
 ## M18d2: `m18d2.patch`
 
-*Written 2026-12-29.* Apply it in the same change as M18d2, from the repository root: `git apply --3way tests/m18-updates/m18d2.patch`. Changed places are marked `M18d2 revision` (the hash file can't carry a mark). Checked with `git apply --check` on be2494a1. The count changes were not run against a finished build.
+*Written 2026-12-29.* Apply it in the same change as M18d2, from the repository root: `git apply --3way tests/m18-updates/m18d2.patch`. Changed places are marked `M18d2 revision` (the hash file can't carry a mark). Checked with `git apply --check` on be2494a1, and run against a throwaway copy with the two levels registered (no channel code): only the channel and card tests and AC-S8-02 (needs its new baseline entries) failed.
 
 | File | For | Change |
 |---|---|---|
