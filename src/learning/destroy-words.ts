@@ -3,7 +3,7 @@ import type { EventKind, EventStrength } from '../core/event-plan';
 
 export const STRENGTHS: readonly EventStrength[] = ['strong', 'severe', 'extreme'];
 export const STRENGTH_NAMES: Record<EventStrength, string> = { strong: 'Strong', severe: 'Severe', extreme: 'Extreme' };
-export const DISASTER_NAMES: Record<EventKind, string> = { quake: 'Earthquake', monster: 'Monster', rock: 'Rock fall' };
+export const DISASTER_NAMES: Record<EventKind, string> = { quake: 'Earthquake', monster: 'Monster', rock: 'Rock fall', snow: 'Snowstorm' };
 /** "Severe earthquake", "Severe monster". */
 const what = (s: EventStrength, kind: EventKind) => `${STRENGTH_NAMES[s]} ${kind === 'rock' && s === 'extreme' ? 'meteor' : DISASTER_NAMES[kind].toLowerCase()}`;
 
@@ -72,6 +72,8 @@ export const DESTROY_WORDS = {
   instant: "It broke as the shaking began, so there's no disaster moment to show. See it shows the estimate.",
   /** The first break came before what you called reached the bridge (S13). */
   before: { monster: 'It broke before the monster thumped it.', rock: 'It broke before the first rock landed.', meteor: 'It broke before the meteor landed.' },
+  /** The first break came less than 1 s after the first call, and that was snow (S10). */
+  early: 'It broke before much snow had landed.',
   instantCalled: "It broke at once, so there's no disaster moment to show. See it shows the estimate.",
   stronger: (s: EventStrength) => `Try ${STRENGTH_NAMES[s]}`,
   heavier: (vehicle: string) => `Try a ${vehicle.replace('-', ' ')}`,

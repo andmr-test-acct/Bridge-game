@@ -304,7 +304,7 @@ export function mountDestroy(root: HTMLElement, game: Game, camera: Camera) {
     const line = [held ? W.held(strength!, kind) : W.tally(run.tally), run.traffic ? '' : W.wasOff].join(' ').trim();
     const heading = el('h2', held ? { class: 'destroy-stamp' } : {}, W.endings[ending!]);
     // The face of the monster that came: this is where Rift's surprise lands.
-    if (run.look) {
+    if (run.look && run.look !== 'snow' && run.look !== 'avalanche') {
       const face = run.look === 'rocks' || run.look === 'meteor' ? rockIcon(run.look === 'meteor', 48) : monsterFace(run.look, 48);
       face.dataset.testid = 'destroy-card-face';
       heading.prepend(face);
