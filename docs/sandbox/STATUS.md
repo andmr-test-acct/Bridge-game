@@ -11,7 +11,7 @@ For the sandbox coordinator (branch `claude/modest-babbage-mbzc29`). Updated 29 
 
 ## State
 - **S14, S15 and S16 merged** (PRs #174, #176, #177; S16 is `a1d9e1ff`, 2026-12-29): single file 570,643 bytes of 580,000. Cards B-083, B-071 and B-089 done. The ready-made cable bridge is parked as B-088.
-- **Now: B-031 (snowstorm, S10).** Criteria approved (Strong = 0.2, thinnest margin 14%). PR A's tests approved (`7fc6764c` on `claude/friendly-gates-f1wa0x`). **Next:** a Claude build agent (Opus: it's physics) builds PR A from [S10-a-build-prompt.md](S10-a-build-prompt.md); started 2026-12-29 (local commits only until reviewed). Review it, push, ask the user before the PR. Then PR B's tests (07 to 12) and build. The 650,000 limit PR B needs came with the campaign's #179, merged.
+- **Now: B-031 (snowstorm, S10).** Criteria approved (Strong = 0.2, thinnest margin 14%). PR A's tests approved (`7fc6764c` on `claude/friendly-gates-f1wa0x`). PR A is built, reviewed and pushed (`15b4770a`; +1,521 of 6,500 bytes; WebKit not run here, so CI must). **Next:** the user's yes to a PR, and their answer on a stronger storm on deeper snow (built: it adds its full load, e.g. 1.6 then Severe 1.5 gives 3.1). Then PR B's tests (07 to 12) and build. PR B must not copy the trial's bug that marks a monster hit when a storm cuts the road.
 - Also waiting on the user (no action): play-tests B-010, B-011, B-012.
 - Rule to remember: once a slice has merged, its size test checks only the overall limit (`tests/support/size.ts`). Codex works from prompts in `docs/sandbox/` on this branch (`S15-*-prompt.md` are the latest pattern).
 - **Campaign coordinator is now** `session_017SqYsbqceiozF2LF8PwkF4` (branch `claude/modest-pasteur-46ep1k`), building M27 slice B.
