@@ -1,6 +1,6 @@
 # S15: Ready-made bridges to destroy
 
-**Draft for approval, 2026-12-28. Not approved.** Backlog card B-071. Built after [S14](S14-more-sites.md), on its sites. The probes were run on `main` at `cdf1eddf` with a throwaway S14 prototype. `main` has since moved to `771f2a0` (M24, 562,577 bytes); each slice's size limit is measured against its own base.
+**Approved by the user, 2026-12-29** (every recommendation). Backlog card B-071. Built after [S14](S14-more-sites.md), on its sites. The probes were run on `main` at `cdf1eddf` with a throwaway S14 prototype. `main` has since moved to `771f2a0` (M24, 562,577 bytes); each slice's size limit is measured against its own base.
 
 Open **Destroy it** and pick from five ready-made bridges: today's Starter bridge and one on each new site. You can start breaking things without building first.
 
@@ -15,12 +15,12 @@ Open **Destroy it** and pick from five ready-made bridges: today's Starter bridg
 2. One ready-made bridge per new site.
 3. A ready-made bridge must not be a passing answer to the campaign level whose ground it stands on.
 
-**Open, with a recommendation** (the criteria below assume the recommended answers):
+**Settled (the user, 2026-12-29: every recommendation):**
 
-1. **Are these the right four bridges, and the right names?** *Recommend* **Two humps** (River), **Low rider** (Soft ground), **Long legs** (Deep gorge) and **Two towers** (Wide river). Each looks different, uses what its site is for, and falls the first time you press Shake it! at Severe. The builder may adjust a bridge's looks if every rule in AC-S15-01 to 03 still holds.
-2. **Where do you pick them?** *Recommend:* the Destroy it door still opens the Starter bridge at once. The list under the bridge's name, and Your bridges on the Sandbox screen, show all five. The other way is a chooser behind the door, as Build it has, which costs a tap before the fun.
-3. **You've changed one ready-made bridge and pick another. What happens?** *Recommend:* it asks first, with today's Stay, Leave and Save a copy. The other way is to keep the changes to all five until you leave, then ask about each one.
-4. **Approve the changes to earlier criteria** listed at the end, and an allowance of **2,900 bytes**? *Recommend yes.*
+1. **Are these the right four bridges, and the right names?** **Two humps** (River), **Low rider** (Soft ground), **Long legs** (Deep gorge) and **Two towers** (Wide river). Each looks different, uses what its site is for, and falls the first time you press Shake it! at Severe. The builder may adjust a bridge's looks if every rule in AC-S15-01 to 03 still holds.
+2. **Where do you pick them?** The Destroy it door still opens the Starter bridge at once. The list under the bridge's name, and Your bridges on the Sandbox screen, show all five. The other way is a chooser behind the door, as Build it has, which costs a tap before the fun.
+3. **You've changed one ready-made bridge and pick another. What happens?** It asks first, with today's Stay, Leave and Save a copy. The other way is to keep the changes to all five until you leave, then ask about each one.
+4. **Approve the changes to earlier criteria** listed at the end, and an allowance of **2,900 bytes**? *Agreed.*
 
 ## Conventions
 
@@ -160,7 +160,7 @@ Open **Destroy it** and pick from five ready-made bridges: today's Starter bridg
 
 ## Changes to approved criteria and tests
 
-Each needs your agreement and a dated "Revised" note. IDs don't change.
+Agreed 2026-12-29, with a dated "Revised" note on each. IDs don't change.
 
 | Criterion | Where | What changes |
 |---|---|---|

@@ -1,6 +1,6 @@
 # S14: More places to build
 
-**Draft for approval, 2026-12-28. Not approved.** Backlog card B-083. Written against `main` at `cdf1eddf` (single file 560,105 bytes). S15 (ready-made bridges, B-071) is built after it, on these sites. `main` has since moved to `771f2a0` (M24, 562,577 bytes); each slice's size limit is measured against its own base.
+**Approved by the user, 2026-12-29** (every recommendation). Backlog card B-083. Written against `main` at `cdf1eddf` (single file 560,105 bytes). S15 (ready-made bridges, B-071) is built after it, on these sites. `main` has since moved to `771f2a0` (M24, 562,577 bytes); each slice's size limit is measured against its own base.
 
 Press **Build it** and choose where to build: today's site, a river, soft ground, a deep gorge or a wide river. All five are open from the start, with every material, stone included.
 
@@ -15,13 +15,13 @@ Press **Build it** and choose where to build: today's site, a river, soft ground
 2. Five sites, open to everyone from the start: today's site, and the landscapes of River crossing, Soft ground, the Steel arch and the Stone viaduct.
 3. Every material, stone included, on every site.
 
-**Open, with a recommendation** (the criteria below assume the recommended answers):
+**Settled (the user, 2026-12-29: every recommendation):**
 
-1. **How do you get to the sites?** *Recommend:* Build it always opens the chooser, so it takes three taps to start building instead of two. The other way is that Build it opens your last site at once, with a separate Change site button. That saves a tap, but the new sites are easier to miss.
-2. **What are the sites called?** *Recommend* **Sandbox** (today's, unchanged), **River**, **Soft ground**, **Deep gorge** and **Wide river**, with the lines in Conventions. Keeping "Sandbox" means your older bridges and new ones still say the same thing.
-3. **May you build higher on the two 24 m sites?** *Recommend yes, up to 6 m above the road.* The campaign's levels stop at 2 m (Steel arch) and at the road itself (Stone viaduct). Without this there's no room for towers and cables, which you asked for. The ground, supports and piers stay the same.
-4. **Do bridges you've already saved from free build or the starter get Stone too?** *Recommend yes.* Otherwise the same site offers four materials in an old bridge and five in a new one. Nothing in the bridge changes.
-5. **Approve the changes to earlier criteria** listed at the end, and an allowance of **2,600 bytes**? *Recommend yes.*
+1. **How do you get to the sites?** Build it always opens the chooser, so it takes three taps to start building instead of two. The other way is that Build it opens your last site at once, with a separate Change site button. That saves a tap, but the new sites are easier to miss.
+2. **What are the sites called?** **Sandbox** (today's, unchanged), **River**, **Soft ground**, **Deep gorge** and **Wide river**, with the lines in Conventions. Keeping "Sandbox" means your older bridges and new ones still say the same thing.
+3. **May you build higher on the two 24 m sites?** *Yes, up to 6 m above the road.* The campaign's levels stop at 2 m (Steel arch) and at the road itself (Stone viaduct). Without this there's no room for towers and cables, which you asked for. The ground, supports and piers stay the same.
+4. **Do bridges you've already saved from free build or the starter get Stone too?** *Agreed.* Otherwise the same site offers four materials in an old bridge and five in a new one. Nothing in the bridge changes.
+5. **Approve the changes to earlier criteria** listed at the end, and an allowance of **2,600 bytes**? *Agreed.*
 
 ## Conventions
 
@@ -138,7 +138,7 @@ Press **Build it** and choose where to build: today's site, a river, soft ground
 
 ## Changes to approved criteria and tests
 
-Each needs your agreement and a dated "Revised" note. IDs don't change.
+Agreed 2026-12-29, with a dated "Revised" note on each. IDs don't change.
 
 | Criterion | Where | What changes |
 |---|---|---|

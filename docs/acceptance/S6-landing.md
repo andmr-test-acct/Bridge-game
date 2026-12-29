@@ -76,6 +76,7 @@ You press Sandbox and see two big doors, **Build it** and **Destroy it**, with *
   - **Destroy it** does exactly what S4's entry does (AC-S4-01): the starter, standing, Severe chosen, Traffic on, the car waiting.
   - The large Free build and Remix a level choices, and the heading "Your remixes", are gone from the page and the accessibility tree.
   - *Checked 2026-12-26:* today's screen (`src/ui/sandbox/remixes.ts` on main `f13825a`) has Back, the heading, `sandbox-free` "Free build", a "Remix a level" button with `remix-eligibility`, a fixed line, then "Your remixes". S4 adds `sandbox-destroy` as a third choice.
+  - *Revised 2026-12-29 ([S14-more-sites.md](S14-more-sites.md); the user agreed; applies from the S14 build):* Build it opens the site chooser (AC-S14-01), not your free build directly.
 
 - **AC-S6-02** `[Browser]` **Your bridges: rows with pictures, and the starter last.** The list (`sandbox-bridges`) scrolls on its own; the doors and the top bar stay put.
   - **Your saved bridges** keep everything AC-S2-04 and AC-S1-16 to 20 and 26 to 28 say: the name and saved level on each row, newest first, then damaged and newer rows with their reasons, Open (the clear grape action, two taps from the opening), quieter Rename and Delete, read-only and refused-write behaviour.
@@ -91,6 +92,7 @@ You press Sandbox and see two big doors, **Build it** and **Destroy it**, with *
     - **The level pictures stay exactly as they are:** row pictures have their own log (`getSandboxPictures()`), and `pictureLog`, `getLevelPictures()` and the level cards are unchanged, with AC-M20-04's and AC-M20-13's time limits. If the build reuses anything from `src/ui/level-pictures.ts` (`pictureView` or its queue), it tells the main lane first.
     - **Time limits in the browser tests:** each picture at most **60 ms** (median); the rows in view at 1024 × 768 all drawn within **1.5 s** of the screen opening; with **100 saves**, the screen (without pictures) is laid out within **150 ms** (median of 5). *Targets, loose for CI, copied from AC-M20-04 and 13; not measured for this screen yet.* **The build measures them with 100 saves early, before the rest of the screen,** and brings the numbers back if a target is missed. *Checked 2026-12-26:* `SaveIndex` already reads and parses every save on each visit (`src/sandbox/save-index.ts`), so the pictures need no new reads.
   - *Revised 2026-12-26 (S7a: the starter row’s line says you can save a copy; applies from the S7a build, whose tests are in `tests/s7a-updates/`; the user agreed)*
+  - *Revised 2026-12-29 ([S15-ready-bridges.md](S15-ready-bridges.md); the user agreed; applies from the S15 build):* five ready-made rows come last, the starter first of them, and the no-saves line changes to suit.
 
 ### Carry on
 
@@ -103,6 +105,7 @@ You press Sandbox and see two big doors, **Build it** and **Destroy it**, with *
   - **Read-only list** (a newer index, AC-S1-19): nothing is written; Carry on keeps the record it had.
   - **Deleting** the save the record names removes the key. (If S1's index ever has to be rebuilt, a deleted top ID can be given out again, so a stale ID must not point at a new bridge. *Checked 2026-12-26:* `SaveIndex` takes `nextId` from the index when it's valid, otherwise from the highest save key left.)
   - The same sequence of opens gives the same record, every time.
+  - *Revised 2026-12-29 ([S15-ready-bridges.md](S15-ready-bridges.md); the user agreed; applies from the S15 build):* the `starter` record is written for any ready-made bridge. Its shape stays.
 
 - **AC-S6-04** `[Browser]` **Carry on on the screen.** Carry on (`sandbox-carry-on`) sits at the top right, in the top bar, in the same row as Back and the heading.
   - **Hidden** when `readCarryOn` gives `null`: on a first visit, after your free build or the starter, after the bridge was deleted, or with an unreadable record. Hidden means not in the page or the accessibility tree, and the top bar keeps its height.
@@ -121,6 +124,7 @@ You press Sandbox and see two big doors, **Build it** and **Destroy it**, with *
   - **After deleting a row,** focus goes to the next row, or the row before if it was the last of your saves. When you delete your only save, it goes to the starter row's Open a copy (question 5).
   - From Build or Destroy it, Menu goes straight to the opening, as today.
   - Repeating entry and exit 10 times leaves no stale layer, and no picture still being drawn after you've left (`getSandboxPictures()` stops growing).
+  - *Revised 2026-12-29 ([S14-more-sites.md](S14-more-sites.md); the user agreed; applies from the S14 build):* there is one more layer: from the chooser, Back returns to Build it.
 
 - **AC-S6-06** `[Browser]` **Keyboard, screen reader, touch and layouts.**
   - On entry the Sandbox heading is announced and **Build it** has focus, whether or not Carry on shows.

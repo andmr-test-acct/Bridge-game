@@ -88,6 +88,7 @@
   - It has the same ID (`sandbox`), title, four materials and vehicles, starting on the car.
   - It and a sandbox save are different places: open one, then the other, and each shows its own bridge.
   - Existing sandbox tests pass unchanged.
+  - *Revised 2026-12-29 ([S14-more-sites.md](S14-more-sites.md); the user agreed; applies from the S14 build):* the sandbox offers five materials, with Stone. The ID, title, record and car stay.
 
 - **AC-M22-06** `[Logic]` (Arch §4; AC-M6-13, 21; AC-M8-19). **A sandbox save plays by the sandbox's rules.**
   - A run that holds passes, even over the copied budget, with no stars, no "over budget", no Next, no bridge card and no "New best!" line. The win is celebrated as in the default sandbox. Hints, the guide, "Why this works" and the grid message are never offered.
@@ -96,6 +97,7 @@
   - The first button reads **Menu**, Hint isn't there, and the vehicle picker is in its place. The toolbar and the result panel show **the save's name**, on its own, with no level number. In the toolbar, an ordinary 40-character name shows in full on two lines, at 1366 × 768 and at 1024 × 768 (touch). A wider one ends in "…", with the whole name in its tooltip (AC-M20-20). *Tried: "My stone arch with forty characters in i" fits at both sizes.*
   - **Materials:** a copy of the Stone arch or the Stone viaduct shows Road, Wood, Steel, Cable and **Stone**, and all five work. Any other copy shows the usual four. *Tried 2026-12-23 in the wide test font: five buttons fit in the second row. On the iPad, 21 px is left between Cancel's place and the budget (AC-M20-19 asks for 20).*
   - **Browser Back** into a save opens it. If the save has been deleted, you stay where you are, with no page error, and the buttons still work.
+  - *Revised 2026-12-29 ([S14-more-sites.md](S14-more-sites.md); the user agreed; applies from the S14 build):* a bridge from free build or the starter shows five materials.
 
 ## Build
 

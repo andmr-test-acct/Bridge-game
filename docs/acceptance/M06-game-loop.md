@@ -83,6 +83,7 @@
 - **AC-M6-19** `[Logic]` (§7). **Levels say where the road meets the banks.** Each level defines its approach roads (where the road on each bank meets the gap) and its goal flag, and the simulation uses them instead of guessing from the outermost anchors (the M5 stopgap). A level whose road ends aren't on its terrain is rejected, with the field named.
 - **AC-M6-20** `[Logic]` (§7.3, §12). **Three starter levels ship with M6:** rock with a car, soft soil with a truck, and a river with a pier slot and a truck. Each has a hand-set budget and ★★ and ★★★ thresholds, hints left for M8, and a reference design that passes it under budget (checked by a test). The optimiser in M10 recalibrates them, and the full set of ten comes in M11.
 - **AC-M6-21** `[Browser]` (§11). **The sandbox stays on the main menu.** It has every material and the vehicle picker. It awards no stars, doesn't affect progress, and its last design is saved like a level's.
+  - *Revised 2026-12-29 ([S14-more-sites.md](S14-more-sites.md); the user agreed; applies from the S14 build):* there is one free build for each site, not one in all.
 - **AC-M6-22** `[Browser]` (M12). **The new screens follow the touch rules.** The main menu, level select and result panel work by touch in both iPad orientations, with controls of at least 44 × 44 px and nothing cut off.
 
 ## Explaining the pier (added 2026-11-21, from your manual testing)

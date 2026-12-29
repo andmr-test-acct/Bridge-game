@@ -99,6 +99,7 @@ You can now keep a bridge you made from the starter. In Destroy it, **Save a cop
   - **Undo after saving** steps back past the save, and the reopened save matches what's on screen.
   - **The starter row's line** (AC-S6-02) becomes, for example, "A bridge to shake. Save a copy to keep your changes." *(check in play-test)*. Open a copy still opens Destroy it (question 1).
   - **Campaign isolation:** across saving, refusing, cancelling and leaving, AC-S1-21's check holds: zero writes, removals or clears outside `bridge-game.sandbox.` (S4's allowed `bridge-game.forces` aside), and campaign progress byte for byte the same.
+  - *Revised 2026-12-29 ([S15-ready-bridges.md](S15-ready-bridges.md); the user agreed; applies from the S15 build):* Save a copy works for all five ready-made bridges, and suggests that bridge's name.
 
 - **AC-S7-04** `[Browser]` **When the copy can't be saved.**
   - **A refused write** (full storage, `setItem` throws): the form stays open with the reason (`destroy-copy-error`, announced) and Save reads "Try again" *(check in play-test)*. The copy, your other bridges and Your bridges are unchanged. Try again works once storage allows.
@@ -129,6 +130,7 @@ You can now keep a bridge you made from the starter. In Destroy it, **Save a cop
   - **Reload or closing the tab** doesn't ask (your answer 11). The edits are lost, nothing else.
   - **Browser history stays tidy:** after Stay, the browser's Back asks again (the entry is put back); after Leave, one Back press has left. Ten rounds of edit, Back, Stay, Back, Leave leave no stale layer, entry or timer.
   - *Checked 2026-12-26:* `DestroyRoom.choose` keeps the starter's edits in `room.starter` while another bridge is open (`src/ui/sandbox/destroy-room.ts` lines 49 to 51 and 217 to 227 on `23e522b`).
+  - *Revised 2026-12-29 ([S15-ready-bridges.md](S15-ready-bridges.md); the user agreed; applies from the S15 build):* the question names the bridge, and also asks when you choose another ready-made bridge.
 
 ### For everyone, size and you
 
