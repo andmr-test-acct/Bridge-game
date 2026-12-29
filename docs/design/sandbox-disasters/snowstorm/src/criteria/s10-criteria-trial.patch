@@ -1,0 +1,628 @@
+diff -ruN main0/src/core/event-plan.ts new/src/core/event-plan.ts
+--- main0/src/core/event-plan.ts	2026-12-29 13:31:09.000000000 +0000
++++ new/src/core/event-plan.ts	2026-12-29 13:32:13.134061524 +0000
+@@ -1,6 +1,6 @@
+ // A disaster, as plain data (S3): what happens, how strong, when and with which seed. JSON-safe, so a level, a challenge
+ // or a saved session can hold one, and the same plan always gives the same run. DOM-free.
+-export type EventKind = 'quake' | 'monster' | 'rock';
++export type EventKind = 'quake' | 'monster' | 'rock' | 'snow';
+ export type EventStrength = 'strong' | 'severe' | 'extreme';
+ 
+ /** Rumble the ape or, at Extreme, Rift the reptile (S5). */
+@@ -26,6 +26,7 @@
+   acting: boolean;
+   /** Only while the monster is drawn (S5): seconds since the call, its spot (m) and which monster it is. */
+   monster?: { since: number; aim: number; look: MonsterLook };
++  snow?: { since: number | null; pile: number; laid: number; road: number; front: number };
+   /** Only during a rock-fall visit (S9); hit is seconds since first contact. */
+   rocks?: { since: number; aim: number; meteor: boolean; bodies: { x: number; y: number; spin: number; hit: number | null }[] };
+ }
+@@ -47,12 +48,12 @@
+   const { version, kind, strength, startFrame, seed, aim } = (raw ?? {}) as Record<keyof EventPlan, unknown>;
+   const no = (what: string) => ({ ok: false as const, reason: `Unknown or missing ${what}` });
+   if (version !== 1) return no('version');
+-  if (kind !== 'quake' && kind !== 'monster' && kind !== 'rock') return no('kind');
++  if (kind !== 'quake' && kind !== 'monster' && kind !== 'rock' && kind !== 'snow') return no('kind');
+   if (strength !== 'strong' && strength !== 'severe' && strength !== 'extreme') return no('strength');
+   if (!whole(startFrame)) return no('start frame');
+   if (!whole(seed)) return no('seed');
+   const plan = { version, kind, strength, startFrame, seed } as const;
+-  if (kind !== 'quake') return Number.isFinite(aim) ? { ok: true, plan: { ...plan, aim: aim as number } } : no('spot');
+-  if ('aim' in (raw as object)) return { ok: false, reason: 'An earthquake has no spot' };
++  if (kind !== 'quake' && kind !== 'snow') return Number.isFinite(aim) ? { ok: true, plan: { ...plan, aim: aim as number } } : no('spot');
++  if ('aim' in (raw as object)) return { ok: false, reason: 'It has no spot' };
+   return { ok: true, plan };
+ }
+diff -ruN main0/src/learning/destroy-words.ts new/src/learning/destroy-words.ts
+--- main0/src/learning/destroy-words.ts	2026-12-29 13:31:09.000000000 +0000
++++ new/src/learning/destroy-words.ts	2026-12-29 13:32:13.135362332 +0000
+@@ -3,9 +3,9 @@
+ 
+ export const STRENGTHS: readonly EventStrength[] = ['strong', 'severe', 'extreme'];
+ export const STRENGTH_NAMES: Record<EventStrength, string> = { strong: 'Strong', severe: 'Severe', extreme: 'Extreme' };
+-export const DISASTER_NAMES: Record<EventKind, string> = { quake: 'Earthquake', monster: 'Monster', rock: 'Rock fall' };
++export const DISASTER_NAMES: Record<EventKind, string> = { quake: 'Earthquake', monster: 'Monster', rock: 'Rock fall', snow: 'Snowstorm' };
+ /** "Severe earthquake", "Severe monster". */
+-const what = (s: EventStrength, kind: EventKind) => `${STRENGTH_NAMES[s]} ${kind === 'rock' && s === 'extreme' ? 'meteor' : DISASTER_NAMES[kind].toLowerCase()}`;
++const what = (s: EventStrength, kind: EventKind) => `${STRENGTH_NAMES[s]} ${s === 'extreme' && kind === 'rock' ? 'meteor' : s === 'extreme' && kind === 'snow' ? 'avalanche' : DISASTER_NAMES[kind].toLowerCase()}`;
+ 
+ export const DESTROY_WORDS = {
+   name: 'Destroy it',
+@@ -21,6 +21,9 @@
+   rockScene: 'Bridge and the rock fall',
+   aim: 'Aim',
+   aimLabel: 'Where the monster thumps',
++  snowScene: 'Bridge in the snow',
++  letSnow: 'Let it snow!',
++  moreSnow: 'More snow',
+   rockAimLabel: 'Where the rocks fall',
+   aimAt: (at: number, of: number) => `${at} of ${of} metres along the road`,
+   aiming: 'Aiming',
+@@ -43,10 +46,10 @@
+   done: 'Back to Destroy it',
+   skip: 'Skip',
+   nextStill: 'Next still',
+-  ready: (s: EventStrength, kind: EventKind) => `Ready · ${kind === 'rock' && s === 'extreme' ? 'Extreme rock fall' : what(s, kind)}`,
++  ready: (s: EventStrength, kind: EventKind) => `Ready · ${s === 'extreme' ? `Extreme ${DISASTER_NAMES[kind].toLowerCase()}` : what(s, kind)}`,
+   shaking: (s: EventStrength, next: EventStrength, kind: EventKind) =>
+-    s === next ? `${kind === 'rock' && s === 'extreme' ? 'Extreme rock fall' : what(s, kind)} · ${kind === 'rock' ? 'Look out above' : kind === 'monster' ? 'Thumping' : 'Shaking'}` : `Now: ${STRENGTH_NAMES[s]} · Next: ${STRENGTH_NAMES[next]}`,
+-  waiting: (vehicle: string, kind: EventKind) => `${kind === 'rock' ? 'Rock fall over' : kind === 'monster' ? 'Monster gone' : 'Shaking stopped'} · Waiting for the ${vehicle} to cross`,
++    s === next ? `${s === 'extreme' ? `Extreme ${DISASTER_NAMES[kind].toLowerCase()}` : what(s, kind)} · ${kind === 'snow' ? 'Snowing' : kind === 'rock' ? 'Look out above' : kind === 'monster' ? 'Thumping' : 'Shaking'}` : `Now: ${STRENGTH_NAMES[s]} · Next: ${STRENGTH_NAMES[next]}`,
++  waiting: (vehicle: string, kind: EventKind) => `${kind === 'snow' ? 'Snow settled' : kind === 'rock' ? 'Rock fall over' : kind === 'monster' ? 'Monster gone' : 'Shaking stopped'} · Waiting for the ${vehicle} to cross`,
+   trafficOff: 'Traffic off. A quake does much less to an empty road.',
+   /** The monster hits an empty road just as hard. */
+   trafficOffMonster: 'Traffic off.',
+@@ -72,6 +75,7 @@
+   instant: "It broke as the shaking began, so there's no disaster moment to show. See it shows the estimate.",
+   /** The first break came before what you called reached the bridge (S13). */
+   before: { monster: 'It broke before the monster thumped it.', rock: 'It broke before the first rock landed.', meteor: 'It broke before the meteor landed.' },
++  early: 'It broke before much snow had landed.',
+   instantCalled: "It broke at once, so there's no disaster moment to show. See it shows the estimate.",
+   stronger: (s: EventStrength) => `Try ${STRENGTH_NAMES[s]}`,
+   heavier: (vehicle: string) => `Try a ${vehicle.replace('-', ' ')}`,
+diff -ruN main0/src/learning/diagnosis/context.ts new/src/learning/diagnosis/context.ts
+--- main0/src/learning/diagnosis/context.ts	2026-12-29 13:31:09.000000000 +0000
++++ new/src/learning/diagnosis/context.ts	2026-12-29 13:32:13.135581683 +0000
+@@ -67,6 +67,7 @@
+   if (kind === 'rock') return strength === 'extreme'
+     ? acting ? ' during the meteor strike' : before ? ' before the meteor came' : ' after the meteor strike'
+     : acting ? ' during the rock fall' : before ? ' before the rocks came' : ' after the rock fall ended';
++  if (kind === 'snow') return acting ? ' during the snowstorm' : before ? ' before the snow came' : ' under the snow left on the bridge';
+   return acting ? ' during the earthquake' : before ? ' before the earthquake began' : ' after the earthquake stopped';
+ }
+ 
+diff -ruN main0/src/learning/diagnosis/shared.ts new/src/learning/diagnosis/shared.ts
+--- main0/src/learning/diagnosis/shared.ts	2026-12-29 13:31:09.000000000 +0000
++++ new/src/learning/diagnosis/shared.ts	2026-12-29 13:32:13.135743887 +0000
+@@ -79,6 +79,7 @@
+   const carrying = result.failure ? result.failure.loadCase === 'vehicle' : result.leftRoad;
+   if (result.event?.kind === 'rock') return `${result.event.strength === 'extreme' ? 'A meteor hit the bridge' : 'Falling rocks hit the bridge'}${carrying ? ` while it was carrying the ${lead.name}` : ''}. A bridge that is fine for ordinary traffic can still break when it's hit this hard.`;
+   const [did, how] =
++    result.event?.kind === 'snow' ? ['Snow piled up on every piece', "there's this much extra weight"] :
+     result.event?.kind === 'monster'
+       ? ['The monster thumped the road', "it's hit this hard"]
+       : ['The earthquake shook the ground under the supports', 'the ground moves'];
+diff -ruN main0/src/physics/dynamic/simulation.ts new/src/physics/dynamic/simulation.ts
+--- main0/src/physics/dynamic/simulation.ts	2026-12-29 13:31:09.000000000 +0000
++++ new/src/physics/dynamic/simulation.ts	2026-12-29 13:31:27.552014076 +0000
+@@ -548,6 +548,19 @@
+         fy[this.ma[top.segment]] += push * KN * (1 - top.t);
+         fy[this.mb[top.segment]] += push * KN * top.t;
+       }
++      const snow = this.events.snow(t);
++      if (snow) {
++        const { start, end } = this.road;
++        const front = start.x + (end.x - start.x) * snow.front;
++        for (let i = 0; i < this.ma.length; i++) {
++          if (this.broken[i] || this.cable[i]) continue;
++          const a = this.ma[i], b = this.mb[i], l = Math.min(px[a], px[b]), span = Math.abs(px[b] - px[a]);
++          let w = snow.pile * span;
++          if (this.roadMembers.includes(i)) w += snow.laid * span + (snow.front ? snow.road * Math.min(span, Math.max(0, front - l)) : 0);
++          fy[a] -= (w * KN) / 2;
++          fy[b] -= (w * KN) / 2;
++        }
++      }
+       // Rocks and meteors (S9): they hit the highest unbroken piece under them, whatever it is.
+       const top = (x: number, below: number) => {
+         let best: { segment: number; u: number; y: number } | null = null;
+diff -ruN main0/src/physics/events/engine.ts new/src/physics/events/engine.ts
+--- main0/src/physics/events/engine.ts	2026-12-29 13:31:09.000000000 +0000
++++ new/src/physics/events/engine.ts	2026-12-29 13:32:13.134456870 +0000
+@@ -5,10 +5,11 @@
+ import { FRAME_SECONDS } from '../dynamic/simulation';
+ import { MONSTER_SECONDS, thumpLoads } from './monster';
+ import { launch, ROCK_SECONDS, stepBodies, type Body, type BodyLoad, type TopAt } from './rock';
++import { SNOW_SECONDS, storm, type Snow } from './snow';
+ import { quake, QUAKE_SECONDS, type Shake } from './quake';
+ 
+ /** `aim`: the disaster's spot (m along x). */
+-export type EventCommand = { type: 'shake'; strength: EventStrength } | { type: 'thump'; strength: EventStrength; aim: number } | { type: 'rocks'; strength: EventStrength; aim: number };
++export type EventCommand = { type: 'shake'; strength: EventStrength } | { type: 'thump'; strength: EventStrength; aim: number } | { type: 'rocks'; strength: EventStrength; aim: number } | { type: 'snow'; strength: EventStrength };
+ 
+ export interface SimEvents {
+   /** The simulation is about to step this frame: start what is due. */
+@@ -20,6 +21,7 @@
+   /** Rock bodies and their pushes on the bridge during a substep. */
+   readonly bodies: readonly Body[];
+   contact(t: number, h: number, top: TopAt): BodyLoad[];
++  snow(t: number): Snow | null;
+   /** What a replay's frame records of the ground, and of the monster, at time t. */
+   moment(t: number): EventMoment;
+   /** What to record on a failure or a result at time t. */
+@@ -46,9 +48,16 @@
+   let calls = 0;
+   let bodies: Body[] = [];
+   let start = 0;
++  let fall: ((since: number) => Snow) | null = null;
++  let fell = 0;
++  let halted: number | null = null;
++  const snow = (t: number) => fall && fall((halted ?? t) - fell);
+ 
+   /** A shake or, with a spot, a visit. */
+   const begin = (s: EventStrength, frame: number, spot: number | null, disaster: EventPlan['kind']) => {
++    const t0 = frame * FRAME_SECONDS;
++    if (disaster === 'snow') { fall = storm(s, snow(t0) ?? { pile: 0, laid: 0, road: 0, front: 0 }); fell = t0; halted = null; }
++    else if (fall && halted === null) halted = t0;
+     strength = s;
+     aim = spot;
+     kind = disaster;
+@@ -60,19 +69,21 @@
+   const shaking = (t: number) => shake !== null && t >= start && t - start < QUAKE_SECONDS;
+   const visiting = (t: number) => kind === 'monster' && aim !== null && t >= start && t - start < MONSTER_SECONDS - EPS;
+   const falling = (t: number) => bodies.length > 0 && t >= start && t - start < ROCK_SECONDS - EPS;
+-  const acting = (t: number) => shaking(t) || visiting(t) || falling(t);
++  const snowing = (t: number) => kind === 'snow' && t >= start && t - start < SNOW_SECONDS - EPS;
++  const acting = (t: number) => shaking(t) || visiting(t) || falling(t) || snowing(t);
+ 
+   const ground = (t: number) => (shaking(t) ? shake!.ground(t - start) : STILL);
+ 
+   return {
+     beginFrame(frame) {
+-      if (frame === plan.startFrame) begin(plan.strength, frame, plan.kind === 'quake' ? null : plan.aim!, plan.kind);
++      if (frame === plan.startFrame) begin(plan.strength, frame, plan.kind === 'quake' || plan.kind === 'snow' ? null : plan.aim!, plan.kind);
+       for (const command of queue.splice(0)) {
+         commands.push({ frame, command });
+-        begin(command.strength, frame, command.type === 'shake' ? null : command.aim, command.type === 'shake' ? 'quake' : command.type === 'thump' ? 'monster' : 'rock');
++        begin(command.strength, frame, 'aim' in command ? command.aim : null, command.type === 'shake' ? 'quake' : command.type === 'snow' ? 'snow' : command.type === 'thump' ? 'monster' : 'rock');
+       }
+     },
+     ground,
++    snow,
+     get bodies() { return bodies; },
+     contact: (t, h, top) => falling(t) ? stepBodies(bodies, t - start, h, top) : [],
+     push: (t) => (visiting(t) ? thumpLoads(strength, aim!, t - start) : []),
+@@ -82,11 +93,12 @@
+         offset: shaking(t) ? shake!.offset(t - start) : { x: 0, y: 0 },
+         acceleration: { x: ax, y: ay },
+         acting: acting(t),
++        ...(fall ? { snow: { since: halted === null && t - fell < SNOW_SECONDS - EPS ? t - fell : null, ...snow(t)! } } : {}),
+         ...(falling(t) ? { rocks: { since: t - start, aim: aim!, meteor: strength === 'extreme', bodies: bodies.map((b) => ({ x: b.x, y: b.y, spin: b.spin, hit: b.hit < 0 ? null : t - start - b.hit })) } } : {}),
+         ...(visiting(t) ? { monster: { since: t - start, aim: aim!, look: strength === 'extreme' ? 'rift' : 'rumble' } } : {}),
+       };
+     },
+-    cause: (t) => ({ kind, strength, acting: acting(t), ...(shake || aim !== null ? {} : { before: true as const }) }),
++    cause: (t) => ({ kind, strength, acting: acting(t), ...(shake || aim !== null || fall ? {} : { before: true as const }) }),
+     command: (command) => void queue.push(command),
+     commands,
+     traffic: { repeat: false },
+diff -ruN main0/src/physics/events/snow.ts new/src/physics/events/snow.ts
+--- main0/src/physics/events/snow.ts	1970-01-01 00:00:00.000000000 +0000
++++ new/src/physics/events/snow.ts	2026-12-29 13:31:27.552234312 +0000
+@@ -0,0 +1,18 @@
++// S10 trial: snow that piles up and stays, and an avalanche that leaves more on the road at Extreme.
++import type { EventStrength } from '../../core/event-plan';
++export const SNOW = { strong: 0.25, severe: 1.5, extreme: 2.5, road: 2 };
++export const SNOW_SECONDS = 8;
++export const PILE_SECONDS = 6;
++export const SLIDE = { at: 1.5, seconds: 3 };
++export interface Snow { pile: number; laid: number; road: number; front: number }
++const add = (was: number, full: number) => (was < full - 1e-9 ? full : was + full);
++/** One storm, starting from what already lies there. */
++export function storm(s: EventStrength, was: Snow) {
++  const laid = was.laid + was.road * was.front;
++  const pile = add(was.pile, SNOW[s]), road = s === 'extreme' ? add(laid, SNOW.road) - laid : 0;
++  return (since: number): Snow => ({
++    pile: was.pile + (pile - was.pile) * Math.min(1, since / PILE_SECONDS),
++    laid, road,
++    front: road ? Math.min(1, Math.max(0, (since - SLIDE.at) / SLIDE.seconds)) : 0,
++  });
++}
+diff -ruN main0/src/render/design-renderer.ts new/src/render/design-renderer.ts
+--- main0/src/render/design-renderer.ts	2026-12-29 13:31:09.000000000 +0000
++++ new/src/render/design-renderer.ts	2026-12-29 13:32:13.134896055 +0000
+@@ -23,6 +23,7 @@
+ import { frameEffects, type FxContext } from './effects-frame';
+ import { drawMonster, drawRing } from './monster';
+ import { drawRocks } from './rocks';
++import { drawSnow, drawSnowSky } from './snow';
+ import { drawVehicle } from './vehicle-draw';
+ import { drawnVehicles, type DrawnVehicle } from './vehicle-looks';
+ 
+@@ -170,6 +171,7 @@
+   if (game.destroy) {
+     ctx.save();
+     clip();
++    drawSnowSky(ctx, game, ctx.canvas.clientWidth, ctx.canvas.clientHeight);
+     drawMonster(ctx, camera, game, !!fx?.reducedMotion, false);
+     ctx.restore();
+   }
+@@ -411,6 +413,7 @@
+   if (game.destroy) {
+     drawMonster(ctx, camera, game, reducedMotion, true);
+     drawRocks(ctx, camera, game, reducedMotion);
++    drawSnow(ctx, camera, game, reducedMotion, ctx.canvas.clientWidth, ctx.canvas.clientHeight);
+   }
+   drawEffectsLayer(ctx, effects);
+   drawFixMarks(ctx, camera, game, ds);
+diff -ruN main0/src/render/snow.ts new/src/render/snow.ts
+--- main0/src/render/snow.ts	1970-01-01 00:00:00.000000000 +0000
++++ new/src/render/snow.ts	2026-12-29 13:32:33.608004266 +0000
+@@ -0,0 +1,115 @@
++// S10 trial: snow caps, flakes, a greyer sky and the avalanche, all from the frame on show.
++import { MATERIALS } from '../core/materials';
++import type { Game } from '../game';
++import { SNOW_SECONDS } from '../physics/events/snow';
++import type { Camera } from './camera';
++
++type C = CanvasRenderingContext2D;
++export const SNOW_COLOURS = { snow: '#ffffff', edge: '#8fa6c8', fold: '#c4d2ea', sky: '#7887a5' };
++const { snow, edge, fold, sky } = SNOW_COLOURS;
++const WAVE = [1.15, 1.4, 1.2, 1.35, 1.1];
++
++export function snowPose(game: Game) {
++  const run = game.destroy?.run;
++  const visit = game.replay?.player.current().event?.snow;
++  if (!run || !visit || game.destroy!.view === 'edit') return null;
++  const { start, end } = run.span;
++  const { since, pile, road, front, laid } = visit;
++  const falling = since !== null && since < SNOW_SECONDS ? Math.min(1, since, SNOW_SECONDS - since) : 0;
++  const rolling = road && since !== null && since < 5 ? Math.min(1.05, (since - 0.5) / 4 * 1.05) : 0;
++  return { falling, depth: Math.min(0.5, 0.35 * Math.sqrt(pile)), front: start.x + (end.x - start.x) * front, deep: laid + road > 0 && (laid > 0 || front > 0), heap: laid ? 1 : road && front === 1 ? Math.min(1, (since ?? 9) - 4.5) : 0, rolling };
++}
++
++export function drawSnowSky(ctx: C, game: Game, w: number, h: number) {
++  const pose = snowPose(game);
++  if (!pose?.falling) return;
++  ctx.globalAlpha = 0.38 * pose.falling;
++  ctx.fillStyle = sky;
++  ctx.fillRect(0, 0, w, h);
++  ctx.globalAlpha = 1;
++}
++
++export function drawSnow(ctx: C, camera: Camera, game: Game, reduced: boolean, w: number, h: number) {
++  const pose = snowPose(game);
++  if (!pose) return;
++  const { sim, span } = game.destroy!.run;
++  const frame = game.replay!.player.current();
++  const at = (id: string) => { const i = sim.nodes.indexOf(id) * 2; return { x: frame.joints[i], y: frame.joints[i + 1] }; };
++  const z = camera.zoom;
++  ctx.save();
++  const decks: { x: number; y: number }[][] = [];
++  game.editor.design.members.forEach((m, k) => {
++    if (m.material === 'cable' || frame.broken[k]) return;
++    let a = at(m.a), b = at(m.b);
++    if (b.x < a.x) [a, b] = [b, a];
++    if (MATERIALS[m.material].deck) decks.push([a, b]);
++    const p = camera.worldToScreen(a), q = camera.worldToScreen(b);
++    const len = Math.hypot(q.x - p.x, q.y - p.y), flat = (q.x - p.x) / len;
++    if (flat < 0.3) return;
++    const r = pose.depth * flat * flat * z, n = Math.max(2, Math.round(len / (0.09 * z)));
++    for (const [c, extra] of [[edge, 2], [snow, 0]] as const) {
++      ctx.fillStyle = c;
++      ctx.beginPath();
++      for (let i = 1; i < n; i++) {
++        const u = i / n, wob = 0.75 + 0.25 * Math.sin(i * 2.3 + k), x = p.x + (q.x - p.x) * u, y = p.y + (q.y - p.y) * u - 0.08 * z - r * 0.35 * wob;
++        ctx.moveTo(x, y); ctx.arc(x, y, Math.max(1, r * 0.55 * wob) + extra, 0, 7);
++      }
++      ctx.fill();
++    }
++  });
++  const blob = (tops: { x: number; y: number }[], base: { x: number; y: number }[]) => {
++    ctx.beginPath();
++    tops.forEach((t, i) => { const q = camera.worldToScreen(t); if (!i) return ctx.moveTo(q.x, q.y); const p = camera.worldToScreen(tops[i - 1]); ctx.quadraticCurveTo((p.x + q.x) / 2, Math.min(p.y, q.y) - 0.22 * z, q.x, q.y); });
++    for (const t of base) { const q = camera.worldToScreen(t); ctx.lineTo(q.x, q.y); }
++    ctx.closePath(); ctx.fillStyle = snow; ctx.fill(); ctx.strokeStyle = edge; ctx.lineWidth = 2.5; ctx.stroke();
++  };
++  if (pose.deep) {
++    for (const [a, b] of decks) {
++      const end = Math.min(b.x, pose.front || b.x);
++      if (end <= a.x) continue;
++      const tops = [], y = (x: number) => a.y + (b.y - a.y) * (x - a.x) / (b.x - a.x);
++      const n = Math.max(1, Math.round((end - a.x) / 0.7));
++      for (let i = 0; i <= n; i++) { const x = a.x + (end - a.x) * i / n; tops.push({ x, y: y(x) + WAVE[Math.abs(Math.round(x * 1.4)) % 5] }); }
++      blob(tops, [{ x: end, y: y(end) - 0.12 }, { x: a.x, y: a.y - 0.12 }]);
++    }
++  }
++  if (pose.rolling > 0 && pose.rolling < 1.04) {
++    const left = camera.screenToWorld({ x: 0, y: 0 }).x, x = Math.max(left, pose.front - 6 * Math.max(0, 1.5 - (frame.event!.snow!.since ?? 0)));
++    if (x <= span.start.x) blob([{ x: left - 1, y: span.start.y + 1.2 }, { x: (left + x) / 2, y: span.start.y + 1.4 }, { x, y: span.start.y + 1 }], [{ x, y: span.start.y }, { x: left - 1, y: span.start.y }]);
++    if (!reduced) for (const [dx, dy, r] of [[0.5, 1, 0.24], [1, 0.4, 0.17], [0.2, 1.8, 0.14], [1.6, 0.2, 0.12]]) {
++      const q = camera.worldToScreen({ x: x + dx, y: span.start.y + dy }); ctx.beginPath(); ctx.arc(q.x, q.y, r * z, 0, 7); ctx.fillStyle = snow; ctx.fill(); ctx.stroke();
++    }
++  }
++  if (pose.heap > 0) {
++    const c = game.level.goal!.x - 0.9, y = span.end.y, t = 2.9 * pose.heap;
++    blob([[-2.6, 0.3], [-1.7, 0.7], [-0.9, 0.92], [0, 1], [0.8, 0.94], [1.4, 0.6], [1.75, 0.1]].map(([dx, k]) => ({ x: c + dx, y: y + t * k })), [{ x: c + 1.8, y: y - 0.12 }, { x: c - 2.6, y: y - 0.12 }]);
++    ctx.strokeStyle = fold; ctx.lineWidth = 4;
++    for (const [x, k] of [[-1.5, 0.45], [-0.3, 0.6], [0.4, 0.3]]) { const p = camera.worldToScreen({ x: c + x, y: y + k * t }); ctx.beginPath(); ctx.arc(p.x, p.y + 0.6 * z, 0.6 * z, 4, 5.4); ctx.stroke(); }
++  }
++  if (pose.falling && !reduced) {
++    const t = frame.event!.snow!.since!;
++    ctx.globalAlpha = 0.92 * pose.falling;
++    ctx.fillStyle = snow;
++    ctx.beginPath();
++    for (let i = 0; i < 250; i++) {
++      const r = (s: number) => { const v = Math.sin(i * 127.1 + s * 311.7) * 43758.5; return v - Math.floor(v); };
++      const x = r(1) * w + Math.sin(t + i) * 12, y = (r(2) * h + t * (40 + 60 * r(3))) % h;
++      ctx.moveTo(x, y); ctx.arc(x, y, 1.5 + 2.5 * r(4), 0, 7);
++    }
++    ctx.fill();
++  }
++  ctx.restore();
++}
++
++export function snowIcon(slide: boolean, size: number): HTMLCanvasElement {
++  const canvas = document.createElement('canvas');
++  canvas.width = canvas.height = size * 2;
++  canvas.style.width = canvas.style.height = size + 'px';
++  canvas.setAttribute('aria-hidden', 'true');
++  const ctx = canvas.getContext('2d')!;
++  ctx.scale(size / 20, size / 20);
++  ctx.fillStyle = snow; ctx.strokeStyle = edge; ctx.lineWidth = 2; ctx.lineCap = 'round';
++  if (slide) for (const [x, y, r] of [[11, 27, 9], [24, 22, 12], [32, 30, 7], [6, 12, 3]]) { ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); ctx.stroke(); }
++  else for (let i = 0; i < 6; i++) { ctx.save(); ctx.translate(20, 20); ctx.rotate(i * Math.PI / 3); ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -16); ctx.moveTo(-4, -14); ctx.lineTo(0, -10); ctx.lineTo(4, -14); ctx.stroke(); ctx.restore(); }
++  return canvas;
++}
+diff -ruN main0/src/testing/test-hook.ts new/src/testing/test-hook.ts
+--- main0/src/testing/test-hook.ts	2026-12-29 13:31:09.000000000 +0000
++++ new/src/testing/test-hook.ts	2026-12-29 13:32:13.137685930 +0000
+@@ -21,6 +21,7 @@
+ import type { DestroyRoom } from '../ui/sandbox/destroy-room';
+ import type { MonsterLook } from '../core/event-plan';
+ import { monsterPose } from '../render/monster';
++import { snowPose } from '../render/snow';
+ import { rockPose } from '../render/rocks';
+ import type { DisasterRun } from '../ui/sandbox/disaster-run';
+ import type { ResultSceneInfo } from '../ui/result-scene';
+@@ -209,6 +210,7 @@
+   edited: boolean;
+   monster: ({ look: MonsterLook } & ReturnType<typeof monsterPose>) | null;
+   rocks: ReturnType<typeof rockPose>;
++  snow: ReturnType<typeof snowPose>;
+   replaying: boolean;
+   still: number | null;
+   cardButtons: string[];
+@@ -375,7 +377,7 @@
+       const visit = room.view === 'edit' ? undefined : app.game.replay?.player.current().event?.monster;
+       const monster = visit ? { look: visit.look, ...monsterPose(visit.since, visit.aim, span, app.game.reducedMotion()) } : null;
+       const cardButtons = [...document.querySelectorAll('[data-testid=destroy-card] button')].map((b) => b.textContent ?? '');
+-      return { phase, strength: phase === 'ready' ? room.chosen : strength, traffic, frame, firstBreak, ending, tally, closest, history: { frames: history.frames, firstBreak: history.firstBreak } as DisasterRun['history'], bridge: room.bridge, edited: room.edited, replaying: room.view === 'replay', still: room.clip?.still ?? null, cardButtons, disaster, spot, look, monster, rocks: rockPose(app.game) };
++      return { phase, strength: phase === 'ready' ? room.chosen : strength, traffic, frame, firstBreak, ending, tally, closest, history: { frames: history.frames, firstBreak: history.firstBreak } as DisasterRun['history'], bridge: room.bridge, edited: room.edited, replaying: room.view === 'replay', still: room.clip?.still ?? null, cardButtons, disaster, spot, look, monster, rocks: rockPose(app.game), snow: snowPose(app.game) };
+     },
+     stepDestroy: (frames) => {
+       app.game.destroy?.step(frames);
+diff -ruN main0/src/ui/sandbox/destroy-room.ts new/src/ui/sandbox/destroy-room.ts
+--- main0/src/ui/sandbox/destroy-room.ts	2026-12-29 13:31:09.000000000 +0000
++++ new/src/ui/sandbox/destroy-room.ts	2026-12-29 13:32:13.137098176 +0000
+@@ -249,7 +249,7 @@
+     const { game, run } = this;
+     const { sim, atBreak } = run;
+     const { card } = diagnose({ level: game.vehicleLevel, design: game.editor.design, result: sim.result(), vehicles: sim.vehicles });
+-    const lines = [run.firstBreak!.name, atBreak.unlanded ? W.before[atBreak.unlanded] : card.why];
++    const lines = [run.firstBreak!.name, atBreak.early ? W.early : atBreak.unlanded ? W.before[atBreak.unlanded] : card.why];
+     if (this.instant) lines.push(atBreak.called ? W.instantCalled : W.instant);
+     return { lines, figures: card.what };
+   }
+diff -ruN main0/src/ui/sandbox/destroy.ts new/src/ui/sandbox/destroy.ts
+--- main0/src/ui/sandbox/destroy.ts	2026-12-29 13:31:09.000000000 +0000
++++ new/src/ui/sandbox/destroy.ts	2026-12-29 13:32:13.136512688 +0000
+@@ -10,6 +10,7 @@
+ import { READY, STARTER } from '../../sandbox/starter';
+ import { DESTROY_WORDS as W, DISASTER_NAMES, STRENGTH_NAMES, STRENGTHS } from '../../learning/destroy-words';
+ import type { Camera } from '../../render/camera';
++import { snowIcon } from '../../render/snow';
+ import { monsterFace } from '../../render/monster';
+ import { rockIcon } from '../../render/rocks';
+ import { pieceName } from '../../scoring/banner';
+@@ -27,14 +28,14 @@
+ const TAP_PX = 10;
+ /** Below this width the dock has no room for the monster's full words. */
+ const NARROW = 1100;
+-const KINDS: readonly EventKind[] = ['quake', 'monster', 'rock'];
++const KINDS: readonly EventKind[] = ['quake', 'monster', 'rock', 'snow'];
+ 
+ /** A disaster's icon and name. The monster's is always Rumble, so Rift stays a surprise. */
+ function named(kind: EventKind): (Node | string)[] {
+   if (kind === 'monster') return [monsterFace('rumble', 32), DISASTER_NAMES[kind]];
+   if (kind === 'rock') return [rockIcon(false, 32), DISASTER_NAMES[kind]];
+   const icon = el('span', { 'aria-hidden': 'true' });
+-  icon.innerHTML = '<svg viewBox="0 0 26 26"><path d="M2 17h6l3-9 4 12 3-10 2 7h6"/></svg>';
++  icon.innerHTML = `<svg viewBox="0 0 26 26"><path d="${kind === 'snow' ? 'M13 2v22M4 7l18 12M22 7L4 19M10 3l3 3 3-3M10 23l3-3 3 3' : 'M2 17h6l3-9 4 12 3-10 2 7h6'}"/></svg>`;
+   return [icon, DISASTER_NAMES[kind]];
+ }
+ 
+@@ -270,7 +271,7 @@
+     const room = game.destroy;
+     const still = tap?.pointerId === pointerId && Math.hypot(clientX - tap.clientX, clientY - tap.clientY) < TAP_PX;
+     tap = null;
+-    if (!still || !room || room.view !== 'live' || room.run.disaster === 'quake' || dock.hidden || !chooser.hidden) return;
++    if (!still || !room || room.view !== 'live' || room.run.disaster === 'quake' || room.run.disaster === 'snow' || dock.hidden || !chooser.hidden) return;
+     room.run.aim(camera.screenToWorld({ x: clientX - canvas!.getBoundingClientRect().left, y: clientY - canvas!.getBoundingClientRect().top }).x);
+     update();
+   };
+@@ -305,11 +306,11 @@
+     const heading = el('h2', held ? { class: 'destroy-stamp' } : {}, W.endings[ending!]);
+     // The face of the monster that came: this is where Rift's surprise lands.
+     if (run.look) {
+-      const face = run.look === 'rocks' || run.look === 'meteor' ? rockIcon(run.look === 'meteor', 48) : monsterFace(run.look, 48);
++      const face = run.look === 'snow' || run.look === 'avalanche' ? snowIcon(run.look === 'avalanche', 48) : run.look === 'rocks' || run.look === 'meteor' ? rockIcon(run.look === 'meteor', 48) : monsterFace(run.look, 48);
+       face.dataset.testid = 'destroy-card-face';
+       heading.prepend(face);
+     }
+-    card.setAttribute('aria-label', kind === 'rock' ? (run.look === 'meteor' ? 'Meteor result' : 'Rock fall result') : W.name);
++    card.setAttribute('aria-label', kind === 'snow' ? (run.look === 'avalanche' ? 'Avalanche result' : 'Snowstorm result') : kind === 'rock' ? (run.look === 'meteor' ? 'Meteor result' : 'Rock fall result') : W.name);
+     card.replaceChildren(heading, el('p', {}, line), actions);
+     return `${W.endings[ending!]} ${line}`;
+   }
+@@ -350,7 +351,7 @@
+       section.hidden = !inRoom;
+       if (!inRoom) canvas?.removeAttribute('aria-label');
+     }
+-    if (inRoom) canvas?.setAttribute('aria-label', room.run.disaster === 'rock' ? W.rockScene : room.run.disaster === 'monster' ? W.monsterScene : W.scene);
++    if (inRoom) canvas?.setAttribute('aria-label', room.run.disaster === 'snow' ? W.snowScene : room.run.disaster === 'rock' ? W.rockScene : room.run.disaster === 'monster' ? W.monsterScene : W.scene);
+     editBar.hidden = view !== 'edit' || game.screen !== 'build';
+     const bar = editBar.hidden ? top : editBar;
+     if (backButton.parentElement !== bar) {
+@@ -434,7 +435,7 @@
+   /** The dock's parts that follow the disaster. */
+   function updateDisaster(run: DisasterRun) {
+     const { disaster: kind, spot, span } = run;
+-    const aimed = kind !== 'quake';
++    const aimed = kind !== 'quake' && kind !== 'snow';
+     const rock = kind === 'rock';
+     if (disaster.dataset.kind !== kind) {
+       disaster.dataset.kind = kind;
+@@ -456,7 +457,7 @@
+     }
+     const first = run.phase === 'ready';
+     const short = aimed && window.innerWidth < NARROW;
+-    setText(shake, rock ? (short ? W.dropShort : first ? W.drop : W.dropAgain) : short ? W.callShort : aimed ? (first ? W.call : W.callAgain) : first ? W.shake : W.again);
++    setText(shake, rock ? (short ? W.dropShort : first ? W.drop : W.dropAgain) : short ? W.callShort : aimed ? (first ? W.call : W.callAgain) : kind === 'snow' ? (first ? W.letSnow : W.moreSnow) : first ? W.shake : W.again);
+     if (short) shake.setAttribute('aria-label', rock ? W.dropName : W.callName);
+     else shake.removeAttribute('aria-label');
+     // Not ready while the monster is here: it looks it, and takes no press, but keeps the focus.
+diff -ruN main0/src/ui/sandbox/disaster-run.ts new/src/ui/sandbox/disaster-run.ts
+--- main0/src/ui/sandbox/disaster-run.ts	2026-12-29 13:31:09.000000000 +0000
++++ new/src/ui/sandbox/disaster-run.ts	2026-12-29 13:35:07.455825616 +0000
+@@ -10,6 +10,7 @@
+ import { createSimulation, levelRoad, type Simulation } from '../../physics/dynamic/simulation';
+ import { createEvents, type SimEvents } from '../../physics/events/engine';
+ import { MONSTER_SECONDS, THUMP_TIMES } from '../../physics/events/monster';
++import { SNOW_SECONDS } from '../../physics/events/snow';
+ import { ROCK_SECONDS } from '../../physics/events/rock';
+ import { EventHistory } from '../../replay/event-history';
+ import type { ReplayFrame } from '../../replay/frame';
+@@ -47,7 +48,7 @@
+   /** What the next call sets off. */
+   disaster: EventKind = 'quake';
+   /** The monster of the last call: null before one, and after an earthquake. */
+-  look: MonsterLook | 'rocks' | 'meteor' | null = null;
++  look: MonsterLook | 'rocks' | 'meteor' | 'snow' | 'avalanche' | null = null;
+   /** The monster's spot (m): the last hit, until a call or a button moves it. `aiming`: you chose it, not the seed. */
+   aiming = false;
+   private at!: number;
+@@ -62,7 +63,7 @@
+   /** What broke first: `name` is the sentence that says so, as after a test. */
+   firstBreak: { frame: number; piece: string | null; anchor: string | null; name: string } | null = null;
+   /** For the first break (S13): was it a monster or rock call's, and had that yet to reach the bridge? */
+-  atBreak!: { called: boolean; unlanded: 'monster' | 'rock' | 'meteor' | null };
++  atBreak!: { early?: boolean; called: boolean; unlanded: 'monster' | 'rock' | 'meteor' | null };
+   ending: Ending | null = null;
+   sim!: Simulation;
+   history!: EventHistory;
+@@ -121,12 +122,13 @@
+     const { at, aiming, ring, cut } = this;
+     const hit = !aiming && ring === 'hit';
+     const falling = this.lastKind === 'rock' && this.visiting;
+-    const shown = this.disaster !== 'quake' && (falling || aiming || ring === 'shown' || (hit && cut !== null));
++    const shown = this.disaster !== 'quake' && this.disaster !== 'snow' && (falling || aiming || ring === 'shown' || (hit && cut !== null));
+     return { at, moves: !falling && hit && cut === null, shown, seed: aiming ? null : this.seed, aiming };
+   }
+ 
+   /** The last disaster, even when the next choice is different. */
+   get lastKind(): EventKind {
++    if (this.look === 'snow' || this.look === 'avalanche') return 'snow';
+     return this.look === 'rocks' || this.look === 'meteor' ? 'rock' : this.look ? 'monster' : 'quake';
+   }
+ 
+@@ -137,7 +139,7 @@
+ 
+   /** Is an aimed disaster still here? */
+   get visiting(): boolean {
+-    return this.look !== null && this.frame - this.pressed < (this.lastKind === 'rock' ? ROCK_SECONDS * 60 : VISIT_FRAMES);
++    return this.look !== null && this.phase !== 'ended' && this.frame - this.pressed < (this.lastKind === 'snow' ? SNOW_SECONDS * 60 : this.lastKind === 'rock' ? ROCK_SECONDS * 60 : VISIT_FRAMES);
+   }
+ 
+   /** Would a call now be taken? */
+@@ -157,7 +159,8 @@
+   /** Sets off the chosen disaster on the bridge as it stands, damage and all, also after it has held. `keep` holds the spot. */
+   call(strength: EventStrength, keep = false): void {
+     if (!this.ready) return;
+-    const aimed = this.disaster !== 'quake';
++    const white = this.disaster === 'snow';
++    const aimed = this.disaster !== 'quake' && !white;
+     const rock = this.disaster === 'rock';
+     if (aimed && !keep && this.spot.moves) this.move();
+     // The closest call is the last disaster's: only earthquake after earthquake adds up (S4).
+@@ -166,13 +169,13 @@
+     this.strength = strength;
+     this.phase = 'shaking';
+     this.ending = this.stopped = null;
+-    this.look = rock ? (strength === 'extreme' ? 'meteor' : 'rocks') : aimed ? (strength === 'extreme' ? 'rift' : 'rumble') : null;
++    this.look = white ? (strength === 'extreme' ? 'avalanche' : 'snow') : rock ? (strength === 'extreme' ? 'meteor' : 'rocks') : aimed ? (strength === 'extreme' ? 'rift' : 'rumble') : null;
+     if (aimed) {
+       this.ring = 'hit';
+       this.called = true;
+       this.struck = { at: this.at, seed: this.seed };
+       this.events.command({ type: rock ? 'rocks' : 'thump', strength, aim: this.at });
+-    } else this.events.command({ type: 'shake', strength });
++    } else this.events.command({ type: white ? 'snow' : 'shake', strength });
+     if (this.cut === null && !this.joined()) this.cut = this.frame;
+   }
+ 
+@@ -218,7 +221,8 @@
+       }
+     }
+     if (this.firstBreak && frame - this.firstBreak.frame <= COLLAPSE_FRAMES) this.breakClip.push(shot);
+-    if (shot.event!.acting) {
++    const snowy = this.lastKind === 'snow';
++    if (shot.event!.acting || snowy) {
+       shot.utilisation.forEach((share, i) => {
+         if (share > this.peaks[i].share) this.peaks[i] = { share, frame };
+         if (share > this.highest) {
+@@ -226,7 +230,8 @@
+           this.closeClip = this.history.frames.slice(-1 - LEAD_FRAMES, -1);
+         }
+       });
+-    } else if (this.stopped === null) {
++    }
++    if (!shot.event!.acting && this.stopped === null) {
+       this.stopped = frame;
+       this.phase = 'settling';
+     }
+@@ -243,7 +248,7 @@
+     }
+     if (this.cut !== null) {
+       // Never before the monster has gone, so all three thumps are seen.
+-      if (!this.visiting && (frame - Math.max(this.cut, this.broke) > QUIET_FRAMES || frame - this.cut >= FALL_FRAMES)) this.end(this.fell() ? 'fell' : 'cut');
++      if ((this.lastKind === 'snow' || !this.visiting) && (frame - Math.max(this.cut, this.broke) > QUIET_FRAMES || frame - this.cut >= FALL_FRAMES)) this.end(this.fell() ? 'fell' : 'cut');
+     } else if (this.stopped !== null) {
+       const since = frame - this.stopped;
+       if (this.traffic ? crossed : since >= HELD_FRAMES) {
+@@ -312,10 +317,10 @@
+     const result = sim.result();
+     const tested = { members: design.members, at: positionsOf(design, anchorsWithPiers(level, design.piers)), road: roadLevel(level) };
+     // Only the first monster or rock call since the bridge was whole can have nothing there yet.
+-    const aimed = this.events.commands.filter((c) => c.command.type !== 'shake').length;
++    const aimed = this.events.commands.filter((c) => 'aim' in c.command).length;
+     const kind = this.lastKind;
+     const landed = kind === 'rock' ? this.events.bodies.some((b) => b.hit >= 0) : this.frame - this.pressed > THUMP_TIMES[0] * 60;
+-    this.atBreak = { called: kind !== 'quake', unlanded: kind === 'quake' || aimed > 1 || landed ? null : this.look === 'meteor' ? 'meteor' : kind };
++    this.atBreak = { early: kind === 'snow' && this.frame - this.pressed < 60 && this.events.commands.length === 1, called: kind !== 'quake', unlanded: kind === 'quake' || kind === 'snow' || aimed > 1 || landed ? null : this.look === 'meteor' ? 'meteor' : kind };
+     this.firstBreak = {
+       frame: this.frame,
+       piece: result.failure!.memberId,
+diff -ruN main0/src/ui/toolbar.ts new/src/ui/toolbar.ts
+--- main0/src/ui/toolbar.ts	2026-12-29 13:31:09.000000000 +0000
++++ new/src/ui/toolbar.ts	2026-12-29 13:32:13.136928729 +0000
+@@ -243,8 +243,8 @@
+     // In Destroy it's Edit (S4): the same button, in the same place. The longer words take its icon's room. With the monster chosen
+     // (S5) it calls it.
+     const kind = game.destroy?.run.disaster;
+-    setLabel(testStart, kind === 'rock' ? W.dropShort : kind === 'monster' ? W.callShort : kind ? W.shake : 'Test');
+-    if (kind && kind !== 'quake') testStart.setAttribute('aria-label', kind === 'rock' ? W.dropName : W.callName);
++    setLabel(testStart, kind === 'rock' ? W.dropShort : kind === 'monster' ? W.callShort : kind === 'snow' ? W.letSnow : kind ? W.shake : 'Test');
++    if (kind === 'rock' || kind === 'monster') testStart.setAttribute('aria-label', kind === 'rock' ? W.dropName : W.callName);
+     else testStart.removeAttribute('aria-label');
+     testStart.querySelector('svg')!.style.display = game.destroy ? 'none' : '';
+     testStart.title = game.destroy ? '' : 'Test (T): drive the vehicles across and see if the bridge holds';

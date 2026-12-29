@@ -1,0 +1,13 @@
+import { BUNDLED_LEVEL_JSON } from './new/src/levels'; import { WORLD_LEVEL_JSON } from './new/src/levels/world'; import { loadLevel } from './new/src/core/level-schema';
+import { READY } from './new/src/sandbox/starter'; import { vehicleChoiceOf } from './new/src/core/vehicles'; import { DisasterRun } from './new/src/ui/sandbox/disaster-run'; import { SNOW } from './new/src/physics/events/snow'; import { deltaE2000 } from './new/src/render/looks';
+const S: any = SNOW; S.strong = 0.15;
+const all: any[] = [...READY.map((r) => ({ name: r.id, level: r.level, design: r.design, own: 'car' })), ...([...BUNDLED_LEVEL_JSON, ...WORLD_LEVEL_JSON].map((r) => loadLevel(r)) as any[]).map((l) => ({ name: l.id, level: l, design: l.reference, own: vehicleChoiceOf(l.vehicles) }))];
+const run = (b: any, s: any, v: string, t: boolean) => { const r: any = new DisasterRun(b.level, b.design, { traffic: t, vehicle: v } as any); r.disaster = 'snow'; r.call(s); while (r.phase !== 'ended') r.step(); return r; };
+const say = (r: any) => `${r.ending} first ${r.firstBreak ? (r.firstBreak.frame / 60).toFixed(2) : '-'} end ${(r.frame / 60).toFixed(2)} broken ${r.tally.broken} ready ${r.visiting}`;
+const st = all[0], m = all.find((b) => b.name === 'marsh'), h = all.find((b) => b.name === 'heavy-river');
+const f = (label: string, set: any, list: any[], s: string, modes: any[]) => { const o = { ...S }; Object.assign(S, set); console.log(label); for (const b of list) for (const [v, t] of modes) console.log('  ', b.name, t ? v : 'off', say(run(b, s, v === 'own' ? b.own : v, t))); Object.assign(S, o); };
+const CO = [['car', true], ['car', false]];
+f('Severe', {}, [st], 'severe', CO); f('Severe 1.2', { severe: 1.2 }, [st], 'severe', CO); f('Extreme', {}, [st, m, h], 'extreme', CO); f('Extreme x0.8', { extreme: 2, road: 1.6 }, [st], 'extreme', CO); f('Extreme x1.1', { extreme: 2.75, road: 2.2 }, [m, h], 'extreme', CO);
+S.strong = 0.2; console.log('Strong 0.2 broken:', all.filter((b) => [['car', true], ['car', false], [b.own, true]].some(([v, t]: any) => run(b, 'strong', v, t).firstBreak)).map((b) => b.name)); S.strong = 0.15;
+console.log('viaduct extreme car', say(run(all.find((b) => b.name === 'stone-viaduct'), 'extreme', 'car', true)));
+for (const c of ['#ffffff', '#8fa6c8', '#c4d2ea', '#7887a5']) console.log(c, ['#43a047', '#fbc02d', '#e53935', '#8d6e63', '#ffd54f', '#b34f00', '#1e1b2e'].map((o) => o + ' ' + deltaE2000(c, o).toFixed(1)).sort((a, b) => +a.split(' ')[1] - +b.split(' ')[1])[0]);
