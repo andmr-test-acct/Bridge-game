@@ -1,6 +1,6 @@
 # M26: Discover, with the Sydney Harbour Bridge
 
-**Status:** **approved 2026-12-29** (the user: the rules, with the About panel wording). Slices A, B and D built 2026-12-29 and their tests pass; C (scenery) waits for the photo. Backlog card B-064. You asked for this.
+**Status:** **approved 2026-12-29** (the user: the rules, with the About panel wording). All four slices built 2026-12-29 and M26's tests pass. Waiting for your agreement on two wording changes (AC-M26-01, and the About panel's "without its stone towers") and on the older tests, then your play-test. Backlog card B-064. You asked for this.
 
 ## What you asked for
 1. Choosing Discover shows a splash screen, describing the section, over a bridge selection screen.
