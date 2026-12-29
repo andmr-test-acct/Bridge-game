@@ -1,6 +1,6 @@
 # M27: Lay road and the Stone arch introduction (B-020), and the new opening screen (B-078)
 
-**Status:** **draft, 2026-12-29.** You approved the Lay road behavior (AC-M27-01, and no warning note). The Stone arch walkthrough (AC-M27-04 to 06) waits for your yes. You asked for both next. Slice A goes first: it doesn't overlap the sandbox's S14, which also changes the opening screen. Slice B is built after S14 merges.
+**Status:** 2026-12-29. **Approved by you:** the Lay road behavior (AC-M27-01 to 03, no warning note) and the opening screen (slice B, AC-M27-07 to 13). **Waiting for your yes:** the Stone arch walkthrough (AC-M27-04 to 06). Slice B is built after the sandbox's S14 merges.
 
 ## Slice A: Lay road on the real-bridge levels
 **What we checked (2026-12-29):** with the world-level block taken out in a trial run, Lay road succeeds on all six, and every pier top is at an even x, so the road joins the piers.
@@ -8,21 +8,21 @@
 - **AC-M27-01** `[Logic]` (revises AC-M19-05). **Lay road is offered on the real-bridge levels too.** The same rule as on the other levels: the fewest equal pieces of at most 2.0 m, from bank to bank, as one undo step, all or nothing. Stone arch 6 pieces, Covered truss 8, Stone viaduct 12, Tied arch 10, Railway truss 12, Steel arch 12. It stays off where Road isn't allowed or road is already laid.
 - **AC-M27-02** `[Browser]` (revises AC-M19-06). **The button.** On a real-bridge level it works by mouse and touch, with the usual title. No note or warning after you press it (your decision, 2026-12-29).
 - **AC-M27-03** `[Manual]`. You try it on the Stone arch and the Covered truss: laying the road, and laying it yourself (after Undo), both work.
-- **AC-M27-04** `[Browser]` (revises M23's Stone card). **The Stone arch walkthrough.** It plays by itself the first time you open Stone arch, if you haven't passed it, in the same card as level 2's demo (AC-M23-20: Back, Next, three dots, Skip and Esc, Start building). Title "Three new things". Each step outlines the real button it names:
+- **AC-M27-04** `[Browser]` (revises M23's Stone card). **The Stone arch walkthrough.** It plays by itself the first time you open Stone arch, if you haven't passed it, in the same card as level 2's demo (AC-M23-20: Back, Next, three dots, Skip and Esc, Start building), with no card title and no "Play again": the pictures that move go round. Each step outlines the real button it names:
 
   | Step | Heading | Words | Outlined | Picture |
   |---|---|---|---|---|
-  | 1 | Stone: a new material. | Strong when it's squeezed, weak when it's stretched. Build it so that every stone is pushed together. | Stone | Today's Stone card picture |
-  | 2 | Lay road. | Lay road works as before, but some bridges may need shorter road segments than the standard 2 m. | Lay road | A finger lays a road on level 1's gap |
-  | 3 | Finer grid. | The grid here is finer (0.25 m) to allow more precise placement. You can always switch the grid size. | View | The fine grid |
+  | 1 | **Unlocked** Stone (as on today's card) | Strong when it's squeezed, weak when it's stretched. Build it so that every stone is pushed together. | Stone | Today's Stone card picture |
+  | 2 | Lay road | Lay road works as before, but some bridges may need shorter road segments than the standard 2 m. | Lay road | A finger lays a road on level 1's gap, over and over |
+  | 3 | Finer grid | The grid here is finer (0.25 m) to allow more precise placement. You can always switch the grid size. | View | The grid goes through 1 m, 0.5 m and 0.25 m, with View's list marking each, over and over |
 
-- **AC-M27-05** `[Logic]` + `[Browser]`. **Once, and again if you ask.** Skipping or finishing counts as seen. "What's new here?" opens it again. It touches nothing of yours. With Reduce Motion each step is a still picture. It fits on a laptop and an iPad and covers no toolbar control.
+- **AC-M27-05** `[Logic]` + `[Browser]`. **Once, and again if you ask.** Skipping or finishing counts as seen. "What's new here?" opens it again. It touches nothing of yours. With Reduce Motion each step is a still picture (step 3 at 0.25 m). It fits on a laptop and an iPad and covers no toolbar control.
 - **AC-M27-06** `[Browser]` (revises M23's Stone card and AC-M20-24). **No repeats.** On Stone arch the walkthrough replaces the separate "Unlocked: Stone" card and the side note about the 0.25 m grid. Other levels keep their notes, and Help still lists Stone.
 
 No level, save, price or physics change. Older tests that expect the Stone card, the grid note on Stone arch, or Lay road off on real-bridge levels change with your agreement.
 
 ## Slice B: the opening screen
-**Draft 2026-12-29**, waits for your yes. Layout B, "signs on the bridge" ([mock-ups](../design/opening-screen/options.md)). Built after the sandbox's S14 merges, which brings the six places to build.
+**Approved by you, 2026-12-29.** Layout B, "signs on the bridge" ([mock-ups](../design/opening-screen/options.md)). Built after the sandbox's S14 merges, which brings the six places to build.
 
 - **AC-M27-07** `[Browser]` (revises AC-M20-02 to 05). **Four signs.** Title, the message once every level is passed, Continue when there is something to continue, and four signs hung under the front bridge. They replace today's Play or Choose a level, Discover and Sandbox buttons.
 
@@ -42,4 +42,4 @@ No level, save, price or physics change. Older tests that expect the Stone card,
 
 **Size:** at most 3,000 bytes (the estimate is 2,000 to 2,500). Older tests that expect today's buttons or words change with your agreement.
 
-**Open:** does the screen Survive opens keep the name "Destroy it" (recommended), or become "Survive it"? "Survive it" is already the name of a planned mode (B-033), where the bridge has to stay standing.
+**Settled (you, 2026-12-29):** the screen inside Survive keeps the name "Destroy it". The board's Destroy column and CLAUDE.md are renamed to Survive when the screen ships.
