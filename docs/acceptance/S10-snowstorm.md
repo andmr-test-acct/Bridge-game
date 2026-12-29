@@ -15,6 +15,7 @@ You choose **Snowstorm** and press **Let it snow!** Snow piles up on the whole b
 1. Snow piles up and gets heavier until weak spots break. It falls on the whole bridge: nothing to aim, no spot, no ring.
 2. It settles on every unbroken piece except cables, sheltered or not.
 3. At Extreme, an avalanche moves along the road. It leaves deep snow on the road (the vehicle and structures may be hidden) and a heap by the goal flag (the flag may be hidden). The road snow keeps its weight.
+   - *Revised 2026-12-29 (the user, play-test):* no heap. The snow carries on along the right bank as it lies on the left: one pile from bank to bank. Only the road's snow has weight.
 4. The look in the trial pictures: snow caps, falling flakes, a greyer sky, and that avalanche.
 5. The strength rule: Strong breaks no starter or level solution; the starter falls at Severe; only the strongest bridges survive Extreme.
 6. The avalanche is the first thing to cut if size is tight.
@@ -24,7 +25,7 @@ You choose **Snowstorm** and press **Let it snow!** Snow piles up on the whole b
 10. **The avalanche is a surprise,** like the meteor and Rift: only the card names it.
 11. **The snow stays until Reset,** even under another disaster.
 12. **Once the road is cut, the run may end** while it's still snowing.
-13. **Two PRs, and a size share of 6,500 bytes.**
+13. **Two PRs, and a size share of 6,500 bytes.** *Revised 2026-12-29 (the user, play-test):* 6,700 bytes.
 14. **Extreme isn't made lighter for heavy vehicles.** The solutions that survive it do so with the car or no traffic, not with a level's own heavy vehicle.
 
 ## Conventions (the interfaces the tests rely on)
@@ -126,6 +127,7 @@ Each is a `DisasterRun` from the first press to its ending, with one storm. **Ca
   - **closest** looks at every frame from the call to the ending, not only the 8 s, because the snow is still there when the car crosses.
   - **No call of any disaster during the 8 s,** unless the run has ended: `ready` is false and the big button shows it. As with S5 and S9, Edit's button always works, because Edit ends the run.
   - No spot: `spot.shown` is false, and a tap on the scene does nothing. Your aim for the monster and rocks is kept for when you switch back.
+  - *Decided 2026-12-29 (the user):* a storm that cuts the road marks no monster spot or ring as hit, also after you switch back to Monster or Rock fall.
   - *Probed 2026-12-29:* the starter falls and ends at 5.72 s (Severe, car), 7.33 s (Severe, off), 4.65 s (Extreme, car) and 5.02 s (Extreme, off). Marsh at Extreme ends **held-extreme** at 14.37 s with the car and 9.00 s with traffic off.
 
 - **AC-S10-08** `[Browser]` **The chooser, the dock and the words** *(words: check in play-test)*.
@@ -135,10 +137,12 @@ Each is a `DisasterRun` from the first press to its ending, with one storm. **Ca
   - **The strip:** "Ready · Severe snowstorm"; "Severe snowstorm · Snowing"; "Snow settled · Waiting for the car to cross"; "Traffic off." At Extreme it says "Extreme snowstorm": **before the card, nothing mentions an avalanche.**
   - **Fit:** S11's fit check (AC-S11-05) holds with Snowstorm chosen, and the chooser fits with four entries.
     - *Probed 2026-12-29 (DejaVu Sans, Chromium):* with "Let it snow!" the row's buttons span 634 px at 1024 × 768 and 1180 × 820, and 703 px at 1280 × 720, 1280 × 800 and 1366 × 768. It's one row, 60 px tall, as with the earthquake. The four-entry chooser is 460 × 148 px and doesn't scroll.
+    - *Revised 2026-12-29 (build: at 460 px wide, "Earthquake" (81 px) and "Snowstorm" (80 px) were clipped in their 76 px buttons, and AC-S5-12 failed; DejaVu Sans, 1024 × 768): the chooser is now 500 px wide.*
 
 - **AC-S10-09** `[Logic]` + `[Browser]` **The snow is drawn.**
   - **Caps** lie along the top of every unbroken piece except cables, thinner the steeper the piece is, and none on a nearly upright one. They follow the piece as it bends or falls. The piece's stress color stays visible below its cap.
   - **`[Logic]` depth:** on a flat piece, about 0.2 m after Strong, 0.36 m after Severe and 0.46 m after Extreme (within 0.05 m; *targets, check in play-test*). It grows with the pile, never shrinks as the pile grows, and stops at 0.6 m.
+    - *Revised 2026-12-29 (the user, play-test):* a storm that starts on a bare bridge shows no caps for the first 0.6 s, then grows them in until they match the pile at 1.8 s. A later storm never shrinks the snow already there. Only the drawing changes.
   - **Flakes** fall across the whole view, at most 300. **The sky** turns greyer behind the bridge and vehicle. Both fade in over the first second and out over the last. When it stops snowing, the caps stay.
   - **`[Logic]` the colors** in `SNOW_COLOURS` are each at least ΔE2000 18 from the three stress colors, broken, the highlight and the Where mark. *Probed 2026-12-29:* the closest is 23.6 (the sky and broken). Force Analysis's blues are left out of this check: `edge` is 3.7 from one, but snow is never drawn there.
   - **Order:** snow in front of the bridge and vehicle; the first-break outline over the snow.
@@ -150,9 +154,11 @@ Each is a `DisasterRun` from the first press to its ending, with one storm. **Ca
   - **It rolls in from the left edge of the view** along the bank from about 0.5 s, reaches the road at 1.5 s and the far end at 4.5 s. The snow's edge is where the weight is: the hook's `front` matches `event.snow.front` within 0.1 m.
   - **It leaves deep snow lying on the road,** a lumpy white bank about 1.2 m deep, over whatever is there. It may hide the vehicle and the structure. It's never a cloud or a slab in the air.
   - **A heap grows by the goal flag** once it has crossed, up to about 2.9 m, full by 5.5 s. It may hide the flag. It weighs nothing on the bridge.
+    - *Revised 2026-12-29 (the user, play-test):* replaces the heap. The snow carries on along the right bank exactly like the left (same depth and lumps, out past the view's edge however it's panned), with no line where the road starts or ends. It starts once the avalanche has crossed, is all there by 5.5 s, and stays until the bridge is whole. With the road cut none reaches the right bank. It weighs nothing; Reduce Motion is the same. The hook's `heap` is now the right bank's progress (0 to 1).
   - **If the road is cut,** the front stops at the first gap and the snow spills into it. No snow hangs in the air, deep snow lies only on road that's still up, and no heap grows.
     - *Probed 2026-12-29:* the starter with the car breaks at 1.60 s, just as the front arrives. The trial build drew lumps floating over the gap there, so this needs its own test.
   - The deep snow and the heap stay until the bridge is whole again. With Reduce Motion the front still moves, without tumbling lumps.
+    - *Revised 2026-12-29 (the user, play-test):* so does the snow that rolled in along the left bank: after the storm, under later disasters and with the road cut. It weighs nothing on the bridge.
 
 - **AC-S10-11** `[Browser]` **Cards, confetti, the heavier vehicle and Edit.**
   - **The held line** is "Severe snowstorm · Road open." After Extreme it's **"Extreme avalanche · Road open."** *(check in play-test)*. The other cards keep S4's words.
@@ -163,6 +169,7 @@ Each is a `DisasterRun` from the first press to its ending, with one storm. **Ca
   - **Why did it break?** shows AC-S10-05's words in S13's order.
   - **Edit's button** reads **"Let it snow!"** It takes you back and starts a storm at the chosen strength. It fits AC-M23-79's widest sandbox case at 1366 × 768, 1280 × 720 and 1024 × 768 touch.
     - *Probed 2026-12-29 (DejaVu Sans, the starter):* the button is 104 px wide at 1024 × 768 and 110 px at 1366 × 768, against 88 px for "Shake it!". The toolbar keeps its height and nothing runs off. The widest case is **to be probed**. If it doesn't fit, the button reads "Snow!", with the accessible name "Snow! Let it snow".
+    - *Revised 2026-12-29 (build: it didn't fit; browser test in DejaVu Sans, the widest case): with "Let it snow!" the analysis toggle moved 21.6 px at 1280 × 720 and 15.6 px at 1024 × 768, so the button reads "Snow!".*
 
 - **AC-S10-12** `[Browser]` **For everyone, on iPad and laptop.** AC-S5-12 holds with Snowstorm chosen, and:
   - In the chooser, Tab moves Earthquake, Monster, Rock fall, Snowstorm, Cancel.
@@ -173,6 +180,7 @@ Each is a `DisasterRun` from the first press to its ending, with one storm. **Ca
 ### Size, and you
 
 - **AC-S10-13** `[Build]` **Size.** PR A and PR B together add at most **6,500 bytes**, each measured over its own merge base with `main` (`compare-size.sh`, both byte counts recorded). The file stays within the overall limit in `tests/support/size.ts`.
+  - *Revised 2026-12-29 (the user, play-test):* at most **6,700 bytes**.
   - *Probed 2026-12-29:* the working trial took `main` from 571,679 to 577,813 bytes: **+6,134**. Without the avalanche it was 2,228 less. The trial has no spill into the gap and no snow lying on the bank, so expect about 6,300.
   - **If it goes over,** cut in this order: the avalanche's lumps and folds; the heap; the whole avalanche drawing (AC-S10-10) with its card name and face. If the avalanche goes, its weight goes too, and Extreme needs a new number, new fixtures and your yes.
 

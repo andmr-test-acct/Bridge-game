@@ -27,15 +27,22 @@ const CARD_GUARD = 500;
 const TAP_PX = 10;
 /** Below this width the dock has no room for the monster's full words. */
 const NARROW = 1100;
-const KINDS: readonly EventKind[] = ['quake', 'monster', 'rock'];
+const KINDS: readonly EventKind[] = ['quake', 'monster', 'rock', 'snow'];
+const AIMED = (kind: EventKind) => kind === 'monster' || kind === 'rock';
 
 /** A disaster's icon and name. The monster's is always Rumble, so Rift stays a surprise. */
 function named(kind: EventKind): (Node | string)[] {
   if (kind === 'monster') return [monsterFace('rumble', 32), DISASTER_NAMES[kind]];
   if (kind === 'rock') return [rockIcon(false, 32), DISASTER_NAMES[kind]];
+  return [lineIcon(kind === 'snow' ? FLAKE : 'M2 17h6l3-9 4 12 3-10 2 7h6'), DISASTER_NAMES[kind]];
+}
+
+const FLAKE = 'M13 13L13 1.5M10 3.3L13 6 16 3.3M13 13L23 7.2M19.9 5.6L19.1 9.5 22.9 10.7M13 13L23 18.7M22.9 15.3L19.1 16.5 19.9 20.4M13 13L13 24.5M16 22.7L13 20 10 22.7M13 13L3 18.8M6.1 20.4L6.9 16.5 3.1 15.3M13 13L3 7.2M3.1 10.7L6.9 9.5 6.1 5.6';
+const HEAP = 'M2 22q1-7 7-6 0-9 8-7 7 2 5 8 3 2 2 5z';
+function lineIcon(path: string) {
   const icon = el('span', { 'aria-hidden': 'true' });
-  icon.innerHTML = '<svg viewBox="0 0 26 26"><path d="M2 17h6l3-9 4 12 3-10 2 7h6"/></svg>';
-  return [icon, DISASTER_NAMES[kind]];
+  icon.innerHTML = `<svg viewBox="0 0 26 26"><path d="${path}"/></svg>`;
+  return icon;
 }
 
 export function mountDestroy(root: HTMLElement, game: Game, camera: Camera) {
@@ -270,7 +277,7 @@ export function mountDestroy(root: HTMLElement, game: Game, camera: Camera) {
     const room = game.destroy;
     const still = tap?.pointerId === pointerId && Math.hypot(clientX - tap.clientX, clientY - tap.clientY) < TAP_PX;
     tap = null;
-    if (!still || !room || room.view !== 'live' || room.run.disaster === 'quake' || dock.hidden || !chooser.hidden) return;
+    if (!still || !room || room.view !== 'live' || !AIMED(room.run.disaster) || dock.hidden || !chooser.hidden) return;
     room.run.aim(camera.screenToWorld({ x: clientX - canvas!.getBoundingClientRect().left, y: clientY - canvas!.getBoundingClientRect().top }).x);
     update();
   };
@@ -304,12 +311,12 @@ export function mountDestroy(root: HTMLElement, game: Game, camera: Camera) {
     const line = [held ? W.held(strength!, kind) : W.tally(run.tally), run.traffic ? '' : W.wasOff].join(' ').trim();
     const heading = el('h2', held ? { class: 'destroy-stamp' } : {}, W.endings[ending!]);
     // The face of the monster that came: this is where Rift's surprise lands.
-    if (run.look && run.look !== 'snow' && run.look !== 'avalanche') {
-      const face = run.look === 'rocks' || run.look === 'meteor' ? rockIcon(run.look === 'meteor', 48) : monsterFace(run.look, 48);
+    if (run.look) {
+      const face = run.look === 'snow' ? lineIcon(FLAKE) : run.look === 'avalanche' ? lineIcon(HEAP) : run.look === 'rocks' || run.look === 'meteor' ? rockIcon(run.look === 'meteor', 48) : monsterFace(run.look, 48);
       face.dataset.testid = 'destroy-card-face';
       heading.prepend(face);
     }
-    card.setAttribute('aria-label', kind === 'rock' ? (run.look === 'meteor' ? 'Meteor result' : 'Rock fall result') : W.name);
+    card.setAttribute('aria-label', kind === 'snow' ? (run.look === 'avalanche' ? 'Avalanche result' : 'Snowstorm result') : kind === 'rock' ? (run.look === 'meteor' ? 'Meteor result' : 'Rock fall result') : W.name);
     card.replaceChildren(heading, el('p', {}, line), actions);
     return `${W.endings[ending!]} ${line}`;
   }
@@ -350,7 +357,7 @@ export function mountDestroy(root: HTMLElement, game: Game, camera: Camera) {
       section.hidden = !inRoom;
       if (!inRoom) canvas?.removeAttribute('aria-label');
     }
-    if (inRoom) canvas?.setAttribute('aria-label', room.run.disaster === 'rock' ? W.rockScene : room.run.disaster === 'monster' ? W.monsterScene : W.scene);
+    if (inRoom) canvas?.setAttribute('aria-label', room.run.disaster === 'rock' ? W.rockScene : room.run.disaster === 'monster' ? W.monsterScene : room.run.disaster === 'snow' ? W.snowScene : W.scene);
     editBar.hidden = view !== 'edit' || game.screen !== 'build';
     const bar = editBar.hidden ? top : editBar;
     if (backButton.parentElement !== bar) {
@@ -434,7 +441,7 @@ export function mountDestroy(root: HTMLElement, game: Game, camera: Camera) {
   /** The dock's parts that follow the disaster. */
   function updateDisaster(run: DisasterRun) {
     const { disaster: kind, spot, span } = run;
-    const aimed = kind !== 'quake';
+    const aimed = AIMED(kind);
     const rock = kind === 'rock';
     if (disaster.dataset.kind !== kind) {
       disaster.dataset.kind = kind;
@@ -456,7 +463,7 @@ export function mountDestroy(root: HTMLElement, game: Game, camera: Camera) {
     }
     const first = run.phase === 'ready';
     const short = aimed && window.innerWidth < NARROW;
-    setText(shake, rock ? (short ? W.dropShort : first ? W.drop : W.dropAgain) : short ? W.callShort : aimed ? (first ? W.call : W.callAgain) : first ? W.shake : W.again);
+    setText(shake, rock ? (short ? W.dropShort : first ? W.drop : W.dropAgain) : short ? W.callShort : aimed ? (first ? W.call : W.callAgain) : kind === 'snow' ? (first ? W.snow : W.snowAgain) : first ? W.shake : W.again);
     if (short) shake.setAttribute('aria-label', rock ? W.dropName : W.callName);
     else shake.removeAttribute('aria-label');
     // Not ready while the monster is here: it looks it, and takes no press, but keeps the focus.
