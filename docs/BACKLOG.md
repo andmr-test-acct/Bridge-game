@@ -9,7 +9,7 @@
 | B-071 | A set of ready-made bridges to destroy | Destroy | feature | Sandbox | Medium | Several different bridges ready to use in Destroy it, so players can start the fun without building first. From your vision. There is one starter bridge today. |
 | B-083 | Multiple scenarios in create | Create | idea | Sandbox | Medium | Let the player pick from a few different scenarios to build their bridge. This could just be one of the existing scenarios from the campaign. But we should have enough diversity to account for being able to use piers, cables, low anchors and long bridges. The current sandbox is relatively limited in what materials can be used |
 
-## Waiting on you (10)
+## Waiting on you (9)
 
 | Card | What | Category | Type | Owner | Size | Notes |
 |---|---|---|---|---|---|---|
@@ -22,7 +22,6 @@
 | B-005 | Play levels 9 and 10 yourself | Build | check | Campaign | Small | Play The canyon and Last crossing, the two hardest of the first ten levels, to check they're fair and fun. The checks still open from M11 and M14. |
 | B-084 | Play-test the four small fixes (M24) | UI/UX | check | Campaign | Small | Merged without your play-test. Try Continue after changing a Sandbox bridge, the Moving around line in Help, and on the iPad the win panel on River crossing. AC-M24-10. Laptop and real iPad. [Link](https://github.com/andmr-test-acct/Bridge-game/pull/170) |
 | B-085 | Quick check of the smaller game file (M25) | Architecture & engineering | check | Campaign | Small | Play a few levels and open a Sandbox bridge: nothing should look or behave differently. AC-M25-12. [Link](https://github.com/andmr-test-acct/Bridge-game/pull/171) |
-| B-086 | Break up game.ts, the game's main control file | Architecture & engineering | task | Campaign | Medium | It's about 1,530 lines, about twice what it was on 1 December, and both chats change it often. Players would notice nothing. Designed: move five parts into their own files (1,127 lines left, about 4,500 bytes bigger). Waiting for your decisions. [Link](https://github.com/andmr-test-acct/Bridge-game/blob/claude/modest-pasteur-46ep1k/docs/architecture/2026-12-game-split.md) |
 
 ## Next (5)
 
@@ -92,7 +91,7 @@
 |---|---|---|---|---|---|---|
 | B-082 | Check how long the game takes to open on a real iPad | Architecture & engineering | check | Sandbox | Small | Time how long the game takes to open on a real iPad, inside the Claude app. You agreed this check on 25 December, for the first Sandbox play-test. |
 
-## Done (21)
+## Done (22)
 
 | Card | What | Category | Type | Owner | Size | Notes |
 |---|---|---|---|---|---|---|
@@ -117,3 +116,4 @@
 | B-009 | Play-test rock fall and the meteor (S9) | Destroy | check | Sandbox |  | Drop rocks and a meteor on a bridge. Check that aiming is easy and that the damage looks believable. AC-S9-14. Laptop and real iPad. |
 | B-008 | Play-test the monsters, redrawn ones included (S5) | Destroy | check | Sandbox |  | Send the two monsters, Rumble and Rift, to hit a bridge. Check that they look right and that the result makes sense. AC-S5-14. Laptop and real iPad. |
 | B-007 | Play-test Destroy it (S4) | Destroy | check | Sandbox |  | Set earthquakes of different strengths on a bridge, and check that it's fun and clear what happened. This was the first version of Destroy it. AC-S4-11. Laptop and real iPad. |
+| B-086 | Keep game.ts from growing | Architecture & engineering | task | Campaign | Medium | Decided by you, 29 December: no split (it would add about 4,500 bytes for nothing players notice) and no line limit. New features go in their own file instead. The split design is kept if that code ever changes heavily. [Link](https://github.com/andmr-test-acct/Bridge-game/blob/claude/modest-pasteur-46ep1k/docs/architecture/2026-12-game-split.md) |

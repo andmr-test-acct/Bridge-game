@@ -1,6 +1,6 @@
 # Splitting `src/game.ts` (B-086)
 
-**Status:** proposal, 2026-12-29. Nothing has moved. Written against `main` at `06c8faa1` (547,498 bytes; `game.ts` 1,530 lines).
+**Status:** decided 2026-12-29 (the user): no split now, and no line limit. New features go in their own file in `src/game/` (CLAUDE.md). Split an existing part only when its code changes heavily anyway. Written against `main` at `06c8faa1` (547,498 bytes; `game.ts` 1,530 lines).
 
 ## The question
 
