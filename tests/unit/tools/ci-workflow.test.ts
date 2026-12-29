@@ -103,7 +103,8 @@ describe('ci.yml', () => {
     expect(groups.find(g => g.group === 'i')?.milestones).toEqual(['S8', 'S11', 'S13', 'M24', 'M25', 'M26', 'M27']);
     // S9 has its own group: the others are full (2026-12-27).
     // Revised 2026-12-29 (S14): S14 joined it, the shortest job in the full runs of 2026-12-28.
-    expect(groups.find(g => g.group === 'j')?.milestones).toEqual(['S9', 'S14']);
+    // S16 joined them too, the shorter of the S4 and S9 groups (2026-12-29).
+    expect(groups.find(g => g.group === 'j')?.milestones).toEqual(['S9', 'S14', 'S16']);
     expect(all.acceptance).toMatch(/^ {6}fail-fast: false$/m);
     expect(all.acceptance).not.toContain('max-parallel');
     // The three M23 jobs need different names.
