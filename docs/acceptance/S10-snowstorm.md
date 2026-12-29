@@ -141,6 +141,7 @@ Each is a `DisasterRun` from the first press to its ending, with one storm. **Ca
 - **AC-S10-09** `[Logic]` + `[Browser]` **The snow is drawn.**
   - **Caps** lie along the top of every unbroken piece except cables, thinner the steeper the piece is, and none on a nearly upright one. They follow the piece as it bends or falls. The piece's stress color stays visible below its cap.
   - **`[Logic]` depth:** on a flat piece, about 0.2 m after Strong, 0.36 m after Severe and 0.46 m after Extreme (within 0.05 m; *targets, check in play-test*). It grows with the pile, never shrinks as the pile grows, and stops at 0.6 m.
+    - *Revised 2026-12-29 (the user, play-test):* a storm that starts on a bare bridge shows no caps for the first 0.6 s, then grows them in until they match the pile at 1.8 s. A later storm never shrinks the snow already there. Only the drawing changes.
   - **Flakes** fall across the whole view, at most 300. **The sky** turns greyer behind the bridge and vehicle. Both fade in over the first second and out over the last. When it stops snowing, the caps stay.
   - **`[Logic]` the colors** in `SNOW_COLOURS` are each at least ΔE2000 18 from the three stress colors, broken, the highlight and the Where mark. *Probed 2026-12-29:* the closest is 23.6 (the sky and broken). Force Analysis's blues are left out of this check: `edge` is 3.7 from one, but snow is never drawn there.
   - **Order:** snow in front of the bridge and vehicle; the first-break outline over the snow.

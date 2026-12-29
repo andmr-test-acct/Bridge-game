@@ -3,7 +3,7 @@
 import { MATERIALS } from '../core/materials';
 import type { Game } from '../game';
 import type { ReplayFrame } from '../replay/frame';
-import { SNOW_SECONDS } from '../physics/events/snow';
+import { PILE_SECONDS, SNOW, SNOW_SECONDS } from '../physics/events/snow';
 import type { Camera } from './camera';
 import type { DrawnMember } from './structure';
 
@@ -53,6 +53,12 @@ export function snowPose(game: Game) {
   if (!visit || !game.destroy || game.destroy.view === 'edit') return null;
   const { start, end } = game.destroy.run.span;
   const look = snowLook(visit, game.reducedMotion());
+  const { since, pile } = visit;
+  // On a bare bridge the flakes fall first: no caps for 0.6 s, then they catch up by 1.8 s. A pile above what this storm alone
+  // has dropped means there was snow already, and that never shrinks.
+  if (since !== null && since < 1.8 && pile <= (SNOW[game.destroy.run.strengthAt(frame!.index)] * since) / PILE_SECONDS + 1e-6) {
+    look.depth *= Math.max(0, since - 0.6) / 1.2;
+  }
   const on = visit.laid || (visit.road && visit.front);
   // With the road cut, the front stops at the first gap and no heap grows.
   const gap = on ? roadNow(game, frame!).gap : Infinity;
@@ -92,12 +98,13 @@ function mound(ctx: C, top: [number, number][], base: [number, number][], bump: 
 function cap(ctx: C, { from, to, width }: DrawnMember, depth: number): void {
   const [a, b] = from.x < to.x ? [from, to] : [to, from];
   const dx = b.x - a.x, dy = b.y - a.y, length = Math.hypot(dx, dy), flat = dx / length;
-  if (!(flat > 0.3)) return;
+  // Under a pixel there's nothing to see.
+  if (!(flat > 0.3 && depth >= 1)) return;
   const h = depth * flat * flat;
   // Up from the piece's line.
   const nx = dy / length, ny = -dx / length;
   const at = (u: number, off: number): [number, number] => [a.x + dx * u + nx * off, a.y + dy * u + ny * off];
-  const n = Math.max(2, Math.round(length / (h * 2.5)));
+  const n = Math.max(2, Math.round(length / Math.max(6, h * 2.5)));
   const top: [number, number][] = [];
   for (let i = 0; i <= n; i++) top.push(at(i / n, width / 2 + h * (i % n ? 0.75 : 0.35)));
   mound(ctx, top, [at(1, width / 2), at(0, width / 2)], h * 0.45);

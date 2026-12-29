@@ -31,6 +31,24 @@ test('AC-S10-09: the hook follows the recorded snow, and after it stops the caps
   expect(at(481).snow!.depth).toBeGreaterThan(0.1);
 });
 
+// Revised 2026-12-29 (the user, play-test): on a bare bridge the flakes fall before any cap shows.
+test('AC-S10-09: a storm on a bare bridge shows no caps for 0.6 s, then grows them; snow already there never shrinks', async ({ page }) => {
+  await startSnow(page, build.url(), 'heavy');
+  await press(page, 'traffic');
+  await press(page, 'strong');
+  await press(page, 'shake');
+  const first = await watch(page, 481);
+  const at = (seen: Seen[], frame: number) => seen.find((s) => s.frame === frame)!.snow!;
+  for (const frame of [1, 12, 36]) expect(at(first, frame).depth, `frame ${frame}`).toBe(0);
+  expect(at(first, 24).flakes, 'it is already snowing').toBeGreaterThan(0);
+  expect(at(first, 72).depth).toBeGreaterThan(0);
+  expect(at(first, 120).depth, 'caught up: the pile alone sets it').toBeCloseTo(0.335 * (0.2 / 3) ** 0.3, 3);
+  const lying = at(first, 481).depth;
+  await press(page, 'shake');
+  const second = await watch(page, 120);
+  for (const s of second) expect(s.snow!.depth, `second storm, frame ${s.frame}`).toBeGreaterThanOrEqual(lying);
+});
+
 test('AC-S10-09: the sky turns greyer while it snows', async ({ page }) => {
   await startSnow(page, build.url(), 'heavy');
   await press(page, 'traffic');
