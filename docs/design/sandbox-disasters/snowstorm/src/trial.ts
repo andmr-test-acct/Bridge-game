@@ -43,7 +43,7 @@ export function run(level: any, design: any, w: number, traffic: boolean, ramp =
           span *= open / 4;
         }
         const mid = (a.x + b.x) / 2;
-        const heavy = slab && t >= 8.5 && mid <= front && mid > front - 4 ? slab : 0;
+        const heavy = slab && t >= 8.5 && mid <= front && (process.env.STAY ? MATERIALS[m.material as keyof typeof MATERIALS].deck : mid > front - 4) ? slab : 0;
         const half = ((q + heavy) * span) / 2;
         if (half) out.push({ node: m.a, fx: 0, fy: -half }, { node: m.b, fx: 0, fy: -half });
       }

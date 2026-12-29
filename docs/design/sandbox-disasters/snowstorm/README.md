@@ -21,7 +21,11 @@ Extra weight on every unbroken piece except cables, in proportion to its level s
 So the agreed strength rule can be met. Final numbers belong in the criteria. Not tried: snow sheltered by pieces above (too slow in the trial script), diagnosis words, replay, Reduce motion.
 
 ## Pictures
-`snow-1-strong-holds`, `snow-2-severe-piling`, `snow-3-severe-falls`, `snow-4-extreme-avalanche` (.jpg). The avalanche picture uses a lighter pile (1.0) so Two towers is still standing.
+`snow-1-strong-holds`, `snow-2-severe-piling`, `snow-3-severe-falls`, `snow-4a-avalanche-sliding`, `snow-4b-avalanche-at-rest` (.jpg). The avalanche pictures use lighter snow (pile 1.0) so Two towers is still standing.
+
+**Avalanche look (the user, 2026-12-29):** it leaves snow piled deep on the road itself (the vehicle and structures may be hidden), and a heap at the far end by the flag (the flag may be hidden). The first version, a cloud-like slab, was turned down.
+
+Because the snow stays on the road, its weight stays. With a pile of 2.5 and 2 more left on the road, four level solutions hold (the strongest four), so the strength rule still works (`src/stay.ts`, run with `STAY=1`).
 
 ## Size
 The card's estimate is 4,000 to 7,000 bytes; 9,357 are spare at `a1d9e1ff`.
