@@ -82,13 +82,14 @@
 | B-062 | Labels toggle for pieces and joints | UI/UX | idea |  |  | A switch that shows the name of every piece and joint on the bridge, so you can match them to what the panels say. |
 | B-068 | Pick a background | Create | feature |  |  | Let players choose the scenery behind their free build. From your vision. |
 
-## Inbox (not agreed yet) (3)
+## Inbox (not agreed yet) (4)
 
 | Card | What | Category | Type | Owner | Size | Notes |
 |---|---|---|---|---|---|---|
 | B-082 | Check how long the game takes to open on a real iPad | Architecture & engineering | check | Sandbox | Small | Time how long the game takes to open on a real iPad, inside the Claude app. You agreed this check on 25 December, for the first Sandbox play-test. |
 | B-087 | Opening screen buttons cover the front bridge once every level is passed | UI/UX | fault | Campaign | Small | With every level passed and a bridge in progress, the screen shows the message, Continue and the other buttons, and the lowest ones sit on the front bridge on laptop screens (seen at 1366 by 650). Nothing stops working. All three new opening-screen mock-ups (B-078) fix it. |
 | B-088 | A ready-made cable bridge at High rocks | Destroy | feature | Sandbox | Small | A ready-made cable bridge at the High rocks site, to destroy, beside the four other ready-made bridges. It must stand in traffic and at Strong, and fall at Severe and Extreme. Design work stopped on 29 December: a full cable fan is too strong, fewer cables drop a car, and a wooden frame makes it too strong again. Not yet tried to the end: a short weak link at the road end of some cables. Waits for B-071. |
+| B-089 | Suggest a heavier vehicle when a bridge survives | Destroy | feature | Sandbox | Small | When a bridge survives a disaster in Destroy it, the card only suggests a stronger disaster. Also suggest a heavier vehicle, for example a button that switches to the next one and runs the same disaster again. Checked on the five ready-made bridges: all survive Strong with the car and all fall with a truck. Waits for B-071. |
 
 ## Done (25)
 

@@ -176,6 +176,7 @@ The project owner's decisions on the expanded sandbox, newest last. Kept by a Cl
 | 2026-12-29 | The user | The cable bridge at High rocks: "stop the cable run for now and put it as a backlog item" (B-088) |
 | 2026-12-29 | The user | The rest of S15 (B-071) goes to Codex: "let's use codex to do the rest of the work for B71" |
 | 2026-12-29 | The user | S15 tests approved (`98d1f975`); they merge together with the build, in one PR (an exception to the tests-merge-first rule) |
+| 2026-12-29 | The user | S15 play-test: "I like it". **The mantis** (was Two humps) and **The cricket** (was Long legs). Asked: suggest a heavier vehicle when a bridge survives (B-089) |
 
 ## Backlog and open questions
 
