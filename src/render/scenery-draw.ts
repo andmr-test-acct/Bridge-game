@@ -67,7 +67,7 @@ export function drawFrontLayer(ctx: CanvasRenderingContext2D, camera: Camera, le
   const mood = MOODS[s.mood.id];
   drawnBanks(level).forEach((bank, i) => drawBank(ctx, camera, bank.polygon, s.banks[i], mood));
   if (s.harbour) drawTowers(ctx, camera);
-  if (s.towers) drawGivenTowers(ctx, camera, s.towers);
+  if (s.towers) drawGivenTowers(ctx, camera, s.towers, s.floor);
   for (const p of s.props) drawProp(ctx, camera, p);
   if (s.haze) {
     const top = camera.worldToScreen({ x: 0, y: s.haze.top }).y;

@@ -48,7 +48,7 @@ it('AC-M18-35: the two hints teach the fan and steel strip, and the Millau card 
   expect(s.card).toMatchObject({ name: 'Millau Viaduct', place: 'Tarn gorge, France', year: 'completed 2004', span: 'six main spans of 342 m' });
 });
 
-// Revised 2026-12-29 (the user agreed): the figures follow from the stored best; no price is pinned.
+// Revised 2026-12-29 (the user agreed): pin the approved figures as well as checking the stored best.
 it('AC-M18-35: budget, stars and engineer’s cost follow from the stored best, and the reference passes in budget', slow, () => {
   const s = shipped();
   const best = s.calibration!.bestCost;
@@ -56,6 +56,8 @@ it('AC-M18-35: budget, stars and engineer’s cost follow from the stored best, 
   expect(costOf(s, d)).toBe(best);
   expect(checkReference(s, d)).toMatchObject({ passes: true, robust: true });
   expect(calibrate(best, 6)).toEqual({ budget: s.budget, stars: s.stars });
+  expect(s.budget).toBe(25650);
+  expect(s.stars).toEqual({ two: 22510, three: 19360 });
   expect(s.engineerCost).toBe(best);
   expect(s.engineerCost).toBeLessThan(s.stars!.three);
   const own = designIn(s, s.reference!);
