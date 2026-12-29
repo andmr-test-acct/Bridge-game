@@ -54,7 +54,7 @@ export const BRIDGES: DiscoverBridge[] = [
       ['How it works', 'the arch carries the weight out to its two ends. In the middle the road hangs from the arch; near the ends it stands on posts.'],
       ['Why an arch', 'it was cheaper than the cantilever and suspension designs offered, and stiffer, so better for heavy loads.'],
     ],
-    note: 'Simplified: far smaller, road only, without its stone towers.',
+    note: 'Simplified: far smaller and road only. Its stone towers are scenery here and carry nothing.',
   },
 ];
 

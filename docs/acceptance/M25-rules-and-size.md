@@ -22,7 +22,7 @@ No player can reach this gap today without editing browser storage. It matters o
 ## Smaller file (B-023)
 - **AC-M25-09** `[Logic]`. The single file and the hosted build don't contain the level checker or the functions only tests call.
 - **AC-M25-10** `[Logic]`. Tests, tools, the dev server and the test build still check every level: a broken level still fails.
-- **AC-M25-11** `[Logic]`. The single file is at least **13,000 bytes** smaller than the `main` it's built on, and within 580,000. *Built: 547,498, down 15,079 from `main` at 771f2a0 (562,577).*
+- **AC-M25-11** `[Logic]`. The single file is at least **13,000 bytes** smaller than the `main` it's built on, and within 580,000. *Built: 547,498, down 15,079 from `main` at 771f2a0 (562,577).* *Revised 2026-12-29 (merged, so only the overall limit is checked; the user agreed)*
 
 ## Your check
 - **AC-M25-12** `[Manual]`. You play a few levels and a Sandbox bridge: nothing should look or behave differently.

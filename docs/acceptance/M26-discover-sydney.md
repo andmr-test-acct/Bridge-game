@@ -1,6 +1,6 @@
 # M26: Discover, with the Sydney Harbour Bridge
 
-**Status:** **approved 2026-12-29** (the user: the rules, with the About panel wording). All four slices built 2026-12-29 and M26's tests pass. Waiting for your agreement on two wording changes (AC-M26-01, and the About panel's "without its stone towers") and on the older tests, then your play-test. Backlog card B-064. You asked for this.
+**Status:** **approved 2026-12-29** (the user: the rules, with the About panel wording). All four slices built 2026-12-29 and M26's tests pass. Waiting for your play-test and your decision whether Discover goes ahead. Backlog card B-064. You asked for this.
 
 ## What you asked for
 1. Choosing Discover shows a splash screen, describing the section, over a bridge selection screen.
@@ -54,14 +54,16 @@ Not probed: trains, Brooklyn (suspension). A Leonel Viera ribbon made of plain r
 > **Type:** steel through arch. The road passes through the arch.
 > **How it works:** the arch carries the weight out to its two ends. In the middle the road hangs from the arch; near the ends it stands on posts.
 > **Why an arch:** it was cheaper than the cantilever and suspension designs offered, and stiffer, so better for heavy loads.
-> Simplified: far smaller, road only, without its stone towers.
+> Simplified: far smaller and road only. Its stone towers are scenery here and carry nothing.
+
+*The last line revised 2026-12-29 (the scenery now has the towers; the user agreed)*
 
 The dates and the "why" are from [the Wikipedia article](https://en.wikipedia.org/wiki/Sydney_Harbour_Bridge), read 2026-12-29 (work began in July 1923; it opened in 1932).
 
 ## Acceptance criteria
 
 ### Slice A: getting there
-- **AC-M26-01** `[Browser]`. The opening screen has a **Discover** button after "Choose a level" (or "Play"), side by side with "Sandbox" so the screen isn't taller, open to everyone, new players too. *Revised 2026-12-29 (a fourth row crowded the opening drawing; waiting for your agreement)* The screen still fits at all six sizes, as today.
+- **AC-M26-01** `[Browser]`. The opening screen has a **Discover** button after "Choose a level" (or "Play"), side by side with "Sandbox" so the screen isn't taller, open to everyone, new players too. *Revised 2026-12-29 (a fourth row crowded the opening drawing; kept for now: you put the decision off until you decide whether Discover goes ahead, then B-078)* The screen still fits at all six sizes, as today.
 - **AC-M26-02** `[Browser]`. Pressing it shows the choice screen with a splash on top, every time: the heading "Discover", your words (decision 7) and one button, "Choose a bridge". That button or Escape closes it. Nothing behind it can be pressed meanwhile.
 - **AC-M26-03** `[Browser]`. The choice screen looks like the level selection: three cards in order, **Sydney Harbour Bridge** (picture, "Sydney, Australia"), **Brooklyn Bridge** and **Leonel Viera Bridge**, and a button back to the opening screen.
 - **AC-M26-04** `[Browser]`. The last two say "Coming soon". They aren't buttons and take no keyboard focus.

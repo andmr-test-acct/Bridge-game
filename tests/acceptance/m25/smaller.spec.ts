@@ -5,9 +5,6 @@ import { expect, test } from '@playwright/test';
 import { requireBuild, type BuildKind } from '../../support/builds';
 import { expectWithinSizeLimit } from '../../support/size';
 
-/** `main` at 771f2a0, before M25. */
-const BEFORE = 562_577;
-
 /** Two of the checker's messages, and the functions only the test hook calls (their names survive minifying). */
 const LEFT_OUT = ['soil anchors need a capacity', 'must be a list of polygons', 'layoutInfo', 'frameStats', 'resetFrameStats', 'setSceneryCache'];
 
@@ -31,7 +28,7 @@ test('AC-M25-10: the test build still has both', () => {
   expect(LEFT_OUT.filter((s) => !built.includes(s))).toEqual([]);
 });
 
-test('AC-M25-11: at least 13,000 bytes smaller than main, and within the overall limit', () => {
+// Revised 2026-12-29 (M25 has merged, so only the overall limit is checked; the user agreed)
+test('AC-M25-11: the single file is within the overall limit', () => {
   expectWithinSizeLimit();
-  expect(fs.statSync(requireBuild('single')).size).toBeLessThanOrEqual(BEFORE - 13_000);
 });

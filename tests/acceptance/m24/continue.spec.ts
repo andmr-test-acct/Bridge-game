@@ -46,28 +46,30 @@ test('AC-M24-06: Continue opens the level you last changed, though you’ve pass
   expect((await design(page)).members.length, 'its saved bridge').toBe(1);
 });
 
+// Revised 2026-12-29 (M26 adds Discover before Sandbox; the user agreed)
 test('AC-M24-06: a bridge built in the sandbox alone: Continue shows, is the main button, and opens it', async ({ page }) => {
   await openApp(page, build.url());
-  expect(await buttons(page)).toEqual(['menu-play!', 'menu-sandbox']);
+  expect(await buttons(page)).toEqual(['menu-play!', 'menu-discover', 'menu-sandbox']);
   await byTestId(page, 'menu-sandbox').click();
   await byTestId(page, 'sandbox-free').click();
   await useDesign(page, { schemaVersion: 1, joints: [{ id: 'J1', x: 2, y: 0 }], members: [{ id: 'M1', a: 'A1', b: 'J1', material: 'road' }] });
   await page.reload();
-  expect(await buttons(page)).toEqual(['menu-continue!', 'menu-play', 'menu-sandbox']);
+  expect(await buttons(page)).toEqual(['menu-continue!', 'menu-play', 'menu-discover', 'menu-sandbox']);
   await expect(byTestId(page, 'menu-continue')).toContainText('Sandbox · Free build');
   await byTestId(page, 'menu-continue').click();
   await expect.poll(() => screen(page)).toBe('build');
   expect((await design(page)).members.length).toBe(1);
 });
 
+// Revised 2026-12-29 (M26 adds Discover before Sandbox; the user agreed)
 test('AC-M24-06: with every level passed, Continue shows beside the message; a saved bridge that’s gone gives today’s screen', async ({ page }) => {
   await seed(page, { [PROGRESS_KEY]: JSON.stringify(profile(starsFor([...MAIN_IDS, ...WORLD_IDS], [3, 3]))), [CONTINUE]: 'free' });
   await openApp(page, build.url());
   await expect(byTestId(page, 'menu-message')).toBeVisible();
-  expect(await buttons(page)).toEqual(['menu-continue!', 'menu-play', 'menu-sandbox']);
+  expect(await buttons(page)).toEqual(['menu-continue!', 'menu-play', 'menu-discover', 'menu-sandbox']);
   await page.evaluate((k) => localStorage.setItem(k, 'save:gone'), CONTINUE);
   await page.reload();
-  expect(await buttons(page)).toEqual(['menu-play!', 'menu-sandbox']);
+  expect(await buttons(page)).toEqual(['menu-play!', 'menu-discover', 'menu-sandbox']);
 });
 
 test('AC-M24-07: a saved bridge’s name, at most two lines, fits at all six sizes', async ({ page }) => {
