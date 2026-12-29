@@ -3,7 +3,7 @@
 ## M27 slice B, the new opening: built on `claude/bridge-m27-build` (2026-12-29); no PR; the user sees it first
 - **What:** AC-M27-07 to 12. The signs are in `src/ui/opening.ts`, the lock in `signsOpen` (`start-state.ts`), the front bridge's move in `opening-scene.ts`. Create's screen is `remixes.ts` (the door pictures and chooser dialog are gone); `DestroyRoom.home` says where Back goes.
 - **Screens:** `docs/design/opening-screen/built/` (laptop, iPad; new, returning, Create).
-- **With `main` a1d9e1ff (S15) merged in:** +867 bytes (571,510 on 570,643; limit 3,000). The signs' words are cream with a dark outline (the user).
+- **With `main` a1d9e1ff (S15) merged in:** +1,036 bytes (571,679 on 570,643; limit 3,000). The signs' words are cream with a dark outline (the user).
 - **Failing, waiting for a decision:** AC-M14-31 (every button white; the signs are wood) and AC-S15-05 (five ready rows fit below what is now the six places). S16's `heavier.spec.ts` still presses `sandbox-destroy`; change it when S16 is built.
 - **Left:** those two, the user's look, then their play-test (AC-M27-13). Then rename Destroy to Survive on the board and in CLAUDE.md.
 
