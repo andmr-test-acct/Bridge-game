@@ -12,7 +12,7 @@ For the sandbox coordinator (branch `claude/modest-babbage-mbzc29`). Updated 29 
 ## State
 - **New coordinator chat since 2026-12-29** (`session_017SqYsd1gu4ydpbbEQenC8p`); the campaign coordinator has been told.
 - **S10, the snowstorm, is merged and published** (2026-12-29): [#180](https://github.com/andmr-test-acct/Bridge-game/pull/180) the engine, [#181](https://github.com/andmr-test-acct/Bridge-game/pull/181) the screen, drawing and avalanche (`3b891ae0`). Single file 584,304 bytes of 650,000. Card B-031 done. Its history is in [sandbox-s10.md](../history/sandbox-s10.md).
-- **Now: the tornado, S17 (card B-074)**, started 2026-12-29 at the user's request. A requirements-writer agent is drafting `docs/acceptance/S17-tornado.md`; then the user answers its questions. The user's vision says "Typhoon"; they meant a tornado. No fire card (the user said not to add one).
+- **Now: the tornado, S17 (card B-074)**, started 2026-12-29 at the user's request. The draft [S17-tornado.md](../acceptance/S17-tornado.md) is **waiting on the user's six questions**; nothing in it is approved. The user's vision says "Typhoon"; they meant a tornado. No fire card (the user said not to add one).
 - **B-019** ("Try it in the sandbox", S7b) is still next by rank; not started.
 - Waiting on the user (no action): play-tests B-010, B-011, B-012.
 - **Approved, not done:** mark S6, S8, S10, S13, S14, S15 and S16 "done" in `tests/milestones.json`, in the next sandbox pull request.
