@@ -46,12 +46,11 @@ test('AC-S6-04: Carry on sits at the top right, in the top bar with Back and the
   const top = await box(back(page));
   const title = await box(heading(page));
   const button = await box(carry(page));
-  const door = await box(destroyDoor(page));
+  const door = await box(buildDoor(page)); // Revised 2026-12-29 (M27 slice B): the places are below the top bar
   expect(button.x).toBeGreaterThan(title.x + title.width - 1);
   expect(button.y).toBeLessThan(top.y + top.height);
   expect(button.y + button.height).toBeGreaterThan(top.y);
   expect(button.y + button.height).toBeLessThanOrEqual(door.y + 1);
-  expect(button.x + button.width).toBeGreaterThan(door.x + door.width / 2);
 });
 
 test('AC-S6-04: the top bar keeps its height when Carry on appears', async ({ page }) => {
@@ -71,7 +70,7 @@ test('AC-S6-04: after Build it, Carry on is hidden', async ({ page }) => {
   await expect(carry(page)).toHaveCount(0);
 });
 
-for (const [route, go] of [['the Destroy it door', destroyDoor], ['the starter row', openACopy]] as const) {
+for (const [route, go] of [['the starter row', openACopy]] as const) {
   test(`AC-S6-04: after opening the starter by ${route}, Carry on is hidden`, async ({ page }) => {
     await start(page);
     await visit(page, 's1');

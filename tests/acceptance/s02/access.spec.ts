@@ -20,11 +20,12 @@ test('AC-S2-06: Enter opens the named screen, Tab and Shift+Tab visit the native
   await boot(page, build.url(), seed(twins), cleared);
   await entry(page).press('Enter');
   await expect.poll(() => screen(page)).toBe('sandbox');
-  await expect(sandbox(page).getByRole('heading', { name: 'Sandbox', exact: true })).toBeVisible();
-  await expect(sandbox(page)).toHaveAccessibleName(/Sandbox/i);
+  await expect(sandbox(page).getByRole('heading', { name: 'Where do you want to build?', exact: true })).toBeVisible(); // Revised 2026-12-29 (M27 slice B)
+  await expect(sandbox(page)).toHaveAccessibleName(/Where do you want to build/i);
   await keyboardFocus(free(page));
   // Revised 2026-12-26 (S6: Back, Build it, Destroy it, Remix a level, then each row's buttons as they show, ending with Open a copy; the user agreed)
-  const order = [back(page), free(page), page.getByTestId('sandbox-destroy'), remix(page)];
+  // Revised 2026-12-29 (M27 slice B): Back, the six places, then Remix a level and the rows.
+  const order = [back(page), ...['sandbox', 'river', 'soft', 'gorge', 'wide', 'high'].map(s => page.getByTestId(`sandbox-site-${s}`)), remix(page)];
   await expect(rows(page)).toHaveCount(2);
   for (const row of await rows(page).all()) {
     await expect(row).toHaveAccessibleName(/Twin/);
@@ -74,25 +75,23 @@ for (const view of [LAPTOP, LAPTOP_SMALL, IPAD_VIEW, IPAD_AIR]) {
       await target(back(page));
       const left = await target(free(page));
       const rightChoice = await target(remix(page));
-      // Revised 2026-12-26 (S6: two doors side by side, then "Your bridges" with Remix a level on its line, above three rows; the user agreed)
-      const third = await target(page.getByTestId('sandbox-destroy'));
-      expect(right(left)).toBeLessThanOrEqual(third.x);
-      expect(Math.abs(left.y - third.y)).toBeLessThanOrEqual(1);
+      // Revised 2026-12-29 (M27 slice B): no doors; the places take the top of the screen, and the rows are reached by scrolling.
       const heading = sandbox(page).getByRole('heading', { name: 'Your bridges', exact: true });
       await expect(heading).toBeVisible();
       const headingBox = (await heading.boundingBox())!;
       const top = headingBox.y;
-      expect(Math.max(third.y + third.height, left.y + left.height)).toBeLessThanOrEqual(top);
+      expect(left.y + left.height).toBeLessThanOrEqual(top);
       expect(rightChoice.x).toBeGreaterThan(headingBox.x + headingBox.width);
       expect(rightChoice.y).toBeLessThan(headingBox.y + headingBox.height);
       expect(rightChoice.y + rightChoice.height).toBeGreaterThan(headingBox.y);
       await expect(rows(page)).toHaveCount(100);
-      const bounds = [left, rightChoice, third];
+      const bounds: { x: number; y: number; width: number; height: number }[] = [];
       for (let i = 0; i < 3; i++) {
         const item = rows(page).nth(i);
+        await item.scrollIntoViewIfNeeded();
         await expect(item).toBeInViewport({ ratio: 0.99 });
         const box = (await item.boundingBox())!;
-        expect(box.y).toBeGreaterThan(top);
+        expect(box.y).toBeGreaterThan((await heading.boundingBox())!.y);
         bounds.push(box);
         const actions = [];
         for (const verb of [/^open/i, /^rename/i, /^delete/i]) {
@@ -108,9 +107,6 @@ for (const view of [LAPTOP, LAPTOP_SMALL, IPAD_VIEW, IPAD_AIR]) {
       const last = rows(page).last();
       await last.scrollIntoViewIfNeeded();
       await target(action(last, /^delete/i));
-      expect(await target(free(page))).toEqual(left);
-      expect(await target(remix(page))).toEqual(rightChoice);
-      expect(await target(page.getByTestId('sandbox-destroy'))).toEqual(third);
       await press(remix(page));
       const lastLevel = source(page, 'Railway truss');
       await lastLevel.scrollIntoViewIfNeeded();

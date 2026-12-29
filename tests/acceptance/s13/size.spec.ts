@@ -3,5 +3,6 @@ import { test } from '@playwright/test';
 import { expectWithinSizeLimit } from '../../support/size';
 
 test('AC-S13-07: the single file holds the new words and stays within the overall limit', () => {
-  expectWithinSizeLimit(['Earthquakes, Monsters, Falling Rocks and more!', 'It broke before the meteor landed.']);
+  // Revised 2026-12-29 (M27 slice B): the door's line is gone.
+  expectWithinSizeLimit(['It broke before the meteor landed.']);
 });

@@ -1,10 +1,10 @@
-// The opening screen (M20c1, AC-M20-02 to 05): the scenery, the title on its two boards, the message once every open level
-// is passed, and the buttons. The scenery and the words are made when the screen shows; the scenery goes when it's left.
+// The opening screen (M20c1; M27 AC-M27-07 to 09): the scenery, the title on its two boards, the message once every open
+// level is passed, Continue, and four signs hung under the front bridge. The scenery and the words are made when the screen shows; the scenery goes when it's left.
 import type { Game } from '../game';
 import { PACKS } from '../levels/packs';
 import { siteOf } from '../sandbox/sites';
 import { openingScene } from './opening-scene';
-import { startMessage, startState } from './start-state';
+import { signsOpen, startMessage, startState } from './start-state';
 import { button, el } from './dom';
 
 /** The game's name, typed once. */
@@ -13,6 +13,27 @@ export const GAME_NAME = 'Bridge Builder';
 export { el }; // for the sandbox's list
 
 export const PLAY = '<svg class="play" viewBox="0 0 12 14" aria-hidden="true"><path d="M1.5 1.5v11L11 7z" fill="#fff" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg>';
+
+/** Each sign's test id, name, line and icon. */
+const SIGNS = [
+  ['menu-play', 'Build', 'Levels to solve', 'M2 18l6-11h8l6 11zM8 7l4 11 4-11'],
+  ['menu-discover', 'Discover', 'Famous bridges', 'M2 16h20M6 4v17M18 4v17M2 15q3-1 4-11 6 14 12 0 1 10 4 11'],
+  ['menu-sandbox', 'Create', 'No budget, no limits', 'M4 20l1-5L16 4l4 4L9 19zM14 6l4 4'],
+  ['menu-survive', 'Survive', 'Disasters!', 'M2 12h5l3 3-2 6M14 21l1-7 7-1M9 3l2 4M16 4l-2 3'],
+] as const;
+const LOCK = 'M6 11h12v10H6zM8 11V8a4 4 0 0 1 8 0v3';
+
+/** Every sign open, for tests; never in the production build. */
+function testOpen(): boolean {
+  if (typeof __BRIDGE_TEST_HOOK__ !== 'undefined' && __BRIDGE_TEST_HOOK__) {
+    try {
+      return localStorage.getItem('bridge-game.test.open-all') === '1';
+    } catch {
+      /* no storage */
+    }
+  }
+  return false;
+}
 
 export function mountOpening(game: Game): { menu: HTMLElement; update(shown: boolean): void; dispose(): void } {
   const menu = el('div', { class: 'screen menu', 'data-testid': 'main-menu', role: 'dialog', 'aria-label': 'Main menu' });
@@ -32,13 +53,22 @@ export function mountOpening(game: Game): { menu: HTMLElement; update(shown: boo
 
   let open = () => {};
   const go = button('menu-continue', '', () => open(), 'primary big');
-  const play = button('menu-play', '', () => game.navigate('levels'));
   const nav = el('div', { class: 'go' });
-  // Side by side (M26): a fourth row would crowd the scenery.
-  const pair = el('div', { class: 'go-pair' });
-  pair.append(button('menu-discover', 'Discover', () => game.famous.enter()), button('menu-sandbox', 'Sandbox', () => game.navigate('sandbox')));
-  nav.append(message, go, play, pair);
-  menu.append(scenery, title, nav);
+  nav.append(message, go);
+  const opens = [
+    () => game.navigate('levels'),
+    () => game.famous.enter(),
+    () => game.navigate('sandbox'),
+    () => game.navigate('destroy', { kind: 'sandbox-copy' }),
+  ];
+  const signs = el('div', { class: 'signs' });
+  signs.append(...SIGNS.map(([id], i) => {
+    const sign = button(id, '', () => {
+      if (!sign.ariaDisabled) opens[i]();
+    });
+    return sign;
+  }));
+  menu.append(scenery, title, nav, signs);
 
   const draw = () => (scenery.innerHTML = openingScene(window.innerWidth, window.innerHeight));
   let was = false;
@@ -65,10 +95,10 @@ export function mountOpening(game: Game): { menu: HTMLElement; update(shown: boo
       go.hidden = !target;
       if (target) {
         const { level } = siteOf(target.kind === 'free' ? target.site : undefined);
-        let words = `Sandbox · ${level.name}`;
+        let words = `Create · ${level.name}`;
         open = () => game.openSandbox(level.id);
         if (target.kind === 'save') {
-          words = `Sandbox · ${target.name}`;
+          words = `Create · ${target.name}`;
           open = () => game.navigate('build', { kind: 'sandbox-save', saveId: target.saveId });
         } else if (target.kind === 'level') {
           const pack = target.pack === 'main' ? 'Level' : PACKS.find((p) => p.id === target.pack)!.title;
@@ -87,8 +117,14 @@ export function mountOpening(game: Game): { menu: HTMLElement; update(shown: boo
         }
         message.classList.toggle('all', state.master);
       }
-      play.innerHTML = state.kind === 'new' ? `${PLAY}Play` : 'Choose a level';
-      play.className = target ? '' : 'primary big';
+      const all = signsOpen(game.progress) || testOpen();
+      SIGNS.forEach(([, name, line, icon], i) => {
+        const sign = signs.children[i] as HTMLElement;
+        const locked = i > 0 && !all;
+        sign.ariaDisabled = locked ? 'true' : null;
+        sign.innerHTML = `<b><span${locked ? ' data-testid="menu-lock"' : ''} aria-hidden="true"><svg viewBox="0 0 24 24"><path d="${locked ? LOCK : icon}"/></svg></span>${name}</b><small>${locked ? 'Unlocked after Level 2' : line}</small>`;
+      });
+      signs.firstElementChild!.className = target ? '' : 'primary';
     },
     dispose() {
       window.removeEventListener('resize', onResize);

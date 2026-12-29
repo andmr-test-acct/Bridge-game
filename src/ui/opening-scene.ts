@@ -262,15 +262,16 @@ function scene(W: number, H: number, p: typeof MORNING, collage: boolean, light:
   }
   // ---- Front: the timber truss, with the truck inside one open triangle ----
   {
-    const y = H * 0.9;
-    const x0 = W * 0.055;
-    const x1 = W * 0.945;
+    // Room below for the four signs (M27).
+    const y = H - 138;
+    const x0 = W * 0.03;
+    const x1 = W * 0.97;
     const n = Math.max(3, Math.round((x1 - x0) / (242 * s)));
     const w = (x1 - x0) / n;
     const B = (i: number) => [x0 + i * w, y - 2 * s];
-    const T = (i: number) => [x0 + (i + 0.5) * w, y - 168 * s];
-    cliff(-20, x0 + 22 * s, y + 16 * s, H + 60 * s, 0, 14);
-    cliff(x1 - 22 * s, W + 20, y + 16 * s, H + 60 * s, 14, 0);
+    const T = (i: number) => [x0 + (i + 0.5) * w, y - 118 * s];
+    cliff(-20, x0 + 18 * s, y + 16 * s, H + 60 * s, 0, 0);
+    cliff(x1 - 18 * s, W + 20, y + 16 * s, H + 60 * s, 0, 0);
     road(-20, W + 20, y, 20);
     const X = x0 + (Math.floor(n / 2) + 0.5) * w;
     const Y = y - 12 * s;
@@ -301,9 +302,7 @@ function scene(W: number, H: number, p: typeof MORNING, collage: boolean, light:
       for (let i = 0; i < n; i++) dot(T(i)[0], T(i)[1], 9.5, '#fff', 3.5);
     });
     blob(W * 0.012, H - 14 * s, 1.5, p.grass);
-    blob(W * 0.055, H + 2 * s, 0.95, p.leaf);
     blob(W * 0.988, H - 14 * s, 1.55, p.grass);
-    blob(W * 0.945, H + 2 * s, 0.9, p.leaf);
   }
   }
   return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true" data-light="${light}"><defs>${grad('os', p.sky[0], p.sky[1])}${grad('ow', p.water[0], p.water[1])}<linearGradient id="oh" x2="0" y2="1"><stop stop-color="${p.haze}" stop-opacity="0"/><stop offset="1" stop-color="${p.haze}" stop-opacity=".85"/></linearGradient><pattern id="ob" width="${r(44 * s)}" height="${r(36 * s)}" patternUnits="userSpaceOnUse"><path d="M0 1H99M0 ${r(18 * s)}H99M${r(8 * s)} 0V${r(18 * s)}M${r(30 * s)} ${r(18 * s)}V${r(36 * s)}" stroke="${STONE[1]}" stroke-width="${r(2.2 * s)}" fill="none"/></pattern></defs>${L.join('')}</svg>`;

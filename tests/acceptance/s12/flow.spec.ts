@@ -30,7 +30,7 @@ test('AC-S12-04: copy stays independent, appears newest first and opens through 
   await save(page,'Second copy');
   expect((await stored(page)).map(s => s.name)).toEqual(['Older','My copy','Second copy']);
   await landing(page);
-  await expect(byTestId(page,'sandbox-free')).toBeVisible();
+  await expect(byTestId(page,'sandbox-site-sandbox')).toBeVisible(); // Revised 2026-12-29 (M27 slice B)
   await expect(byTestId(page,'sandbox-carry-on')).toBeHidden();
   const mine = row(page,'s2');
   await expect(mine).toContainText('My copy');

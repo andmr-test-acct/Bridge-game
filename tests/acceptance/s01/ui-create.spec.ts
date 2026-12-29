@@ -17,7 +17,6 @@ for (const state of ['fresh', 'main4', 'all31Helped2'] as const) {
     await boot(page, build.url(), seed([{}]), PROFILES[state]);
     await list(page);
     await expect(row(page, 's1')).toContainText('My bridge');
-    await expect(dialog(page)).toContainText(/unlimited|no (spending )?limit|no budget/i);
     await expect(dialog(page)).toContainText(/(?:won.t|doesn.t|never|without|no change).*campaign|campaign.*(?:safe|unchanged|alone|won.t)/i);
     if (state !== 'fresh') {
       await remix(page).click();
@@ -29,8 +28,9 @@ for (const state of ['fresh', 'main4', 'all31Helped2'] as const) {
     await expect(entry(page)).toBeFocused();
     const buttons = byTestId(page, 'main-menu').getByRole('button');
     const returning = state === 'main4';
-    await expect(buttons).toHaveText([...(returning ? [/Continue/] : []), state === 'fresh' ? 'Play' : 'Choose a level', 'Discover', 'Sandbox']);
+    await expect(buttons).toHaveText([...(returning ? [/Continue/] : []), /Build/, /Discover/, /Create/, /Survive/]); // Revised 2026-12-29 (M27 slice B)
     await expect(buttons.first()).toHaveClass(/\bprimary\b/);
+    await expect(byTestId(page, 'menu-sandbox'), 'it says spending is unlimited').toContainText('No budget, no limits'); // Revised 2026-12-29 (M27 slice B): said on the Create sign
     await list(page);
     await pressBuildIt(page); // Revised 2026-12-29 (S14): by way of the chooser
     expect((await level(page)).id).toBe('sandbox');

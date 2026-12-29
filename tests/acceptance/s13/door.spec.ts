@@ -1,16 +1,14 @@
-// AC-S13-05: the Destroy it door names all three disasters, on one line. No new test hooks.
+// AC-S13-05: the Destroy it door named all three disasters, on one line. No new test hooks.
+// Revised 2026-12-29 (M27 slice B): the door is gone. Its place is the Survive sign on the opening, whose line is "Disasters!"
+// (AC-M27-07): that line stays on one line, and pressing the sign still opens Destroy it.
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { useTestBuild } from '../../support/game';
-import { screen } from '../../support/loop';
+import { byTestId, useTestBuild } from '../../support/game';
+import { openApp, screen } from '../../support/loop';
 import { IPAD_LANDSCAPE } from '../../support/touch';
-import { boot, free, list } from '../s01/ui';
 
 const build = useTestBuild();
 test.use({ deviceScaleFactor: 1 });
 
-const LINE = 'Earthquakes, Monsters, Falling Rocks and more!';
-const BUILD_LINE = 'Your free build, Unlimited spending, Experiment!';
-const door = (p: Page) => p.getByTestId('sandbox-destroy');
 const lines = (of: Locator) => of.evaluate((el) => {
   const range = document.createRange();
   range.selectNodeContents(el);
@@ -19,33 +17,27 @@ const lines = (of: Locator) => of.evaluate((el) => {
 
 async function check(page: Page, sizes: { width: number; height: number }[]) {
   await page.setViewportSize(sizes[0]);
-  await boot(page, build.url());
-  await list(page);
-  await expect(door(page)).toHaveAccessibleName(/^Destroy it\b/);
-  const line = door(page).getByText(LINE, { exact: true });
-  await expect(line).toBeVisible();
-  await expect(free(page)).toContainText(BUILD_LINE);
-  await expect(door(page).locator('canvas, svg, img')).toHaveCount(1);
+  await openApp(page, build.url());
+  const sign = byTestId(page, 'menu-survive');
+  await expect(sign).toHaveAccessibleName(/Survive/);
+  const line = sign.getByText('Disasters!', { exact: true });
   for (const size of sizes) {
     await test.step(`${size.width} x ${size.height}`, async () => {
       await page.setViewportSize(size);
       await expect(line).toBeVisible();
       expect(await lines(line)).toBe(1);
-      const destroy = (await door(page).boundingBox())!, buildIt = (await free(page).boundingBox())!;
-      expect(destroy.height).toBeGreaterThan(0);
-      expect(Math.abs(destroy.height - buildIt.height), 'the two doors are the same height').toBeLessThanOrEqual(1);
     });
   }
-  await door(page).click();
-  expect(await screen(page)).toBe('destroy');
+  await sign.click();
+  await expect.poll(() => screen(page)).toBe('destroy');
 }
 
 test.describe('iPad', () => {
   test.use({ hasTouch: true });
-  test('AC-S13-05: iPad: the door names all three disasters on one line, and the doors stay the same height', async ({ page }) => {
+  test('AC-S13-05: iPad: the disasters\u2019 sign keeps its line on one line', async ({ page }) => {
     await check(page, [IPAD_LANDSCAPE, { width: 1180, height: 820 }]);
   });
 });
-test('AC-S13-05: laptop: the door names all three disasters on one line, and the doors stay the same height', async ({ page }) => {
+test('AC-S13-05: laptop: the disasters\u2019 sign keeps its line on one line', async ({ page }) => {
   await check(page, [{ width: 1280, height: 720 }, { width: 1280, height: 800 }, { width: 1366, height: 768 }]);
 });

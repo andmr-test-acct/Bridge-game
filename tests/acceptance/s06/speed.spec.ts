@@ -10,11 +10,12 @@ const many = () => seedSaves(Array.from({ length: 100 }, (_, i) => ({ name: 'Bri
 const median = (values: number[]) => [...values].sort((a, b) => a - b)[Math.floor(values.length / 2)];
 
 /** The IDs of the rows wholly in view. */
+// Revised 2026-12-29 (M27 slice B): the whole screen scrolls, so "in view" is the window, with the first row at its top.
 const inView = (page: Page) => page.getByTestId('sandbox-bridges').evaluate(el => {
-  const view = el.getBoundingClientRect();
+  el.querySelector('[data-save-id]')!.scrollIntoView();
   return [...el.querySelectorAll('[data-save-id]')].filter(r => {
     const b = r.getBoundingClientRect();
-    return b.top >= view.top - 1 && b.bottom <= view.bottom + 1;
+    return b.top >= -1 && b.bottom <= window.innerHeight + 1;
   }).map(r => r.getAttribute('data-save-id')!);
 });
 

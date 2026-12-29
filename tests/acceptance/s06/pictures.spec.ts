@@ -51,11 +51,12 @@ test('AC-S6-02: rows in view are drawn first', async ({ page }) => {
   await boot(page, build.url(), many());
   await list(page);
   await expect(bridges(page)).toBeVisible();
+  // Revised 2026-12-29 (M27 slice B): the six places are above the rows and the whole screen scrolls, so "in view" is the window.
+  await rows(page).first().evaluate(r => r.scrollIntoView());
   const inView = await bridges(page).evaluate(el => {
-    const view = el.getBoundingClientRect();
     return [...el.querySelectorAll('[data-save-id]')].filter(r => {
       const b = r.getBoundingClientRect();
-      return b.top >= view.top - 1 && b.bottom <= view.bottom + 1;
+      return b.top >= -1 && b.bottom <= window.innerHeight + 1;
     }).map(r => r.getAttribute('data-save-id')!);
   });
   expect(inView.length, 'fixture check: some rows are in view, not all').toBeGreaterThanOrEqual(3);
@@ -134,7 +135,7 @@ test('AC-S6-02: no row picture is drawn in Destroy it', async ({ page }) => {
   await boot(page, build.url(), two());
   await list(page);
   await settle(page, 3);
-  await page.getByTestId('sandbox-destroy').click();
+  await page.getByTestId('sandbox-starter').click(); // Revised 2026-12-29 (M27 slice B)
   await page.getByTestId('destroy-shake').click();
   await page.clock.runFor(3000);
   expect(await drawn(page)).toHaveLength(3);

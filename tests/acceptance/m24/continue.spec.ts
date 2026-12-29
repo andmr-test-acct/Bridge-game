@@ -50,14 +50,14 @@ test('AC-M24-06: Continue opens the level you last changed, though you’ve pass
 // Revised 2026-12-29 (M26 adds Discover before Sandbox; the user agreed)
 test('AC-M24-06: a bridge built in the sandbox alone: Continue shows, is the main button, and opens it', async ({ page }) => {
   await openApp(page, build.url());
-  expect(await buttons(page)).toEqual(['menu-play!', 'menu-discover', 'menu-sandbox']);
+  expect(await buttons(page)).toEqual(['menu-play!', 'menu-discover', 'menu-sandbox', 'menu-survive']); // Revised 2026-12-29 (M27 slice B)
   await byTestId(page, 'menu-sandbox').click();
   await pressBuildIt(page); // Revised 2026-12-29 (S14): by way of the chooser
   await useDesign(page, { schemaVersion: 1, joints: [{ id: 'J1', x: 2, y: 0 }], members: [{ id: 'M1', a: 'A1', b: 'J1', material: 'road' }] });
   await page.reload();
-  expect(await buttons(page)).toEqual(['menu-continue!', 'menu-play', 'menu-discover', 'menu-sandbox']);
+  expect(await buttons(page)).toEqual(['menu-continue!', 'menu-play', 'menu-discover', 'menu-sandbox', 'menu-survive']); // Revised 2026-12-29 (M27 slice B)
   // Revised 2026-12-29 (the user renamed the first site "Ravine").
-  await expect(byTestId(page, 'menu-continue')).toContainText('Sandbox · Ravine');
+  await expect(byTestId(page, 'menu-continue')).toContainText('Create · Ravine');
   await byTestId(page, 'menu-continue').click();
   await expect.poll(() => screen(page)).toBe('build');
   expect((await design(page)).members.length).toBe(1);
@@ -68,17 +68,17 @@ test('AC-M24-06: with every level passed, Continue shows beside the message; a s
   await seed(page, { [PROGRESS_KEY]: JSON.stringify(profile(starsFor([...MAIN_IDS, ...WORLD_IDS], [3, 3]))), [CONTINUE]: 'free' });
   await openApp(page, build.url());
   await expect(byTestId(page, 'menu-message')).toBeVisible();
-  expect(await buttons(page)).toEqual(['menu-continue!', 'menu-play', 'menu-discover', 'menu-sandbox']);
+  expect(await buttons(page)).toEqual(['menu-continue!', 'menu-play', 'menu-discover', 'menu-sandbox', 'menu-survive']); // Revised 2026-12-29 (M27 slice B)
   await page.evaluate((k) => localStorage.setItem(k, 'save:gone'), CONTINUE);
   await page.reload();
-  expect(await buttons(page)).toEqual(['menu-play!', 'menu-discover', 'menu-sandbox']);
+  expect(await buttons(page)).toEqual(['menu-play!', 'menu-discover', 'menu-sandbox', 'menu-survive']); // Revised 2026-12-29 (M27 slice B)
 });
 
 test('AC-M24-07: a saved bridge’s name, at most two lines, fits at all six sizes', async ({ page }) => {
   const save = withSave(LONG);
   await seed(page, { ...save.entries, [PROGRESS_KEY]: JSON.stringify(passed(3)), [CONTINUE]: save.last });
   await openApp(page, build.url());
-  await expect(byTestId(page, 'menu-continue')).toContainText('Sandbox · WWWWWWWWWW');
+  await expect(byTestId(page, 'menu-continue')).toContainText('Create · WWWWWWWWWW');
   for (const size of SIX_SIZES) {
     const what = `${size.width} × ${size.height}`;
     await page.setViewportSize(size);

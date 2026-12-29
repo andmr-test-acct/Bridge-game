@@ -90,7 +90,8 @@ export class DestroyRoom {
     return false;
   }
 
-  constructor(private readonly game: Game) {
+  /** `home`: the screen Back returns to, the opening after Survive (M27). */
+  constructor(private readonly game: Game, readonly home: 'menu' | 'sandbox') {
     this.fresh();
   }
 
@@ -293,7 +294,7 @@ export class DestroyRoom {
     else if (this.view === 'why' || this.view === 'replay') this.toCard();
     else if (this.view === 'card') this.show('live');
     else {
-      return this.leave('sandbox');
+      return this.leave(this.home);
     }
     return true;
   }

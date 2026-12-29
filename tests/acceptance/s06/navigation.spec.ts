@@ -3,10 +3,9 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
 import { screen } from '../../support/loop';
 import { action, back, boot, cleared, confirmDelete, entry, inBuild, list, nameBox, row, seed, source } from '../s01/ui';
 import {
-  atSandbox, buildDoor, carry, choose, click, destroyDoor, FIRST, openACopy, openOf, pictures, record, reference, remixButton, seedSaves,
+  atSandbox, buildDoor, carry, choose, click, FIRST, openACopy, openOf, pictures, record, reference, remixButton, seedSaves,
   STONE, toMenu, useTestBuild, expectFocusInRow, KEY,
 } from './support';
-import { chooseTodaysSite } from '../../support/free-build'; // Revised 2026-12-29 (S14)
 
 const build = useTestBuild();
 test.use({ viewport: { width: 1024, height: 768 }, hasTouch: true, deviceScaleFactor: 1 });
@@ -33,9 +32,9 @@ async function open(page: Page, route: Route, data = two()) {
 }
 
 for (const route of routes) {
-  test(`AC-S6-05: ${route}: form to chooser to landing (Remix a level focused) to the opening (Sandbox focused)`, async ({ page }) => {
+  test(`AC-S6-05: ${route}: form to chooser to landing (Remix a level focused) to the opening (Create focused)`, async ({ page }) => {
     await open(page, route);
-    await expect(buildDoor(page)).toHaveAccessibleName(/^Build it\b/);
+    await expect(buildDoor(page)).toHaveAccessibleName(/Ravine/); // Revised 2026-12-29 (M27 slice B)
     await remixButton(page).click();
     const level = source(page, 'Soft ground');
     await level.click();
@@ -52,10 +51,10 @@ for (const route of routes) {
 
 /** Each way in: its control, the record Carry on starts with, and the save Carry on names on the way back (null: it's hidden). */
 const entries: [string, 'build' | 'destroy', (p: Page) => Locator, string, string | null][] = [
-  ['Build it', 'build', buildDoor, record('s1', 'build'), null],
+  ['Ravine', 'build', buildDoor, record('s1', 'build'), null],
   ['a row’s Open', 'build', p => openOf(p, 's1'), record('s2', 'build'), 'Arch'],
   ['Carry on building', 'build', carry, record('s1', 'build'), 'Arch'],
-  ['Destroy it', 'destroy', destroyDoor, record('s1', 'destroy'), null],
+  // Revised 2026-12-29 (M27 slice B): no Destroy it door; Open a copy, below, is its way in.
   ['Open a copy', 'destroy', openACopy, record('s1', 'destroy'), null],
   ['Carry on destroying', 'destroy', carry, record('s1', 'destroy'), 'Arch'],
 ];
@@ -66,7 +65,6 @@ for (const [name, mode, control, value, after] of entries) {
       await open(page, route, { ...two(), [KEY]: value });
       await expect(carry(page), 'fixture check: Carry on shows before you go in').toBeVisible();
       await click(control(page));
-      if (name === 'Build it') await chooseTodaysSite(page); // Revised 2026-12-29 (S14): by way of the chooser
       await expect.poll(() => screen(page)).toBe(mode);
       await leave(page, route);
       await atSandbox(page);
@@ -85,14 +83,14 @@ test('AC-S6-05: back from a bridge, Carry on names the bridge you just left', as
   await expect(carry(page)).toContainText('Carry on building');
 });
 
-test('AC-S6-05: if Carry on is hidden on the way back, focus goes to the door you used', async ({ page }) => {
+test('AC-S6-05: if Carry on is hidden on the way back, focus goes to the starter row', async ({ page }) => {
   await open(page, 'controls', { ...two(), [KEY]: record('s1', 'destroy') });
   await click(carry(page));
   await choose(page, 'Starter bridge');
   await page.getByTestId('destroy-back').click();
   await atSandbox(page);
   await expect(carry(page)).toHaveCount(0);
-  await expect(destroyDoor(page)).toBeFocused();
+  await expect(openACopy(page)).toBeFocused(); // Revised 2026-12-29 (M27 slice B): you came by Carry on, which is gone
 });
 
 for (const [route, go] of [['Carry on', carry], ['the starter row', openACopy]] as const) {
@@ -147,5 +145,5 @@ test('AC-S6-05: ten entries and exits leave no layer behind and no picture still
   await page.clock.runFor(3000);
   expect((await pictures(page)).drawn.length).toBe(first);
   await list(page);
-  await expect(page.getByRole('heading', { name: 'Sandbox', exact: true })).toHaveCount(1);
+  await expect(page.getByRole('heading', { name: 'Where do you want to build?', exact: true })).toHaveCount(1); // Revised 2026-12-29 (M27 slice B)
 });

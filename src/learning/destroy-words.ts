@@ -9,7 +9,6 @@ const what = (s: EventStrength, kind: EventKind) => `${STRENGTH_NAMES[s]} ${kind
 
 export const DESTROY_WORDS = {
   name: 'Destroy it',
-  entry: 'Earthquakes, Monsters, Falling Rocks and more!',
   scene: 'Bridge in the earthquake',
   back: 'Back',
   menu: 'Menu',

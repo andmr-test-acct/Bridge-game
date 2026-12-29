@@ -62,20 +62,13 @@
 #ui .sandbox button { min-width: 44px; min-height: 44px; }
 #ui .sandbox :focus-visible { outline: 3px solid #6542ac; outline-offset: -3px; }
 .sandbox h1, .sandbox h2, .sandbox p { margin: 0; }
+/* Two lines beside Carry on must fit the bar's 66 px. */
+.sandbox h1 { font-size: 24px; line-height: 1.25; }
+/* The screen scrolls; nothing on it gives way. */
+.sandbox > * { flex-shrink: 0; }
 .sandbox > [role=alert]:empty { display: none; }
 .sandbox > [role=alert] { color: #81224a; font-weight: bold; }
-.sandbox-choices {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 6px 12px;
-  overflow-wrap: anywhere;
-}
-#ui .sandbox-choices button { font-size: 1.1rem; justify-content: center; }
-#ui .sandbox-choices button { display: flex; flex-direction: column; align-items: center; }
-.sandbox-choices button span { font-size: 14px; font-weight: 400; }
 .remix-list {
-  min-height: 0;
-  overflow: auto;
   overflow-wrap: anywhere;
 }
 .remix-list [role=group] {
@@ -94,8 +87,6 @@
 .sandbox-heading h1, .sandbox-heading p { flex: 1; }
 .sandbox-heading h2 { flex: 0 0 auto; }
 .sandbox-heading p { font-size: 14px; }
-.sandbox-choices canvas { order: -1; width: min(100%, 267px); height: 150px; object-fit: contain; }
-#ui .sandbox-choices button { padding: 8px; gap: 4px; }
 .remix-list canvas, .sandbox-heading canvas { width: 80px; height: 45px; border-radius: 4px; background: #eee; flex: none; }
 .remix-list [role=group] > span { font-size: 14px; }
 #ui [data-testid=sandbox-carry-on] { display: grid; grid-template-columns: 80px minmax(0, 1fr); column-gap: 8px; text-align: left; width: min(46%, 414px); }
@@ -105,9 +96,7 @@
 .sandbox > .sandbox-heading:first-child { min-height: 66px; }
 
 /* Where to build (S14): three columns, each a picture above its words. */
-#ui .remixes[data-sites] { width: min(960px, 94vw); max-height: 92dvh; padding: 16px; }
 .site-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-#ui .remixes .site-list button { display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; margin: 0; padding: 6px; text-align: left; line-height: 1.4; }
+#ui .site-list button { display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; padding: 6px; text-align: left; line-height: 1.4; }
 .site-list canvas { width: 100%; border-radius: 4px; }
-.remixes .site-list strong { flex: none; }
 .site-list span { font-size: 14px; font-weight: 400; }

@@ -9,6 +9,7 @@ import { memory, ONE_ROAD } from '../m24/support/continue';
 import { buildOn } from './pages';
 import { SITE_ROWS } from './table';
 
+// Revised 2026-12-29 (M27 slice B): Continue says Create · where it said Sandbox · .
 const build = useTestBuild();
 test.use({ deviceScaleFactor: 1 });
 const [sandbox, river, soft] = SITE_ROWS;
@@ -39,17 +40,17 @@ async function buildAndReload(page: Page, row: (typeof SITE_ROWS)[number]) {
   await page.reload();
 }
 
-test('AC-S14-10: after building on River, Continue reads "Sandbox · River" and opens it; then Ravine reads "Ravine"', async ({ page }) => {
+test('AC-S14-10: after building on River, Continue reads "Create · River" and opens it; then Ravine reads "Ravine"', async ({ page }) => {
   await openApp(page, build.url());
   await buildAndReload(page, river);
-  await expect(words(page)).toHaveText('Sandbox · River');
+  await expect(words(page)).toHaveText('Create · River');
   await goOn(page, river.id);
   expect((await design(page)).members).toHaveLength(1);
   await byTestId(page, 'levels-button').click();
-  await expect(words(page), 'without a reload too').toHaveText('Sandbox · River');
+  await expect(words(page), 'without a reload too').toHaveText('Create · River');
   await page.reload();
   await buildAndReload(page, sandbox);
-  await expect(words(page)).toHaveText('Sandbox · Ravine');
+  await expect(words(page)).toHaveText('Create · Ravine');
   await goOn(page, 'sandbox');
 });
 
@@ -60,7 +61,7 @@ for (const [what, entries] of [
   test(`AC-S14-10: ${what}, opens Ravine`, async ({ page }) => {
     await seed(page, entries);
     await openApp(page, build.url());
-    await expect(words(page)).toHaveText('Sandbox · Ravine');
+    await expect(words(page)).toHaveText('Create · Ravine');
     await goOn(page, 'sandbox');
   });
 }
@@ -68,7 +69,7 @@ for (const [what, entries] of [
 test('AC-S14-10: with the longest site name, Continue fits at all six sizes', async ({ page }) => {
   await seed(page, record(soft.id));
   await openApp(page, build.url());
-  await expect(words(page)).toHaveText(`Sandbox · ${soft.name}`);
+  await expect(words(page)).toHaveText(`Create · ${soft.name}`);
   for (const size of SIX_SIZES) {
     const what = `${size.width} × ${size.height}`;
     await page.setViewportSize(size);

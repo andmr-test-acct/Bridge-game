@@ -5,7 +5,7 @@ import { screen } from '../../support/loop';
 import { expectTouchable, IPAD_LANDSCAPE, IPAD_PORTRAIT } from '../../support/touch';
 import { barBox, controlBoxes, cutOff, expectSame, meet, type Boxes } from '../m20/support/toolbar';
 import { boot, cleared, list, seed } from '../s01/ui';
-import { buildOn, chooseSite, door, openChooser, panel, siteButton, toSandbox } from './pages';
+import { buildOn, chooseSite, openChooser, panel, siteButton, toSandbox } from './pages';
 import { ALL_MATERIALS, SITE_ROWS, type SiteRow } from './table';
 
 const build = useTestBuild();
@@ -27,10 +27,10 @@ async function picture(page: Page, row: SiteRow) {
   return drawn.screenshot();
 }
 
-test('AC-S14-01: a first visit with no stars: the heading, six open sites with picture, name, line and "Empty"; nothing written; Build it’s line', async ({ page }) => {
+test('AC-S14-01: a first visit with no stars: the heading, six open sites with picture, name, line and "Empty"; nothing written', async ({ page }) => {
   await boot(page, build.url());
   await list(page);
-  await expect(door(page)).toContainText('Your free build, Unlimited spending, Experiment!');
+  // Revised 2026-12-29 (M27 slice B): the places are on the Create screen itself, with no Build it door or panel over it.
   const before = await everything(page);
   await openChooser(page);
   await expect(page.getByRole('heading', { name: 'Where do you want to build?', exact: true })).toBeVisible();
@@ -55,7 +55,6 @@ test('AC-S14-01: each button opens Build on its site, titled with its name, and 
     await buildOn(page, row);
     await expect(byTestId(page, 'level-title')).toHaveText(row.name);
     await toSandbox(page);
-    await expect(panel(page), 'the panel is closed when you come back').toBeHidden();
   }
 });
 
@@ -96,25 +95,19 @@ test('AC-S14-01: Tab follows the order you see', async ({ page }) => {
   expect(tabbed).toEqual(seen);
 });
 
+// Revised 2026-12-29 (M27 slice B): there is no panel to close; one Back leaves Create.
 for (const route of ['the Back button', 'Escape', 'browser Back', 'the Back button without history', 'Escape without history']) {
-  test(`AC-S14-01: ${route} closes the panel and returns focus to Build it; a second goes on to the opening`, async ({ page }) => {
+  test(`AC-S14-01: ${route} goes from the places to the opening`, async ({ page }) => {
     if (route.endsWith('without history'))
       await page.addInitScript(() => {
         history.back = () => {};
         history.pushState = () => {};
       });
     await start(page);
-    const leave = async () => {
-      if (route.startsWith('Escape')) await page.keyboard.press('Escape');
-      else if (route === 'browser Back') await page.goBack();
-      else await page.getByRole('button', { name: /^(back|cancel)\b/i }).filter({ visible: true }).last().click();
-    };
     await openChooser(page);
-    await leave();
-    await expect(panel(page)).toBeHidden();
-    await expect(door(page)).toBeFocused();
-    expect(await screen(page)).toBe('sandbox');
-    await leave();
+    if (route.startsWith('Escape')) await page.keyboard.press('Escape');
+    else if (route === 'browser Back') await page.goBack();
+    else await page.getByRole('button', { name: /^(back|cancel)\b/i }).filter({ visible: true }).last().click();
     await expect(byTestId(page, 'main-menu')).toBeVisible();
     await expect(byTestId(page, 'menu-sandbox')).toBeFocused();
   });
@@ -125,13 +118,8 @@ async function panelFits(page: Page, where: string) {
   await openChooser(page);
   await expect(page.getByRole('heading', { name: 'Where do you want to build?' })).toBeInViewport({ ratio: 0.99 });
   await expect(panel(page)).toBeInViewport({ ratio: 0.99 });
-  const scrolls = await panel(page).evaluate((list) => {
-    const out: string[] = [];
-    for (let e: Element | null = list; e; e = e.parentElement)
-      if (e.scrollHeight > e.clientHeight + 1 || e.scrollWidth > e.clientWidth + 1) out.push(e.tagName + '.' + e.className);
-    return out;
-  });
-  expect(scrolls, `${where}: nothing scrolls`).toEqual([]);
+  // Revised 2026-12-29 (M27 slice B): your bridges are below, so the screen may scroll down; the six places still fit on entry.
+  expect(await panel(page).evaluate((list) => list.scrollWidth > list.clientWidth + 1), `${where}: nothing scrolls sideways`).toBe(false);
   for (const row of SITE_ROWS) {
     const button = siteButton(page, row);
     await expect(button).toBeInViewport({ ratio: 0.99 });
@@ -156,7 +144,7 @@ async function toolbarsFit(page: Page, size: { width: number; height: number }, 
   let base: Boxes | null = null;
   for (const row of SITE_ROWS) {
     await test.step(`${where}: ${row.name}`, async () => {
-      if (!(await panel(page).isVisible())) await openChooser(page);
+      if (!(await panel(page).isVisible())) await openChooser(page); // Revised 2026-12-29 (M27 slice B): Menu goes to the opening
       await chooseSite(page, row);
       await page.evaluate(() => document.fonts.ready.then(() => true));
       for (const m of ALL_MATERIALS) await expect(byTestId(page, `material-${m}`)).toBeInViewport({ ratio: 0.99 });
