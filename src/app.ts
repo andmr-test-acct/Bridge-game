@@ -46,8 +46,8 @@ export interface App {
   compare: CompareView | null;
   readonly scene: Scene;
   camera: Camera;
-  /** Where every panel is, the free scene rectangle and the scene of interest (the test hook reads it). */
-  layoutInfo(): LayoutInfo;
+  /** Where every panel is, the free scene rectangle and the scene of interest (the test hook reads it). Not in shipped builds (M25). */
+  layoutInfo?(): LayoutInfo;
   /** Frame the scene of interest in the free scene rectangle again (Fit view). */
   fitView(): void;
   /** Redraw on the next frame (e.g. after moving the camera programmatically). */
@@ -55,9 +55,9 @@ export interface App {
   /** Draw now if something changed since the last frame (the test hook reads the last frame drawn). */
   flushRender(): void;
   /** Test hook (M14d): frame times, cache rebuilds and state. */
-  frameStats(): FrameStatsInfo;
-  resetFrameStats(): void;
-  setSceneryCache(on: boolean): void;
+  frameStats?(): FrameStatsInfo;
+  resetFrameStats?(): void;
+  setSceneryCache?(on: boolean): void;
   dispose(): void;
 }
 
@@ -570,34 +570,39 @@ export function startApp(canvas: HTMLCanvasElement, opts: AppOptions = {}): App 
       return game.scene;
     },
     camera,
-    layoutInfo() {
-      refresh();
-      const l = layoutCtl?.current();
-      const vp = { width: camera.viewport.width, height: camera.viewport.height };
-      return {
-        viewport: l?.viewport ?? vp,
-        freeRect: { ...freeRect() },
-        regions: (l?.regions ?? []).map((r) => ({ id: r.id, rect: { ...r.rect }, open: r.open })),
-        sceneBox: sceneScreenBox(camera, sceneBounds()),
-        framedBuildArea: framedBuildArea && { ...framedBuildArea },
-        sunPlacedAt: sunAt && { ...sunAt },
-        autoFrame,
-      };
-    },
+    // Only the test hook calls these, so shipped builds leave them out (M25).
+    ...(typeof __BRIDGE_TEST_HOOK__ === 'undefined' || __BRIDGE_TEST_HOOK__
+      ? {
+          layoutInfo() {
+            refresh();
+            const l = layoutCtl?.current();
+            const vp = { width: camera.viewport.width, height: camera.viewport.height };
+            return {
+              viewport: l?.viewport ?? vp,
+              freeRect: { ...freeRect() },
+              regions: (l?.regions ?? []).map((r) => ({ id: r.id, rect: { ...r.rect }, open: r.open })),
+              sceneBox: sceneScreenBox(camera, sceneBounds()),
+              framedBuildArea: framedBuildArea && { ...framedBuildArea },
+              sunPlacedAt: sunAt && { ...sunAt },
+              autoFrame,
+            };
+          },
+          frameStats() {
+            return { ...recorder.report(), cache: { state: cacheState, width: cacheState === 'off' ? 0 : (cacheLayers?.back.width ?? 0), height: cacheState === 'off' ? 0 : (cacheLayers?.back.height ?? 0) } };
+          },
+          resetFrameStats() {
+            recorder.reset();
+          },
+          setSceneryCache(on: boolean) {
+            cacheOn = on;
+            cacheRule = INITIAL_CACHE_RULE;
+            cacheState = on ? 'stale' : 'off';
+            dirty = true;
+          },
+        }
+      : {}),
     fitView: onFitView,
     requestRender() {
-      dirty = true;
-    },
-    frameStats() {
-      return { ...recorder.report(), cache: { state: cacheState, width: cacheState === 'off' ? 0 : (cacheLayers?.back.width ?? 0), height: cacheState === 'off' ? 0 : (cacheLayers?.back.height ?? 0) } };
-    },
-    resetFrameStats() {
-      recorder.reset();
-    },
-    setSceneryCache(on: boolean) {
-      cacheOn = on;
-      cacheRule = INITIAL_CACHE_RULE;
-      cacheState = on ? 'stale' : 'off';
       dirty = true;
     },
     flushRender() {

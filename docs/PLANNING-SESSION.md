@@ -6,18 +6,24 @@ The main campaign's coordinator chat reads this first. It settles decisions with
 
 **Branch:** `claude/modest-pasteur-46ep1k`; push only there. If a session is given another branch, say so and ask.
 
-**`main`:** 0dd42c45 (2026-12-28, the backlog board, #165). The game on it is b229ef4b's (the finish flag, #164): 559,145 bytes, limit 580,000.
+**`main`:** e1a96547 (2026-12-28, #166 merged with your yes): 559,208 bytes, limit 580,000. M23's acceptance tests now run as three CI jobs; a full run's longest job took about 10 minutes.
 
 **The game is live (the user, 2026-12-27):** https://andmr-test-acct.github.io/Bridge-game/, for friends to play-test. `deploy.yml` publishes **on every merge to `main`**, so each merge reaches the testers. A serious problem they report is fixed straight away.
 
 **What's to be done, and in what order, is on the backlog board** ("The backlog" in `CLAUDE.md`). Don't list it here.
 
 ## In progress: how to resume
-- **B-024 and B-025, draft #166 from this branch** (your yes, 2026-12-28): the pressed Sandbox button lets go of focus on leaving that screen (AC-M2-07; 400 of 400 runs passed), and M23 runs as three CI jobs (AC-M10-15). **Merge order (you): #165 (merged), then #167 (session_017SqYsfJcCAWNt4ZHaqWJqd), then #166.** After #167 is in: merge `main` here, mark #166 ready so full CI runs once, then ask you to merge.
+**Nothing is being built.** **M25, a smaller game file (B-023):** merged 2026-12-29 (PR #171, main 06c8faa, 547,498 bytes). Shipped builds no longer run the level checker. Only your quick check is owed (B-085, AC-M25-12). Next on the board is yours to pick.
+
+**B-086, `game.ts`:** decided 2026-12-29: no split, no line limit; new features go in their own file (rule in CLAUDE.md). Design kept in `docs/architecture/2026-12-game-split.md`.
+
+**B-026, building rules on load:** you put it off (2026-12-29); unreachable in play today. Note: `docs/architecture/2026-12-building-rules.md`; its criteria are AC-M25-01 to 08, not approved.
+
+**M24, four small fixes:** merged 2026-12-28 (PR #170, main 771f2a0, 562,577 bytes). Only your play-test is owed (B-084, AC-M24-10).
 
 ## Decisions in force
 - **PRs and merges need the user's yes, each time.** Merge only when every check has passed and `behind_by` is 0.
-- **No size cutting until after S9 or S10;** raising the limit to finish them is fine, but confirm each raise with the user (2026-12-26). Only the newest slice has its own size limit; a merged one checks the overall limit (`tests/support/size.ts`).
+- **Size:** cutting was to wait until after S9 or S10; you started it early (B-023, 2026-12-28). Raising the limit to finish them is fine, but confirm each raise with the user (2026-12-26). Only the newest slice has its own size limit; a merged one checks the overall limit (`tests/support/size.ts`).
 - **M18d and M18e wait** while the user works out the sandbox's disasters (2026-12-26).
 - **Never reveal a solution** through hints, and never show or describe the solutions of levels 9 and 10: the repository is public. Never commit players' names or their messages word for word.
 - **Save tokens (the user, 2026-12-26):** the two coordinator chats write to each other only for a decision or review, a merge to `main`, or a measured figure that breaks the overall limit; no heads-ups or acknowledgements. Read shared-file changes once, at the final head. Start a fresh chat at each natural break.

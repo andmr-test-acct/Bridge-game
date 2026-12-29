@@ -29,8 +29,8 @@ export function mountOpening(game: Game): { menu: HTMLElement; update(shown: boo
   const lines = (['title', 'stars', 'how'] as const).map((k) => [k, el('div', { 'data-testid': `menu-message-${k}` })] as const);
   message.append(...lines.map(([, e]) => e));
 
-  let next = 0;
-  const go = button('menu-continue', '', () => game.openLevel(next), 'primary big');
+  let open = () => {};
+  const go = button('menu-continue', '', () => open(), 'primary big');
   const play = button('menu-play', '', () => game.navigate('levels'));
   const nav = el('div', { class: 'go' });
   nav.append(message, go, play, button('menu-sandbox', 'Sandbox', () => game.navigate('sandbox')));
@@ -56,13 +56,22 @@ export function mountOpening(game: Game): { menu: HTMLElement; update(shown: boo
       }
       draw();
       const state = startState(game.progress);
-      const level = state.kind === 'continue' ? state.next : null;
-      go.hidden = !level;
-      if (level) {
-        next = level.index;
-        const pack = level.pack === 'main' ? 'Level' : PACKS.find((p) => p.id === level.pack)!.title;
+      // The last bridge you changed (M24); with none, the first level without a star.
+      const target = game.resume ?? (state.kind === 'continue' && state.next ? { kind: 'level' as const, ...state.next } : null);
+      go.hidden = !target;
+      if (target) {
+        let words = 'Sandbox · Free build';
+        open = () => game.openSandbox();
+        if (target.kind === 'save') {
+          words = `Sandbox · ${target.name}`;
+          open = () => game.navigate('build', { kind: 'sandbox-save', saveId: target.saveId });
+        } else if (target.kind === 'level') {
+          const pack = target.pack === 'main' ? 'Level' : PACKS.find((p) => p.id === target.pack)!.title;
+          words = `${pack} ${target.number} · ${target.name}`;
+          open = () => game.openLevel(target.index);
+        }
         go.innerHTML = `<b>${PLAY}Continue</b>`;
-        go.append(el('small', {}, `${pack} ${level.number} · ${level.name}`));
+        go.append(el('small', {}, words));
       }
       message.hidden = state.kind !== 'complete';
       if (!message.hidden) {
@@ -74,7 +83,7 @@ export function mountOpening(game: Game): { menu: HTMLElement; update(shown: boo
         message.classList.toggle('all', state.master);
       }
       play.innerHTML = state.kind === 'new' ? `${PLAY}Play` : 'Choose a level';
-      play.className = state.kind === 'continue' ? '' : 'primary big';
+      play.className = target ? '' : 'primary big';
     },
     dispose() {
       window.removeEventListener('resize', onResize);

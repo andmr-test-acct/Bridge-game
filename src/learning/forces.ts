@@ -67,7 +67,10 @@ export function forcesWords(view: ForcesView, id: string | undefined, piece: Pie
 const LOOSE: [string, string] = ['This piece is loose', "It isn't carrying anything here."];
 const there = (m: Moment) => (m.vehicles.length ? `The ${m.vehicle} is where it was at that moment.` : 'There was no traffic at that moment.');
 
+/** No joint can be named when slack cables are the reason: they never settle, or the bridge folds only under the vehicle (M24). */
+export const SLACK_CABLES = "Some cables go slack, so it can't hold its shape. A cable can only pull: add pieces that can push.";
+
 export const movingWords = (n: number): [string, string] => [
   'This bridge can move, so nothing can be measured yet',
-  `The ${n === 1 ? 'ringed joint is' : `${n} ringed joints are`} free to swing. Triangles stop a bridge from moving.`,
+  n === 0 ? SLACK_CABLES : `The ${n === 1 ? 'ringed joint is' : `${n} ringed joints are`} free to swing. Triangles stop a bridge from moving.`,
 ];
