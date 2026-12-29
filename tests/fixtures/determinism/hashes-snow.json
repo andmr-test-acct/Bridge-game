@@ -1,0 +1,96 @@
+{
+ "note": "S10 (AC-S10-02): the starter bridge and Marsh in a snowstorm, recorded once when the snowstorm's engine was built (2026-12-29, commit 9cd2161b); never regenerate it. Written from fingerprintAll(snowCases()) in tests/acceptance/s10, in Node.",
+ "runs": {
+  "starter/strong": {
+   "frames": 600,
+   "checkpoints": [
+    "ef40aae3a9884ddb",
+    "7797296f42ec5c35",
+    "8c8c47cc1811cc01",
+    "12eb0484a8d2ae5a",
+    "7e57db0e504f93fb",
+    "01be52fda95b9922",
+    "57907eb8ff809368",
+    "d71c9cc14cf0c4b2",
+    "2f06ef5c159439b4",
+    "999ceceeb32f2ec3"
+   ]
+  },
+  "starter/severe": {
+   "frames": 600,
+   "checkpoints": [
+    "06abab5697a0b082",
+    "3f9ffecbef97f316",
+    "592f659d7dbc61a6",
+    "a0448287a53c481e",
+    "c28df39a9273d97b",
+    "e455f308ecf20385",
+    "3068917f8e68d7f7",
+    "34ef5c96a5206576",
+    "74a7ca5501fdeca5",
+    "80969caaef706bcf"
+   ]
+  },
+  "marsh/extreme": {
+   "frames": 600,
+   "checkpoints": [
+    "5cb06201bc115673",
+    "9fe41348afa8263b",
+    "707f5c591b2e127f",
+    "bd788e8e2f9cbad6",
+    "12ee00bfba945dc3",
+    "bffee8ece837d700",
+    "2b21305fb40aec50",
+    "e71de9e98009c989",
+    "678de9f78a152e4b",
+    "5d92fe4048c36cb0"
+   ]
+  },
+  "marsh/severe-then-extreme/traffic-off": {
+   "frames": 1080,
+   "checkpoints": [
+    "fa40d427eff4c47a",
+    "91a8bf058584acde",
+    "a835d21027ee6842",
+    "10ce9d960812657d",
+    "65985120d08cfdc9",
+    "8fc31cc75483403a",
+    "4b97f81c2b84cc38",
+    "65588166449f43e5",
+    "085f41d0e81328d8",
+    "f01602e6a3e9df54",
+    "7d2e75cb0f047de2",
+    "470723afe49eb9eb",
+    "77d0f238441e17b4",
+    "344199c1c40bf99d",
+    "eee96b872d378ac0",
+    "196999edec87801f",
+    "3037627b10604717",
+    "4aa6c142e90c1d35"
+   ]
+  },
+  "starter/strong-then-quake": {
+   "frames": 1080,
+   "checkpoints": [
+    "ef40aae3a9884ddb",
+    "7797296f42ec5c35",
+    "8c8c47cc1811cc01",
+    "12eb0484a8d2ae5a",
+    "7e57db0e504f93fb",
+    "01be52fda95b9922",
+    "57907eb8ff809368",
+    "d71c9cc14cf0c4b2",
+    "2f06ef5c159439b4",
+    "c14316ae3305c7cf",
+    "22eb414e0671678e",
+    "e9efca9d0ca98cfb",
+    "150ecb7bac3ac4f8",
+    "604e88b8845238e7",
+    "29528c329d00166c",
+    "d188f38d6d7dc3f5",
+    "086aa2e8d6892a17",
+    "e1973becdcd14ba5"
+   ]
+  }
+ }
+}
