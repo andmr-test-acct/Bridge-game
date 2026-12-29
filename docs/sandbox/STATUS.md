@@ -1,11 +1,56 @@
-# Sandbox handoff · S15 build · paused for user approval
+# Sandbox handoff · S15 build · ready for coordinator review
 
-29 December 2026 · `codex/sb-s15-build` · No PR or push yet. Start: `98d1f975479579d7cbcea5f2992518a59b794d96` (approved tests); main `91ec069d947105428231ef5e6e5d10f06043d3cf` was verified via GitHub and already an ancestor. Implementation commit `dd2f3531db902c26301332938575b7e20dddd547`.
+29 December 2026 · `codex/sb-s15-build` · No PR. Approved tests/start `98d1f975479579d7cbcea5f2992518a59b794d96`; main `91ec069d947105428231ef5e6e5d10f06043d3cf` (S14 merged, #174) is already an ancestor. The coordinator's build prompt and review were read from `claude/modest-babbage-mbzc29` at `bfc49aba924b28d8e9f9b33b681fc3373e19fcd6`.
+- Tested local implementation `dd2f3531db902c26301332938575b7e20dddd547`; approved unit assertion and built flags at `657c245ebc0cd0d8a74bc0f8afa234ef9f94fb5d`. GitHub code commit `7d3962516a96dd755d92a82143585f697fca81bd`, verified identical tree `a1ba4014faa96d701897e18b758ee5678f368a77`. The final branch SHA is the handoff commit containing this record. Direct Git fetch failed with SSL certificate verification; the connector verified the remote heads and publishes the exact trees.
+- S15 remains in-progress with AC-S15-01 to 08 built. AC-S15-09 is manual, still for the user's play-test.
 
-- Implemented the five ready-made bridges, shelf, pictured rows, named copies and leave question, and held edits keyed by bridge ID. Moved the unchanged starter definition outside the site/registry import cycle; JSON import attributes let Playwright list all 19 S15 specs. Applied only the approved earlier-tests patch (S4 and S6). No physics, level data, save-format or campaign progress change. Shared source: `src/game.ts` adds the optional ready ID and opens the bridge; `src/learning/destroy-words.ts` names the leave question while preserving the starter wording.
-- S15 logic 42/42 passed (0 failures, 0 skipped), lint and gated typecheck passed, trace 8/8 automated plus one manual. Size script passed: 565,388 base bytes, 568,005 head bytes, +2,617 of 2,900, overall limit 580,000. Build warns about mixed JSON import attributes for four levels; the build succeeds. No browser assertions yet; the CI-mode S15 run had started before the blocker.
-- **Blocker:** `npm run test:coverage` ended with 918 passed, 1 failed, 0 skipped. `tests/unit/sandbox/destroy-room.test.ts:37` expects exact `{ kind: 'starter', saveId: null, name: 'Starter bridge' }`; S15 explicitly adds `ready: 'starter'`. Vitest reports the additional property. The prompt says stop and report when a test needs changing; user approval requested for that one-line expectation update. Coverage percentage not produced. No approved test changed beyond the supplied patch.
-- S15 remains in progress and has no built list yet. After approval rerun coverage and the S15 browser/earlier groups, apply milestone flags, update this handoff, verify latest main and publish only the build branch. The tsx CLI pipe is blocked here; an ignored local launcher uses `node --import tsx`. Chromium 158 from @sparticuz/chromium outside the repo launched successfully; direct Git fetch failed on certificate validation, so GitHub connector confirmed the exact heads. No PR.
+## Changes and choices
+
+- All five ready-made bridges open from the shelf and pictured rows. The four new designs equal the approved fixtures and use the S14 sites; the starter's definition and opening door remain unchanged. High rocks has no ready-made bridge.
+- A temporary edit is held with the bridge ID, not shared across ready-made bridges. Visiting your own save holds the edits; switching to a different ready-made bridge asks Stay, Leave or Save a copy. Names, vehicle choice, ground and saved design come from the bridge being saved. The starter keeps its original held-vehicle behavior (car) and exact leave-question words; the new bridges retain their picked vehicle with held structural edits. Changing only the vehicle still does not trigger the leave question.
+- The four new bridges use the approved notation and existing sites without a new runtime level check. Moved the starter definition to `src/sandbox/starter-bridge.ts` and re-exported it from `starter.ts` to break the import cycle. Four JSON import attributes in `sites.ts` fix browser-spec loading; Vite warns about inconsistent import attributes with the unchanged campaign imports, but builds/tests succeed. No shared toolbar/style, physics, level data, save-format, or campaign progress changes.
+- Shared source files: `src/game.ts` only adds optional `ready` to Place and opens by ID; `src/learning/destroy-words.ts` adds the named leave sentence. Sandbox source: `starter.ts`, `starter-bridge.ts`, `sites.ts`, `destroy-room.ts`, `destroy.ts`, `copy-form.ts`, `remixes.ts`.
+
+## Approved test changes
+
+- Applied `tests/s15-updates/earlier-tests.patch` unchanged: `tests/acceptance/s04/routes.spec.ts` (five shelf choices); `tests/acceptance/s06/rows.spec.ts` (five rows, empty wording); `tests/acceptance/s06/pictures.spec.ts` (five IDs and drawing counts).
+- **One additional change, approved by the user 2026-12-29:** `tests/unit/sandbox/destroy-room.test.ts:37` now expects `ready: 'starter'` in the exact bridge object; dated note marks approval. The first coverage run was 918 passed, 1 failed for this assertion. The rerun is green. No other unit/integration, acceptance, fixture or criteria changes.
+- Milestones: added only S15 built IDs 01–08, retaining status in-progress.
+
+## Checks
+
+| Check | Passed | Failed | Skipped |
+|---|---:|---:|---:|
+| Lint | pass | 0 | 0 |
+| Gated typecheck | pass | 0 | 0 |
+| Trace | 8/8 S15 automated | 0 | 1 manual |
+| Unit/integration coverage | 919 | 0 | 0 |
+| S15 logic / browser | 42 / 19 | 0 | 0 |
+| S4 logic / browser | 40 / 76 | 0 | 0 |
+| S6 logic / browser | 26 / 117 | 0 | 0 |
+| S2 browser | 27 | 0 | 0 |
+| S7 logic / browser | 40 / 61 | 0 | 0 |
+| S12 logic / browser | 13 / 30 | 0 | 0 |
+| S14 logic / browser | 55 / 27 | 0 | 0 |
+| S8 logic / browser | 34 / 10 | 0 / 4 | 0 |
+| S9 logic / browser | 142 / 44 | 0 | 0 |
+| S11 logic / browser | 12 / 20 | 0 | 0 |
+| S13 logic / browser | 31 / 19 | 0 | 0 |
+| S8 four failing browser cases on unchanged main | 0 | 4 | 0 |
+
+Coverage: **80.15% lines** (80% minimum), 138 files. S15's 61 tests passed; full requested acceptance selection 885 passed, 4 failed, 0 skipped (435 logic, 450 passing browser/build tests). CI-mode `--only S15`, `--only S4,S6`, `--only S2,S7,S12`, and `--only S14` exit 0; `--only S8,S9,S11,S13` exit 1 solely for S8. Regression groups were run on a frozen commit.
+
+**S8 baseline fault:** All four AC-S8-04 picker layout cases (1024×768 and 1180×820 touch, 1280×720 and 1366×768 laptop) fail at `tests/acceptance/s08/picker.spec.ts:124`, in free Build at the car choice. Expected no clipped elements; received `level-title: "Ravine" sticks out`, also `hud: "$0" sticks out` on both touch sizes. Retested those same four in detached unchanged main `91ec069d947105428231ef5e6e5d10f06043d3cf`: 0 passed, 4 failed with identical output, same Chromium and font. Not introduced by S15; no test or toolbar change. Coordinator should check on CI and own any fix.
+
+Environment: Chromium 158 from @sparticuz/chromium installed outside the repo and used with the pinned test font; no browser skip. The tsx CLI's local IPC pipe is blocked, so only the ignored node_modules launcher used `node --import tsx` instead; no dependency/script changes. A reused PID in the frozen runner's ignored state was cleared after its successful exit. Real iPad/laptop play-test pending.
+
+## Size
+
+`sh tests/acceptance/s15/compare-size.sh` (Node v24.24.0) passed on committed implementation `dd2f3531db902c26301332938575b7e20dddd547`. Base 565,388 bytes; head **568,005 bytes**; +2,617 of 2,900 (283 bytes spare); 580,000 overall limit, 11,995 bytes spare. Only test and handoff changes followed. The single-file size spec passed in S15.
+
+## Next
+
+Coordinator reviews final SHA, reruns on CI (including the S8 baseline issue), and the user plays the five bridges (AC-S15-09). No PR opened, no main changes.
 
 # Sandbox handoff · S15 tests · ready for coordinator review
 
