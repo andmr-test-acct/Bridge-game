@@ -1,13 +1,13 @@
 # S16: try a heavier vehicle
 
-**Draft, 2026-12-29: not yet approved.** Backlog card B-089. Built after [S15](S15-ready-bridges.md) is on `main`.
+**Approved by the user, 2026-12-29** (every recommendation). Backlog card B-089. Built after [S15](S15-ready-bridges.md) is on `main`.
 
 When your bridge holds in Destroy it, the card offers the next heavier vehicle as well as a stronger disaster.
 
 **In:** one new button on the two held cards.
 **Out:** the damaged, cut and fell cards; a vehicle picker outside Edit; new vehicles; strengths.
 
-## Questions for the user (with the recommendation the criteria assume)
+## Decisions (the user, 2026-12-29)
 
 1. **The order.** Car, truck, heavy truck, monster truck, truck convoy, train (the picker's order). After the train there's no button.
 2. **What one tap does.** Switches the vehicle and calls the same disaster, at the same strength and spot, at once, as "Try Severe" does.
