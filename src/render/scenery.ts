@@ -2,7 +2,7 @@
 // `drawScenery` draws, as `drawnStructure` does for the bridge (M14a), so the tests and the hook read the same numbers.
 import type { Bounds, Vec2 } from '../core/geometry';
 import { mix } from '../core/colour';
-import { riverbedYAt, type LevelSpec, type Tower } from '../core/level';
+import { riverbedYAt, type LevelSpec, type Tower, type ShipChannel } from '../core/level';
 import type { ReplayFrame } from '../replay/frame';
 import { analysisColour, SLACK_COLOUR } from './analysis-colours';
 import type { Camera, ScreenRect } from './camera';
@@ -100,6 +100,7 @@ export interface Scenery {
   harbour?: true;
   haze: null | { top: number; bottom: number; colour: string; alpha: number };
   towers?: Tower[];
+  shipChannel?: ShipChannel;
   props: Prop[];
   wash: number;
   grid: null | {
@@ -347,6 +348,7 @@ export function sceneryOf(level: LevelSpec, camera: Camera, opts: SceneryOpts): 
     haze: canyon ? { top: level.buildArea.minY - 1, bottom: floor.y, colour: mood.sky[2], alpha: 0.8 } : null,
     props: facts.props,
     ...(level.towers && { towers: level.towers }),
+    ...(level.shipChannel && { shipChannel: level.shipChannel }),
     ...(facts.harbour && { harbour: true as const }),
     wash: opts.look === 'fa' || opts.look === 'compare' ? FA_WASH : 0,
     grid: plan

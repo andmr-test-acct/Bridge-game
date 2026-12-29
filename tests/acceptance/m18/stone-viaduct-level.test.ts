@@ -276,7 +276,7 @@ describe('AC-M18-19: the tools on the world pack', () => {
     const r = npmScript('validate-levels', ['--pack', 'world'], 390_000); // M18c revision: six levels take longer
     expect(r.status, r.stdout + r.stderr).toBe(0);
     expect(r.stdout).toContain('stone-viaduct');
-    expect(r.stdout).toContain('7 levels: 7 passed, 0 failed'); // M18d1 revision
+    expect(r.stdout).toContain('9 levels: 9 passed, 0 failed'); // M18d2 revision
     expect(r.stdout).not.toMatch(/✗/);
   });
 
