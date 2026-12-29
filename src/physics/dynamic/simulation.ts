@@ -548,6 +548,23 @@ export class Simulation {
         fy[this.ma[top.segment]] += push * KN * (1 - top.t);
         fy[this.mb[top.segment]] += push * KN * top.t;
       }
+      // Snow (S10): weight on every unbroken piece but cables, by its level span; the avalanche's on the road it has covered.
+      const snow = this.events.snow(t);
+      if (snow) {
+        const lay = (i: number, load: number) => {
+          fy[this.ma[i]] -= (load * KN) / 2;
+          fy[this.mb[i]] -= (load * KN) / 2;
+        };
+        for (let i = 0; i < this.ma.length; i++) if (!this.broken[i] && !this.cable[i]) lay(i, snow.pile * Math.abs(px[this.mb[i]] - px[this.ma[i]]));
+        const { start, end } = this.road;
+        const front = start.x + (end.x - start.x) * snow.front;
+        if (snow.laid || snow.front) for (const i of this.roadMembers) {
+          if (this.broken[i]) continue;
+          const a = px[this.ma[i]], b = px[this.mb[i]], span = Math.abs(b - a);
+          const covered = snow.front ? Math.max(0, Math.min(span, front - Math.min(a, b))) : 0;
+          lay(i, snow.laid * span + snow.road * covered);
+        }
+      }
       // Rocks and meteors (S9): they hit the highest unbroken piece under them, whatever it is.
       const top = (x: number, below: number) => {
         let best: { segment: number; u: number; y: number } | null = null;

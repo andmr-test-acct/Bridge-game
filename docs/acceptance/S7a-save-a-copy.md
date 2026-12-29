@@ -43,6 +43,8 @@ You can now keep a bridge you made from the starter. In Destroy it, **Save a cop
   - `copyName(entries, base)`: the first of "`base` copy 1", "`base` copy 2", … that no readable save on any level uses (exact trimmed names, as AC-S1-24), cut so it stays within 40 characters.
   - `saveCopy(store, { level, packId, name, design, vehicle })`: calls `store.create({ …, start: 'copy' })` and nothing else. Returns S1's `Result<{ id }>`.
   - `edited(design, original)`: `true` when the pieces differ (joints by ID and position, members by ID, ends and material, bought piers). A piece deleted and drawn again usually gets a new ID, so it counts as a change. The highest-numbered piece gets its old ID back: the bridge is identical, and you aren’t asked. *Revised 2026-12-26 (the tests found the editor reuses the highest ID; the user agreed)*
+*Revised 2026-12-29 (S14: the first site is renamed Ravine; the user asked)*: where this file says a copy's row reads "Sandbox", it reads "Ravine", older copies included (AC-S14-06).
+
 - **For the starter:** `level` is `STARTER.level` (the Sandbox site, `DEFAULT_LEVEL`, name "Sandbox"), `packId` is `STARTER.packId` (`'sandbox'`), `base` is "Starter bridge". *Revised 2026-12-26 (main lane review):* which design and vehicle depends on what's on show:
   - **The starter on show:** `design` is the bridge as in Edit (whole, no damage), `vehicle` is `game.vehicleChoice`.
   - **One of your bridges on show, the starter's edits held** (only from the leave question, AC-S7-05): `design` is the **held** starter design (`DestroyRoom`'s `starter`), never the open bridge's; `vehicle` is the **car** (`STARTER.vehicle`), because S4 doesn't hold the starter's vehicle and reopens it with the car (question 8). `adoptSave` is **not** called: the open bridge stays the save it was, unchanged.
@@ -99,6 +101,7 @@ You can now keep a bridge you made from the starter. In Destroy it, **Save a cop
   - **Undo after saving** steps back past the save, and the reopened save matches what's on screen.
   - **The starter row's line** (AC-S6-02) becomes, for example, "A bridge to shake. Save a copy to keep your changes." *(check in play-test)*. Open a copy still opens Destroy it (question 1).
   - **Campaign isolation:** across saving, refusing, cancelling and leaving, AC-S1-21's check holds: zero writes, removals or clears outside `bridge-game.sandbox.` (S4's allowed `bridge-game.forces` aside), and campaign progress byte for byte the same.
+  - *Revised 2026-12-29 ([S15-ready-bridges.md](S15-ready-bridges.md); the user agreed; applies from the S15 build):* Save a copy works for all five ready-made bridges, and suggests that bridge's name.
 
 - **AC-S7-04** `[Browser]` **When the copy can't be saved.**
   - **A refused write** (full storage, `setItem` throws): the form stays open with the reason (`destroy-copy-error`, announced) and Save reads "Try again" *(check in play-test)*. The copy, your other bridges and Your bridges are unchanged. Try again works once storage allows.
@@ -129,6 +132,7 @@ You can now keep a bridge you made from the starter. In Destroy it, **Save a cop
   - **Reload or closing the tab** doesn't ask (your answer 11). The edits are lost, nothing else.
   - **Browser history stays tidy:** after Stay, the browser's Back asks again (the entry is put back); after Leave, one Back press has left. Ten rounds of edit, Back, Stay, Back, Leave leave no stale layer, entry or timer.
   - *Checked 2026-12-26:* `DestroyRoom.choose` keeps the starter's edits in `room.starter` while another bridge is open (`src/ui/sandbox/destroy-room.ts` lines 49 to 51 and 217 to 227 on `23e522b`).
+  - *Revised 2026-12-29 ([S15-ready-bridges.md](S15-ready-bridges.md); the user agreed; applies from the S15 build):* the question names the bridge, and also asks when you choose another ready-made bridge.
 
 ### For everyone, size and you
 

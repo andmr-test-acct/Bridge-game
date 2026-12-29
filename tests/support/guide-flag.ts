@@ -16,6 +16,18 @@ const introducing = new WeakSet<Page>();
 export const FORCES_KEY = 'bridge-game.forces';
 const viewing = new WeakSet<Page>();
 
+// M27 slice B (Revised 2026-12-29): Discover, Create and Survive are locked until levels 1 and 2 have a star. The openers set this
+// test-only key, which the game honours only in builds with the test hook, so older tests see every sign open without earning stars;
+// the lock's own tests opt out with keepLocks() first. Harmless before the signs are built. Tests on the single file or the production
+// build can't use it: they seed two stars instead.
+export const OPEN_KEY = 'bridge-game.test.open-all';
+const locking = new WeakSet<Page>();
+
+/** This page's test is about the locked signs: the openers leave them locked. Call before opening the app. */
+export function keepLocks(page: Page): void {
+  locking.add(page);
+}
+
 /** This page's test is about Force Analysis's views: it starts as a new player does. Call before opening the app. */
 export function keepForces(page: Page): void {
   viewing.add(page);
@@ -31,9 +43,9 @@ export function keepGuide(page: Page): void {
   keeping.add(page);
 }
 
-/** Mark the guide done and what's new as seen, now and on every later load of this page. */
+/** Mark the guide done and what's new as seen, and open every sign, now and on every later load of this page. */
 export async function skipGuide(page: Page): Promise<void> {
-  const flags = [...(keeping.has(page) ? [] : [[GUIDE_KEY, 'done']]), ...(introducing.has(page) ? [] : [[SEEN_KEY, ALL_SEEN]]), ...(viewing.has(page) ? [] : [[FORCES_KEY, 'all']])]; // M23 revision
+  const flags = [...(keeping.has(page) ? [] : [[GUIDE_KEY, 'done']]), ...(introducing.has(page) ? [] : [[SEEN_KEY, ALL_SEEN]]), ...(viewing.has(page) ? [] : [[FORCES_KEY, 'all']]), ...(locking.has(page) ? [] : [[OPEN_KEY, '1']])]; // M23 revision; M27 slice B
   if (!flags.length) return;
   const set = (pairs: string[][]) => {
     try {

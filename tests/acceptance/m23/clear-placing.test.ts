@@ -2,7 +2,8 @@
 // Logic only. Contract: support/clear.ts. Where they're drawn is clear-placing.spec.ts.
 import { describe, expect, it } from 'vitest';
 import type { Vec2 } from '../../../src/core/geometry';
-import type { LevelSpec } from '../../../src/core/level';
+import { insideTower, type LevelSpec } from '../../../src/core/level';
+import { snapToGrid } from '../../../src/core/snap';
 import { MATERIALS, type MaterialId } from '../../../src/core/materials';
 import { ALL_LEVELS } from '../../../src/levels/packs';
 import { hudModel } from '../../../src/ui/hud';
@@ -172,7 +173,10 @@ describe('AC-M23-55: how far you can reach', () => {
         game.openCustom(level);
         if (design) game.editor.restore(structuredClone(design) as never);
         const mouse = start(game, 'mouse', material);
-        for (const end of ends) {
+        // Revised 2026-12-29 (an end inside a tower gets the tower's refusal, not the reach message; the user agreed).
+        const sampled = ends.filter((end) => !insideTower(level, snapToGrid(end, game.builder.gridSize)));
+        expect(sampled.length, `${l.id}: fixture check: ends outside the towers`).toBeGreaterThan(0);
+        for (const end of sampled) {
           mouse.press(at);
           mouse.press(end);
           circles.add(JSON.stringify(reachOf(game)));

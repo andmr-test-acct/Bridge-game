@@ -65,19 +65,20 @@ describe('AC-M20-22: the grid size', () => {
   });
 });
 
+// Revised 2026-12-29 (M27: the Stone arch's walkthrough replaces its note, so the Tied arch stands in for it here; the user agreed)
 describe('AC-M20-24: the message about the finer grid', () => {
-  it('AC-M20-24: the full message at the Stone arch, then the reminder at the Stone viaduct, each on the first visit only', () => {
+  it('AC-M20-24: the full message at the Tied arch, then the reminder at the Stone viaduct, each on the first visit only', () => {
     const game = newGame(storage());
-    expect(visit(game, 'stone-arch')).toBe('first');
+    expect(visit(game, 'tied-arch')).toBe('first');
     expect(visit(game, 'stone-viaduct')).toBe('again');
-    expect(visit(game, 'stone-arch')).toBe('');
+    expect(visit(game, 'tied-arch')).toBe('');
     expect(visit(game, 'stone-viaduct')).toBe('');
   });
 
   it('AC-M20-24: the full message comes first whichever of the two you open first', () => {
     const game = newGame(storage());
     expect(visit(game, 'stone-viaduct')).toBe('first');
-    expect(visit(game, 'stone-arch')).toBe('again');
+    expect(visit(game, 'tied-arch')).toBe('again');
   });
 
   it('AC-M20-24: nothing on a level that opens on 0.5 m, or in the sandbox, and none of them uses the message up', () => {
@@ -88,16 +89,16 @@ describe('AC-M20-24: the message about the finer grid', () => {
     game.navigate('menu');
     game.openSandbox();
     expect(game.gridNote, 'the sandbox').toBe('');
-    expect(visit(game, 'stone-arch'), 'the Stone arch after all of them').toBe('first');
+    expect(visit(game, 'tied-arch'), 'the Tied arch after all of them').toBe('first');
   });
 
   it('AC-M20-24: it’s remembered after a reload, and the saved progress isn’t touched', () => {
     const store = storage();
     const before = store.data.get(PROGRESS_KEY);
-    expect(visit(newGame(store), 'stone-arch')).toBe('first');
+    expect(visit(newGame(store), 'tied-arch')).toBe('first');
     expect(store.data.get(PROGRESS_KEY)).toBe(before);
     const reloaded = newGame(store);
-    expect(visit(reloaded, 'stone-arch')).toBe('');
+    expect(visit(reloaded, 'tied-arch')).toBe('');
     expect(visit(reloaded, 'stone-viaduct')).toBe('again');
   });
 
@@ -107,8 +108,8 @@ describe('AC-M20-24: the message about the finer grid', () => {
       throw new Error('refused');
     };
     const game = newGame(store);
-    expect(visit(game, 'stone-arch')).toBe('first');
-    expect(visit(game, 'stone-arch')).toBe('');
+    expect(visit(game, 'tied-arch')).toBe('first');
+    expect(visit(game, 'tied-arch')).toBe('');
     expect(visit(game, 'stone-viaduct')).toBe('again');
   });
 });

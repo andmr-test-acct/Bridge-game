@@ -8,6 +8,8 @@ import { PROGRESS_KEY } from '../../support/m18-packs';
 import { contextOf, LAPTOP, MAIN_VIEWS, openToolbar, press } from './support/toolbar';
 import { viewWords } from '../../support/grid'; // Revised 2026-12-24 (the View button; the user agreed)
 
+// Revised 2026-12-29 (M27: the Stone arch's walkthrough replaces its note, so the Stone viaduct and the Tied arch stand in for the
+// Stone arch and the Stone viaduct here; the user agreed)
 const build = useTestBuild();
 const note = (page: Page) => byTestId(page, 'grid-note');
 /** The full message, exactly: the user's own words. */
@@ -19,12 +21,12 @@ for (const view of MAIN_VIEWS) {
   test.describe(view.name, () => {
     test.use(contextOf(view));
 
-    test(`AC-M20-24: ${view.name}: the Stone arch’s first visit has the message, true and in view; the next visit and a reload don’t`, async ({ page }) => {
-      await openToolbar(page, build.url(), 'stone-arch');
+    test(`AC-M20-24: ${view.name}: the Stone viaduct’s first visit has the message, true and in view; the next visit and a reload don’t`, async ({ page }) => {
+      await openToolbar(page, build.url(), 'stone-viaduct');
       const progress = await saved(page);
       await expect(note(page)).toBeVisible();
       expect(spaced((await note(page).textContent())!)).toBe(FULL);
-      await expect(byTestId(page, 'level-note'), 'under the description').toContainText('Build mostly below the road');
+      await expect(byTestId(page, 'level-note'), 'under the description').toContainText("Build below the road. One ston");
       const bold = await note(page).evaluate((e) => [...e.querySelectorAll('*')].filter((x) => Number(getComputedStyle(x).fontWeight) >= 600).map((x) => x.textContent!.replace(/\u00a0/g, ' ')));
       expect(bold).toEqual(['0.25 m grid', 'View']);
       const seen = await note(page).evaluate((e) => {
@@ -46,12 +48,12 @@ for (const view of MAIN_VIEWS) {
       await byTestId(page, 'levels-button').click();
       expect(await saved(page), 'the saved progress is as it was').toBe(progress);
 
-      await startLevelById(page, 'stone-arch');
+      await startLevelById(page, 'stone-viaduct');
       await expect(byTestId(page, 'level-note'), 'fixture check: the note itself').toBeVisible();
       await expect(note(page), 'not on the next visit').toHaveCount(0);
       await page.reload();
       await byTestId(page, 'menu-play').click();
-      await startLevelById(page, 'stone-arch');
+      await startLevelById(page, 'stone-viaduct');
       await expect(byTestId(page, 'level-note')).toBeVisible();
       await expect(note(page), 'nor after a reload').toHaveCount(0);
     });
@@ -62,7 +64,7 @@ test.describe('laptop', () => {
   test.use(contextOf(LAPTOP));
 
   // Revised 2026-12-24 (S2: Sandbox opens the Sandbox screen; the user agreed)
-  test('AC-M20-24: the Stone viaduct has a shorter reminder, once; levels on the 0.5 m grid and the sandbox have nothing', async ({ page }) => {
+  test('AC-M20-24: the Tied arch has a shorter reminder, once; levels on the 0.5 m grid and the sandbox have nothing', async ({ page }) => {
     await openToolbar(page, build.url(), 'first-crossing', 'm18-stars-1-to-8-and-two-stone');
     await expect(byTestId(page, 'level-note'), 'fixture check').toBeVisible();
     await expect(note(page), 'First crossing').toHaveCount(0);
@@ -71,16 +73,16 @@ test.describe('laptop', () => {
     await expect(byTestId(page, 'grid-size')).toHaveText(viewWords(0.5));
     await expect(note(page), 'Railway truss').toHaveCount(0);
     await byTestId(page, 'levels-button').click();
-    await startLevelById(page, 'stone-arch');
+    await startLevelById(page, 'stone-viaduct');
     expect(spaced((await note(page).textContent())!)).toBe(FULL);
     await byTestId(page, 'levels-button').click();
-    await startLevelById(page, 'stone-viaduct');
+    await startLevelById(page, 'tied-arch');
     // The exact words are for the play-test: it's short, and names the grid.
     const short = spaced((await note(page).textContent())!);
     expect(short).toContain('0.25 m grid');
     expect(short.length).toBeLessThan(FULL.length * 0.7);
     await byTestId(page, 'levels-button').click();
-    await startLevelById(page, 'stone-viaduct');
+    await startLevelById(page, 'tied-arch');
     await expect(byTestId(page, 'level-note')).toBeVisible();
     await expect(note(page), 'once only').toHaveCount(0);
     await byTestId(page, 'levels-button').click();
@@ -95,14 +97,14 @@ test.describe('laptop', () => {
     await rail.click();
     await expect(rail, 'fixture check: folded').toHaveAttribute('aria-expanded', 'false');
     await byTestId(page, 'levels-button').click();
-    await startLevelById(page, 'stone-arch');
+    await startLevelById(page, 'stone-viaduct');
     await expect(rail).toHaveAttribute('aria-expanded', 'true');
     await expect(note(page)).toBeVisible();
   });
 
   test('AC-M20-24: with the message showing, a revealed hint still has room', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 720 });
-    await openToolbar(page, build.url(), 'stone-arch');
+    await openToolbar(page, build.url(), 'stone-viaduct');
     await byTestId(page, 'hint-button').click();
     const panel = (await byTestId(page, 'hint-panel').boundingBox())!;
     const above = (await byTestId(page, 'level-note').boundingBox())!;

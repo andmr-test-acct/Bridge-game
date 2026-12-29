@@ -132,6 +132,31 @@
    "checkpoints": [
     "59da33be0c05addc"
    ]
+  },
+  "cable-stayed/reference": {
+   "frames": 791,
+   "checkpoints": [
+    "a421a1f31ce2d13d",
+    "7fce32908935079a",
+    "c6dfb57f854ef1c1",
+    "33d9865a6c29a1ae",
+    "273c8dc0a64cc4af",
+    "b44f4850a8fa4998",
+    "5d8b28583068ab99",
+    "8758347db745c26b",
+    "6c467aa785d72da3",
+    "f74b63d62ca331e3",
+    "c8a9b67e2adca7b7",
+    "bff75e8d7e1557d0",
+    "57c86a80cc768e3e",
+    "6ee92e63ea69ea77"
+   ]
+  },
+  "wrong/cable-stayed": {
+   "frames": 20,
+   "checkpoints": [
+    "954e8945c2ac7ba2"
+   ]
   }
  }
 }

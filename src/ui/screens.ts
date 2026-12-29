@@ -1,7 +1,9 @@
 // The game-loop screens (M6): main menu, level select, the result panel over the
 // frozen scene, and the "can't save" notice. DOM. Test IDs are part of the M6
 // contract (docs/acceptance/M06-game-loop.md).
-import { inSandbox, type Game } from '../game';
+import { inSandbox, unscored, type Game } from '../game';
+import { mountBridgeView } from './discover/bridge-view';
+import { mountChooser } from './discover/chooser';
 import type { Camera } from '../render/camera';
 import { mountDestroy } from './sandbox/destroy';
 import { mountRemixes } from './sandbox/remixes';
@@ -54,6 +56,8 @@ export function mountScreens(root: HTMLElement, game: Game, camera: Camera, clos
 
   const levelSelect = mountLevelSelect(game);
   const levels = levelSelect.screen;
+  const chooser = mountChooser(game);
+  const bridgeView = mountBridgeView(root, game);
 
   // Result panel over the frozen scene; the backdrop counts as "Back to build".
   const backdrop = el('div', { class: 'result-backdrop', 'data-testid': 'result-backdrop' });
@@ -124,7 +128,7 @@ export function mountScreens(root: HTMLElement, game: Game, camera: Camera, clos
 
   const notice = el('div', { class: 'storage-notice', 'data-testid': 'storage-notice', role: 'status' });
 
-  root.append(menu, levels, backdrop, panel, notice);
+  root.append(menu, levels, chooser.screen, backdrop, panel, notice);
 
   const onKey = (e: KeyboardEvent) => {
     if (e.key !== 'Escape') return;
@@ -134,7 +138,10 @@ export function mountScreens(root: HTMLElement, game: Game, camera: Camera, clos
       else game.closeBook();
       e.preventDefault();
       e.stopImmediatePropagation();
-    } else if (game.screen === 'levels') {
+    } else if (game.screen === 'discover' && game.famous.splash) {
+      game.famous.closeSplash();
+      e.preventDefault();
+    } else if (game.screen === 'levels' || game.screen === 'discover') {
       game.back();
       e.preventDefault();
     } else if (game.replay) {
@@ -161,8 +168,11 @@ export function mountScreens(root: HTMLElement, game: Game, camera: Camera, clos
     setText(notice, words);
     if (notice.hidden !== !words) notice.hidden = !words;
     // At the bottom away from Build, clear of the titles; in Build the layout places it under the toolbar.
-    notice.classList.toggle('low', game.screen !== 'build');
+    notice.classList.toggle('low', game.screen !== 'build' && !onMenu);
+    menu.classList.toggle('noted', onMenu && !!words);
     levelSelect.update(game.screen === 'levels');
+    chooser.update();
+    bridgeView.update();
 
     const r = game.screen === 'build' ? game.result : null;
     if (!r) starsFor = null;
@@ -195,7 +205,7 @@ export function mountScreens(root: HTMLElement, game: Game, camera: Camera, clos
       const outlined = states.includes('assisted');
       assistedNote.hidden = !(r.passed && r.assisted);
       setText(assistedNote, r.passed && r.assisted ? assistedLine(game.visitAssisted, outlined) : '');
-      const sandbox = inSandbox(game.place);
+      const sandbox = unscored(game.place);
       hintsLine.hidden = sandbox || r.hintsUsed === 0;
       setText(hintsLine, hintsLine.hidden ? '' : `Hints used: ${r.hintsUsed} of 4`);
       setText(costLine, r.overBudgetBy !== null ? `Cost ${money(r.cost)}, over budget by ${money(r.overBudgetBy)}` : `Cost ${money(r.cost)}`);
@@ -217,7 +227,7 @@ export function mountScreens(root: HTMLElement, game: Game, camera: Camera, clos
       if (r.canGoNext) setLabel(next, `Next level: ${game.nextLevelName}`);
       placeActions(r.passed && !!r.card, game.bookAtEnd);
       // In the sandbox it goes back to the Sandbox screen, not the campaign's levels (AC-S2-09).
-      setText(toLevels, inSandbox(game.place) ? 'Sandbox' : 'Level select');
+      setText(toLevels, game.place.kind === 'discover' ? 'Bridges' : inSandbox(game.place) ? 'Sandbox' : 'Level select');
       setPrimary(r.canGoNext, game.bookAtEnd);
       // Enter goes on to the next level: it has the keyboard focus when the panel appears.
       if (focusedFor !== r) {
@@ -242,6 +252,8 @@ export function mountScreens(root: HTMLElement, game: Game, camera: Camera, clos
       destroy.dispose();
       opening.dispose();
       levelSelect.dispose();
+      chooser.dispose();
+      bridgeView.dispose();
       backdrop.remove();
       notice.remove();
     },

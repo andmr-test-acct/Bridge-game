@@ -30,7 +30,10 @@ function finish(run: DisasterRun, strength: EventStrength) {
 }
 
 it('AC-S4-03: Starter bridge is the approved 24-piece car design on the 12 m site', () => {
-  expect(STARTER).toMatchObject({ id: 'starter', packId: 'sandbox', name: 'Starter bridge', level: SITE, vehicle: 'car', design: starterJson().design });
+  // Revised 2026-12-29 (S14): the starter's site has Stone; its ground and the bridge don't change
+  // Revised 2026-12-29 (the user agreed: the first site is Ravine, and there are six sites).
+  const level = { ...SITE, name: 'Ravine', materials: expect.arrayContaining([...SITE.materials]) };
+  expect(STARTER).toMatchObject({ id: 'starter', packId: 'sandbox', name: 'Starter bridge', level, vehicle: 'car', design: starterJson().design });
   expect(starter().members).toHaveLength(24);
   expect(designCost(starter(), SITE.anchors)).toBe(5396);
 });

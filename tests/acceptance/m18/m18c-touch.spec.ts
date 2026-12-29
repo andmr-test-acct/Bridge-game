@@ -2,7 +2,7 @@
 // second pack, fake clock. Each level is opened from a save with all main levels and the world levels before it passed.
 //
 // Contract (docs/acceptance/M18-real-bridges.md, AC-M18-31, as revised 2026-12-23):
-//   The whole span and build area open in view; only the level's own materials, in one row; Lay road greyed out; hint 4's Load into editor
+//   The whole span and build area open in view; only the level's own materials, in one row; Lay road offered (M27); hint 4's Load into editor
 //   gives the reference; the vehicle crosses and the panel says "Passed!", with the level's card beside it. On the Tied arch the banks are
 //   soil and all four "80 kN" labels show in full. The Railway truss leads on to the Steel arch; the last level leads to the Bridge book.
 //   All the cards fit without scrolling; a locked one shows its number and no name.
@@ -47,7 +47,7 @@ test.describe('by touch', () => {
 
   for (const id of NEW_IDS) {
     const want = LEVELS[id];
-    test(`AC-M18-31: ${want.name}: it opens with its whole span and build area in view, its own materials in one row, and no Lay road`, async ({ page }) => {
+    test(`AC-M18-31: ${want.name}: it opens with its whole span and build area in view, its own materials in one row, and Lay road offered`, async ({ page }) => {
       await openLevel(page, id, before(id));
       await expect(byTestId(page, 'level-title')).toContainText(want.name);
       const buttons = page.locator('[data-testid^="material-"]:visible');
@@ -55,7 +55,8 @@ test.describe('by touch', () => {
       const boxes = await buttons.evaluateAll((bs) => bs.map((b) => { const r = b.getBoundingClientRect(); return { w: r.width, h: r.height, top: r.top }; }));
       for (const b of boxes) expect(Math.min(b.w, b.h)).toBeGreaterThanOrEqual(44);
       expect(Math.max(...boxes.map((b) => b.top)) - Math.min(...boxes.map((b) => b.top)), 'one row').toBeLessThanOrEqual(2);
-      await expect(byTestId(page, 'lay-road')).toBeDisabled();
+      // Revised 2026-12-29 (M27: Lay road is offered on the real-bridge levels; the user agreed)
+      await expect(byTestId(page, 'lay-road')).toBeEnabled();
       await expect(byTestId(page, 'grid-size')).toHaveText(`View grid ${want.grid} m`);
       await expect(byTestId(page, 'grid-note').filter({ visible: true }), 'the short grid message: only on the 0.25 m grid').toHaveCount(want.grid === 0.25 ? 1 : 0);
       await nextFrame(page);

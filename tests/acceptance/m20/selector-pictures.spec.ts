@@ -152,7 +152,7 @@ test('AC-M20-13: only open levels are drawn, each once per page load, and none i
   expect((await levelPictures(page)).drawn, 'none on the opening or in the sandbox').toEqual([]);
   await page.goBack();
   await expect.poll(() => screen(page)).toBe('sandbox');
-  await expect(byTestId(page, 'sandbox-free')).toBeFocused();
+  await expect(byTestId(page, 'sandbox-site-sandbox')).toBeFocused(); // Revised 2026-12-29 (M27 slice B)
   await page.goBack();
   await expect.poll(() => screen(page)).toBe('menu');
   await byTestId(page, 'menu-play').click();

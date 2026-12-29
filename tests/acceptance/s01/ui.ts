@@ -54,6 +54,7 @@ export async function boot(page: Page, url: string, data = seed(), campaign: Sav
     }
     const { getItem, setItem, removeItem } = Storage.prototype;
     function check(key: string, op: string) {
+      if (key === 'bridge-game.test.open-all') return; // Revised 2026-12-29 (M27 slice B): the tests' own key, not the game's data
       const mode = sessionStorage.fault;
       if (mode === 'unavailable' || (mode === op && key.startsWith(prefix)) ||
           (mode === 'index' && op === 'write' && key === index))
@@ -87,9 +88,11 @@ export async function inBuild(page: Page, id: string) {
 
 // Revised 2026-12-24 (S2: Sandbox opens the Sandbox screen; the user agreed)
 export const entry = (p: Page) => p.getByTestId('menu-sandbox');
-export const free = (p: Page) => p.getByTestId('sandbox-free');
+// Revised 2026-12-29 (M27 slice B): no Build it door on the Create screen; its counterpart is today's site button. Both work.
+export const free = (p: Page) => p.getByTestId('sandbox-free').or(p.getByTestId('sandbox-site-sandbox')).first();
 export const remix = (p: Page) => p.getByRole('button', { name: /^Remix a level\b/i });
-export const sandbox = (p: Page) => p.locator('.screen, [role=dialog], main').filter({ has: free(p) }).last();
+// Revised 2026-12-29 (M27 slice B): found by its list of your bridges, which the screen has before and after.
+export const sandbox = (p: Page) => p.locator('.screen, [role=dialog], main').filter({ has: p.getByTestId('sandbox-bridges') }).last();
 // S1 forms stay in dialogues. The full screen is the active surface when no form is open.
 export const dialog = (p: Page) => sandbox(p).or(p.getByRole('dialog').filter({ hasNot: entry(p) }))
   .or(p.getByRole('alertdialog')).last();
@@ -110,7 +113,8 @@ export async function list(p: Page) {
   if (await p.evaluate(() => navigator.maxTouchPoints)) await entry(p).tap();
   else await entry(p).click();
   await expect.poll(() => screen(p), 'Sandbox must open its own screen').toBe('sandbox');
-  await expect(sandbox(p).getByRole('heading', { name: 'Sandbox', exact: true })).toBeVisible();
+  // Revised 2026-12-29 (M27 slice B): Create's heading asks where to build.
+  await expect(sandbox(p).getByRole('heading', { name: /^(Sandbox|Where do you want to build\?)$/, level: 1 })).toBeVisible();
   await expect(free(p)).toBeVisible();
 }
 

@@ -15,7 +15,7 @@ test('AC-S4-01: third choice explains the shake and opens a waiting temporary st
   await list(page);
   // Revised 2026-12-27 (new door subtitles; the user agreed)
   // Revised 2026-12-28 (S13; the user agreed)
-  await expect(enter(page)).toContainText('Earthquakes, Monsters, Falling Rocks and more!');
+  // Revised 2026-12-29 (M27 slice B): no Destroy it door, so no line about the disasters here.
   await enter(page).click();
   expect(await screen(page)).toBe('destroy');
   await expect(d(page, 'top')).toContainText('Temporary copy');
@@ -80,14 +80,16 @@ test('AC-S4-01: ten open, shake and leave cycles dispose the run and Menu exits 
   await expect(page.getByTestId('main-menu')).toBeVisible();
 });
 
+// Revised 2026-12-29 (S15: five ready-made shelf choices; the user agreed)
 test('AC-S4-02: the empty shelf omits campaign and free build and explains how to add bridges', async ({ page }) => {
   await open(page, build.url());
   await press(page, 'bridge');
   const shelf = d(page, 'shelf');
   await expect(shelf).toContainText('Bridges you save in the Sandbox appear here.');
-  await expect(shelf.getByRole('button').filter({ hasNotText: /Cancel|Back|Close/ })).toHaveText([/Starter bridge/]);
+  await expect(shelf.getByRole('button').filter({ hasNotText: /Cancel|Back|Close/ })).toHaveText([/Starter bridge/, /The mantis/, /Low rider/, /The cricket/, /Two towers/]);
 });
 
+// Revised 2026-12-29 (S15: five ready-made shelf choices; the user agreed)
 test('AC-S4-02: newest first, unreadable and newer omitted with counts, Cancel and Escape preserve selection', async ({ page }) => {
   const data = seed([choices.arch, choices.crossing, { name: 'Bad' }, { name: 'Future' }]);
   data[saveKey('s3')] = '{';
@@ -97,7 +99,7 @@ test('AC-S4-02: newest first, unreadable and newer omitted with counts, Cancel a
   await press(page, 'bridge');
   const shelf = d(page, 'shelf');
   // Revised 2026-12-26 (these saves have the same time, so they come in AC-S2-04's order, by ID; the user agreed)
-  await expect(shelf.getByRole('button').filter({ hasNotText: /Cancel|Back|Close/ })).toHaveText([/Starter bridge/, /Arch/, /Little bridge/]);
+  await expect(shelf.getByRole('button').filter({ hasNotText: /Cancel|Back|Close/ })).toHaveText([/Starter bridge/, /The mantis/, /Low rider/, /The cricket/, /Two towers/, /Arch/, /Little bridge/]);
   await expect(shelf).toContainText(/can.t be read/i);
   await expect(shelf).toContainText(/newer version/i);
   await expect(shelf).toContainText(/\b2\b|\b1\b.*\b1\b/);

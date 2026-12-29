@@ -9,15 +9,15 @@ import {
   openRow, reload, remix, row, rows, sandbox, saved, seed, snapshot, source, submit, twins,
 } from '../s01/ui';
 import { recordWrites } from './storage';
+import { pressBuildIt } from '../../support/free-build'; // Revised 2026-12-29 (S14)
 
 const build = useTestBuild();
 test.use({ hasTouch: true, viewport: { width: 1024, height: 768 }, deviceScaleFactor: 2 });
 // Revised 2026-12-26 (S6: "Your bridges"; Build it's own line replaces the fixed one; the user agreed)
 const yours = (p: Page) => sandbox(p).getByRole('heading', { name: 'Your bridges', exact: true });
-// Revised 2026-12-27 (new door subtitles; the user agreed)
-const explanation = /Your free build, Unlimited spending, Experiment!/;
 
 for (const state of ['fresh', 'main4', 'all31Helped2'] as const) {
+  // Revised 2026-12-29 (M26 adds Discover before Sandbox; the user agreed)
   test(`AC-S2-01: ${state} has one Sandbox destination on entry, return and reload`, async ({ page }) => {
     await boot(page, build.url(), seed(), PROFILES[state]);
     const opening = page.getByTestId('main-menu');
@@ -25,7 +25,7 @@ for (const state of ['fresh', 'main4', 'all31Helped2'] as const) {
     for (const visit of ['first', 'return', 'reload']) {
       if (visit === 'reload') await reload(page);
       await expect(buttons).toHaveText([...(state === 'main4' ? [/Continue/] : []),
-        state === 'fresh' ? 'Play' : 'Choose a level', 'Sandbox']);
+        /Build/, /Discover/, /Create/, /Survive/]); // Revised 2026-12-29 (M27 slice B)
       await expect(buttons.first()).toHaveClass(/\bprimary\b/);
       await expect(opening.locator('button.primary:visible')).toHaveCount(1);
       await expect(opening.locator('button:visible')).toHaveCount(await buttons.count());
@@ -35,12 +35,12 @@ for (const state of ['fresh', 'main4', 'all31Helped2'] as const) {
       await list(page);
       await expect(opening).toBeHidden();
       // Revised 2026-12-26 (S6: the Free build choice is the Build it door; the user agreed)
-      await expect(free(page)).toHaveAccessibleName(/^Build it\b/);
+      await expect(free(page)).toHaveAccessibleName(/Ravine/); // Revised 2026-12-29 (M27 slice B): the places, not a Build it door
       await expect(remix(page)).toBeVisible();
       // Revised 2026-12-26 (S4: third Sandbox choice; the user agreed)
-      await expect(page.getByTestId('sandbox-destroy')).toHaveAccessibleName(/^Destroy it\b/);
+      await expect(page.getByTestId('sandbox-starter')).toBeVisible(); // Revised 2026-12-29 (M27 slice B): Destroy it opens from the list
       await expect(yours(page)).toBeVisible();
-      await expect(sandbox(page)).toContainText(/unlimited|no (spending )?limit|no budget/i);
+      // Revised 2026-12-29 (M27 slice B): the words about unlimited spending went with the Build it door.
       await expect(sandbox(page)).toContainText(/campaign.*(?:alone|unchanged|safe)|(?:won.t|never|without|doesn.t).*campaign/i);
       await back(page).tap();
       await expect(entry(page)).toBeFocused();
@@ -54,13 +54,14 @@ const campaign = profile({ [FIRST]: [1, 1] }, { sandbox: old });
 const progress = (page: Page) => page.evaluate(k => localStorage.getItem(k), PROGRESS_KEY);
 async function enterFree(page: Page) {
   // Revised 2026-12-26 (S6: the line is on the Build it door, which has a decorative picture, not a preview of your bridge; the user agreed)
-  await expect(free(page)).toContainText(explanation);
-  await free(page).tap();
+  await expect(free(page)).toContainText('Ravine'); // Revised 2026-12-29 (M27 slice B)
+  await pressBuildIt(page, 'tap'); // Revised 2026-12-29 (S14): three taps, by way of the chooser
   await expect.poll(() => screen(page)).toBe('build');
   expect((await level(page)).id).toBe('sandbox');
 }
 
-test('AC-S2-02: two taps restore the legacy bridge and edits stay in progress through Menu and reload', async ({ page }) => {
+// Revised 2026-12-29 (S14): the chooser adds a tap
+test('AC-S2-02: three taps restore the legacy bridge and edits stay in progress through Menu and reload', async ({ page }) => {
   const data = seed(twins);
   await boot(page, build.url(), data, campaign);
   await list(page);
@@ -168,7 +169,7 @@ test('AC-S2-04: identify twins, open in two taps and manage the chosen ID to the
   await expect(yours(page)).toBeVisible();
   // Revised 2026-12-26 (S6: "Your bridges" is below the two doors, with Remix a level on its line; the user agreed)
   const heading = (await yours(page).boundingBox())!;
-  for (const choice of [free(page), page.getByTestId('sandbox-destroy')]) {
+  for (const choice of [free(page)]) { // Revised 2026-12-29 (M27 slice B): the places are above Your bridges
     await expect(choice).toBeVisible();
     const box = (await choice.boundingBox())!;
     expect(box.y + box.height).toBeLessThanOrEqual(heading.y);

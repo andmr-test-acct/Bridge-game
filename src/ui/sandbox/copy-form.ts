@@ -35,7 +35,8 @@ export function copyDialog(cancel: () => void) {
 }
 
 export function showCopyForm(display: ReturnType<typeof copyDialog>['display'], { saves, reason }: ReturnType<typeof copyEntries>,
-  cancel: () => void, save: (name: string) => Result<{ id: string }>, done: () => void, free = false) {
+  cancel: () => void, save: (name: string) => Result<{ id: string }>, done: () => void, free = false,
+  own?: { base: string; words: string }, site = 'sandbox', base = free ? 'Free build' : 'Starter bridge') {
   const btn = (id: string, text: string, act: () => void, cls = '') => button('destroy-copy-' + id, text, act, cls);
   const notice = (text: string) => {
     const ok = btn('cancel', 'OK', cancel);
@@ -47,13 +48,13 @@ export function showCopyForm(display: ReturnType<typeof copyDialog>['display'], 
     return;
   }
   const field = el('input', { type: 'text', 'data-testid': 'destroy-copy-name' });
-  field.value = copyName(saves, free ? 'Free build' : 'Starter bridge');
+  field.value = copyName(saves, own?.base ?? base);
   const label = el('label', {}, 'Name');
   label.append(field);
   const error = el('p', { role: 'alert', 'data-testid': 'destroy-copy-error' });
   if (free) field.oninput = () => {
     const matches = saves.filter(s => s.name === field.value.trim());
-    const local = matches.some(s => s.name !== undefined && s.packId === 'sandbox' && s.levelId === 'sandbox');
+    const local = matches.some(s => s.name !== undefined && s.packId === 'sandbox' && s.levelId === site);
     setText(error, matches.length && !local ? 'This name is already used on another level.' : '');
   };
   const confirm = btn('save', 'Save', () => {
@@ -69,7 +70,7 @@ export function showCopyForm(display: ReturnType<typeof copyDialog>['display'], 
       if (!e.repeat && !e.isComposing) confirm.click();
     }
   };
-  display('copy-form', copyTitle, 'dialog', el('p', {}, free
+  display('copy-form', copyTitle, 'dialog', el('p', {}, own ? own.words : free
     ? "Find your copy in Your bridges and Destroy it. You'll keep working on your free build."
     : 'It joins your bridges in Sandbox. Changes to it then save by themselves.'), label, error, btn('cancel', 'Cancel', cancel), confirm);
   field.focus();

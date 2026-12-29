@@ -19,8 +19,9 @@ const l01 = () => loadLevel(JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'src
 
 // Independent vectors: Python json.dumps(sort_keys=True, ensure_ascii=False, separators=(',', ':')) of the scenario fields,
 // then bytewise FNV-1a, as tests/acceptance/s01/fixtures.ts does.
+// Revised 2026-12-29 (the user agreed: the first site is Ravine, and there are six sites). The starter's hash covers its site's name.
 const SITES = [
-  { what: 'the starter’s site', level: () => STARTER.level, packId: 'sandbox', levelId: 'sandbox', levelHash: 'fc2f0d31', design: STARTER.design },
+  { what: 'the starter’s site', level: () => STARTER.level, packId: 'sandbox', levelId: 'sandbox', levelHash: '29392fb3', design: STARTER.design },
   { what: 'a campaign level', level: l01, packId: 'main', levelId: 'first-crossing', levelHash: '8763092f', design: EMPTY },
 ];
 

@@ -44,7 +44,8 @@ test('AC-M13-04: the top bar reads "Level {n} · {name}" on the main levels, "Sa
   await byTestId(page, 'levels-button').click();
   await byTestId(page, 'level-select-back').click();
   await openFreeBuild(page);
-  await expect(byTestId(page, 'level-title')).toHaveText('Sandbox');
+  // Revised 2026-12-29 (the user renamed the first site "Ravine").
+  await expect(byTestId(page, 'level-title')).toHaveText('Ravine');
   const custom = loadFixture<{ name: string }>('levels/m6-valid.json');
   await openLevel(page, build.url(), custom);
   await expect(byTestId(page, 'level-title')).toHaveText(custom.name);

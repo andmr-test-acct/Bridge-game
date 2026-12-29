@@ -74,7 +74,7 @@ async function expectUntouched(page: Page, before: unknown, choicesBefore: strin
   expect(after.filter((t) => !isContinue(t))).toEqual(choicesBefore.filter((t) => !isContinue(t)));
   const now = after.filter(isContinue);
   expect(now.length).toBeLessThanOrEqual(1);
-  for (const t of now) if (!choicesBefore.includes(t)) expect(t).toContain('Sandbox · ');
+  for (const t of now) if (!choicesBefore.includes(t)) expect(t).toContain('Create · '); // Revised 2026-12-29 (M27 slice B)
 }
 
 async function create(page: Page, levelName: string, start: string, name: string) {
@@ -160,8 +160,8 @@ test('AC-S1-21: Destroy it leaves campaign bytes alone and writes bridge-game.fo
   await menu(page);
   await list(page);
   const button = (id: string) => page.getByTestId(id);
-  await expect(button('sandbox-destroy')).toBeVisible();
-  await button('sandbox-destroy').click();
+  await expect(button('sandbox-starter')).toBeVisible(); // Revised 2026-12-29 (M27 slice B)
+  await button('sandbox-starter').click();
   await button('destroy-shake').click();
   await page.clock.runFor(1200);
   await button('destroy-restore').click();

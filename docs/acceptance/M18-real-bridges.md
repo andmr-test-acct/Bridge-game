@@ -155,6 +155,7 @@ The nine levels, in play order: 1 Stone arch, 2 Covered truss, 3 Stone viaduct, 
     - `own-materials` (world): only the level's `materials`, in material-table order, with Road always first.
   - Levels 1 to 10 and the sandbox: the toolbar's DOM is unchanged (same buttons, order, titles and states). No earlier test changes.
   - **Guard (browser):** on every second-pack level at 1024 × 768 with touch, the toolbar is at most **two rows** (its height at most two button rows, as measured on Heavy river today: 96 px in the M18 design check) and every material button is at least 44 × 44 px. In M18a1 this runs on the fixture pack; from M18a2 on every world level.
+  - *Revised 2026-12-29 ([S14-more-sites.md](S14-more-sites.md); the user agreed; applies from the S14 build):* the sandbox has Stone, so its toolbar button and Force Analysis note show there too.
 
 #### Tools and the build
 - **AC-M18-07** `[Logic]` (§12). **Tools by pack.**
@@ -241,6 +242,7 @@ None on its own: M18a1 changes nothing you can see in the shipped game. Its manu
   - **The price:** `costPerMetre` 70 ($70/m, above wood's $50/m; question 7). If it ever changes, only this entry, AC-M18-11's button title and AC-M18-13's calibration change with it; tests read `MATERIALS.masonry.costPerMetre`, never a hard-coded price.
   - *Probed 2026-12-17* (scratch worktree with only this entry added, the pull strength and price read from the environment; solver and simulation untouched): `probe --level-file <Stone arch draft, car> --design <the reference, AC-M18-13> --margin` at **10 kN → loses** (stone post M21 pulled apart, 3.35 s); **15 kN → wins, robust** (a stone post at 78%); **20 kN → wins, robust** (the road governs at 71%; stone at most 11.7 kN, 59%); 25 and 30 kN the same as 20. With **no pull at all** (the old one-way stone, the pass-2 loop patch): **5,552 car designs, none won**. So 20 kN is the smallest value with room to spare; 15 kN is the floor.
   - *Revised 2026-12-17 (question 6 (a)):* tension 0 replaced by a small pull strength. The entry says nothing about wood.
+  - *Revised 2026-12-29 ([S14-more-sites.md](S14-more-sites.md); the user agreed; applies from the S14 build):* the sandbox has Stone, so its toolbar button and Force Analysis note show there too.
 
 #### The physics
 - **AC-M18-10** `[Logic]` (§4, §5, §9; M4, M5). **Stone in the physics, with no engine change.**
@@ -275,6 +277,7 @@ None on its own: M18a1 changes nothing you can see in the shipped game. Its manu
     - The test stays loose: on the Stone arch, with the reference loaded and Force Analysis open, the line is visible with that text and inside the viewport; on First crossing it is absent or hidden. No pixel or layout values beyond that.
     - Size: about 100 bytes of text and a few bytes of code and CSS (estimate).
   - *Revised 2026-12-17 (question 6 (a)):* the "Slack: stone can't pull" tooltip, the "Slack (cable or stone)" legend entry and their fixture level are dropped.
+  - *Revised 2026-12-29 ([S14-more-sites.md](S14-more-sites.md); the user agreed; applies from the S14 build):* the sandbox has Stone, so its toolbar button and Force Analysis note show there too.
 
 #### The diagnosis card
 - **AC-M18-12** `[Logic]` (§9; M9). **"Stone is weak when pulled", and stone's name in messages.**
@@ -997,6 +1000,7 @@ Scratch worktree `m18a/wt6` (`HEAD` plus the stone entry at 20 kN and $70/m, and
   - `validate-levels --pack world` passes it; M14's per-level checks run on it.
 
 - **AC-M18-31** `[Browser]` (§3, §12; M12, M14, M18a). **The three levels by touch, and the pack.** *Revised 2026-12-19 (the user agreed; after M18d the pack has nine tiles and the Suspension is its last level). Until M18d is built, the counts below are six and the Steel arch is last; tests read the count and the last level from `WORLD_LEVEL_JSON`.* *Revised 2026-12-27 (View now includes the grid size, and Next level names the destination)* *Revised 2026-12-28 (the long name made the win panel scroll on iPad)*
+  - *Revised 2026-12-29 (M27; the user agreed):* Lay road is offered on these levels, and the Stone arch's walkthrough stands in for the finer grid's first message (AC-M27-01, 06).
   - At 1024 × 768 with touch, for each of the three levels (with the levels before it passed, from a fixture save): the level opens with **the whole span and build area in view** (M14's framing check; 16, 20 and 24 m, all within the 32 m that the scale probe opened at 18.8 px/m); the toolbar shows only the level's materials (Road and Wood; Road, Steel and Wood; Road and Steel) in **one row** (the two-row guard of AC-M18-06 holds; measured in the test); Hint 4's Load into editor gives the reference; testing it, the vehicle crosses and the result panel shows "Passed!".
   - On the Tied arch, the soil anchors are drawn as soil (M14's soil look) and the low ledges are visibly anchors.
   - The level selection's second section shows **one card per pack level** in pack order (six after M18c, nine after M18d), numbered from 1, each at least 44 × 44 px. *Revised 2026-12-23 (M18c checked against today's game; the user agreed)*: a locked level is a number and a padlock with no name (AC-M20-09, 11), and all six fit without scrolling at 1366 × 768, 1280 × 720 and 1024 × 768 (*measured 2026-12-23: the last card ends at 739 of 768 px, and 699 of 720*).
@@ -1123,6 +1127,7 @@ Scratch folder `m18c/` in the scratchpad: `gen.ts` builds a draft level and desi
   - The optimiser never proposes a joint inside a tower (a test runs 50 steps on the Cable-stayed level and checks every checked design), and `validate-levels` reports a reference or known design with such a joint.
   - **No physics change:** the solver and simulation see the tower's anchors as rock pins, as today.
     - *Probed 2026-12-18:* anchors high above the road need no schema change today (`level-schema.ts` checks only an anchor's id, position, type and support; anchors may be outside the build area, `Editor.inBuildArea`). The probes below use exactly that.
+  - *Added 2026-12-29 (the user agreed):* a Sandbox copy of a level with towers (Remix a level) keeps its towers and the tower rule, also after it is saved and loaded again.
   - The cable solver's guard is AC-M18-45 (below).
 - **AC-M18-34** `[Browser]` (§3, §4; M12, M14). **Towers on screen, and the refusal by touch.**
   - On the Cable-stayed level at 1024 × 768 with touch: both towers are drawn from the river to above their top anchors, behind the bridge, in view with the whole span; their anchors look like the other anchors and are at least the usual anchor tap size.
@@ -1144,16 +1149,23 @@ Scratch folder `m18c/` in the scratchpad: `gen.ts` builds a draft level and desi
     - *Probed 2026-12-18 (shape):* road and cables only ($13,820) win but are **not robust** (at 1.1× a road piece near the roller end buckles): the strip under the road is what stops it. A 1 m steel truss under the road instead: $25,637 (71%, robust), dearer.
   - **Calibration** (D17; difficulty 6, factor 1.389): from the optimiser's best, **$16,098** → **budget $22,400, ★★ $19,650, ★★★ $16,900**. The reference earns ★★.
     - *Probed 2026-12-18:* `optimize-level cable-stayed --start reference --steps 300` (from a 1 m truss start, $25,637) → seed 1 **$16,466**, seed 2 **$16,098**; each ran in a few minutes. **Without the tower rule**: seed 1's best has a joint at (9, −1), inside the left tower, so the figures are re-run once AC-M18-33 exists (they can only rise).
+    - *Revised 2026-12-29 (the user agreed):* these prices are provisional. Once the tower rule is built, the search is run again and you approve the new budget and stars. Until then the tests check that the figures follow from the stored best, not these numbers.
+    - *Approved 2026-12-29 (the user):* from the best found with the tower rule, **$18,447**: **budget $25,650, ★★ $22,510, ★★★ $19,360**. So the $19,239 reference earns ★★★, and the $25,637 truss fits the budget and earns ★ (this replaces "no star" and "provisional" above).
   - **Known designs** (*probed 2026-12-18*): **$16,466** (the optimiser's seed 1 best: 25 built joints, 52 members, 29 cables; to be replaced by a best with no joint in a tower); **$19,239**, the reference (★★); **$25,637**, the 1 m truss version (★, robust). **For the `no-cable` run only:** **$40,237**, a steel truss 3 m above and below the road from bank to bank (88%, robust; no joint in a tower).
+    - *Revised 2026-12-29 (the user agreed):* $25,637 is over the $22,400 budget, so it earns **no star** (not ★). It and the $40,237 truss are comparisons only, not known designs.
   - **Lesson check:** `RESTRICTED_RUNS['cable-stayed'] = ['no-cable']`; `LESSONS['cable-stayed'] = [{ lesson: 'Hang the road from the towers', kind: 'matters', with: 'level', without: 'no-cable', dearer: 'without' }]`.
     - *Probed 2026-12-18:* the level's best $16,098 against the `no-cable` run's best known **$40,237** (the known design; the optimiser's own `--materials road,steel` run found only $144,603 in 300 steps): **+150%**, passes easily. The pass-1 risk (steel reaching the tower tops) doesn't bite: steel pieces are at most 4 m and a chain of them folds.
+    - *Revised 2026-12-29 (the user agreed):* the `no-cable` run keeps the level's budget. No known design without cables fits it, so the lesson passes with no percentage (not +150%), and no `no-cable` best is stored unless one that fits is found.
+    - *Approved 2026-12-29 (the user):* the towers' drawing stops at the riverbed (look only; the footprint rule is unchanged).
   - **Hints** (draft, `(check in play-test)`):
     - Hint 1: "The towers do the hard work. Run a cable from a tower top to every road joint near it, like a fan."
     - Hint 2: "The cables pull the road towards the towers, which squeezes it. Stiffen it with a steel strip just under the road, hung from it by short cables."
     - Why: "A cable-stayed bridge hangs its road straight from tall towers. Each cable carries a share of the road, so the road between towers can be light."
   - **Card** (main example: **Millau Viaduct**): name "Millau Viaduct"; place "Tarn gorge, France"; year "completed 2004" (*verified*); span "six main spans of 342 m" (*verified*: "six central spans measure 342 metres"); why **to source** (the page gives no one-line reason; a ship blocker, not a test blocker); more: **to source**.
+    - *Approved 2026-12-29 (the user):* the card text, "See also" bridges, picture and the two hint "Why?" lines as built in `src/levels/world/cable-stayed.json` (27685b7f).
   - **Wrong attempt** (`tests/fixtures/levels-wrong/cable-stayed.json`): **a steel truss 3 m above the road from bank to bank, ignoring the towers**: chords and sloping ends, verticals and diagonals every 2 m. 30 built joints, 61 members (16 road, 45 steel).
     - *Probed 2026-12-18:* **$21,719**; static stable but 282%; simulation **lose** (0.33 s), first failure **the road pulled apart under the bridge's own weight** (126.7 of 120 kN); card **`deck-overload`, "The road was overloaded"**, whose first fix on this level is **"Hold the middle up with cables from the high anchors."** (`withCableFix`: the level has cable and anchors at least 2.5 m above the road). That is the lesson.
+    - *Revised 2026-12-29 (the user agreed):* use today's words. The card is "The road was doing too much", and its first Help me fix it question is "What could take some of the load off it?".
   - `validate-levels --pack world` passes it; M14's per-level checks run on it (mood `river-morning` `(check in play-test)`).
 - **AC-M18-36** `[Browser]` (§3, §12; M12). **Cable-stayed by touch.**
   - At 1024 × 768 with touch (the pack's levels 1 to 6 passed, from a fixture save): the level opens with the whole span, both towers and the build area in view; the toolbar shows Road, Steel and Cable in **one row**; Hint 4's Load into editor gives the reference; testing it, the heavy truck crosses and the result panel shows "Passed!".

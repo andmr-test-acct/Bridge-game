@@ -1,0 +1,685 @@
+{
+ "schemaVersion": 2,
+ "id": "cable-stayed",
+ "name": "Cable-stayed",
+ "difficulty": 6,
+ "pack": "world",
+ "mood": "river-morning",
+ "tags": [
+  "river",
+  "rock",
+  "cable"
+ ],
+ "gridSpacing": 1,
+ "terrain": {
+  "banks": [
+   {
+    "polygon": [
+     {
+      "x": -8,
+      "y": 0
+     },
+     {
+      "x": 0,
+      "y": 0
+     },
+     {
+      "x": 0,
+      "y": -10
+     },
+     {
+      "x": -8,
+      "y": -10
+     }
+    ]
+   },
+   {
+    "polygon": [
+     {
+      "x": 32,
+      "y": 0
+     },
+     {
+      "x": 40,
+      "y": 0
+     },
+     {
+      "x": 40,
+      "y": -10
+     },
+     {
+      "x": 32,
+      "y": -10
+     }
+    ]
+   }
+  ]
+ },
+ "anchors": [
+  {
+   "id": "A1",
+   "x": 0,
+   "y": 0,
+   "type": "rock",
+   "support": "pin"
+  },
+  {
+   "id": "A2",
+   "x": 32,
+   "y": 0,
+   "type": "rock",
+   "support": "roller"
+  },
+  {
+   "id": "T1",
+   "x": 9,
+   "y": 7,
+   "type": "rock",
+   "support": "pin"
+  },
+  {
+   "id": "T2",
+   "x": 23,
+   "y": 7,
+   "type": "rock",
+   "support": "pin"
+  }
+ ],
+ "buildArea": {
+  "minX": -1,
+  "minY": -4,
+  "maxX": 33,
+  "maxY": 8
+ },
+ "mirrorAxisX": 16,
+ "road": {
+  "start": {
+   "x": 0,
+   "y": 0
+  },
+  "end": {
+   "x": 32,
+   "y": 0
+  }
+ },
+ "goal": {
+  "x": 33
+ },
+ "materials": [
+  "road",
+  "steel",
+  "cable"
+ ],
+ "vehicles": [
+  "heavy-truck"
+ ],
+ "engineerCost": 16098,
+ "budget": 22400,
+ "stars": {
+  "two": 19650,
+  "three": 16900
+ },
+ "reference": {
+  "schemaVersion": 1,
+  "joints": [
+   {
+    "id": "R2",
+    "x": 2,
+    "y": 0
+   },
+   {
+    "id": "R4",
+    "x": 4,
+    "y": 0
+   },
+   {
+    "id": "R6",
+    "x": 6,
+    "y": 0
+   },
+   {
+    "id": "R8",
+    "x": 8,
+    "y": 0
+   },
+   {
+    "id": "R10",
+    "x": 10,
+    "y": 0
+   },
+   {
+    "id": "R12",
+    "x": 12,
+    "y": 0
+   },
+   {
+    "id": "R14",
+    "x": 14,
+    "y": 0
+   },
+   {
+    "id": "R16",
+    "x": 16,
+    "y": 0
+   },
+   {
+    "id": "R18",
+    "x": 18,
+    "y": 0
+   },
+   {
+    "id": "R20",
+    "x": 20,
+    "y": 0
+   },
+   {
+    "id": "R22",
+    "x": 22,
+    "y": 0
+   },
+   {
+    "id": "R24",
+    "x": 24,
+    "y": 0
+   },
+   {
+    "id": "R26",
+    "x": 26,
+    "y": 0
+   },
+   {
+    "id": "R28",
+    "x": 28,
+    "y": 0
+   },
+   {
+    "id": "R30",
+    "x": 30,
+    "y": 0
+   },
+   {
+    "id": "L2",
+    "x": 2,
+    "y": -0.5
+   },
+   {
+    "id": "L4",
+    "x": 4,
+    "y": -0.5
+   },
+   {
+    "id": "L6",
+    "x": 6,
+    "y": -0.5
+   },
+   {
+    "id": "L8",
+    "x": 8,
+    "y": -0.5
+   },
+   {
+    "id": "L10",
+    "x": 10,
+    "y": -0.5
+   },
+   {
+    "id": "L12",
+    "x": 12,
+    "y": -0.5
+   },
+   {
+    "id": "L14",
+    "x": 14,
+    "y": -0.5
+   },
+   {
+    "id": "L16",
+    "x": 16,
+    "y": -0.5
+   },
+   {
+    "id": "L18",
+    "x": 18,
+    "y": -0.5
+   },
+   {
+    "id": "L20",
+    "x": 20,
+    "y": -0.5
+   },
+   {
+    "id": "L22",
+    "x": 22,
+    "y": -0.5
+   },
+   {
+    "id": "L24",
+    "x": 24,
+    "y": -0.5
+   },
+   {
+    "id": "L26",
+    "x": 26,
+    "y": -0.5
+   },
+   {
+    "id": "L28",
+    "x": 28,
+    "y": -0.5
+   },
+   {
+    "id": "L30",
+    "x": 30,
+    "y": -0.5
+   }
+  ],
+  "members": [
+   {
+    "id": "M1",
+    "a": "A1",
+    "b": "R2",
+    "material": "road"
+   },
+   {
+    "id": "M2",
+    "a": "R2",
+    "b": "R4",
+    "material": "road"
+   },
+   {
+    "id": "M3",
+    "a": "R4",
+    "b": "R6",
+    "material": "road"
+   },
+   {
+    "id": "M4",
+    "a": "R6",
+    "b": "R8",
+    "material": "road"
+   },
+   {
+    "id": "M5",
+    "a": "R8",
+    "b": "R10",
+    "material": "road"
+   },
+   {
+    "id": "M6",
+    "a": "R10",
+    "b": "R12",
+    "material": "road"
+   },
+   {
+    "id": "M7",
+    "a": "R12",
+    "b": "R14",
+    "material": "road"
+   },
+   {
+    "id": "M8",
+    "a": "R14",
+    "b": "R16",
+    "material": "road"
+   },
+   {
+    "id": "M9",
+    "a": "R16",
+    "b": "R18",
+    "material": "road"
+   },
+   {
+    "id": "M10",
+    "a": "R18",
+    "b": "R20",
+    "material": "road"
+   },
+   {
+    "id": "M11",
+    "a": "R20",
+    "b": "R22",
+    "material": "road"
+   },
+   {
+    "id": "M12",
+    "a": "R22",
+    "b": "R24",
+    "material": "road"
+   },
+   {
+    "id": "M13",
+    "a": "R24",
+    "b": "R26",
+    "material": "road"
+   },
+   {
+    "id": "M14",
+    "a": "R26",
+    "b": "R28",
+    "material": "road"
+   },
+   {
+    "id": "M15",
+    "a": "R28",
+    "b": "R30",
+    "material": "road"
+   },
+   {
+    "id": "M16",
+    "a": "R30",
+    "b": "A2",
+    "material": "road"
+   },
+   {
+    "id": "M17",
+    "a": "T1",
+    "b": "R2",
+    "material": "cable"
+   },
+   {
+    "id": "M18",
+    "a": "T1",
+    "b": "R4",
+    "material": "cable"
+   },
+   {
+    "id": "M19",
+    "a": "T1",
+    "b": "R6",
+    "material": "cable"
+   },
+   {
+    "id": "M20",
+    "a": "T1",
+    "b": "R8",
+    "material": "cable"
+   },
+   {
+    "id": "M21",
+    "a": "T1",
+    "b": "R10",
+    "material": "cable"
+   },
+   {
+    "id": "M22",
+    "a": "T1",
+    "b": "R12",
+    "material": "cable"
+   },
+   {
+    "id": "M23",
+    "a": "T1",
+    "b": "R14",
+    "material": "cable"
+   },
+   {
+    "id": "M24",
+    "a": "T1",
+    "b": "R16",
+    "material": "cable"
+   },
+   {
+    "id": "M25",
+    "a": "T2",
+    "b": "R16",
+    "material": "cable"
+   },
+   {
+    "id": "M26",
+    "a": "T2",
+    "b": "R18",
+    "material": "cable"
+   },
+   {
+    "id": "M27",
+    "a": "T2",
+    "b": "R20",
+    "material": "cable"
+   },
+   {
+    "id": "M28",
+    "a": "T2",
+    "b": "R22",
+    "material": "cable"
+   },
+   {
+    "id": "M29",
+    "a": "T2",
+    "b": "R24",
+    "material": "cable"
+   },
+   {
+    "id": "M30",
+    "a": "T2",
+    "b": "R26",
+    "material": "cable"
+   },
+   {
+    "id": "M31",
+    "a": "T2",
+    "b": "R28",
+    "material": "cable"
+   },
+   {
+    "id": "M32",
+    "a": "T2",
+    "b": "R30",
+    "material": "cable"
+   },
+   {
+    "id": "M33",
+    "a": "A1",
+    "b": "L2",
+    "material": "steel"
+   },
+   {
+    "id": "M34",
+    "a": "L2",
+    "b": "L4",
+    "material": "steel"
+   },
+   {
+    "id": "M35",
+    "a": "L4",
+    "b": "L6",
+    "material": "steel"
+   },
+   {
+    "id": "M36",
+    "a": "L6",
+    "b": "L8",
+    "material": "steel"
+   },
+   {
+    "id": "M37",
+    "a": "L8",
+    "b": "L10",
+    "material": "steel"
+   },
+   {
+    "id": "M38",
+    "a": "L10",
+    "b": "L12",
+    "material": "steel"
+   },
+   {
+    "id": "M39",
+    "a": "L12",
+    "b": "L14",
+    "material": "steel"
+   },
+   {
+    "id": "M40",
+    "a": "L14",
+    "b": "L16",
+    "material": "steel"
+   },
+   {
+    "id": "M41",
+    "a": "L16",
+    "b": "L18",
+    "material": "steel"
+   },
+   {
+    "id": "M42",
+    "a": "L18",
+    "b": "L20",
+    "material": "steel"
+   },
+   {
+    "id": "M43",
+    "a": "L20",
+    "b": "L22",
+    "material": "steel"
+   },
+   {
+    "id": "M44",
+    "a": "L22",
+    "b": "L24",
+    "material": "steel"
+   },
+   {
+    "id": "M45",
+    "a": "L24",
+    "b": "L26",
+    "material": "steel"
+   },
+   {
+    "id": "M46",
+    "a": "L26",
+    "b": "L28",
+    "material": "steel"
+   },
+   {
+    "id": "M47",
+    "a": "L28",
+    "b": "L30",
+    "material": "steel"
+   },
+   {
+    "id": "M48",
+    "a": "L30",
+    "b": "A2",
+    "material": "steel"
+   },
+   {
+    "id": "M49",
+    "a": "L2",
+    "b": "R2",
+    "material": "cable"
+   },
+   {
+    "id": "M50",
+    "a": "L4",
+    "b": "R4",
+    "material": "cable"
+   },
+   {
+    "id": "M51",
+    "a": "L6",
+    "b": "R6",
+    "material": "cable"
+   },
+   {
+    "id": "M52",
+    "a": "L8",
+    "b": "R8",
+    "material": "cable"
+   },
+   {
+    "id": "M53",
+    "a": "L10",
+    "b": "R10",
+    "material": "cable"
+   },
+   {
+    "id": "M54",
+    "a": "L12",
+    "b": "R12",
+    "material": "cable"
+   },
+   {
+    "id": "M55",
+    "a": "L14",
+    "b": "R14",
+    "material": "cable"
+   },
+   {
+    "id": "M56",
+    "a": "L16",
+    "b": "R16",
+    "material": "cable"
+   },
+   {
+    "id": "M57",
+    "a": "L18",
+    "b": "R18",
+    "material": "cable"
+   },
+   {
+    "id": "M58",
+    "a": "L20",
+    "b": "R20",
+    "material": "cable"
+   },
+   {
+    "id": "M59",
+    "a": "L22",
+    "b": "R22",
+    "material": "cable"
+   },
+   {
+    "id": "M60",
+    "a": "L24",
+    "b": "R24",
+    "material": "cable"
+   },
+   {
+    "id": "M61",
+    "a": "L26",
+    "b": "R26",
+    "material": "cable"
+   },
+   {
+    "id": "M62",
+    "a": "L28",
+    "b": "R28",
+    "material": "cable"
+   },
+   {
+    "id": "M63",
+    "a": "L30",
+    "b": "R30",
+    "material": "cable"
+   }
+  ]
+ },
+ "description": "Two towers stand in the river. Hang the road from them with cables.",
+ "hints": {
+  "text": [
+   "The towers do the hard work. Run a cable from a tower top to every road joint near it, like a fan.",
+   "The cables pull the road towards the towers, which squeezes it. Stiffen it with a steel strip just under the road, hung from it by short cables."
+  ],
+  "why": [
+   "Each cable carries part of the load.",
+   "The strip helps the road resist buckling."
+  ]
+ },
+ "why": "A cable-stayed bridge hangs its road straight from tall towers. Each cable carries a share of the road, so the road between towers can be light.",
+ "towers": [
+  {
+   "id": "west",
+   "x": 9,
+   "width": 0.5,
+   "bottomY": -10,
+   "topY": 7.5
+  },
+  {
+   "id": "east",
+   "x": 23,
+   "width": 0.5,
+   "bottomY": -10,
+   "topY": 7.5
+  }
+ ]
+}

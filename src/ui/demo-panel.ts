@@ -1,10 +1,12 @@
 // The demos (M23, AC-M23-12 and 37): the game's own drawing of Level 1's gap, its words and its buttons, and an outline on the real button that
-// each part is about. A part plays once, then waits for you (AC-M23-20). What each shows at each moment is in src/learning/demo.ts. DOM.
+// each part is about. A part plays once, then waits for you (AC-M23-20). What each shows at each moment is in src/learning/demo.ts.
+// The Stone arch's walkthrough uses the same card (M27): its pictures go round, so it has no title and no "Play again". DOM.
 import type { Game } from '../game';
 import { DEMO_LEVEL, demoAt, firstAt, PART, stillOf } from '../learning/demo';
 import { bold, demoFor, WORDS, type DemoKind } from '../learning/intros';
 import { Camera } from '../render/camera';
 import { drawComparePane } from '../render/compare-view';
+import { stoneFrame, stoneOverlay } from './stone-walkthrough';
 import { sceneryEnv } from '../render/scenery-env';
 
 export interface DemoPanel {
@@ -15,6 +17,8 @@ export interface DemoPanel {
 /** Nothing worked out about the bridge, so it's drawn in its own colours. */
 const PLAIN = { stable: true, freeJoints: [], members: [], vehicle: null, s: null, critical: null, figures: {}, figureMembers: {} };
 const GRAPE = '#5a2d82';
+const PARTS = { first: WORDS.first, faster: WORDS.demo, stone: WORDS.stone };
+const TITLES = { first: WORDS.firstTitle, faster: WORDS.demoTitle, stone: '' };
 
 export function mountDemoPanel(root: HTMLElement, game: Game): DemoPanel {
   const card = document.createElement('div');
@@ -39,13 +43,13 @@ export function mountDemoPanel(root: HTMLElement, game: Game): DemoPanel {
   const turnTo = (to: number) => {
     if (to === part) return;
     part = to;
-    const first = game.demoKind === 'first';
+    const kind = game.demoKind;
     // The other demo's outlines go too: which one was up is no longer known once it's closed.
-    for (const { control } of [...WORDS.demo, ...WORDS.first]) root.querySelector(`[data-testid=${control}]`)?.removeAttribute('data-point');
-    (first ? WORDS.first : WORDS.demo).forEach(({ title, text, control }, i) => {
+    for (const { control } of Object.values(PARTS).flat()) root.querySelector(`[data-testid=${control}]`)?.removeAttribute('data-point');
+    PARTS[kind].forEach(({ title, text, control }, i) => {
       if (i === to) root.querySelector(`[data-testid=${control}]`)?.setAttribute('data-point', '');
       dots.children[i].classList.toggle('on', i === to);
-      if (i === to) words.innerHTML = `<b>${title}</b><p>${bold(demoFor(text, game.builder.pointerType))}</p>`;
+      if (i === to) words.innerHTML = `<b${kind === 'stone' ? ' class=step' : ''}>${title}</b><p>${bold(demoFor(text, game.builder.pointerType))}</p>`;
     });
   };
   const press = (x: number, y: number) => {
@@ -61,13 +65,14 @@ export function mountDemoPanel(root: HTMLElement, game: Game): DemoPanel {
     if (card.hidden) return;
     const played = (performance.now() - start) / 1000;
     const still = sceneryEnv().reducedMotion;
-    const over = still || played >= PART;
-    const now = (game.demoKind === 'first' ? firstAt : demoAt)(over ? stillOf(page) : page * PART + played);
+    const stone = game.demoKind === 'stone';
+    const over = stone ? still : still || played >= PART;
+    const now = stone ? stoneFrame(page, played, still) : (game.demoKind === 'first' ? firstAt : demoAt)(over ? stillOf(page) : page * PART + played);
     turnTo(page);
     // What's out of sight keeps its place, so nothing moves.
     const see = (e: HTMLElement, yes: boolean) => (e.style.visibility = yes ? '' : 'hidden');
     see(back, page > 0);
-    see(again, over && !still); // a still picture has nothing to play
+    see(again, over && !still && !stone); // a still picture has nothing to play, and the Stone arch's go round
     see(skip, page < 2);
     next.hidden = page > 1;
     done.hidden = page < 2;
@@ -88,6 +93,7 @@ export function mountDemoPanel(root: HTMLElement, game: Game): DemoPanel {
       ctx.stroke();
       ctx.setLineDash([]);
     }
+    if (stone) stoneOverlay(ctx, camera, page, played, still, press);
     if (now.finger) {
       const { x, y } = camera.worldToScreen(now.finger);
       press(x, y);
@@ -139,7 +145,9 @@ export function mountDemoPanel(root: HTMLElement, game: Game): DemoPanel {
       turnTo(-1);
       card.hidden = !kind;
       // The card has its name from the moment it shows; the words follow with the first frame.
-      card.querySelector('h2')!.textContent = kind === 'first' ? WORDS.firstTitle : WORDS.demoTitle;
+      const heading = card.querySelector('h2')!;
+      heading.textContent = kind && TITLES[kind];
+      heading.hidden = kind === 'stone';
       cancelAnimationFrame(frame);
       if (kind) frame = requestAnimationFrame(begin); // once the layout has given it its place
     },

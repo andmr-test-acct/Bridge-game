@@ -1,4 +1,4 @@
-// AC-S6-02: rows with pictures, and the starter last. Contract: see ./support.ts.
+// AC-S6-02: rows with pictures, and five ready-made bridges last. Contract: see ./support.ts.
 import { expect, test } from '@playwright/test';
 import { screen } from '../../support/loop';
 import { boot, cleared, INDEX, list, row, rows } from '../s01/ui';
@@ -52,20 +52,22 @@ test('AC-S6-02: damaged and newer rows keep their reasons and show no bridge pic
   }
 });
 
-test('AC-S6-02: saves newest first, then damaged and newer rows, then the starter last', async ({ page }) => {
+// Revised 2026-12-29 (S15: five ready-made rows and updated wording; the user agreed)
+test('AC-S6-02: saves newest first, then damaged and newer rows, then five ready-made bridges', async ({ page }) => {
   await boot(page, build.url(), damaged());
   await list(page);
   await expect(starterRow(page)).toBeVisible();
-  const order = await bridges(page).getByRole('group').evaluateAll(all => all.map(e => e.getAttribute('data-save-id') ?? 'starter'));
-  expect(order).toEqual(['s2', 's1', 's3', 's4', 'starter']);
+  const order = await bridges(page).getByRole('group').evaluateAll(all => all.map(e => e.getAttribute('data-save-id') ?? e.querySelector('button')?.dataset.testid));
+  expect(order).toEqual(['s2', 's1', 's3', 's4', 'sandbox-starter', 'sandbox-ready-humps', 'sandbox-ready-low', 'sandbox-ready-legs', 'sandbox-ready-towers']);
 });
 
+// Revised 2026-12-29 (S15: five ready-made rows and updated wording; the user agreed)
 test('AC-S6-02: the starter row has its picture, name, tag and line, and only Open a copy', async ({ page }) => {
   await boot(page, build.url(), seedSaves(two));
   await list(page);
   const item = starterRow(page);
   await expect(item).toContainText('Starter bridge');
-  await expect(item).toContainText('Ready-made example');
+  await expect(item).toContainText('Ready-made');
   // Revised 2026-12-26 (S7a: the starter row's line says you can save a copy; the user agreed)
   await expect(item).toContainText(/save a copy/i);
   await expect(item).not.toHaveAttribute('data-save-id', /.*/);
@@ -79,11 +81,12 @@ test('AC-S6-02: the starter row has its picture, name, tag and line, and only Op
   await expect(rows(page), 'it is not counted as a save').toHaveCount(2);
 });
 
+// Revised 2026-12-29 (S15: five ready-made rows and updated wording; the user agreed)
 test('AC-S6-02: with no saves the list shows the starter and a line, and no "No remixes yet"', async ({ page }) => {
   await boot(page, build.url(), seedSaves());
   await list(page);
   await expect(starterRow(page)).toBeVisible();
-  await expect(bridges(page)).toContainText(emptyLine);
+  await expect(bridges(page)).toContainText('Your own saved bridges will appear above these.');
   await expect(page.getByText(/No remixes yet/)).toHaveCount(0);
 });
 

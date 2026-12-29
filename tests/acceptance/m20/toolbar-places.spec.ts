@@ -52,7 +52,7 @@ for (const view of MAIN_VIEWS) {
       await expect(byTestId(page, 'levels-button')).toHaveText('Menu');
       const sandbox = await controlBoxes(page);
       // Revised 2026-12-27 (S12: free Build adds Save a copy after cost; the user agreed)
-      expectRows(sandbox, row1('vehicle-picker').map(id => id === 'help-button' ? 'free-save-copy' : id), row2(FOUR), 'the sandbox'); // no Help there (AC-M23-33)
+      expectRows(sandbox, row1('vehicle-picker').map(id => id === 'help-button' ? 'free-save-copy' : id), row2([...FOUR, 'masonry']), 'the sandbox'); // no Help there (AC-M23-33). Revised 2026-12-29 (S14): the sandbox gains Stone
       await expect(byTestId(page, 'hint-button'), 'no Hint in the sandbox').toBeHidden();
     });
 
@@ -69,7 +69,8 @@ for (const view of MAIN_VIEWS) {
       }
       await openToolbar(page, build.url(), 'stone-arch');
       expectRows(await controlBoxes(page), row1('hint-button'), row2(['road', 'masonry']), 'the Stone arch');
-      await expect(byTestId(page, 'lay-road'), 'Lay road stays greyed out on a world level').toBeDisabled();
+      // Revised 2026-12-29 (M27: Lay road is offered on the real-bridge levels; the user agreed)
+      await expect(byTestId(page, 'lay-road'), 'Lay road is offered on a world level').toBeEnabled();
     });
   });
 }

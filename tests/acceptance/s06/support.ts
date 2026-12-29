@@ -22,8 +22,10 @@ export const KEY = 'bridge-game.sandbox.last';
 export const LONG = 'Abcdefghijklmnopqrstuvwxyzabcdefghijklmn';
 
 export const carry = (p: Page) => p.getByTestId('sandbox-carry-on');
-export const buildDoor = (p: Page) => p.getByTestId('sandbox-free');
-export const destroyDoor = (p: Page) => p.getByTestId('sandbox-destroy');
+// Revised 2026-12-29 (M27 slice B): Create has no doors. Build it's counterpart is today's site button, and Destroy it is reached
+// by the starter row's Open a copy, which opens the same starter. Both work before and after.
+export const buildDoor = (p: Page) => p.getByTestId('sandbox-free').or(p.getByTestId('sandbox-site-sandbox')).first();
+export const destroyDoor = (p: Page) => p.getByTestId('sandbox-destroy').or(p.getByTestId('sandbox-starter')).first();
 export const remixButton = (p: Page) => p.getByTestId('sandbox-remix');
 export const bridges = (p: Page) => p.getByTestId('sandbox-bridges');
 export const openACopy = (p: Page) => p.getByTestId('sandbox-starter');
@@ -31,7 +33,7 @@ export const starterRow = (p: Page) => p.getByRole('group', { name: /^Starter br
 export const openOf = (p: Page, id: string) => action(row(p, id), /^open\b/i);
 export const picture = (parent: Locator) => parent.getByTestId('sandbox-row-picture');
 export const yourBridges = (p: Page) => p.getByRole('heading', { level: 2, name: 'Your bridges', exact: true });
-export const heading = (p: Page) => p.getByRole('heading', { level: 1, name: 'Sandbox', exact: true });
+export const heading = (p: Page) => p.getByRole('heading', { level: 1, name: /^(Sandbox|Where do you want to build\?)$/ }); // Revised 2026-12-29 (M27 slice B)
 export const backButton = (p: Page) => p.getByRole('button', { name: /^Back\b/ }).filter({ visible: true }).first();
 
 export interface SaveSeed {

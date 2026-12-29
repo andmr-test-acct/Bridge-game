@@ -35,10 +35,14 @@ export function startState(progress: Progress, packs: readonly PackDef[] = PACKS
   return { kind, next, stars: { earned, withHelp, total }, master: kind === 'complete' && earned === total && !withHelp };
 }
 
+/** Discover, Create and Survive open once levels 1 and 2 each have a star (M27, AC-M27-08). */
+export const signsOpen = (progress: Progress, packs: readonly PackDef[] = PACKS): boolean =>
+  packs.find((p) => p.id === 'main')!.levels.slice(0, 2).every((l) => progress.stars(l.id));
+
 /** What Continue goes back to: the last bridge you changed (M24). */
 export type Resume =
   | ({ kind: 'level' } & NonNullable<StartState['next']>)
-  | { kind: 'free' }
+  | { kind: 'free'; site?: string }
   | { kind: 'save'; saveId: string; name: string };
 
 /** Null without one, or when it can't be opened. `saveName` is null for a sandbox save that can't be. */

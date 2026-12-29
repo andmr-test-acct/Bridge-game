@@ -86,10 +86,11 @@ for (const view of [LAPTOP, LAPTOP_SMALL, IPAD_VIEW]) {
 
 test.describe('laptop', () => {
   test.use(contextOf(LAPTOP));
-  test('AC-M20-35: under the Stone arch’s grid message too, it’s as tall as its text', async ({ page }) => {
+  // Revised 2026-12-29 (M27: the Stone arch has no grid message now; the user agreed)
+  test('AC-M20-35: under the Stone viaduct’s grid message too, it’s as tall as its text', async ({ page }) => {
     await useProfileOn(page, withBests());
     await openApp(page, build.url());
-    await startLevelById(page, 'stone-arch');
+    await startLevelById(page, 'stone-viaduct');
     await expect(byTestId(page, 'grid-note'), 'fixture check: the message is there').toBeVisible();
     await revealTo(page, 1);
     const now = await panelNow(page);

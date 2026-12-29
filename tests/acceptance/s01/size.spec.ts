@@ -8,6 +8,7 @@ import { SIZE_LIMIT } from '../../support/size';
 // limit applies, so later slices can grow the file within their own size criteria.
 // Revised 2026-12-25 (the user agreed): the overall limit is 531,000 bytes, was 470,000.
 // Revised 2026-12-27 (the user agreed): the overall limit is 580,000 bytes, was 550,000 after 531,000.
+// Revised 2026-12-29 (the limit was raised; the user agreed): the overall limit is 650,000 bytes, was 580,000.
 
 function singleFileBytes(): number {
   return fs.statSync(requireBuild('single')).size;
@@ -17,6 +18,6 @@ test('AC-S1-08: bridge-game.html is non-empty', () => {
   expect(singleFileBytes()).toBeGreaterThan(0);
 });
 
-test('AC-S1-08: bridge-game.html stays within 580,000 bytes overall', () => {
+test('AC-S1-08: bridge-game.html stays within 650,000 bytes overall', () => {
   expect(singleFileBytes()).toBeLessThanOrEqual(SIZE_LIMIT);
 });

@@ -21,7 +21,8 @@ export const choices = {
 };
 export type Bridge = keyof typeof choices | 'starter';
 export const d = (p: Page, id: string) => p.getByTestId('destroy-' + id).filter({ visible: true });
-export const enter = (p: Page) => p.getByTestId('sandbox-destroy');
+// Revised 2026-12-29 (M27 slice B): from Create, Destroy it opens from the list (the starter row). Both work.
+export const enter = (p: Page) => p.getByTestId('sandbox-destroy').or(p.getByTestId('sandbox-starter')).first();
 export const press = (p: Page, id: string) => d(p, id).click();
 export const key = 'bridge-game.forces';
 

@@ -202,7 +202,8 @@ test('AC-S7-03: the copy is first in Your bridges with its picture and “Sandbo
   await expect(question(page)).toBeHidden();
   const mine = row(page, 's2');
   await expect(mine).toContainText('My copy');
-  await expect(mine).toContainText('Sandbox');
+  // Revised 2026-12-29 (the user renamed the first site "Ravine").
+  await expect(mine).toContainText('Ravine');
   await expect(mine.getByTestId('sandbox-row-picture')).toHaveCount(1);
   expect(await page.getByRole('group', { name: /\bs\d+\b/ }).evaluateAll((rows) => rows.map((r) => r.getAttribute('data-save-id')))).toEqual(['s2', 's1']);
   const carry = page.getByTestId('sandbox-carry-on');

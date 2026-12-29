@@ -4,18 +4,19 @@ import { ONE_PIECE, PROFILES, profile } from '../../support/hook-m20';
 import { runTest, screen, useDesign } from '../../support/loop';
 import { reference as bundled } from '../m20/support/test-run';
 import { EMPTY, FIRST, reference, STONE } from '../m22/support/saves';
-import { action, back, boot, choice, cleared, dialog, emptyList, entry, free, remix, form, inBuild, list, menu, nameBox, row, rows, saved, seed, snapshot, source, submit, twins } from './ui';
+import { action, back, boot, choice, cleared, dialog, emptyList, entry, remix, form, inBuild, list, menu, nameBox, row, rows, saved, seed, snapshot, source, submit, twins } from './ui';
+import { pressBuildIt } from '../../support/free-build'; // Revised 2026-12-29 (S14)
 
 const build = useTestBuild();
 test.describe.configure({ timeout: 20_000 });
 
 for (const state of ['fresh', 'main4', 'all31Helped2'] as const) {
   // Revised 2026-12-24 (S2: Sandbox opens the Sandbox screen; the user agreed)
+  // Revised 2026-12-29 (M26 adds Discover before Sandbox; the user agreed)
   test(`AC-S1-14: ${state} keeps its primary action and destinations, with Sandbox last`, async ({ page }) => {
     await boot(page, build.url(), seed([{}]), PROFILES[state]);
     await list(page);
     await expect(row(page, 's1')).toContainText('My bridge');
-    await expect(dialog(page)).toContainText(/unlimited|no (spending )?limit|no budget/i);
     await expect(dialog(page)).toContainText(/(?:won.t|doesn.t|never|without|no change).*campaign|campaign.*(?:safe|unchanged|alone|won.t)/i);
     if (state !== 'fresh') {
       await remix(page).click();
@@ -27,10 +28,11 @@ for (const state of ['fresh', 'main4', 'all31Helped2'] as const) {
     await expect(entry(page)).toBeFocused();
     const buttons = byTestId(page, 'main-menu').getByRole('button');
     const returning = state === 'main4';
-    await expect(buttons).toHaveText([...(returning ? [/Continue/] : []), state === 'fresh' ? 'Play' : 'Choose a level', 'Sandbox']);
+    await expect(buttons).toHaveText([...(returning ? [/Continue/] : []), /Build/, /Discover/, /Create/, /Survive/]); // Revised 2026-12-29 (M27 slice B)
     await expect(buttons.first()).toHaveClass(/\bprimary\b/);
+    await expect(byTestId(page, 'menu-sandbox'), 'it says spending is unlimited').toContainText('No budget, no limits'); // Revised 2026-12-29 (M27 slice B): said on the Create sign
     await list(page);
-    await free(page).click();
+    await pressBuildIt(page); // Revised 2026-12-29 (S14): by way of the chooser
     expect((await level(page)).id).toBe('sandbox');
     await menu(page);
     await byTestId(page, 'menu-play').click();

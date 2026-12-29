@@ -1,15 +1,18 @@
 // AC-S6-01: two doors, then your bridges. Contract: see ./support.ts.
+// Revised 2026-12-29 (M27 slice B): the doors are gone. The six places are on this screen, then your bridges; Destroy it opens from the starter
+// row. The doors' pictures and lines went with them.
 import { expect, test, type Page } from '@playwright/test';
 import { drawnVehicles } from '../../support/hook-m14b';
 import { profile, PROFILES } from '../../support/hook-m20';
 import { screen } from '../../support/loop';
 import { PROGRESS_KEY } from '../../support/m18-packs';
-import { action, back, boot, cleared, entry, INDEX, list, menu, reload, snapshot } from '../s01/ui';
+import { action, back, boot, cleared, entry, INDEX, list, reload, snapshot } from '../s01/ui';
 import { recordWrites } from '../s02/storage';
 import {
-  box, bridges, buildDoor, destroyDoor, destroyState, EMPTY, FIRST, heading, levelDesign, remixButton, seedSaves,
+  box, bridges, buildDoor, destroyDoor, destroyState, FIRST, heading, levelDesign, remixButton, seedSaves,
   useTestBuild, yourBridges, atSandbox,
 } from './support';
+import { pressBuildIt } from '../../support/free-build'; // Revised 2026-12-29 (S14)
 
 const build = useTestBuild();
 test.use({ viewport: { width: 1024, height: 768 }, hasTouch: true, deviceScaleFactor: 1 });
@@ -21,14 +24,14 @@ const orderLabel = (p: Page) => p.getByText('Most recently changed first', { exa
 const eligibility = /A level you.ve cleared\. Your campaign stays unchanged\./;
 
 for (const state of ['fresh', 'main4', 'all31Helped2'] as const) {
-  test(`AC-S6-01: ${state}: Sandbox opens the screen with Back, two doors, then Your bridges, on entry and after a reload`, async ({ page }) => {
+  test(`AC-S6-01: ${state}: Create opens the screen with Back, the places, then Your bridges, on entry and after a reload`, async ({ page }) => {
     await boot(page, build.url(), seedSaves(two), PROFILES[state]);
     for (const visit of ['first', 'reload']) {
       if (visit === 'reload') await reload(page);
       await list(page);
       const top = await box(back(page));
       const title = await box(heading(page));
-      const doors = [await box(buildDoor(page)), await box(destroyDoor(page))];
+      const doors = [await box(buildDoor(page))];
       const yours = await box(yourBridges(page));
       const listBox = await box(bridges(page));
       for (const door of doors) {
@@ -42,64 +45,23 @@ for (const state of ['fresh', 'main4', 'all31Helped2'] as const) {
   });
 }
 
-test('AC-S6-01: the two doors sit side by side, Build it on the left, centred', async ({ page }) => {
+test('AC-S6-01: there are no doors: each place is one native button with a hidden picture that does not move', async ({ page }) => {
   await boot(page, build.url());
   await list(page);
-  const left = await box(buildDoor(page));
-  const right = await box(destroyDoor(page));
-  await expect(buildDoor(page)).toHaveAccessibleName(/^Build it\b/);
-  await expect(destroyDoor(page)).toHaveAccessibleName(/^Destroy it\b/);
-  expect(Math.abs(left.y - right.y)).toBeLessThanOrEqual(1);
-  expect(left.x + left.width).toBeLessThanOrEqual(right.x);
-  expect(Math.abs((left.x + right.x + right.width) / 2 - 512)).toBeLessThanOrEqual(2);
+  await expect(page.getByTestId('sandbox-free')).toHaveCount(0);
+  await expect(page.getByTestId('sandbox-destroy')).toHaveCount(0);
+  const site = buildDoor(page);
+  expect(await site.evaluate(e => e.tagName)).toBe('BUTTON');
+  await expect(site).toHaveAccessibleName(/Ravine/);
+  const art = site.locator('canvas, svg, img');
+  expect(await art.count(), 'a picture').toBeGreaterThan(0);
+  expect(await art.first().evaluate(e => !!e.closest('[aria-hidden=true]') || e.getAttribute('alt') === '')).toBe(true);
+  await page.mouse.move(0, 0);
+  await page.clock.runFor(500);
+  expect(await site.evaluate(e => e.getAnimations({ subtree: true }).length)).toBe(0);
 });
 
-for (const [id, name] of [['sandbox-free', 'Build it'], ['sandbox-destroy', 'Destroy it']] as const) {
-  test(`AC-S6-01: ${name} is one native button holding a picture, its name and one line`, async ({ page }) => {
-    await boot(page, build.url());
-    await list(page);
-    const door = page.getByTestId(id);
-    expect(await door.evaluate(e => e.tagName)).toBe('BUTTON');
-    await expect(door).toHaveAccessibleName(new RegExp('^' + name + '\\b'));
-    await expect(door.locator('button, a, input')).toHaveCount(0);
-    const art = door.locator('canvas, svg, img');
-    expect(await art.count(), 'a picture').toBeGreaterThan(0);
-    const size = await box(art.first());
-    expect(size.width * size.height).toBeGreaterThan(2000);
-  });
-
-  test(`AC-S6-01: the ${name} picture is hidden from screen readers and does not move`, async ({ page }) => {
-    await boot(page, build.url());
-    await list(page);
-    const door = page.getByTestId(id);
-    const art = door.locator('canvas, svg, img');
-    expect(await art.count(), 'fixture check: a picture').toBeGreaterThan(0);
-    for (const item of await art.all())
-      expect(await item.evaluate(e => !!e.closest('[aria-hidden=true]') || e.getAttribute('alt') === '')).toBe(true);
-    await door.evaluate(e => (e as HTMLElement).blur());
-    await page.mouse.move(0, 0);
-    await page.clock.runFor(500);
-    expect(await door.evaluate(e => e.getAnimations({ subtree: true }).length)).toBe(0);
-    const first = await art.first().screenshot();
-    await page.clock.runFor(1700);
-    expect((await art.first().screenshot()).equals(first), 'the same pixels later').toBe(true);
-  });
-}
-
-test('AC-S6-01: Build it’s picture is the same whether your free build has pieces or not, so it is no preview', async ({ page, browser }) => {
-  await boot(page, build.url(), seedSaves(), PROFILES.fresh);
-  await list(page);
-  await expect(buildDoor(page).locator('canvas, svg, img').first()).toBeVisible();
-  const empty = await buildDoor(page).locator('canvas, svg, img').first().screenshot();
-  const other = await browser.newPage({ viewport: { width: 1024, height: 768 }, hasTouch: true, deviceScaleFactor: 1 });
-  await boot(other, build.url(), seedSaves(), built);
-  await list(other);
-  await expect(buildDoor(other)).toContainText(/your free build/i);
-  expect((await buildDoor(other).locator('canvas, svg, img').first().screenshot()).equals(empty)).toBe(true);
-  await other.close();
-});
-
-test('AC-S6-01: opening the screen with its door pictures makes no network request', async ({ page }) => {
+test('AC-S6-01: opening the screen with its pictures makes no network request', async ({ page }) => {
   await boot(page, build.url());
   const requests: string[] = [];
   page.on('request', r => requests.push(r.url()));
@@ -110,55 +72,16 @@ test('AC-S6-01: opening the screen with its door pictures makes no network reque
   expect(requests.filter(u => !u.startsWith('data:'))).toEqual([]);
 });
 
-// Revised 2026-12-27 (new door subtitles; the user agreed)
-for (const [what, campaign] of [['nothing saved', PROFILES.fresh], ['an empty saved free build', profile({}, { sandbox: EMPTY })]] as const) {
-  test(`AC-S6-01: with ${what}, Build it’s line is the same`, async ({ page }) => {
-    await boot(page, build.url(), seedSaves(), campaign);
-    await list(page);
-    await expect(buildDoor(page)).toContainText('Your free build, Unlimited spending, Experiment!');
-  });
-}
-
-test('AC-S6-01: with pieces in your free build, Build it says it is your free build with unlimited spending', async ({ page }) => {
-  await boot(page, build.url(), seedSaves(), built);
-  await list(page);
-  await expect(buildDoor(page)).toContainText(/your free build/i);
-  await expect(buildDoor(page)).toContainText(/unlimited/i);
-  await expect(buildDoor(page)).not.toContainText(/empty/i);
-});
-
-// Revised 2026-12-27 (new door subtitles; the user agreed)
-test('AC-S6-01: Build it’s line is there before and after you build something', async ({ page }) => {
-  await boot(page, build.url(), seedSaves(), PROFILES.fresh);
-  await list(page);
-  await expect(buildDoor(page)).toContainText('Your free build, Unlimited spending, Experiment!');
-  await buildDoor(page).click();
-  await page.getByTestId('lay-road').click();
-  await menu(page);
-  await list(page);
-  await expect(buildDoor(page)).toContainText(/your free build/i);
-});
-
-test('AC-S6-01: reading your free build for Build it’s line writes nothing', async ({ page }) => {
+test('AC-S6-01: showing your free build on Ravine writes nothing', async ({ page }) => {
   // A save, so that the list's index is already there and listing it has nothing to repair.
   await boot(page, build.url(), seedSaves([{ name: 'Arch' }]), built);
   const writes = await recordWrites(page);
   const before = await page.evaluate(k => localStorage.getItem(k), PROGRESS_KEY);
   await list(page);
-  await expect(buildDoor(page)).toContainText(/your free build/i);
+  await expect(buildDoor(page)).toContainText('Your bridge is here');
   await back(page).click();
   expect(await writes()).toEqual([]);
   expect(await page.evaluate(k => localStorage.getItem(k), PROGRESS_KEY)).toBe(before);
-});
-
-// Revised 2026-12-27 (new door subtitles; the user agreed)
-// Revised 2026-12-28 (S13; the user agreed)
-test('AC-S6-01: Destroy it’s line is "Earthquakes, Monsters, Falling Rocks and more!"', async ({ page }) => {
-  await boot(page, build.url());
-  await list(page);
-  await expect(buildDoor(page)).toHaveAccessibleName(/^Build it\b/);
-  // Revised 2026-12-28 (S13; the user agreed)
-  await expect(destroyDoor(page)).toContainText('Earthquakes, Monsters, Falling Rocks and more!');
 });
 
 test('AC-S6-01: Your bridges is a level 2 heading with Remix a level at the right of the same line', async ({ page }) => {
@@ -205,7 +128,7 @@ test('AC-S6-01: with a star, Remix a level keeps its line and opens the chooser'
   await expect(page.getByRole('dialog').getByRole('button', { name: /First crossing/ })).toBeVisible();
 });
 
-test('AC-S6-01: a read-only warning is announced between the doors and the list', async ({ page }) => {
+test('AC-S6-01: a read-only warning is announced between the places and the list', async ({ page }) => {
   await boot(page, build.url(), { ...seedSaves(two), [INDEX]: '{"version":2}' });
   await list(page);
   const warning = page.getByRole('alert').filter({ hasText: /newer version.*read.only/i });
@@ -216,12 +139,12 @@ test('AC-S6-01: a read-only warning is announced between the doors and the list'
   expect(note.y + note.height).toBeLessThanOrEqual(listBox.y + 1);
 });
 
-test('AC-S6-01: Build it opens your free build in two taps, with the old bridge, and imports nothing', async ({ page }) => {
+// Revised 2026-12-29 (S14): Build it opens the chooser, so it takes three taps
+test('AC-S6-01: Create leads to your free build in two taps, with the old bridge, and imports nothing', async ({ page }) => {
   const data = seedSaves(two);
   await boot(page, build.url(), data, built);
   await entry(page).tap();
-  await expect(buildDoor(page)).toHaveAccessibleName(/^Build it\b/);
-  await buildDoor(page).tap();
+  await pressBuildIt(page, 'tap'); // Revised 2026-12-29 (M27 slice B): the place is on the screen
   await expect.poll(() => screen(page)).toBe('build');
   expect(await levelDesign(page)).toMatchObject({ joints: old.joints, members: old.members });
   const after = await snapshot(page);
@@ -229,11 +152,9 @@ test('AC-S6-01: Build it opens your free build in two taps, with the old bridge,
   expect(Object.keys(after).filter(k => k !== 'bridge-game.sandbox.last').sort()).toEqual(Object.keys(data).sort());
 });
 
-test('AC-S6-01: Destroy it opens the starter, standing, Severe chosen, Traffic on, the car waiting', async ({ page }) => {
+test('AC-S6-01: the starter row opens Destroy it on the starter, standing, Severe chosen, Traffic on, the car waiting', async ({ page }) => {
   await boot(page, build.url(), seedSaves(two));
   await list(page);
-  await expect(destroyDoor(page)).toHaveAccessibleName(/^Destroy it\b/);
-  await expect(destroyDoor(page).locator('canvas, svg, img').first()).toBeVisible();
   await destroyDoor(page).click();
   await expect.poll(() => screen(page)).toBe('destroy');
   expect(await destroyState(page)).toMatchObject({ bridge: { kind: 'starter' }, phase: 'ready', frame: 0, strength: 'severe', traffic: true });
@@ -246,7 +167,7 @@ test('AC-S6-01: Destroy it opens the starter, standing, Severe chosen, Traffic o
 test('AC-S6-01: the old large choices, the fixed line and "Your remixes" are gone from the page and accessibility tree', async ({ page }) => {
   await boot(page, build.url(), seedSaves(two), cleared);
   await list(page);
-  await expect(buildDoor(page)).toHaveAccessibleName(/^Build it\b/);
+  await expect(buildDoor(page)).toHaveAccessibleName(/Ravine/);
   await expect(page.getByRole('button', { name: /^Free build\b/ })).toHaveCount(0);
   await expect(page.getByRole('button', { name: /^Remix a level\b/ })).toHaveCount(1);
   await expect(page.getByRole('heading', { name: 'Your remixes' })).toHaveCount(0);

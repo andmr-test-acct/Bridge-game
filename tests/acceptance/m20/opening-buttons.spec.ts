@@ -3,6 +3,8 @@
 // Contract (docs/acceptance/M20-visual-redesign.md, Conventions (M20c)):
 //   In [data-testid="main-menu"], the only visible buttons, in DOM order: menu-continue (returning, a level left), menu-play
 //   ("Play" for a new player, else "Choose a level"), menu-sandbox ("Sandbox"). The main button has class `primary`.
+//   Revised 2026-12-29 (M27 slice B): the signs menu-play (Build), menu-discover, menu-sandbox (Create), menu-survive replace Play/Choose a level and
+//   Sandbox; only Continue has the triangle.
 //   menu-continue shows "Continue" and "Level <n> · <name>" or "<pack title> <n> · <name>".
 //   Play and Continue hold an <svg aria-hidden="true"> triangle drawn in white. The scenery is in "screen-scenery".
 import { expect, test, type Page } from '@playwright/test';
@@ -12,6 +14,7 @@ import { PROFILES, useProfileOn, profile, starsFor, MAIN_IDS } from '../../suppo
 import { openApp, runTest, screen } from '../../support/loop';
 import { levelJsonById } from '../../support/m18-packs';
 import { scenery, swapProfile } from './support/opening';
+import { pressBuildIt } from '../../support/free-build'; // Revised 2026-12-29 (S14)
 
 const build = useTestBuild();
 const visibleButtons = (page: Page) =>
@@ -21,10 +24,12 @@ const visibleButtons = (page: Page) =>
     .evaluateAll((bs) => bs.map((b) => b.getAttribute('data-testid')));
 
 // Revised 2026-12-24 (S1 UI: AC-M20-02's dated note adds Remixes, "menu-remixes", right after Sandbox in all three states; the user agreed).
+// Revised 2026-12-29 (M26 adds Discover before Sandbox; the user agreed)
+// Revised 2026-12-29 (M27 slice B): four signs; the Play and Choose a level words are gone.
 const STATES = [
-  { state: 'new', saved: PROFILES.fresh, buttons: ['menu-play', 'menu-sandbox'], primary: 'menu-play', play: 'Play' },
-  { state: 'continue', saved: PROFILES.main4, buttons: ['menu-continue', 'menu-play', 'menu-sandbox'], primary: 'menu-continue', play: 'Choose a level' },
-  { state: 'complete', saved: PROFILES.all31Helped2, buttons: ['menu-play', 'menu-sandbox'], primary: 'menu-play', play: 'Choose a level' },
+  { state: 'new', saved: PROFILES.fresh, buttons: ['menu-play', 'menu-discover', 'menu-sandbox', 'menu-survive'], primary: 'menu-play' },
+  { state: 'continue', saved: PROFILES.main4, buttons: ['menu-continue', 'menu-play', 'menu-discover', 'menu-sandbox', 'menu-survive'], primary: 'menu-continue' },
+  { state: 'complete', saved: PROFILES.all31Helped2, buttons: ['menu-play', 'menu-discover', 'menu-sandbox', 'menu-survive'], primary: 'menu-play' },
 ] as const;
 
 /** Every button is drawn, on top and still: nothing to wait for. */
@@ -69,11 +74,11 @@ test('AC-M20-02: each state has its buttons, in order, with one main button, usa
       if (id === s.primary) await expect(byTestId(page, id), `${s.state}: ${id}`).toHaveClass(/(^|\s)primary(\s|$)/);
       else await expect(byTestId(page, id), `${s.state}: ${id}`).not.toHaveClass(/(^|\s)primary(\s|$)/);
     }
-    await expect(byTestId(page, 'menu-play')).toHaveText(s.play);
-    await expect(byTestId(page, 'menu-sandbox')).toHaveText('Sandbox');
+    // Revised 2026-12-29 (M27 slice B)
+    await expect(byTestId(page, 'menu-play')).toContainText('Build');
+    await expect(byTestId(page, 'menu-sandbox')).toContainText('Create');
     await expect(byTestId(page, 'menu-remixes')).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'Remixes', exact: true })).toHaveCount(0);
-    if (s.state === 'new') await expectTriangle(page, 'menu-play');
     if (s.state === 'continue') await expectTriangle(page, 'menu-continue');
     expect(await byTestId(page, 'main-menu').textContent(), 'no triangle character').not.toContain('▶');
 
@@ -82,8 +87,8 @@ test('AC-M20-02: each state has its buttons, in order, with one main button, usa
     await byTestId(page, 'level-select-back').click();
     await byTestId(page, 'menu-sandbox').click();
     await expect.poll(() => screen(page)).toBe('sandbox');
-    await expect(page.getByRole('heading', { name: 'Sandbox', exact: true })).toBeVisible();
-    await byTestId(page, 'sandbox-free').click();
+    await expect(page.getByRole('heading', { name: 'Where do you want to build?', exact: true })).toBeVisible(); // Revised 2026-12-29 (M27 slice B)
+    await pressBuildIt(page); // Revised 2026-12-29 (S14): by way of the chooser
     await expect.poll(() => screen(page)).toBe('build');
     await expect(byTestId(page, 'levels-button'), 'the sandbox: its way back says Menu').toHaveText('Menu');
     await byTestId(page, 'levels-button').click();
@@ -156,7 +161,7 @@ test('AC-M20-02: when progress can\'t be saved, the notice shows over the new op
     const notice = byTestId(page, 'storage-notice');
     await expect(notice).toBeVisible();
     const n = (await notice.boundingBox())!;
-    for (const id of ['menu-play', 'menu-sandbox']) {
+    for (const id of ['menu-play', 'menu-discover', 'menu-sandbox', 'menu-survive']) { // Revised 2026-12-29 (M27 slice B)
       const b = (await byTestId(page, id).boundingBox())!;
       const overlap = n.x < b.x + b.width && b.x < n.x + n.width && n.y < b.y + b.height && b.y < n.y + n.height;
       expect(overlap, `the notice covers ${id} at ${size.width} x ${size.height}`).toBe(false);

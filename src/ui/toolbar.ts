@@ -1,9 +1,9 @@
 // Toolbar, HUD, placement tooltip and message toast (DOM). The test IDs are part
 // of the M3 test contract (docs/acceptance/M03-builder.md).
 import { MATERIAL_IDS, MATERIALS } from '../core/materials';
-import { VEHICLE_CHOICES, isVehicleChoice, vehicleChoiceLabel } from '../core/vehicles';
+import { VEHICLE_CHOICES, isVehicleChoice, vehicleChoiceLabel, type VehicleChoice } from '../core/vehicles';
 import { DESTROY_WORDS as W } from '../learning/destroy-words';
-import { inSandbox, type Game } from '../game';
+import { inSandbox, unscored, type Game } from '../game';
 import { HINT_COUNT, NO_HINTS_TITLE, hintButtonLabel, hintButtonTitle } from '../learning/hints';
 import { forPointer, WORDS } from '../learning/intros';
 import type { Camera } from '../render/camera';
@@ -227,8 +227,10 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
       // A pack level: its number above its name, "Level 4" or the collection's title and number (AC-M20-20).
       const at = game.place.kind === 'level' ? titleText.indexOf(' · ') : -1;
       const name = el('span', { class: 'name' }, at < 0 ? titleText : titleText.slice(at + 3));
+      const found = game.place.kind === 'discover';
       name.title = name.textContent!;
       title.replaceChildren(name);
+      if (found) title.prepend(el('span', { class: 'number' }, 'Discover'), el('span', { class: 'sr' }, ' · '));
       if (at >= 0) {
         const number = el('span', { class: 'number' });
         const n = titleText.slice(0, at);
@@ -241,12 +243,12 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
     // In Destroy it's Edit (S4): the same button, in the same place. The longer words take its icon's room. With the monster chosen
     // (S5) it calls it.
     const kind = game.destroy?.run.disaster;
-    setLabel(testStart, kind === 'rock' ? W.dropShort : kind === 'monster' ? W.callShort : kind ? W.shake : 'Test');
-    if (kind && kind !== 'quake') testStart.setAttribute('aria-label', kind === 'rock' ? W.dropName : W.callName);
+    setLabel(testStart, kind === 'rock' ? W.dropShort : kind === 'monster' ? W.callShort : kind === 'snow' ? W.snowShort : kind ? W.shake : 'Test');
+    if (kind && kind !== 'quake') testStart.setAttribute('aria-label', kind === 'rock' ? W.dropName : kind === 'snow' ? W.snowName : W.callName);
     else testStart.removeAttribute('aria-label');
     testStart.querySelector('svg')!.style.display = game.destroy ? 'none' : '';
     testStart.title = game.destroy ? '' : 'Test (T): drive the vehicles across and see if the bridge holds';
-    setLabel(levelsBtn, inSandbox(game.place) ? 'Menu' : 'Levels');
+    setLabel(levelsBtn, game.place.kind === 'discover' ? 'Bridges' : inSandbox(game.place) ? 'Menu' : 'Levels');
     levelsBtn.disabled = testing;
     toolBuild.setAttribute('aria-pressed', String(builder.tool === 'build'));
     toolSelect.setAttribute('aria-pressed', String(builder.tool === 'select'));
@@ -276,12 +278,7 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
     gridMenu.update(!building || testing || game.compareOpen || game.modalOpen || menuLevel !== level);
     menuLevel = level;
     road.disabled = testing || game.compareOpen || !game.editor.canLayRoad;
-    road.title =
-      level.pack === 'world'
-        ? 'The road is part of this puzzle: lay it piece by piece.'
-        : game.editor.canLayRoad
-          ? 'Lay Road across the gap in 2 m pieces (one undo)'
-          : "There's already road on the bridge. Undo or Clear to lay it again.";
+    road.title = game.editor.canLayRoad ? 'Lay Road across the gap in 2 m pieces (one undo)' : "There's already road on the bridge. Undo or Clear to lay it again.";
     cancelPlacing.style.visibility = !builder.placing || !!game.test ? 'hidden' : '';
     cancelPlacing.tabIndex = cancelPlacing.style.visibility ? -1 : 0;
     analysis.setAttribute('aria-pressed', String(game.analysis.open));
@@ -299,7 +296,7 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
 
     // The Hint button (M8): hidden in the sandbox; disabled on a level without hints, when none are left, and while testing.
     const revealed = game.hintsRevealed();
-    help.hidden = hint.hidden = inSandbox(game.place);
+    help.hidden = hint.hidden = unscored(game.place);
     // With all four revealed and the hints out of sight (the panel hidden, or the rail collapsed) it brings them back (AC-M14-35).
     const hidden = game.hintsCollapsed || root.querySelector<HTMLElement>('.left-rail')?.dataset.collapsed === 'true';
     const label0 = game.hintsAvailable ? hintButtonLabel(revealed, hidden) : 'Hint';
@@ -312,6 +309,8 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
     clear.disabled = !game.canClear;
 
     vehicle.hidden = !game.canChooseVehicle;
+    const only = game.famous.bridge?.vehicles;
+    for (const o of vehicle.options) o.hidden = o.disabled = !!only && !only.includes(o.value as VehicleChoice);
     vehicle.value = game.vehicleChoice;
     vehicle.disabled = testing;
     const slowStart = game.startSpeed !== 1;
@@ -356,7 +355,7 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
     const copy = free && building && !testing && !game.analysis.open;
     bar.classList.toggle('free-copy', free);
     freeCopy.update(hud, copy);
-    const named = free || !!game.destroy || game.place.kind === 'sandbox-save';
+    const named = free || !!game.destroy || game.place.kind === 'sandbox-save' || game.place.kind === 'discover';
     limit.hidden = meter.hidden = words.hidden = named;
     left.hidden = model.overBudget;
     setText(over, model.over);

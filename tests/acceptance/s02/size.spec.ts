@@ -5,5 +5,6 @@ import { expectWithinSizeLimit } from '../../support/size';
 // bytes over the merge base, is gone.
 
 test('AC-S2-08: the single file includes S2 and stays within the overall limit', () => {
-  expectWithinSizeLimit(['sandbox-free', 'Remix a level']);
+  // Revised 2026-12-29 (M27 slice B): the Build it door is gone.
+  expectWithinSizeLimit(['sandbox-starter', 'Remix a level']);
 });

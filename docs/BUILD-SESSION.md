@@ -1,5 +1,29 @@
 # Build sessions: how the work is split
 
+## M18d1 (2026-12-29): given towers and Cable-stayed, on `codex/m18d1-build`
+- Tower footprint shared by the editor, schema, search and remix; concrete columns in cached scenery. No physics or game.ts change. Approved compatibility patch applied.
+- Provisional price probe: both 300-step reference starts (seeds 1 and 2) found $18,447; seed 1 stored. Budget $25,650; two stars $22,510; three $19,360; engineer $18,447. This gives the reference three stars, and the $25,637 comparison one star under the new budget. Both need the user's decision; the comparisons remain outside known designs. No no-cable calibration.
+- Millau card, SVG and Why? hint lines in the level are **proposals pending user approval**. Review the [stylized picture](design/millau-proposal.svg) and the card and hints in the [level file](../src/levels/world/cable-stayed.json). Sources: [operator key figures](https://www.leviaducdemillau.com/sites/viaducdemillau/accueil-viaduc-de-millau/le-viaduc/les-chiffres-cles.html), [operator construction](https://www.leviaducdemillau.com/sites/viaducdemillau/accueil-viaduc-de-millau/le-viaduc/les-etapes-de-construction.html), [Eiffage](https://www.eiffagemetal.com/what-we-do/structures/viaduc-millau), [ICE](https://www.ice.org.uk/what-is-civil-engineering/infrastructure-projects/millau-viaduct), [Normandy](https://www.bouygues-construction.com/en/sectors/mobility/bridges-and-viaducts/normandy-bridge), [Rion–Antirion](https://www.gefyra.gr/en/bridge/Meleth-Kataskeuh/).
+- New S8 digests and M23 result rows recorded; Steel arch reference and engineer only change their result metadata (Next level now available); all prior costs, stars, outcomes, seconds and saves stay unchanged.
+- Complete build SHA before regression: 27685b7fdb8271e013d5be92ec09044f38dd6415. No PR or main changes.
+- Checks: single file 577,768 bytes (2,232 under 580,000); lint and typecheck pass; 922/922 unit and integration, 80.36% lines; 332/332 focused logic (includes 30/30 M18d1), plus 45/45 M17 engineer cost and M18c progression. World validation and lessons pass, and calibration recheck reproduces $18,447. 12 browser tests (4 new, 8 Coming soon) blocked at launch: Chromium executable not installed. No full acceptance regression or manual play-test.
+- Await the user’s approval of the provisional figures, including the changed star outcomes, the Millau card/picture and both Why? lines; browser/manual checks still needed.
+
+
+## M27 slice B, the new opening: built on `claude/bridge-m27-build` (2026-12-29); no PR; the user sees it first
+- **What:** AC-M27-07 to 12. The signs are in `src/ui/opening.ts`, the lock in `signsOpen` (`start-state.ts`), the front bridge's move in `opening-scene.ts`. Create's screen is `remixes.ts` (the door pictures and chooser dialog are gone); `DestroyRoom.home` says where Back goes.
+- **Screens:** `docs/design/opening-screen/built/` (laptop, iPad; new, returning, Create).
+- **With `main` a1d9e1ff (S15) merged in:** +1,036 bytes (571,679 on 570,643; limit 3,000). The signs' words are cream with a dark outline (the user).
+- **Failing, waiting for a decision:** AC-M14-31 (every button white; the signs are wood) and AC-S15-05 (five ready rows fit below what is now the six places). S16's `heavier.spec.ts` still presses `sandbox-destroy`; change it when S16 is built.
+- **Left:** those two, the user's look, then their play-test (AC-M27-13). Then rename Destroy to Survive on the board and in CLAUDE.md.
+
+## S14, more places to build: built on `claude/bridge-s14-build` (2026-12-29), with the changes after the play-test; no PR; the sandbox coordinator reviews it
+- **What:** AC-S14-01 to 08, 10 and 11: six sites (`src/sandbox/sites.ts`), Ravine, High rocks, and the chooser's own pictures (`src/ui/sandbox/site-chooser.ts`).
+- **Size:** about +4,500 on `main`'s 547,498 (limit 5,000).
+- **Open, for the coordinator (stale test values):** `s14/saved.test.ts` line 62 expects five bridges; `s04/run.test.ts` line 34 and `s07/store.test.ts` line 23 (its `levelHash`) still expect the starter's level to be named "Sandbox".
+- **Keep in mind:** `sites.ts` reads the level files, not the packs (test builds replace packs), and `starter.ts` must import no level file (browser specs import it).
+- **Left:** the user's play-test (AC-S14-09). Don't start S15 here.
+
 ## S11, Destroy it's buttons: built on `claude/s11-build` (2026-12-27), on `main` 93e89a5; not pushed, no PR
 - **What:** AC-S11-01 to 06. `destroy.ts`, `destroy.css` and `destroy-words.ts` only: no shared file. The row and strip reuse the toolbar's `.seg`, `.sep` and `.switch` from `styles.css`. `tests/s11-updates/earlier-tests.patch` is applied.
 - **Size:** 530,899 bytes, +1,419 on 529,480 (Node 22.24.0), so 101 under the 531,000 limit.

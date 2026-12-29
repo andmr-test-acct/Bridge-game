@@ -22,6 +22,7 @@ import type { DestroyRoom } from '../ui/sandbox/destroy-room';
 import type { MonsterLook } from '../core/event-plan';
 import { monsterPose } from '../render/monster';
 import { rockPose } from '../render/rocks';
+import { snowPose } from '../render/snow';
 import type { DisasterRun } from '../ui/sandbox/disaster-run';
 import type { ResultSceneInfo } from '../ui/result-scene';
 import type { ReplayInfo } from '../ui/replay-view';
@@ -88,6 +89,7 @@ export interface TestHook {
   loadLevel(level: unknown): void;
   getLevel(): {
     id: string;
+    towers?: import('../core/level').Tower[];
     pierSlots: { id: string; x: number; y: number; bottomY: number; cost: number; bought: boolean }[];
     anchors: { id: string; x: number; y: number; support: 'pin' | 'roller' }[];
     buildArea: Bounds;
@@ -209,6 +211,7 @@ type DestroyState = Pick<DisasterRun, 'phase' | 'strength' | 'traffic' | 'frame'
   edited: boolean;
   monster: ({ look: MonsterLook } & ReturnType<typeof monsterPose>) | null;
   rocks: ReturnType<typeof rockPose>;
+  snow: ReturnType<typeof snowPose>;
   replaying: boolean;
   still: number | null;
   cardButtons: string[];
@@ -325,6 +328,7 @@ export function createTestHook(app: HookTarget): TestHook {
       const l = app.game.level;
       return {
         id: l.id,
+        ...(l.towers && { towers: l.towers }),
         pierSlots: (l.pierSlots ?? []).map((p) => ({ ...p, bought: app.game.editor.isPierBought(p.id) })),
         anchors: l.anchors.map((a) => ({ id: a.id, x: a.x, y: a.y, support: a.support ?? 'pin' })),
         buildArea: { ...l.buildArea },
@@ -375,7 +379,7 @@ export function createTestHook(app: HookTarget): TestHook {
       const visit = room.view === 'edit' ? undefined : app.game.replay?.player.current().event?.monster;
       const monster = visit ? { look: visit.look, ...monsterPose(visit.since, visit.aim, span, app.game.reducedMotion()) } : null;
       const cardButtons = [...document.querySelectorAll('[data-testid=destroy-card] button')].map((b) => b.textContent ?? '');
-      return { phase, strength: phase === 'ready' ? room.chosen : strength, traffic, frame, firstBreak, ending, tally, closest, history: { frames: history.frames, firstBreak: history.firstBreak } as DisasterRun['history'], bridge: room.bridge, edited: room.edited, replaying: room.view === 'replay', still: room.clip?.still ?? null, cardButtons, disaster, spot, look, monster, rocks: rockPose(app.game) };
+      return { phase, strength: phase === 'ready' ? room.chosen : strength, traffic, frame, firstBreak, ending, tally, closest, history: { frames: history.frames, firstBreak: history.firstBreak } as DisasterRun['history'], bridge: room.bridge, edited: room.edited, replaying: room.view === 'replay', still: room.clip?.still ?? null, cardButtons, disaster, spot, look, monster, rocks: rockPose(app.game), snow: snowPose(app.game) };
     },
     stepDestroy: (frames) => {
       app.game.destroy?.step(frames);

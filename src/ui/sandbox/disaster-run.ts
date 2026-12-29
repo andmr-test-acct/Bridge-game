@@ -11,6 +11,7 @@ import { createSimulation, levelRoad, type Simulation } from '../../physics/dyna
 import { createEvents, type SimEvents } from '../../physics/events/engine';
 import { MONSTER_SECONDS, THUMP_TIMES } from '../../physics/events/monster';
 import { ROCK_SECONDS } from '../../physics/events/rock';
+import { SNOW_SECONDS } from '../../physics/events/snow';
 import { EventHistory } from '../../replay/event-history';
 import type { ReplayFrame } from '../../replay/frame';
 import { monsterSpot, nextSpot } from '../../sandbox/monster-spot';
@@ -21,8 +22,8 @@ export type Ending = 'fell' | 'cut' | 'damaged' | 'held' | 'held-extreme';
 
 /** Presses this close to the last one don't count (frames). */
 const PRESS_GAP = 60;
-/** The monster takes no call until it has gone (frames). */
-const VISIT_FRAMES = MONSTER_SECONDS * 60;
+/** No call is taken until the monster has gone, the rocks have fallen or it has stopped snowing (frames). */
+const VISIT_FRAMES = { monster: MONSTER_SECONDS * 60, rock: ROCK_SECONDS * 60, snow: SNOW_SECONDS * 60 };
 /** With no traffic, it has held this long after the shaking stops. */
 const HELD_FRAMES = 60;
 /** With traffic, a vehicle has this long after the shaking stops to cross. */
@@ -46,8 +47,8 @@ export class DisasterRun {
   strength: EventStrength | null = null;
   /** What the next call sets off. */
   disaster: EventKind = 'quake';
-  /** The monster of the last call: null before one, and after an earthquake. */
-  look: MonsterLook | 'rocks' | 'meteor' | null = null;
+  /** What came with the last call: null before one, and after an earthquake. */
+  look: MonsterLook | 'rocks' | 'meteor' | 'snow' | 'avalanche' | null = null;
   /** The monster's spot (m): the last hit, until a call or a button moves it. `aiming`: you chose it, not the seed. */
   aiming = false;
   private at!: number;
@@ -61,8 +62,8 @@ export class DisasterRun {
   traffic: boolean;
   /** What broke first: `name` is the sentence that says so, as after a test. */
   firstBreak: { frame: number; piece: string | null; anchor: string | null; name: string } | null = null;
-  /** For the first break (S13): was it a monster or rock call's, and had that yet to reach the bridge? */
-  atBreak!: { called: boolean; unlanded: 'monster' | 'rock' | 'meteor' | null };
+  /** For the first break (S13): was it any call's but a quake's, had that yet to reach the bridge, and was there little snow yet (S10)? */
+  atBreak!: { called: boolean; early: boolean; unlanded: 'monster' | 'rock' | 'meteor' | null };
   ending: Ending | null = null;
   sim!: Simulation;
   history!: EventHistory;
@@ -121,13 +122,14 @@ export class DisasterRun {
     const { at, aiming, ring, cut } = this;
     const hit = !aiming && ring === 'hit';
     const falling = this.lastKind === 'rock' && this.visiting;
-    const shown = this.disaster !== 'quake' && (falling || aiming || ring === 'shown' || (hit && cut !== null));
+    const shown = this.disaster !== 'quake' && this.disaster !== 'snow' && (falling || aiming || ring === 'shown' || (hit && cut !== null));
     return { at, moves: !falling && hit && cut === null, shown, seed: aiming ? null : this.seed, aiming };
   }
 
   /** The last disaster, even when the next choice is different. */
   get lastKind(): EventKind {
-    return this.look === 'rocks' || this.look === 'meteor' ? 'rock' : this.look ? 'monster' : 'quake';
+    const { look } = this;
+    return look === 'rocks' || look === 'meteor' ? 'rock' : look === 'snow' || look === 'avalanche' ? 'snow' : look ? 'monster' : 'quake';
   }
 
   /** The call that produced a recorded frame, even in an earlier first-break replay. */
@@ -135,9 +137,10 @@ export class DisasterRun {
     return this.events.commands.findLast((c) => c.frame < frame)?.command.strength ?? this.strength!;
   }
 
-  /** Is an aimed disaster still here? */
+  /** Is the monster, the rock fall or the snowstorm still here? An ended snow run has let it go (S10). */
   get visiting(): boolean {
-    return this.look !== null && this.frame - this.pressed < (this.lastKind === 'rock' ? ROCK_SECONDS * 60 : VISIT_FRAMES);
+    const { lastKind } = this;
+    return lastKind !== 'quake' && !(lastKind === 'snow' && this.ending) && this.frame - this.pressed < VISIT_FRAMES[lastKind];
   }
 
   /** Would a call now be taken? */
@@ -157,22 +160,24 @@ export class DisasterRun {
   /** Sets off the chosen disaster on the bridge as it stands, damage and all, also after it has held. `keep` holds the spot. */
   call(strength: EventStrength, keep = false): void {
     if (!this.ready) return;
-    const aimed = this.disaster !== 'quake';
-    const rock = this.disaster === 'rock';
+    const { disaster } = this;
+    const snow = disaster === 'snow';
+    const aimed = disaster !== 'quake' && !snow;
+    const rock = disaster === 'rock';
     if (aimed && !keep && this.spot.moves) this.move();
     // The closest call is the last disaster's: only earthquake after earthquake adds up (S4).
-    if (aimed || this.look) this.forget();
+    if (aimed || snow || this.look) this.forget();
     this.pressed = this.frame;
     this.strength = strength;
     this.phase = 'shaking';
     this.ending = this.stopped = null;
-    this.look = rock ? (strength === 'extreme' ? 'meteor' : 'rocks') : aimed ? (strength === 'extreme' ? 'rift' : 'rumble') : null;
+    this.look = snow ? (strength === 'extreme' ? 'avalanche' : 'snow') : rock ? (strength === 'extreme' ? 'meteor' : 'rocks') : aimed ? (strength === 'extreme' ? 'rift' : 'rumble') : null;
     if (aimed) {
       this.ring = 'hit';
       this.called = true;
       this.struck = { at: this.at, seed: this.seed };
       this.events.command({ type: rock ? 'rocks' : 'thump', strength, aim: this.at });
-    } else this.events.command({ type: 'shake', strength });
+    } else this.events.command({ type: snow ? 'snow' : 'shake', strength });
     if (this.cut === null && !this.joined()) this.cut = this.frame;
   }
 
@@ -218,7 +223,10 @@ export class DisasterRun {
       }
     }
     if (this.firstBreak && frame - this.firstBreak.frame <= COLLAPSE_FRAMES) this.breakClip.push(shot);
-    if (shot.event!.acting) {
+    // Lying snow still weighs, so a storm's closest call runs to the ending (S10).
+    const { acting } = shot.event!;
+    const snow = this.lastKind === 'snow';
+    if (acting || snow) {
       shot.utilisation.forEach((share, i) => {
         if (share > this.peaks[i].share) this.peaks[i] = { share, frame };
         if (share > this.highest) {
@@ -226,7 +234,8 @@ export class DisasterRun {
           this.closeClip = this.history.frames.slice(-1 - LEAD_FRAMES, -1);
         }
       });
-    } else if (this.stopped === null) {
+    }
+    if (!acting && this.stopped === null) {
       this.stopped = frame;
       this.phase = 'settling';
     }
@@ -238,17 +247,18 @@ export class DisasterRun {
 
     if (this.cut === null && !this.joined()) {
       this.cut = frame;
-      // The ring shows where the monster hit, even if you turned Aim off while it was thumping.
-      if (this.visiting && !this.aiming) Object.assign(this, this.struck, { ring: 'hit' });
+      // The ring shows where the monster hit, even if you turned Aim off while it was thumping. Snow hits no spot (S10).
+      if (snow) this.ring = 'surprise';
+      else if (this.visiting && !this.aiming) Object.assign(this, this.struck, { ring: 'hit' });
     }
     if (this.cut !== null) {
-      // Never before the monster has gone, so all three thumps are seen.
-      if (!this.visiting && (frame - Math.max(this.cut, this.broke) > QUIET_FRAMES || frame - this.cut >= FALL_FRAMES)) this.end(this.fell() ? 'fell' : 'cut');
+      // Never before the monster has gone, so all three thumps are seen; a storm doesn't keep a cut run waiting.
+      if ((snow || !this.visiting) && (frame - Math.max(this.cut, this.broke) > QUIET_FRAMES || frame - this.cut >= FALL_FRAMES)) this.end(this.fell() ? 'fell' : 'cut');
     } else if (this.stopped !== null) {
       const since = frame - this.stopped;
       if (this.traffic ? crossed : since >= HELD_FRAMES) {
         const { broken, loose } = this.tally;
-        // The monster hits an empty road just as hard, so its Extreme counts with traffic off; a quake's doesn't.
+        // The monster hits an empty road just as hard, and snow weighs the same, so their Extreme counts with traffic off; a quake's doesn't.
         this.end(broken || loose ? 'damaged' : this.strength === 'extreme' && (this.look || this.traffic) ? 'held-extreme' : 'held');
       } else if (since >= CROSSING_FRAMES) this.end('cut');
     }
@@ -312,10 +322,12 @@ export class DisasterRun {
     const result = sim.result();
     const tested = { members: design.members, at: positionsOf(design, anchorsWithPiers(level, design.piers)), road: roadLevel(level) };
     // Only the first monster or rock call since the bridge was whole can have nothing there yet.
-    const aimed = this.events.commands.filter((c) => c.command.type !== 'shake').length;
+    const aimed = this.events.commands.filter((c) => 'aim' in c.command).length;
     const kind = this.lastKind;
     const landed = kind === 'rock' ? this.events.bodies.some((b) => b.hit >= 0) : this.frame - this.pressed > THUMP_TIMES[0] * 60;
-    this.atBreak = { called: kind !== 'quake', unlanded: kind === 'quake' || aimed > 1 || landed ? null : this.look === 'meteor' ? 'meteor' : kind };
+    // Less than 1 s after the first call of any kind since then: no second call can come that soon.
+    const early = kind === 'snow' && this.frame - this.events.commands[0].frame < 60;
+    this.atBreak = { called: kind !== 'quake', early, unlanded: kind === 'quake' || kind === 'snow' || aimed > 1 || landed ? null : this.look === 'meteor' ? 'meteor' : kind };
     this.firstBreak = {
       frame: this.frame,
       piece: result.failure!.memberId,

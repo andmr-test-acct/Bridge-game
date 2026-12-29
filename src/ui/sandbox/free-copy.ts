@@ -1,4 +1,3 @@
-import { DEFAULT_LEVEL } from '../../core/level';
 import type { Game } from '../../game';
 import { saveCopy } from '../../sandbox/save-copy';
 import { button, el } from '../dom';
@@ -32,11 +31,11 @@ export function mountFreeCopy(root: HTMLElement, game: Game) {
     game.freeCopyOpen = true;
     root.append(dialog);
     showCopyForm(display, entries, close, name => saveCopy(game.sandboxStore!, {
-      level: DEFAULT_LEVEL, packId: 'sandbox', name, design: game.editor.design, vehicle: game.vehicleChoice,
+      level: game.level, packId: 'sandbox', name, design: game.editor.design, vehicle: game.vehicleChoice,
     }), () => {
       close();
       tell('Copy saved. Choose it by name in Destroy it.');
-    }, true);
+    }, true, undefined, game.level.id);
   });
   save.onkeydown = e => { if (e.key === 'Enter' && e.repeat) e.preventDefault(); };
   save.onfocus = () => {

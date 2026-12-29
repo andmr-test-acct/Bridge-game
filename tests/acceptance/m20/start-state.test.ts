@@ -52,7 +52,7 @@ const ROWS: Row[] = [
 
 describe('AC-M20-01: the state for each saved profile, with the shipped levels', () => {
   it('AC-M20-01: fixture check: the shipped packs are the ten main levels and the world levels', () => { // M18c revision
-    expect(WORLD_IDS).toEqual(['stone-arch', 'covered-truss', 'stone-viaduct', 'tied-arch', 'railway-truss', 'steel-arch']);
+    expect(WORLD_IDS).toEqual(['stone-arch', 'covered-truss', 'stone-viaduct', 'tied-arch', 'railway-truss', 'steel-arch', 'cable-stayed']); // M18d1 revision
     expect(PACKS.map((p) => p.levels.map((l) => l.id))).toEqual([[...MAIN_IDS], [...WORLD_IDS]]);
   });
 
