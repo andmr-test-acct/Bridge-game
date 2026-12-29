@@ -21,10 +21,11 @@ const visibleButtons = (page: Page) =>
     .evaluateAll((bs) => bs.map((b) => b.getAttribute('data-testid')));
 
 // Revised 2026-12-24 (S1 UI: AC-M20-02's dated note adds Remixes, "menu-remixes", right after Sandbox in all three states; the user agreed).
+// Revised 2026-12-29 (M26 adds Discover before Sandbox; the user agreed)
 const STATES = [
-  { state: 'new', saved: PROFILES.fresh, buttons: ['menu-play', 'menu-sandbox'], primary: 'menu-play', play: 'Play' },
-  { state: 'continue', saved: PROFILES.main4, buttons: ['menu-continue', 'menu-play', 'menu-sandbox'], primary: 'menu-continue', play: 'Choose a level' },
-  { state: 'complete', saved: PROFILES.all31Helped2, buttons: ['menu-play', 'menu-sandbox'], primary: 'menu-play', play: 'Choose a level' },
+  { state: 'new', saved: PROFILES.fresh, buttons: ['menu-play', 'menu-discover', 'menu-sandbox'], primary: 'menu-play', play: 'Play' },
+  { state: 'continue', saved: PROFILES.main4, buttons: ['menu-continue', 'menu-play', 'menu-discover', 'menu-sandbox'], primary: 'menu-continue', play: 'Choose a level' },
+  { state: 'complete', saved: PROFILES.all31Helped2, buttons: ['menu-play', 'menu-discover', 'menu-sandbox'], primary: 'menu-play', play: 'Choose a level' },
 ] as const;
 
 /** Every button is drawn, on top and still: nothing to wait for. */
@@ -156,7 +157,7 @@ test('AC-M20-02: when progress can\'t be saved, the notice shows over the new op
     const notice = byTestId(page, 'storage-notice');
     await expect(notice).toBeVisible();
     const n = (await notice.boundingBox())!;
-    for (const id of ['menu-play', 'menu-sandbox']) {
+    for (const id of ['menu-play', 'menu-discover', 'menu-sandbox']) {
       const b = (await byTestId(page, id).boundingBox())!;
       const overlap = n.x < b.x + b.width && b.x < n.x + n.width && n.y < b.y + b.height && b.y < n.y + n.height;
       expect(overlap, `the notice covers ${id} at ${size.width} x ${size.height}`).toBe(false);

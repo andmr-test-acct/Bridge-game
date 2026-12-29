@@ -35,7 +35,8 @@
     "S11": "in-progress",
     "S12": "in-progress",
     "S13": "in-progress",
-    "M25": "in-progress"
+    "M25": "in-progress",
+    "M26": "done"
   },
   "built": {
     "M25": [
