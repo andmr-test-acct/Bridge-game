@@ -1,6 +1,6 @@
 # M26: Discover, with the Sydney Harbour Bridge
 
-**Status:** 2026-12-29, scope and decisions; criteria not written, nothing built. Backlog card B-064. You asked for this.
+**Status:** 2026-12-29, scope and decisions (planning pass 1); criteria not written, nothing built. Backlog card B-064. You asked for this.
 
 ## What you asked for
 1. Choosing Discover shows a splash screen, describing the section, over a bridge selection screen.

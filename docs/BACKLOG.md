@@ -2,10 +2,11 @@
 
 **A copy, not the live list.** The live backlog is the board (link in `CLAUDE.md`, "The backlog"). Don't edit this page: change the board, then run `npm run backlog:copy`. Within a stage, the top row comes first.
 
-## Now (2)
+## Now (3)
 
 | Card | What | Category | Type | Owner | Size | Notes |
 |---|---|---|---|---|---|---|
+| B-064 | Try one Discover bridge, such as Sydney Harbour | Discover | feature | Campaign | Large | The first Discover bridge, Sydney Harbour: a section intro, a bridge chooser, an about panel, play with it, restore it, and export it to the Sandbox. Tested: a simplified arch stands in the game's physics. Waiting for your decisions; nothing built. [Link](https://github.com/andmr-test-acct/Bridge-game/blob/claude/modest-pasteur-46ep1k/docs/acceptance/M26-discover-sydney.md) |
 | B-071 | A set of ready-made bridges to destroy | Destroy | feature | Sandbox | Medium | Several different bridges ready to use in Destroy it, so players can start the fun without building first. From your vision. There is one starter bridge today. |
 | B-083 | Multiple scenarios in create | Create | idea | Sandbox | Medium | Let the player pick from a few different scenarios to build their bridge. This could just be one of the existing scenarios from the campaign. But we should have enough diversity to account for being able to use piers, cables, low anchors and long bridges. The current sandbox is relatively limited in what materials can be used |
 
@@ -23,11 +24,10 @@
 | B-084 | Play-test the four small fixes (M24) | UI/UX | check | Campaign | Small | Merged without your play-test. Try Continue after changing a Sandbox bridge, the Moving around line in Help, and on the iPad the win panel on River crossing. AC-M24-10. Laptop and real iPad. [Link](https://github.com/andmr-test-acct/Bridge-game/pull/170) |
 | B-085 | Quick check of the smaller game file (M25) | Architecture & engineering | check | Campaign | Small | Play a few levels and open a Sandbox bridge: nothing should look or behave differently. AC-M25-12. [Link](https://github.com/andmr-test-acct/Bridge-game/pull/171) |
 
-## Next (5)
+## Next (4)
 
 | Card | What | Category | Type | Owner | Size | Notes |
 |---|---|---|---|---|---|---|
-| B-064 | Try one Discover bridge, such as Sydney Harbour | Discover | feature | Campaign | Large | Build one famous bridge as a trial of your new section: see why it's shaped that way, then change it and watch what happens. From your vision; starting with Sydney is Claude's suggestion. Its level, facts and design exist, but the level's arch sits below the road, unlike the real bridge. |
 | B-019 | "Try it in the sandbox" from the campaign's win screen (S7b) | Create | feature | Sandbox | Medium | A button on the win screen that takes the bridge you've just passed with into the Sandbox, to play with freely. It's the first direct link between two of your sections. Planned after the play-test; no criteria yet. |
 | B-020 | Lay road on the real-bridge levels, with a note about road joins | UI/UX | feature | Campaign |  | Lay road puts the whole road down in one go, but it's switched off on the real-bridge levels. This turns it on there, and warns that the structure may not line up with the road's joins. Held for the broader UX review. |
 | B-031 | Snowstorm (S10) | Destroy | feature | Sandbox | Large | A new disaster for Destroy it: a snowstorm for your bridge to stand up to. No design yet. Estimated at 4,000 to 7,000 bytes. Also named in your vision. |
