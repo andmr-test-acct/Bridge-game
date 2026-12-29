@@ -21,6 +21,8 @@ export function mountChooser(game: Game) {
   const head = el('div', { class: 'level-head' });
   head.append(back, el('h1', {}, 'Discover'));
   const grid = el('div', { class: 'level-grid' });
+  /** On the page only while this screen is: other screens' searches for "Coming soon" mustn't find these. */
+  const cards: HTMLElement[] = [];
   BRIDGES.forEach((b, i) => {
     const tile = el('button', { type: 'button', class: 'level-tile', 'data-testid': 'discover-card' });
     tile.innerHTML = picture();
@@ -28,12 +30,12 @@ export function mountChooser(game: Game) {
     body.append(el('span', { class: 'level-name' }, b.name), el('span', { class: 'level-stars level-unplayed' }, b.place));
     tile.append(el('span', { class: 'level-number' }, String(i + 1)), body);
     tile.addEventListener('click', () => game.famous.open(b.id));
-    grid.append(tile);
+    cards.push(tile);
   });
   COMING_SOON.forEach((name, i) => {
     const card = el('div', { class: 'level-soon discover-soon', 'data-testid': 'discover-soon' });
     card.append(el('span', { class: 'level-number' }, String(BRIDGES.length + i + 1)), el('span', {}, name), el('span', {}, 'Coming soon'));
-    grid.append(card);
+    cards.push(card);
   });
   const section = el('section', { class: 'level-pack' });
   const line = el('div', { class: 'level-pack-head' });
@@ -66,6 +68,7 @@ export function mountChooser(game: Game) {
       screen.hidden = !shown;
       if (shown !== was) {
         was = shown;
+        grid.replaceChildren(...(shown ? cards : []));
         if (shown) draw();
         else scenery.replaceChildren();
       }
