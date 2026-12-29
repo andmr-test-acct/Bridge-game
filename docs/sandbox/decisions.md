@@ -189,6 +189,7 @@ The project owner's decisions on the expanded sandbox, newest last. Kept by a Cl
 | 2026-12-29 | The user | S10 PR A tests approved. No "before much snow had landed" line after another disaster. Codex builds PR A ([S10-a-build-prompt.md](S10-a-build-prompt.md)) |
 | 2026-12-29 | The user | S10 PR A: Claude builds it, not Codex, as it's physics |
 | 2026-12-29 | The user | S10 PR A: merge once full checks pass. A stronger storm on snow that is already as deep still adds a little (a Strong storm's 0.2); criteria revised |
+| 2026-12-29 | The user | S10 PR B tests approved; no monster ring after a snow cut; Claude builds PR B |
 
 ## Backlog and open questions
 
