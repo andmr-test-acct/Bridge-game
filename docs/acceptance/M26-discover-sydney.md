@@ -33,7 +33,7 @@ Not probed: trains, Brooklyn (suspension). A Leonel Viera ribbon made of plain r
 6. **Coming soon:** the Brooklyn Bridge, and the Leonel Viera Bridge (Uruguay, a concrete stressed ribbon bridge, opened 1965; https://en.wikipedia.org/wiki/Leonel_Viera_Bridge).
 7. **Splash words:** "Discover flips the script. Here are famous bridges, already built and simplified. See how each one works, then change it and find out if you can do better."
 
-5. **Export to the Sandbox: b, for now, for simplicity.** Discover bridges are listed under the Sandbox's "Remix a level", as campaign levels are, with no star needed. *Coordinator's note: looking at the code, a (a button that saves a copy, using the Sandbox's existing "save a copy") is likely the smaller change; b changes the Sandbox's Remix list, star rule and start choices. You've been told.*
+5. **Export to the Sandbox: a.** An "Export to Sandbox" button on the bridge asks for a name, saves a copy and opens it. *(You first chose "Remix a level", for simplicity; you changed it when it turned out to need more, including a change to approved sandbox rules.)*
 
 **Scenery (your request, 2026-12-29):** each Discover bridge has its own backdrop, like the real place but in the game's style; Sydney shows the Opera House. Sydney's should follow the lead photo on its Wikipedia page (captioned "from the northwest in 2025"), with the dusk colors. The photo hasn't been seen by a session (its image host is blocked here): it needs attaching to the chat. The first sketch is a guess at the layout.
 
@@ -45,7 +45,7 @@ Not probed: trains, Brooklyn (suspension). A Leonel Viera ribbon made of plain r
 - **After a crossing: b.** Only your cost and highest stress.
 - **Continue: a.** Discover doesn't count as your last bridge in this trial.
 
-**Still open: export (question 1).** **a** (recommended): an "Export to Sandbox" button on the bridge saves a copy and opens it; no approved test changes; it replaces AC-M26-18 to 20. **b** (chosen earlier): no button; you go to the Sandbox and use "Remix a level". Then a new player's "Remix a level" is no longer greyed out with "Earn a star first", which changes approved sandbox criteria (AC-S1-09, AC-S1-14) and tests (S2, S6).
+- **Export: a.** A button on the bridge, with a name box. No approved test changes.
 
 ## The "About the bridge" words (please check)
 > **Sydney Harbour Bridge**
@@ -83,10 +83,10 @@ The dates and the "why" are from [the Wikipedia article](https://en.wikipedia.or
 - **AC-M26-16** `[Browser]`. The scenery never covers a piece, joint, vehicle or force color, can't be pressed, and changes nothing in the physics.
 - **AC-M26-17** `[Logic]`. All of M26 adds at most **16,000 bytes** to the single file (an estimate; 32,502 are free), which stays within 580,000.
 
-### Slice D: to the Sandbox *(with the sandbox chat; see question 1, still open)*
-- **AC-M26-18** `[Browser]`. Under "Remix a level", a "Discover" heading lists Sydney Harbour Bridge, with no star needed.
-- **AC-M26-19** `[Logic]` + `[Browser]`. You start from: empty, just the road, the original, or yours (only if you've changed it). The copy is a saved Sandbox bridge like any other, Destroy it included.
-- **AC-M26-20** `[Logic]`. Making or changing a copy changes neither your Discover bridge nor level progress.
+### Slice D: export to the Sandbox *(uses the sandbox chat's saving)*
+- **AC-M26-18** `[Browser]`. The bridge screen has an **Export to Sandbox** button. It opens free build's name box, filled in with "Sydney Harbour Bridge copy 1" (or the next free number), with Save and Cancel. With no pieces, it says "Add a piece first" instead.
+- **AC-M26-19** `[Logic]` + `[Browser]`. Save opens the copy in the Sandbox, with your bridge as it is and your vehicle. It's a saved Sandbox bridge like any other, Destroy it included. Cancel saves nothing and leaves you on your bridge. If it can't be saved (100 saved bridges, or storage blocked), the box says why.
+- **AC-M26-20** `[Logic]`. Exporting, and changing the copy, change neither your Discover bridge nor level progress.
 
 ### Your check
 - **AC-M26-21** `[Manual]`. You play it on a laptop and on the iPad, and check the scenery against the photo.
