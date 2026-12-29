@@ -9,7 +9,7 @@ import { expectWithinSizeLimit } from '../../support/size';
 const BEFORE = 562_577;
 
 /** Two of the checker's messages, and the functions only the test hook calls (their names survive minifying). */
-const LEFT_OUT = ['soil anchors need a capacity', 'must be a non-empty box', 'layoutInfo', 'frameStats', 'resetFrameStats', 'setSceneryCache'];
+const LEFT_OUT = ['soil anchors need a capacity', 'must be a list of polygons', 'layoutInfo', 'frameStats', 'resetFrameStats', 'setSceneryCache'];
 
 /** Every script and page of a build, as one text. */
 function text(kind: BuildKind): string {
