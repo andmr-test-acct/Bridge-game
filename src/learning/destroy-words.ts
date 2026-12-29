@@ -14,6 +14,7 @@ export const DESTROY_WORDS = {
   back: 'Back',
   menu: 'Menu',
   copy: 'Temporary copy',
+  leave: (name: string) => 'You changed ' + (name === 'Starter bridge' ? 'the starter bridge' : name) + " and haven't saved it.",
   save: 'Saves as you edit',
   choose: 'Choose a disaster',
   disaster: (kind: EventKind) => `Disaster: ${DISASTER_NAMES[kind]}`,
