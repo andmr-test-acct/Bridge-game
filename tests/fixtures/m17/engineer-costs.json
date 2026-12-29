@@ -15,5 +15,7 @@
   "covered-truss": 7285,
   "tied-arch": 11966,
   "steel-arch": 17772,
-  "cable-stayed": 18447
+  "cable-stayed": 18447,
+  "cantilever": 20002,
+  "suspension": 21335
 }

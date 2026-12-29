@@ -3,6 +3,7 @@
 //
 // Errors are "<path>: <message>", e.g. "anchors[1].type: unknown value 'clay'", so
 // a level author can find the field at fault.
+import { checkShipChannel } from './ship-channel';
 import { checkTowers } from './tower-schema';
 import { insideTower, type Tower } from './towers';
 import type { Vec2 } from './geometry';
@@ -156,6 +157,7 @@ export function validateLevel(raw: unknown): string[] {
         if (!isObjectiveType(o.type)) err(`objectives[${i}].type`, `unknown objective '${o.type}'`);
       });
   }
+  checkShipChannel(l.shipChannel, l.road, l.buildArea, err);
   checkTowers(l.towers, l.anchors, l.road, err);
   let reference: Design | null = null;
   if (l.reference !== undefined) {

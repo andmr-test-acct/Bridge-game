@@ -37,6 +37,10 @@ function frame(a: Vec2, b: Vec2): { d: Vec2; n: Vec2; len: number } | null {
 
 const off = (p: Vec2, n: Vec2, k: number): Vec2 => ({ x: p.x + n.x * k, y: p.y + n.y * k });
 
+/** A steel member's rivets: up to this radius (CSS px) they are drawn as octagons. */
+const RIVET_ROUND_PX = 1.5;
+const OCTAGON: readonly Vec2[] = Array.from({ length: 8 }, (_, i) => ({ x: Math.cos((i * Math.PI) / 4), y: Math.sin((i * Math.PI) / 4) }));
+
 /** Overlays the material pattern or the near-limit marks on one piece. */
 function drawPattern(ctx: CanvasRenderingContext2D, m: DrawnMember, a: Vec2, b: Vec2): void {
   if (!m.pattern && !m.nearLimit) return;
@@ -71,10 +75,16 @@ function drawPattern(ctx: CanvasRenderingContext2D, m: DrawnMember, a: Vec2, b: 
   }
   if (!m.pattern) return;
   const [c0, c1] = m.detail;
-  ctx.save();
+  // No save and restore here (a long bridge has hundreds of members): `drawMember` holds them, and the two things it
+  // relies on afterwards, the alpha and no dash, are put back at the end.
+  let dashed = false;
+  const setDash = (dash: number[]) => {
+    if (dash.length || dashed) ctx.setLineDash(dash);
+    dashed = dash.length > 0;
+  };
   const band = (k: number, width: number, d: { colour: string; alpha: number }, dash: number[] = []) => {
     ctx.globalAlpha = m.alpha * d.alpha;
-    ctx.setLineDash(dash);
+    setDash(dash);
     stroke(ctx, off(a, f.n, k), off(b, f.n, k), d.colour, width, 'butt');
   };
   if (m.pattern === 'road-dashes') {
@@ -85,24 +95,45 @@ function drawPattern(ctx: CanvasRenderingContext2D, m: DrawnMember, a: Vec2, b: 
     band(w * 0.12, 1, c0, [5, 9]);
     band(w / 2 - 1, 1.5, c1);
   } else if (m.pattern === 'flanges') {
-    band(w / 2 - w * 0.11, w * 0.22, c0);
-    band(-(w / 2 - w * 0.11), w * 0.22, c0);
-    ctx.setLineDash([]);
+    // Both flanges in one stroke, and both rivets in one fill.
+    ctx.globalAlpha = m.alpha * c0.alpha;
+    ctx.strokeStyle = c0.colour;
+    ctx.lineWidth = w * 0.22;
+    ctx.lineCap = 'butt';
+    ctx.beginPath();
+    for (const k of [w / 2 - w * 0.11, -(w / 2 - w * 0.11)]) {
+      const p = off(a, f.n, k);
+      const q = off(b, f.n, k);
+      ctx.moveTo(p.x, p.y);
+      ctx.lineTo(q.x, q.y);
+    }
+    ctx.stroke();
     ctx.globalAlpha = m.alpha * c1.alpha;
     ctx.fillStyle = c1.colour;
     const inset = Math.min(7, f.len / 3);
+    const r = Math.max(1, w * 0.07);
+    ctx.beginPath();
     for (const t of [inset, f.len - inset]) {
-      ctx.beginPath();
-      ctx.arc(a.x + f.d.x * t, a.y + f.d.y * t, Math.max(1, w * 0.07), 0, Math.PI * 2);
-      ctx.fill();
+      const x = a.x + f.d.x * t;
+      const y = a.y + f.d.y * t;
+      if (r > RIVET_ROUND_PX) {
+        ctx.moveTo(x + r, y);
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        continue;
+      }
+      // A rivet this small is an octagon on screen either way, and straight edges are far quicker to fill (AC-M18-43).
+      ctx.moveTo(x + r, y);
+      for (let i = 1; i < 8; i++) ctx.lineTo(x + r * OCTAGON[i].x, y + r * OCTAGON[i].y);
+      ctx.closePath();
     }
+    ctx.fill();
   } else if (m.pattern === 'mortar') {
     // Stone, irregular courses (M18a2, Direction B): blocks of uneven length from the piece's start, alternately light (the fill) and
     // dark, a light edge on the upper side, and a full-width 2 px joint between blocks. Draw order: dark blocks, edge, joints.
     const [mortar, highlight, dark] = m.detail;
     const joints = stoneJoints(f.len / (m.zoom ?? 16), m.zoom ?? 16);
     const ends = [0, ...joints.map((t) => t * (m.zoom ?? 16)), f.len];
-    ctx.setLineDash([]);
+    setDash([]);
     ctx.globalAlpha = m.alpha * dark.alpha;
     for (let i = 1; i + 1 < ends.length; i += 2) {
       const p0 = { x: a.x + f.d.x * ends[i], y: a.y + f.d.y * ends[i] };
@@ -110,7 +141,7 @@ function drawPattern(ctx: CanvasRenderingContext2D, m: DrawnMember, a: Vec2, b: 
       stroke(ctx, p0, p1, dark.colour, w, 'butt');
     }
     band(w / 2 - 0.5, 1, highlight);
-    ctx.setLineDash([]);
+    setDash([]);
     ctx.globalAlpha = m.alpha * mortar.alpha;
     ctx.strokeStyle = mortar.colour;
     ctx.lineWidth = 2;
@@ -139,18 +170,30 @@ function drawPattern(ctx: CanvasRenderingContext2D, m: DrawnMember, a: Vec2, b: 
     }
     ctx.stroke();
   }
-  ctx.restore();
+  setDash([]);
+  ctx.globalAlpha = m.alpha;
 }
 
-/** A member: bands under it, then the outline, the fill and the pattern (brief §3.6). */
+/**
+ * A member: bands under it, then the outline, the fill and the pattern (brief §3.6). It expects no line dash and puts back
+ * the alpha and line cap it was given, by hand: a save and restore for each of hundreds of members costs too much
+ * (AC-M18-43). Colours and line width are left as they are; everything drawn afterwards sets its own.
+ */
 export function drawMember(ctx: CanvasRenderingContext2D, m: DrawnMember, under: Under[] = []): void {
-  ctx.save();
+  const alpha = ctx.globalAlpha;
+  const lineCap = ctx.lineCap;
+  const done = (): void => {
+    ctx.globalAlpha = alpha;
+    ctx.lineCap = lineCap;
+  };
+  // The invalid preview is drawn at the caller's alpha.
   const cap: CanvasLineCap = m.material === 'wood' || m.material === 'masonry' ? 'butt' : 'round';
   const outlined = m.width + (m.outline ? m.outline.width * 2 : 0);
   if (m.look === 'invalid') {
     ctx.setLineDash(m.dash);
     stroke(ctx, m.from, m.to, m.fill, m.width);
-    ctx.restore();
+    ctx.setLineDash([]);
+    done();
     return;
   }
   const dangerFirst = m.dangerHalo ? [{ colour: m.dangerHalo.colour, width: m.dangerHalo.width, alpha: m.dangerHalo.alpha }] : [];
@@ -166,9 +209,9 @@ export function drawMember(ctx: CanvasRenderingContext2D, m: DrawnMember, under:
     ctx.globalAlpha = m.alpha;
     if (m.outline) stroke(ctx, p.from, p.to, m.outline.colour, outlined, cap);
     if (m.underlay) stroke(ctx, p.from, p.to, m.underlay, m.width, cap);
-    ctx.setLineDash(m.dash);
+    if (m.dash.length) ctx.setLineDash(m.dash);
     stroke(ctx, p.from, p.to, m.fill, m.width, cap);
-    ctx.setLineDash([]);
+    if (m.dash.length) ctx.setLineDash([]);
     drawPattern(ctx, m, p.from, p.to);
   }
   if (m.look === 'broken') for (const p of m.pieces) splinter(ctx, p.from, p.to, m.width + OUTLINE_PX * 2);
@@ -178,13 +221,15 @@ export function drawMember(ctx: CanvasRenderingContext2D, m: DrawnMember, under:
     ctx.globalAlpha = 1;
     ctx.strokeStyle = INK;
     ctx.lineWidth = 2;
+    ctx.lineCap = cap;
     ctx.setLineDash(ERASE_DASH);
     ctx.beginPath();
     for (const p of [off(m.from, f.n, k), off(m.to, f.n, k), off(m.to, f.n, -k), off(m.from, f.n, -k)]) ctx.lineTo(p.x, p.y);
     ctx.closePath();
     ctx.stroke();
+    ctx.setLineDash([]);
   }
-  ctx.restore();
+  done();
 }
 
 /** A jagged ink end on a broken stub. */
@@ -207,8 +252,11 @@ function splinter(ctx: CanvasRenderingContext2D, a: Vec2, b: Vec2, width: number
 }
 
 export function drawJoint(ctx: CanvasRenderingContext2D, j: DrawnJoint): void {
-  ctx.save();
-  if (j.alpha) ctx.globalAlpha = j.alpha;
+  // Only a faded joint needs its state saved: the rest set every style they use.
+  if (j.alpha) {
+    ctx.save();
+    ctx.globalAlpha = j.alpha;
+  }
   ctx.beginPath();
   ctx.arc(j.at.x, j.at.y, j.radius, 0, Math.PI * 2);
   ctx.fillStyle = j.fill;
@@ -216,7 +264,7 @@ export function drawJoint(ctx: CanvasRenderingContext2D, j: DrawnJoint): void {
   ctx.strokeStyle = j.ring.colour;
   ctx.lineWidth = j.ring.width;
   ctx.stroke();
-  ctx.restore();
+  if (j.alpha) ctx.restore();
 }
 
 /** An anchor: its footing, then the triangle (and wheels), then a soil anchor's tag. */

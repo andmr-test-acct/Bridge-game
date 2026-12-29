@@ -4,8 +4,8 @@ import { describe, expect, it } from 'vitest';
 import { comingSoon } from '../../../src/levels/packs';
 
 describe('AC-M18-61: the bridges still to come', () => {
-  it('AC-M18-61: seven shipped bridges leave three placeholders', () => { // M18d1 revision
-    expect(comingSoon('world', WORLD_LEVEL_JSON.length)).toEqual([8, 9, 10]); // M18d1 revision
+  it('AC-M18-61: nine shipped bridges leave one placeholder', () => { // M18d2 revision
+    expect(comingSoon('world', WORLD_LEVEL_JSON.length)).toEqual([10]); // M18d2 revision
   });
   it('AC-M18-61: numbered on from the real ones up to ten, in Bridges of the world only; none at ten or more', () => {
     expect(comingSoon('world', 3)).toEqual([4, 5, 6, 7, 8, 9, 10]);

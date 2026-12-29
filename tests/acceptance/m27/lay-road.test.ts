@@ -5,7 +5,7 @@ import { ALL_LEVELS } from '../../../src/levels/packs';
 import { openOn } from '../m23/support/game';
 
 const PIECES: [string, number][] = [
-  ['stone-arch', 6], ['covered-truss', 8], ['stone-viaduct', 12], ['tied-arch', 10], ['railway-truss', 12], ['steel-arch', 12], ['cable-stayed', 16], // M18d1 revision
+  ['stone-arch', 6], ['covered-truss', 8], ['stone-viaduct', 12], ['tied-arch', 10], ['railway-truss', 12], ['steel-arch', 12], ['cable-stayed', 16], ['cantilever', 16], ['suspension', 16], // M18d2 revision
 ];
 
 describe('AC-M27-01: Lay road on the real-bridge levels', () => {

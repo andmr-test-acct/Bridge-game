@@ -1,5 +1,6 @@
 // Draws the scenery behind the bridge (M14c): sky, sun and clouds, two parallax ridges, terrain, floor and water, Force Analysis's wash
 // and the grid. What it draws comes from `sceneryOf` (scenery.ts); the hook reads the same numbers (AC-M14-19 to 24).
+import { drawShipChannel } from './ship-channel';
 import { drawGivenTowers } from './given-towers';
 import { drawHarbour, drawTowers } from './harbour';
 import type { Vec2 } from '../core/geometry';
@@ -66,6 +67,7 @@ export function drawFrontLayer(ctx: CanvasRenderingContext2D, camera: Camera, le
   const { width, height } = camera.viewport;
   const mood = MOODS[s.mood.id];
   drawnBanks(level).forEach((bank, i) => drawBank(ctx, camera, bank.polygon, s.banks[i], mood));
+  if (s.shipChannel) drawShipChannel(ctx, camera, s.shipChannel, s.floor);
   if (s.harbour) drawTowers(ctx, camera);
   if (s.towers) drawGivenTowers(ctx, camera, s.towers, s.floor);
   for (const p of s.props) drawProp(ctx, camera, p);
@@ -122,6 +124,7 @@ export function drawScenery(ctx: CanvasRenderingContext2D, camera: Camera, level
   if (opts.cache && ground === camera) ctx.drawImage(opts.cache.front, 0, 0, width, height);
   else drawFrontLayer(ctx, ground, level, s);
 
+  if (s.shipChannel) layers.push('ship-channel');
   if (s.towers?.length) layers.push('towers');
 
   // Force Analysis's wash: white over the scenery, never over the bridge (drawn after, by drawDesign)
