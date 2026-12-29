@@ -38,6 +38,7 @@ function named(kind: EventKind): (Node | string)[] {
 }
 
 const FLAKE = 'M13 2v22M4 7l18 12M22 7L4 19M10 3l3 3 3-3M10 23l3-3 3 3';
+const HEAP = 'M2 22q1-7 7-6 0-9 8-7 7 2 5 8 3 2 2 5z';
 function lineIcon(path: string) {
   const icon = el('span', { 'aria-hidden': 'true' });
   icon.innerHTML = `<svg viewBox="0 0 26 26"><path d="${path}"/></svg>`;
@@ -311,11 +312,11 @@ export function mountDestroy(root: HTMLElement, game: Game, camera: Camera) {
     const heading = el('h2', held ? { class: 'destroy-stamp' } : {}, W.endings[ending!]);
     // The face of the monster that came: this is where Rift's surprise lands.
     if (run.look) {
-      const face = run.look === 'snow' || run.look === 'avalanche' ? lineIcon(FLAKE) : run.look === 'rocks' || run.look === 'meteor' ? rockIcon(run.look === 'meteor', 48) : monsterFace(run.look, 48);
+      const face = run.look === 'snow' ? lineIcon(FLAKE) : run.look === 'avalanche' ? lineIcon(HEAP) : run.look === 'rocks' || run.look === 'meteor' ? rockIcon(run.look === 'meteor', 48) : monsterFace(run.look, 48);
       face.dataset.testid = 'destroy-card-face';
       heading.prepend(face);
     }
-    card.setAttribute('aria-label', kind === 'snow' ? 'Snowstorm result' : kind === 'rock' ? (run.look === 'meteor' ? 'Meteor result' : 'Rock fall result') : W.name);
+    card.setAttribute('aria-label', kind === 'snow' ? (run.look === 'avalanche' ? 'Avalanche result' : 'Snowstorm result') : kind === 'rock' ? (run.look === 'meteor' ? 'Meteor result' : 'Rock fall result') : W.name);
     card.replaceChildren(heading, el('p', {}, line), actions);
     return `${W.endings[ending!]} ${line}`;
   }

@@ -68,7 +68,7 @@ export const DESTROY_WORDS = {
   },
   tally: ({ broken, pieces, loose }: { broken: number; pieces: number; loose: number }) =>
     `${broken} of ${pieces} pieces broke. ${loose ? `${loose} support${loose > 1 ? 's' : ''}` : 'No supports'} came loose.`,
-  held: (s: EventStrength, kind: EventKind) => `${what(s, kind)} · Road open.`,
+  held: (s: EventStrength, kind: EventKind) => `${kind === 'snow' && s === 'extreme' ? 'Extreme avalanche' : what(s, kind)} · Road open.`,
   wasOff: 'Traffic was off.',
   watch: 'Watch again',
   watchClosest: 'Watch the closest call',
