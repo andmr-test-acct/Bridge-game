@@ -92,6 +92,7 @@ export const CONTROL_ICONS: Record<string, IconName> = {
   'result-replay': 'replay',
   'result-next': 'arrow-right',
   'level-select-back': 'arrow-left',
+  'discover-back': 'arrow-left',
   'hint-more': 'chevron-down',
   'left-rail-toggle': 'chevron-left',
   'level-select-key': 'star-half',
