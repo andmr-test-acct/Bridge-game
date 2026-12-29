@@ -1,0 +1,201 @@
+--- a/tests/acceptance/s04/routes.spec.ts
++++ b/tests/acceptance/s04/routes.spec.ts
+@@ -80,14 +80,16 @@
+   await expect(page.getByTestId('main-menu')).toBeVisible();
+ });
+
++// Revised 2026-12-29 (S15: five ready-made shelf choices; the user agreed)
+ test('AC-S4-02: the empty shelf omits campaign and free build and explains how to add bridges', async ({ page }) => {
+   await open(page, build.url());
+   await press(page, 'bridge');
+   const shelf = d(page, 'shelf');
+   await expect(shelf).toContainText('Bridges you save in the Sandbox appear here.');
+-  await expect(shelf.getByRole('button').filter({ hasNotText: /Cancel|Back|Close/ })).toHaveText([/Starter bridge/]);
++  await expect(shelf.getByRole('button').filter({ hasNotText: /Cancel|Back|Close/ })).toHaveText([/Starter bridge/, /Two humps/, /Low rider/, /Long legs/, /Two towers/]);
+ });
+
++// Revised 2026-12-29 (S15: five ready-made shelf choices; the user agreed)
+ test('AC-S4-02: newest first, unreadable and newer omitted with counts, Cancel and Escape preserve selection', async ({ page }) => {
+   const data = seed([choices.arch, choices.crossing, { name: 'Bad' }, { name: 'Future' }]);
+   data[saveKey('s3')] = '{';
+@@ -97,7 +99,7 @@
+   await press(page, 'bridge');
+   const shelf = d(page, 'shelf');
+   // Revised 2026-12-26 (these saves have the same time, so they come in AC-S2-04's order, by ID; the user agreed)
+-  await expect(shelf.getByRole('button').filter({ hasNotText: /Cancel|Back|Close/ })).toHaveText([/Starter bridge/, /Arch/, /Little bridge/]);
++  await expect(shelf.getByRole('button').filter({ hasNotText: /Cancel|Back|Close/ })).toHaveText([/Starter bridge/, /Two humps/, /Low rider/, /Long legs/, /Two towers/, /Arch/, /Little bridge/]);
+   await expect(shelf).toContainText(/can.t be read/i);
+   await expect(shelf).toContainText(/newer version/i);
+   await expect(shelf).toContainText(/\b2\b|\b1\b.*\b1\b/);
+--- a/tests/acceptance/s06/rows.spec.ts
++++ b/tests/acceptance/s06/rows.spec.ts
+@@ -1,4 +1,4 @@
+-// AC-S6-02: rows with pictures, and the starter last. Contract: see ./support.ts.
++// AC-S6-02: rows with pictures, and five ready-made bridges last. Contract: see ./support.ts.
+ import { expect, test } from '@playwright/test';
+ import { screen } from '../../support/loop';
+ import { boot, cleared, INDEX, list, row, rows } from '../s01/ui';
+@@ -52,20 +52,22 @@
+   }
+ });
+
+-test('AC-S6-02: saves newest first, then damaged and newer rows, then the starter last', async ({ page }) => {
++// Revised 2026-12-29 (S15: five ready-made rows and updated wording; the user agreed)
++test('AC-S6-02: saves newest first, then damaged and newer rows, then five ready-made bridges', async ({ page }) => {
+   await boot(page, build.url(), damaged());
+   await list(page);
+   await expect(starterRow(page)).toBeVisible();
+-  const order = await bridges(page).getByRole('group').evaluateAll(all => all.map(e => e.getAttribute('data-save-id') ?? 'starter'));
+-  expect(order).toEqual(['s2', 's1', 's3', 's4', 'starter']);
++  const order = await bridges(page).getByRole('group').evaluateAll(all => all.map(e => e.getAttribute('data-save-id') ?? e.querySelector('button')?.dataset.testid));
++  expect(order).toEqual(['s2', 's1', 's3', 's4', 'sandbox-starter', 'sandbox-ready-humps', 'sandbox-ready-low', 'sandbox-ready-legs', 'sandbox-ready-towers']);
+ });
+
++// Revised 2026-12-29 (S15: five ready-made rows and updated wording; the user agreed)
+ test('AC-S6-02: the starter row has its picture, name, tag and line, and only Open a copy', async ({ page }) => {
+   await boot(page, build.url(), seedSaves(two));
+   await list(page);
+   const item = starterRow(page);
+   await expect(item).toContainText('Starter bridge');
+-  await expect(item).toContainText('Ready-made example');
++  await expect(item).toContainText('Ready-made');
+   // Revised 2026-12-26 (S7a: the starter row's line says you can save a copy; the user agreed)
+   await expect(item).toContainText(/save a copy/i);
+   await expect(item).not.toHaveAttribute('data-save-id', /.*/);
+@@ -79,11 +81,12 @@
+   await expect(rows(page), 'it is not counted as a save').toHaveCount(2);
+ });
+
++// Revised 2026-12-29 (S15: five ready-made rows and updated wording; the user agreed)
+ test('AC-S6-02: with no saves the list shows the starter and a line, and no "No remixes yet"', async ({ page }) => {
+   await boot(page, build.url(), seedSaves());
+   await list(page);
+   await expect(starterRow(page)).toBeVisible();
+-  await expect(bridges(page)).toContainText(emptyLine);
++  await expect(bridges(page)).toContainText('Your own saved bridges will appear above these.');
+   await expect(page.getByText(/No remixes yet/)).toHaveCount(0);
+ });
+
+--- a/tests/acceptance/s06/pictures.spec.ts
++++ b/tests/acceptance/s06/pictures.spec.ts
+@@ -37,13 +37,14 @@
+   expect(await screen(page)).toBe('build');
+ });
+
++// Revised 2026-12-29 (S15: five ready-made pictures alongside two saves; the user agreed)
+ test('AC-S6-02: no frame draws more than one picture, and every row is drawn once', async ({ page }) => {
+   await boot(page, build.url(), two());
+   await list(page);
+-  await settle(page, 3);
++  await settle(page, 7);
+   const info = await pictures(page);
+-  expect([...info.drawn].sort()).toEqual(['s1', 's2', 'starter']);
+-  expect(info.ms).toHaveLength(3);
++  expect([...info.drawn].sort()).toEqual(['humps', 'legs', 'low', 's1', 's2', 'starter', 'towers']);
++  expect(info.ms).toHaveLength(7);
+   expect(info.maxPerFrame).toBe(1);
+ });
+
+@@ -65,53 +66,58 @@
+   expect((await drawn(page)).slice(0, inView.length + 1)).toEqual(expect.arrayContaining(inView));
+ });
+
++// Revised 2026-12-29 (S15: five ready-made pictures alongside two saves; the user agreed)
+ test('AC-S6-02: opening the screen again draws no picture again', async ({ page }) => {
+   await boot(page, build.url(), two());
+   await list(page);
+-  await settle(page, 3);
++  await settle(page, 7);
+   for (let i = 0; i < 2; i++) {
+     await back(page).click();
+     await list(page);
+     await page.clock.runFor(1500);
+   }
+-  expect(await drawn(page)).toHaveLength(3);
++  expect(await drawn(page)).toHaveLength(7);
+ });
+
++// Revised 2026-12-29 (S15: five ready-made pictures alongside two saves; the user agreed)
+ test('AC-S6-02: a rename draws nothing again', async ({ page }) => {
+   await boot(page, build.url(), two());
+   await list(page);
+-  await settle(page, 3);
++  await settle(page, 7);
+   await action(row(page, 's1'), /^rename/i).click();
+   await nameBox(page).fill('Renamed');
+   await nameBox(page).press('Enter');
+   await expect(row(page, 's1')).toContainText('Renamed');
+   await page.clock.runFor(1500);
+-  expect(await drawn(page)).toHaveLength(3);
++  expect(await drawn(page)).toHaveLength(7);
+   await expect(picture(row(page, 's1'))).toBeVisible();
+ });
+
++// Revised 2026-12-29 (S15: five ready-made pictures alongside two saves; the user agreed)
+ test('AC-S6-02: editing a bridge draws its picture again, once, and no other', async ({ page }) => {
+   await boot(page, build.url(), two());
+   await list(page);
+-  await settle(page, 3);
++  await settle(page, 7);
+   const before = await dataUrl(page, 's1');
+   await openOf(page, 's1').click();
+   await page.getByTestId('lay-road').click();
+   await menu(page);
+   await list(page);
+-  await settle(page, 4);
++  await settle(page, 8);
+   await page.clock.runFor(1500);
+-  expect((await drawn(page)).slice(3)).toEqual(['s1']);
++  expect((await drawn(page)).slice(7)).toEqual(['s1']);
+   expect(await dataUrl(page, 's1')).not.toBe(before);
+ });
+
++// Revised 2026-12-29 (S15: five ready-made pictures alongside two saves; the user agreed)
+ test('AC-S6-02: two different designs on the same level give different pictures', async ({ page }) => {
+   await boot(page, build.url(), two());
+   await list(page);
+-  await settle(page, 3);
++  await settle(page, 7);
+   expect(await dataUrl(page, 's1')).not.toBe(await dataUrl(page, 's2'));
+ });
+
++// Revised 2026-12-29 (S15: five ready-made pictures alongside two saves; the user agreed)
+ test('AC-S6-02: no row picture is drawn on the opening, in a level or in Build', async ({ page }) => {
+   await boot(page, build.url(), two(), cleared);
+   await page.clock.runFor(2000);
+@@ -123,28 +129,30 @@
+   expect(await drawn(page), 'a level').toEqual([]);
+   await reload(page);
+   await list(page);
+-  await settle(page, 3);
++  await settle(page, 7);
+   await openOf(page, 's1').click();
+   await page.getByTestId('lay-road').click();
+   await page.clock.runFor(2000);
+-  expect(await drawn(page), 'Build, after an edit').toHaveLength(3);
++  expect(await drawn(page), 'Build, after an edit').toHaveLength(7);
+ });
+
++// Revised 2026-12-29 (S15: five ready-made pictures alongside two saves; the user agreed)
+ test('AC-S6-02: no row picture is drawn in Destroy it', async ({ page }) => {
+   await boot(page, build.url(), two());
+   await list(page);
+-  await settle(page, 3);
++  await settle(page, 7);
+   await page.getByTestId('sandbox-destroy').click();
+   await page.getByTestId('destroy-shake').click();
+   await page.clock.runFor(3000);
+-  expect(await drawn(page)).toHaveLength(3);
++  expect(await drawn(page)).toHaveLength(7);
+   await expect(buildDoor(page)).toBeHidden();
+ });
+
++// Revised 2026-12-29 (S15: five ready-made pictures alongside two saves; the user agreed)
+ test('AC-S6-02: row pictures stay out of the level pictures’ log', async ({ page }) => {
+   await boot(page, build.url(), two());
+   await list(page);
+-  await settle(page, 3);
++  await settle(page, 7);
+   await atSandbox(page);
+   expect((await levelPictures(page)).drawn).toEqual([]);
+ });
