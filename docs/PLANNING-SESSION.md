@@ -37,7 +37,7 @@ The main campaign's coordinator chat reads this first. It settles decisions with
 - **Save tokens (the user, 2026-12-26):** the two coordinator chats write to each other only for a decision or review, a merge to `main`, or a measured figure that breaks the overall limit; no heads-ups or acknowledgements. Read shared-file changes once, at the final head. Start a fresh chat at each natural break.
 
 ## The sandbox lane
-Coordinator: session_017SqYsc4K8NcNBBGYAFTV4a (took over 2026-12-27), branch `claude/modest-babbage-mbzc29` (`docs/sandbox/STATUS.md` there). It leads the disasters, and its criteria are approved in that chat. **We review** anything touching shared physics, replay, Force Analysis, the toolbar or the result panel. Merges take turns.
+Coordinator: session_017SqYsd1gu4ydpbbEQenC8p (took over 2026-12-29), branch `claude/modest-babbage-mbzc29` (`docs/sandbox/STATUS.md` there). It leads the disasters, and its criteria are approved in that chat. **We review** anything touching shared physics, replay, Force Analysis, the toolbar or the result panel. Merges take turns.
 - **Conditions for S5 PR B's shared files:** nothing drawn or changed outside Destroy it; a tap to aim never pans or edits.
 
 ## Build order (current)
