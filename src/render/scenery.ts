@@ -123,12 +123,25 @@ export interface Scenery {
  * whichever is higher (decisions C2 and C10). Each appears at most once, in frame order.
  */
 export function lineCrossings(frames: readonly ReplayFrame[], nodes: readonly string[], floor: Pick<Floor, 'lineY' | 'crossing'>, viewBottomY: number): Crossing[] {
+  return scanCrossings(newCrossingScan(), frames, nodes, floor, viewBottomY);
+}
+
+/** How far a run has been searched for crossings, so that each new frame is looked at once (AC-M18-43). */
+export interface CrossingScan {
+  scanned: number;
+  joints: Set<number>;
+  vehicles: Set<number>;
+  out: Crossing[];
+}
+export const newCrossingScan = (): CrossingScan => ({ scanned: 0, joints: new Set(), vehicles: new Set(), out: [] });
+
+/** `lineCrossings` over the frames added since the last call with `scan`; the floor and the view must not have changed. */
+export function scanCrossings(scan: CrossingScan, frames: readonly ReplayFrame[], nodes: readonly string[], floor: Pick<Floor, 'lineY' | 'crossing'>, viewBottomY: number): Crossing[] {
   const edge: 'line' | 'frame' = floor.lineY >= viewBottomY ? 'line' : 'frame';
   const limit = Math.max(floor.lineY, viewBottomY);
-  const seenJoints = new Set<number>();
-  const seenVehicles = new Set<number>();
-  const out: Crossing[] = [];
-  for (const f of frames) {
+  const { joints: seenJoints, vehicles: seenVehicles, out } = scan;
+  for (; scan.scanned < frames.length; scan.scanned++) {
+    const f = frames[scan.scanned];
     for (let i = 0; i < nodes.length; i++) {
       if (seenJoints.has(i)) continue;
       const y = f.joints[2 * i + 1];

@@ -118,7 +118,7 @@ function drawDesignLayers(ctx: CanvasRenderingContext2D, still: Camera, game: Ga
   const camera = groundCamera(still, game);
   const { editor, builder } = game;
   const level = game.level;
-  const design = editor.design;
+  const design = editor.shown;
   const pos = editor.positions();
   lastGround = camera;
   lastDrawOrder = scenery;

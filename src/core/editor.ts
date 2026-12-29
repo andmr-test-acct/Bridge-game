@@ -66,6 +66,11 @@ export class Editor {
     return structuredClone(this.current);
   }
 
+  /** The design itself, not a copy: for code that only reads it, every frame (AC-M18-43). */
+  get shown(): Readonly<Design> {
+    return this.current;
+  }
+
   get canUndo(): boolean {
     return this.undoStack.length > 0;
   }
