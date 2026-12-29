@@ -183,6 +183,7 @@ The project owner's decisions on the expanded sandbox, newest last. Kept by a Cl
 | 2026-12-29 | The user | "Let's start 2": the snowstorm (B-031) is next, ahead of B-019 |
 | 2026-12-29 | The user | Snowstorm (B-031), all as recommended: snow piles up; whole bridge, no aim; avalanche at Extreme; a short trial before criteria |
 | 2026-12-29 | The user | Avalanche look changed: snow piles deep on the road (vehicle and structures may be hidden) and heaps by the flag (the flag may be hidden) |
+| 2026-12-29 | The user | "Yes": the redrawn snowstorm look is right, the snow left on the road keeps its weight; write the criteria |
 
 ## Backlog and open questions
 
