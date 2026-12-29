@@ -123,12 +123,12 @@ function avalanche(ctx: C, camera: Camera, game: Game, visit: Recorded, heap: nu
   const head = road ? start.x + (end.x - start.x) * front : start.x;
   // An earlier avalanche's snow lies on all the road; this one's reaches its front, or the first gap.
   const reach = laid ? Infinity : Math.min(head, gap);
-  // The lumpy top of a bank about 1.2 m deep (times k), from x0 to x1 over the line y(x).
-  const lumps = (x0: number, x1: number, y: (x: number) => number, k = 1) => {
+  // The lumpy top of a bank about 1.2 m deep, from x0 to x1 over the line y(x).
+  const lumps = (x0: number, x1: number, y: (x: number) => number) => {
     const n = Math.ceil((x1 - x0) / 0.7);
     return Array.from({ length: n + 1 }, (_, i) => {
       const x = x0 + ((x1 - x0) * i) / n;
-      return to(x, y(x) + k * (1.2 + 0.15 * Math.sin(x * 4)));
+      return to(x, y(x) + 1.2 + 0.15 * Math.sin(x * 4));
     });
   };
   let top: [number, number][] = [], base: [number, number][] = [], last = { x: NaN, y: NaN }, lip = start.y;
@@ -152,17 +152,19 @@ function avalanche(ctx: C, camera: Camera, game: Game, visit: Recorded, heap: nu
     if (x1 === gap) lip = last.y;
   }
   close();
-  // It rolls in from the view's left edge from 0.5 s, and the last of it has passed by 4.5 s.
-  // (A stopped storm's null is under 0.5.)
-  const rolling = road && since! > 0.5 && since! < 4.5;
+  // It rolls in from the view's left edge from 0.5 s, and what it leaves on the bank stays. (A stopped storm's null is under 0.5.)
+  const banked = laid || (road && (front || since! > 0.5));
   // At the gap it pours over the edge.
-  if (road && head >= gap && (gap > start.x || rolling)) {
+  if (banked && gap < Infinity && (laid || head >= gap)) {
     mound(ctx, [to(gap, lip + 1.1), to(gap + 0.6, lip + 0.4), to(gap + 0.7, lip - 0.9)], [to(gap + 0.2, lip - 0.9), to(gap, lip)], 0.2 * z);
   }
-  if (rolling) {
-    const left = camera.screenToWorld({ x: 0, y: 0 }).x - 1;
-    const nose = start.x - (start.x - left) * Math.max(0, 1.5 - since!);
-    mound(ctx, lumps(left, nose, () => start.y, Math.min(1, 4.5 - since!)), [to(nose, start.y), to(left, start.y)], 0.2 * z);
+  // Past the view's edge however far it's panned.
+  const left = Math.min(camera.screenToWorld({ x: 0, y: 0 }).x, start.x) - 1;
+  const nose = laid || front ? start.x : start.x - (start.x - left) * Math.max(0, 1.5 - since!);
+  if (banked) {
+    mound(ctx, lumps(left, nose, () => start.y), [to(nose, start.y), to(left, start.y)], 0.2 * z);
+  }
+  if (road && since! > 0.5 && since! < 4.5) {
     const x = since! < 1.5 ? nose : head;
     if (!game.reducedMotion() && x < gap) {
       for (let i = 0; i < 4; i++) {

@@ -56,6 +56,24 @@ test('AC-S10-10: deep snow lies on the road and a heap stands by the flag, until
   expect(Math.abs((await share(page, WHITE, BANK)) - before.bank)).toBeLessThan(0.05);
 });
 
+// Revised 2026-12-29 (the user, play-test): what rolls in along the left bank stays there.
+for (const [name, bridge, reduced] of [['holds', 'heavy', false], ['holds, Reduce Motion', 'heavy', true], ['is cut', 'starter', false]] as const) {
+  test(`AC-S10-10: the snow on the left bank stays after the storm, until the bridge is whole again: the road ${name}`, async ({ page }) => {
+    if (reduced) await page.emulateMedia({ reducedMotion: 'reduce' });
+    await startSnow(page, build.url(), bridge);
+    await press(page, 'traffic');
+    await press(page, 'extreme');
+    const left = () => share(page, WHITE, [-2, 0.6, -0.5, 0.85]);
+    const before = await left();
+    await press(page, 'shake');
+    // Held: past the 8 s. Cut: past the 4.5 s the avalanche takes, and before the replay.
+    await step(page, bridge === 'heavy' ? 500 : 295);
+    expect((await left()) - before).toBeGreaterThan(0.5);
+    await press(page, 'restore');
+    expect(Math.abs((await left()) - before)).toBeLessThan(0.05);
+  });
+}
+
 test('AC-S10-10: a Severe storm leaves no bank or heap', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await startSnow(page, build.url(), 'heavy');

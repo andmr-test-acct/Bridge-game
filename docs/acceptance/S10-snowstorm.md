@@ -156,6 +156,7 @@ Each is a `DisasterRun` from the first press to its ending, with one storm. **Ca
   - **If the road is cut,** the front stops at the first gap and the snow spills into it. No snow hangs in the air, deep snow lies only on road that's still up, and no heap grows.
     - *Probed 2026-12-29:* the starter with the car breaks at 1.60 s, just as the front arrives. The trial build drew lumps floating over the gap there, so this needs its own test.
   - The deep snow and the heap stay until the bridge is whole again. With Reduce Motion the front still moves, without tumbling lumps.
+    - *Revised 2026-12-29 (the user, play-test):* so does the snow that rolled in along the left bank: after the storm, under later disasters and with the road cut. It weighs nothing on the bridge.
 
 - **AC-S10-11** `[Browser]` **Cards, confetti, the heavier vehicle and Edit.**
   - **The held line** is "Severe snowstorm · Road open." After Extreme it's **"Extreme avalanche · Road open."** *(check in play-test)*. The other cards keep S4's words.
