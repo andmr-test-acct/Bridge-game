@@ -1,3 +1,37 @@
+# Sandbox handoff · S15 tests · ready for coordinator review
+
+29 December 2026 · `codex/sb-s15-tests` · No PR. Approved S15 criteria at `6d6a8a0f56294488952b0be66567b572907d59b8`. Started from `91ec069d947105428231ef5e6e5d10f06043d3cf` (S14 merged, #174). The tests commit on GitHub is `63ac03ddab740547e1d0f2eb94bf6f4c3833b617`. The branch tip adds only this handoff.
+
+The local test commit was `5538edcb71053eadeb07df4c67713d5d247a4018`. Git push lacked credentials, so the GitHub connector published the same tree, verified by fetch and diff (`890f06792edaa07e9b2a9af1e9145c6f5fe3e501`).
+
+## Scope and decisions
+
+- Tests for AC-S15-01 through 08, the four designs transcribed from the approved notation, and only a manual checklist for 09. No game changes or stubs. Typed access to the future exports and second choose argument lets each test reach an assertion.
+- S15 is in progress with no built list. It joins S4 and S6 in CI group g. The workflow test retains every other group check.
+- For the build, apply `tests/s15-updates/earlier-tests.patch` as described in its README. It passes git apply --check. S4 shelf lists and S6 rows and picture counts change. The picture log uses each ready-made ID. S7 leaves the question wording to play-test. No S7, S12 or S14 patch needed.
+- The new row buttons use sandbox-ready-humps, -low, -legs and -towers. The existing bridge object exposes ready, including starter. No new hook method. Use the first five S14 sites only. High rocks has no ready-made bridge.
+
+## Checks before implementation
+
+| Direct suite | Run | Passed | Failed | Skipped |
+|---|---:|---:|---:|---:|
+| S15 logic | 42 | 0 | 42 | 0 |
+| S15 Chromium and build | 19 | 1 | 18 | 0 |
+| S6, S7, S12, S14 logic on the base | 134 | 134 | 0 | 0 |
+| S6, S7, S12, S14 Chromium on the base | 235 | 235 | 0 | 0 |
+| CI workflow unit tests | 9 | 9 | 0 | 0 |
+
+- Logic failures are assertions. One expects the ordered READY list, 32 expect its four entries (eight cases each), and nine room cases receive the starter without the requested ready ID or name.
+- Browser failures are assertions. One shelf list lacks the four names, four storage cases lack the towers button, five sizes still have the old no-saves sentence, four disaster cases and three copy cases lack their row buttons, and the survivor case lacks Two towers on the shelf.
+- AC-S15-08 passed. In a throwaway copy the same spec rejected a padded build with “580,001 bytes” against 580,000. The comparison script measured 565,388 bytes on both base and tests, growth 0 of 2,900. Run it again on the build.
+- In an isolated test copy, feeding the written fixtures directly to the real S14 sites and DisasterRun verified all four prices, site and campaign import checks, 150 seconds of traffic, 352 Strong cases and 352 with loads raised 10%, and all 24 first-call falls. A heavy truck broke pieces on every bridge. Two towers held against the Extreme monster aimed at 8 m with traffic on. These probes are separate from the red suite.
+- Lint, project typecheck, trace (8/8 automated plus one manual) and git diff --check passed. The unrestricted tsc diagnostic also checked pending suites and reported unrelated existing errors outside S15. The project typecheck excludes pending suites.
+- Reproduce with `npm run acceptance:logic -- tests/acceptance/s15/` and `BRIDGE_FAST_FAIL=1 npx playwright test tests/acceptance/s15/ --project acceptance`. The final browser repeat reused the identical builds. Chromium came from @sparticuz/chromium outside the repository. The tsx CLI pipe was blocked, so trace and typecheck used node --import tsx. The earlier browser run used an isolated git archive of the base.
+
+## Next
+
+Coordinator reviews the branch tip, then the user approves. No open criteria questions. The separate build session applies the patch and runs the finished suites. Manual play-test pending.
+
 # Sandbox handoff · S12 build · ready for coordinator browser review
 
 27 December 2026 · `codex/sb-s12-build` · No PR. Start: `94c657578507a462b46d463cd9ffac690da69fb1` (PR #161 merged; S12 criteria and tests approved). Latest main fetched and merged before handoff; already up to date.
