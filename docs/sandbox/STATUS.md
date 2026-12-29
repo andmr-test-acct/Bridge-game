@@ -11,7 +11,7 @@ For the sandbox coordinator (branch `claude/modest-babbage-mbzc29`). Updated 29 
 
 ## State
 - **S14 merged** as PR #174 and **S15 merged** as PR #176 (`041ca6de`, 2026-12-29): single file 570,284 bytes of 580,000. Cards B-083 and B-071 done. The ready-made cable bridge is parked as B-088.
-- **Now: B-089 (S16, try a heavier vehicle).** Criteria (`docs/acceptance/S16-heavier-vehicle.md`) and tests approved 2026-12-29, pushed on `claude/friendly-gates-f1wa0x` (`1aff0ee2`, level with `main`): 25 run, 23 fail for the missing button; older-test patch in `tests/s16-updates/`. A saved bridge keeps the heavier vehicle. A Sonnet build agent in session `session_017SqYsc4K8NcNBBGYAFTV4a` is building there and commits locally without pushing. **Next:** review the build, push, play-test file, the user's yes before PR and merge. If no build commit is on the branch and the agent is gone, start the build again.
+- **Waiting: B-089 (S16, try a heavier vehicle).** Built, reviewed and pushed on `claude/friendly-gates-f1wa0x` (`7e053ec2`, level with `main` when pushed): S16 9 logic and 16 browser tests pass, +359 bytes (570,643 of 580,000); the build agent reports the unit tests and S4, S5, S7, S9, S11, S13, S15 passing. The play-test file was sent to the user. **Next:** the user's play-test and yes, then draft PR, full checks, merge.
 - Also waiting on the user (no action): play-tests B-010, B-011, B-012.
 - Rule to remember: once a slice has merged, its size test checks only the overall limit (`tests/support/size.ts`). Codex works from prompts in `docs/sandbox/` on this branch (`S15-*-prompt.md` are the latest pattern).
 - **Campaign coordinator is now** `session_017SqYsbqceiozF2LF8PwkF4` (branch `claude/modest-pasteur-46ep1k`), building M27 slice B.
