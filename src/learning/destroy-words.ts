@@ -33,6 +33,8 @@ export const DESTROY_WORDS = {
   dropAgain: 'More rocks',
   snow: 'Let it snow!',
   snowAgain: 'More snow',
+  snowShort: 'Snow!',
+  snowName: 'Snow! Let it snow',
   dropShort: 'Drop it!',
   dropName: 'Drop it! Drop the rocks',
   call: 'Call the monster!',

@@ -23,6 +23,7 @@ import { groundCamera } from './ground-shift';
 import { frameEffects, type FxContext } from './effects-frame';
 import { drawMonster, drawRing } from './monster';
 import { drawRocks } from './rocks';
+import { drawSnow, drawSnowSky } from './snow';
 import { drawVehicle } from './vehicle-draw';
 import { drawnVehicles, type DrawnVehicle } from './vehicle-looks';
 
@@ -170,6 +171,7 @@ function drawDesignLayers(ctx: CanvasRenderingContext2D, still: Camera, game: Ga
   if (game.destroy) {
     ctx.save();
     clip();
+    drawSnowSky(ctx, camera, game);
     drawMonster(ctx, camera, game, !!fx?.reducedMotion, false);
     ctx.restore();
   }
@@ -409,6 +411,7 @@ function drawSimulation(ctx: CanvasRenderingContext2D, camera: Camera, game: Gam
   }
   // The monster's one striking arm comes over the bridge; the first break's outline and the ring go over that.
   if (game.destroy) {
+    if (drawSnow(ctx, camera, game, ds.members)) lastDrawOrder.push('snow');
     drawMonster(ctx, camera, game, reducedMotion, true);
     drawRocks(ctx, camera, game, reducedMotion);
   }

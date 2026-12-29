@@ -164,6 +164,7 @@ Each is a `DisasterRun` from the first press to its ending, with one storm. **Ca
   - **Why did it break?** shows AC-S10-05's words in S13's order.
   - **Edit's button** reads **"Let it snow!"** It takes you back and starts a storm at the chosen strength. It fits AC-M23-79's widest sandbox case at 1366 × 768, 1280 × 720 and 1024 × 768 touch.
     - *Probed 2026-12-29 (DejaVu Sans, the starter):* the button is 104 px wide at 1024 × 768 and 110 px at 1366 × 768, against 88 px for "Shake it!". The toolbar keeps its height and nothing runs off. The widest case is **to be probed**. If it doesn't fit, the button reads "Snow!", with the accessible name "Snow! Let it snow".
+    - *Revised 2026-12-29 (build: it didn't fit; browser test in DejaVu Sans, the widest case): with "Let it snow!" the analysis toggle moved 21.6 px at 1280 × 720 and 15.6 px at 1024 × 768, so the button reads "Snow!".*
 
 - **AC-S10-12** `[Browser]` **For everyone, on iPad and laptop.** AC-S5-12 holds with Snowstorm chosen, and:
   - In the chooser, Tab moves Earthquake, Monster, Rock fall, Snowstorm, Cancel.
