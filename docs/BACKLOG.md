@@ -6,7 +6,7 @@
 
 | Card | What | Category | Type | Owner | Size | Notes |
 |---|---|---|---|---|---|---|
-| B-071 | A set of ready-made bridges to destroy | Destroy | feature | Sandbox | Medium | Several different bridges ready to use in Destroy it, so players can start the fun without building first. From your vision. There is one starter bridge today. |
+| B-071 | A set of ready-made bridges to destroy | Destroy | feature | Sandbox | Medium | Several different bridges ready to use in Destroy it, so players can start the fun without building first. From your vision. There is one starter bridge today. [Link](https://github.com/andmr-test-acct/Bridge-game/pull/176) |
 | B-078 | Redesign the opening screen: four sections and Continue | UI/UX | feature | Campaign |  | Rules approved by you, 29 December (M27, slice B): layout B, four signs under the front bridge: Build, Discover, Create and Survive (Destroy renamed). Locked signs say "Unlocked after Level 2" and open once levels 1 and 2 have a star each. Tests are written; a build chat is building it on claude/bridge-m27-build. You see the built screen before any pull request. [Link](https://github.com/andmr-test-acct/Bridge-game/blob/claude/modest-pasteur-46ep1k/docs/acceptance/M27-opening-and-lay-road.md) |
 
 ## Waiting on you (9)
@@ -27,11 +27,11 @@
 
 | Card | What | Category | Type | Owner | Size | Notes |
 |---|---|---|---|---|---|---|
-| B-029 | M18d1: given towers and Cable-stayed | Build | feature | Campaign | Medium | A new real-bridge level: a cable-stayed bridge, hung from towers that are already there. Criteria approved; tests not written; on hold while you work out the disasters. The guard for cables that never settle is already built. This and M18d2 are estimated at 18,000 bytes together, and about 18,400 are left once the small fixes (M24) merge, so the file may need shrinking first (B-023). [Link](https://github.com/andmr-test-acct/Bridge-game/blob/main/docs/acceptance/M18-real-bridges.md) |
+| B-029 | M18d1: given towers and Cable-stayed | Build | feature | Campaign | Medium | A new real-bridge level: a cable-stayed bridge, hung from towers that are already there. Criteria approved. On 29 December you asked for a Codex chat to write its tests. Building still waits: the file has too little room left under the limit for M18d as estimated, so raise the limit or shrink first. [Link](https://github.com/andmr-test-acct/Bridge-game/blob/main/docs/acceptance/M18-real-bridges.md) |
 | B-030 | M18d2: the ship channel, Cantilever and Suspension | Build | feature | Campaign | Medium | Two more real-bridge levels, a cantilever bridge and a suspension bridge, over a channel kept clear for ships. The Golden Gate is on the suspension level's fact card. Criteria approved; tests not written; on hold while you work out the disasters. Waits for B-029. [Link](https://github.com/andmr-test-acct/Bridge-game/blob/main/docs/acceptance/M18-real-bridges.md) |
 | B-019 | "Try it in the sandbox" from the campaign's win screen (S7b) | Create | feature | Sandbox | Medium | A button on the win screen that takes the bridge you've just passed with into the Sandbox, to play with freely. It's the first direct link between two of your sections. Planned after the play-test; no criteria yet. |
 | B-031 | Snowstorm (S10) | Destroy | feature | Sandbox | Large | A new disaster for Destroy it: a snowstorm for your bridge to stand up to. No design yet. Estimated at 4,000 to 7,000 bytes. Also named in your vision. |
-| B-028 | Bring the acceptance status page up to date | Architecture & engineering | task | Campaign | Small | The page that lists what's built and signed off has fallen behind. This corrects it, so chats don't work from old facts. docs/acceptance/README.md is behind on M18c and the new toolbar. |
+| B-089 | Suggest a heavier vehicle when a bridge survives | Destroy | feature | Sandbox | Small | When a bridge survives a disaster in Destroy it, the card only suggests a stronger disaster. Also suggest a heavier vehicle, for example a button that switches to the next one and runs the same disaster again. Checked on the five ready-made bridges: all survive Strong with the car and all fall with a truck. Waits for B-071. |
 
 ## Later (44)
 
@@ -90,7 +90,7 @@
 | B-087 | Opening screen buttons cover the front bridge once every level is passed | UI/UX | fault | Campaign | Small | With every level passed and a bridge in progress, the screen shows the message, Continue and the other buttons, and the lowest ones sit on the front bridge on laptop screens (seen at 1366 by 650). Nothing stops working. All three new opening-screen mock-ups (B-078) fix it. |
 | B-088 | A ready-made cable bridge at High rocks | Destroy | feature | Sandbox | Small | A ready-made cable bridge at the High rocks site, to destroy, beside the four other ready-made bridges. It must stand in traffic and at Strong, and fall at Severe and Extreme. Design work stopped on 29 December: a full cable fan is too strong, fewer cables drop a car, and a wooden frame makes it too strong again. Not yet tried to the end: a short weak link at the road end of some cables. Waits for B-071. |
 
-## Done (25)
+## Done (26)
 
 | Card | What | Category | Type | Owner | Size | Notes |
 |---|---|---|---|---|---|---|
@@ -118,4 +118,5 @@
 | B-007 | Play-test Destroy it (S4) | Destroy | check | Sandbox |  | Set earthquakes of different strengths on a bridge, and check that it's fun and clear what happened. This was the first version of Destroy it. AC-S4-11. Laptop and real iPad. |
 | B-020 | Lay road and a Stone arch introduction for the real bridges | UI/UX | feature | Campaign |  | Done 29 December (M27, slice A, merged): Lay road on the six real bridges, and the three-step introduction on Stone arch. You tried Stone arch and Covered truss and both work. [Link](https://github.com/andmr-test-acct/Bridge-game/pull/175) |
 | B-083 | Multiple scenarios in create | Create | idea | Sandbox | Medium | Let the player pick from a few different scenarios to build their bridge. This could just be one of the existing scenarios from the campaign. But we should have enough diversity to account for being able to use piers, cables, low anchors and long bridges. The current sandbox is relatively limited in what materials can be used [Link](https://github.com/andmr-test-acct/Bridge-game/pull/174) |
+| B-028 | Bring the acceptance status page up to date | Architecture & engineering | task | Campaign | Small | Done 29 December: the status page now shows M18c and the new toolbar as built and merged. It reaches main with the next campaign pull request. [Link](https://github.com/andmr-test-acct/Bridge-game/blob/claude/modest-pasteur-46ep1k/docs/acceptance/README.md) |
 | B-086 | Keep game.ts from growing | Architecture & engineering | task | Campaign | Medium | Decided by you, 29 December: no split (it would add about 4,500 bytes for nothing players notice) and no line limit. New features go in their own file instead. The split design is kept if that code ever changes heavily. [Link](https://github.com/andmr-test-acct/Bridge-game/blob/claude/modest-pasteur-46ep1k/docs/architecture/2026-12-game-split.md) |
