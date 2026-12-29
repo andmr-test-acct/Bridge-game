@@ -56,6 +56,7 @@ You open Destroy it from today's Sandbox screen, the starter bridge stands ready
   - **Edits to a saved bridge save to it**, as in Build (S1's automatic saving), with S1's refused-save and read-only messages. Damage is never saved. **Edits to the starter are kept only while you stay in Destroy it**; leaving or reloading loses them, and the starter always opens as built (question 10).
   - **Unscored:** no budget, cost limit, stars, badge, unlock, guide card, hints or Help me fix it reward anywhere in Destroy it. Across opening, shaking, editing, choosing and leaving, AC-S1-21's check holds: zero writes, removals or clears outside `bridge-game.sandbox.`, except Force Analysis's own `bridge-game.forces` (named in the test, and only when you change its view; question 5). Campaign progress is byte for byte the same.
   - *Revised 2026-12-26 (S7a: leaving an edited starter asks first (AC-S7-05); Save a copy keeps the edits (AC-S7-03); reloading still loses them; applies from the S7a build, whose tests are in `tests/s7a-updates/`; the user agreed)*
+  - *Revised 2026-12-29 ([S15-ready-bridges.md](S15-ready-bridges.md); the user agreed; applies from the S15 build):* the shelf starts with five ready-made bridges, the starter first.
 
 ### The shake
 
@@ -71,6 +72,7 @@ You open Destroy it from today's Sandbox screen, the starter bridge stands ready
     - Severe: the road (M5) snapped at 3.57 s; the road was cut at 3.58 s.
     - Extreme: the road (M2) snapped at 1.44 s.
     - Extreme with traffic off: nothing broke.
+  - *Revised 2026-12-29 ([S14-more-sites.md](S14-more-sites.md); the user agreed; applies from the S14 build):* the starter's site has Stone (also in this file's Conventions). The bridge doesn't change.
 
 - **AC-S4-04** `[Logic]` **How a shake ends.** `ending` is set once, and the run stops stepping then:
   - **fell:** the road no longer joins the two banks, and the vehicle or part of the road fell into the gap.
@@ -137,6 +139,7 @@ You open Destroy it from today's Sandbox screen, the starter bridge stands ready
     - **The flag's small confetti (AC-M14) never plays in Destroy it** (question 2). With looping traffic it would burst at every crossing.
   - No card or confetti shows on a campaign level, and the campaign's own cards and celebrations are unchanged.
   - *Revised 2026-12-27 (play-test; [S11-destroy-buttons.md](S11-destroy-buttons.md); the user agreed; applies from the S11 build):* the cards' "Put it back" button reads "Reset"; it does the same.
+  - *Revised 2026-12-29 ([S15-ready-bridges.md](S15-ready-bridges.md); the user agreed; applies from the S15 build):* "if this is the starter" becomes "if this is a ready-made bridge".
 
 ### Looking closer
 

@@ -41,6 +41,7 @@ import { outcomeText, TestSession } from './ui/test-session';
 import { formatMoney } from './ui/hud';
 import { DestroyRoom } from './ui/sandbox/destroy-room';
 import { STARTER } from './sandbox/starter';
+import { siteOf } from './sandbox/sites';
 import { MATERIALS } from './core/materials';
 import { ToolState, offersPick } from './learning/tool-state';
 
@@ -50,7 +51,7 @@ export type Screen = 'menu' | 'levels' | 'sandbox' | 'discover' | 'destroy' | 'b
  * What is open in Build: a bundled level, the sandbox, one of its saves (M22), Destroy it's starter bridge (S4: a copy that's never saved),
  * or a level loaded some other way (tests, later the editor).
  */
-export type Place = { kind: 'level'; index: number } | { kind: 'sandbox' } | { kind: 'sandbox-save'; saveId: string } | { kind: 'sandbox-copy' } | { kind: 'discover'; id: string } | { kind: 'custom' };
+export type Place = { kind: 'level'; index: number } | { kind: 'sandbox'; site?: string } | { kind: 'sandbox-save'; saveId: string } | { kind: 'sandbox-copy' } | { kind: 'discover'; id: string } | { kind: 'custom' };
 
 /** The default sandbox or one of its saves: no scoring, no help, no Next. */
 export function inSandbox(place: Place): boolean {
@@ -591,7 +592,8 @@ export class Game {
         if (!level || !levelOpen(level.id, this.progress)) return;
         this.enter(place, level, this.progress.last(level.id));
       } else if (place.kind === 'sandbox') {
-        this.enter(place, DEFAULT_LEVEL, this.progress.last(SANDBOX_ID));
+        const { level } = siteOf(place.site);
+        this.enter(place, level, this.progress.last(level.id));
       } else if (place.kind === 'discover') {
         const bridge = this.famous.find(place.id);
         if (!bridge) return;
@@ -641,8 +643,9 @@ export class Game {
     });
   }
 
-  openSandbox(): void {
-    this.navigate('build', { kind: 'sandbox' });
+  /** A free-build site by its level ID (S14); without one, today's. */
+  openSandbox(site?: string): void {
+    this.navigate('build', { kind: 'sandbox', site });
   }
 
   /** Open any level straight in Build, outside progress (the test hook; later the level editor). */
@@ -1429,13 +1432,13 @@ export class Game {
   private saveDesign(dest: NonNullable<SaveDestination>): void {
     this.empty = false;
     // What Continue goes back to (M24): a change you make, but none in Destroy it. A sandbox save's is noted once it's written.
-    if (!this.destroy && dest.store !== 'sandbox' && dest.store !== 'discover') this.progress.lastBridge = dest.store === 'campaign' ? { kind: 'level', id: dest.levelId } : { kind: 'free' };
+    if (!this.destroy && dest.store !== 'sandbox' && dest.store !== 'discover') this.progress.lastBridge = dest.store === 'campaign' ? { kind: 'level', id: dest.levelId } : { kind: 'free', site: this.level.id === SANDBOX_ID ? undefined : this.level.id };
     switch (dest.store) {
       case 'campaign':
         this.progress.saveLast(dest.levelId, this.editor.design);
         break;
       case 'legacy-sandbox':
-        this.progress.saveLast(SANDBOX_ID, this.editor.design);
+        this.progress.saveLast(this.level.id, this.editor.design);
         break;
       case 'sandbox':
         this.writeSave(dest.saveId);
@@ -1463,7 +1466,7 @@ export class Game {
     if (vehicle) this.vehicleChoice = vehicle;
     // A sandbox save has passed the store's own checks; a campaign bridge is checked here (M21).
     const dest = this.destination;
-    const key = dest?.store === 'campaign' ? dest.levelId : dest?.store === 'legacy-sandbox' ? SANDBOX_ID : null;
+    const key = dest?.store === 'campaign' ? dest.levelId : dest?.store === 'legacy-sandbox' ? level.id : null;
     this.empty = key !== null && this.progress.isLost(key);
     if (saved && (key === null || designFits(saved, level))) {
       this.quiet = true;

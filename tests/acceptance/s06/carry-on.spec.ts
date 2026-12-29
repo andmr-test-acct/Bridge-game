@@ -9,6 +9,7 @@ import {
   atSandbox, box, click, tap, buildDoor, carry, choose, destroyBack, destroyDoor, destroyFrom, destroyState, FIRST, heading, KEY,
   lastRecord, levelDesign, LONG, openACopy, openOf, picture, record, reEnter, reference, seedSaves, STONE, toMenu, useTestBuild,
 } from './support';
+import { pressBuildIt } from '../../support/free-build'; // Revised 2026-12-29 (S14)
 
 const build = useTestBuild();
 test.use({ viewport: { width: 1024, height: 768 }, hasTouch: true, deviceScaleFactor: 1 });
@@ -65,7 +66,7 @@ test('AC-S6-04: after Build it, Carry on is hidden', async ({ page }) => {
   await start(page);
   await visit(page, 's1');
   await expect(carry(page)).toBeVisible();
-  await buildDoor(page).click();
+  await pressBuildIt(page); // Revised 2026-12-29 (S14): by way of the chooser
   await reEnter(page);
   await expect(carry(page)).toHaveCount(0);
 });

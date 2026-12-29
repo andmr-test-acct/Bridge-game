@@ -61,7 +61,7 @@ for (const view of MAIN_VIEWS)
       await openFreeBuild(page);
       const free = await controlBoxes(page);
       // Revised 2026-12-27 (S12: free Build adds Save a copy after cost; the user agreed)
-      expectRows(free, [...ROW_1_SANDBOX.slice(0, 2), 'free-save-copy', ...ROW_1_SANDBOX.slice(2)], row2(FOUR), 'the sandbox');
+      expectRows(free, [...ROW_1_SANDBOX.slice(0, 2), 'free-save-copy', ...ROW_1_SANDBOX.slice(2)], row2(FIVE), 'the sandbox'); // Revised 2026-12-29 (S14): the sandbox gains Stone
       await expectFirstRow(page, free, 'free-save-copy', 'the sandbox');
       await expect(byTestId(page, 'levels-button')).toHaveText('Menu');
       await page.evaluate(() => localStorage.clear());

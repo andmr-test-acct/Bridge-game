@@ -2,7 +2,7 @@
 // Strong earthquake, and falls at Severe. tests/fixtures/sandbox/starter-bridge.json is the same bridge written out.
 import type { Design } from '../core/design';
 import { DEFAULT_LEVEL } from '../core/level';
-import type { MaterialId } from '../core/materials';
+import { MATERIAL_IDS, type MaterialId } from '../core/materials';
 
 /** Each joint and where it is. */
 const JOINTS = 'D1,2,0 T1,2,1 D2,4,0 T2,4,1 D3,6,0 T3,6,3 D4,8,0 T4,8,1 D5,10,0 T5,10,1';
@@ -23,4 +23,8 @@ const design: Design = {
     .map((m, i) => ({ id: `M${i + 1}`, ...m })),
 };
 
-export const STARTER = { id: 'starter', packId: 'sandbox', name: 'Starter bridge', level: DEFAULT_LEVEL, vehicle: 'car' as const, design };
+// The first site, Ravine: today's, with every material, Stone included (S14). It's here, not in sites.ts, so that importing the starter reads no
+// level file: browser specs import it.
+const level = { ...DEFAULT_LEVEL, name: 'Ravine', materials: [...MATERIAL_IDS] };
+
+export const STARTER = { id: 'starter', packId: 'sandbox', name: 'Starter bridge', level, vehicle: 'car' as const, design };

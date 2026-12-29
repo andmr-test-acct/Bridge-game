@@ -141,14 +141,24 @@ for (const view of MAIN_VIEWS) {
       const picker = byTestId(page, 'vehicle-picker');
       const values = await picker.locator('option').evaluateAll((os) => os.map((o) => (o as HTMLOptionElement).value));
       expect(values.length, 'fixture check: vehicles').toBeGreaterThanOrEqual(4);
+      // Revised 2026-12-29 (S14): free build has Stone, so its material buttons and what follows them may differ from the levels (they still stay put
+      // from one vehicle to another).
+      const stone = (id: string) => /^(material-|lay-road$|mirror-toggle$|cancel-placement$)/.test(id);
+      const levelBar = (await barBox(page)).height;
+      let own: Awaited<ReturnType<typeof controlBoxes>> | null = null;
       for (const v of values) {
         await picker.selectOption(v);
         const now = await controlBoxes(page);
         // M23 revision (AC-M23-77): no Help or Hint in the sandbox, and the picker is before Speed, so Force Analysis is elsewhere; the rest is in place.
         // Revised 2026-12-27 (S12: the free build gains Save a copy; the user agreed)
         const elsewhere = ['help-button', 'hint-button', 'analysis-toggle', 'vehicle-picker', 'free-save-copy'];
-        const rest = (all: typeof now) => Object.fromEntries(Object.entries(all).filter(([id]) => !elsewhere.includes(id)));
+        const rest = (all: typeof now) => Object.fromEntries(Object.entries(all).filter(([id]) => !elsewhere.includes(id) && !stone(id))); // Revised 2026-12-29 (S14)
         expectSame(rest(now), rest(base), `the sandbox with ${v}`);
+        // Revised 2026-12-29 (S14): the rest holds from vehicle to vehicle, and everything fits at the same height.
+        const following = Object.fromEntries(Object.entries(now).filter(([id]) => stone(id)));
+        expectSame(following, (own ??= following), `the sandbox with ${v}: from the materials on`);
+        expect((await barBox(page)).height, `the sandbox with ${v}`).toBeCloseTo(levelBar, 0);
+        expect(await cutOff(page), `the sandbox with ${v}`).toEqual([]);
       }
     });
   });

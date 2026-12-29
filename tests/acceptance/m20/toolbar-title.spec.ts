@@ -45,8 +45,9 @@ for (const view of MAIN_VIEWS) {
       await expect(byTestId(page, 'level-pack-label')).toHaveText('Bridges of the world');
       expect(await cutOff(page)).toEqual([]);
       await openToolbar(page, build.url(), 'sandbox');
-      await expect(title(page)).toHaveText('Sandbox');
-      expect(await lines(page)).toEqual(['Sandbox']);
+      // Revised 2026-12-29 (the user renamed the first site "Ravine").
+      await expect(title(page)).toHaveText('Ravine');
+      expect(await lines(page)).toEqual(['Ravine']);
     });
 
     test(`AC-M20-20: ${view.name}: “Covered truss” is shown in full, and moves no button`, async ({ page }) => {

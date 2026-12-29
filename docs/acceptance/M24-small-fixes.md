@@ -38,10 +38,14 @@ Today Continue opens the first level without a star.
 
 - **AC-M24-05** `[Logic]`. The **last bridge** is the last level or Sandbox bridge (free build or a saved one) whose pieces or piers you changed. Opening, testing, demos and Destroy it don't count. Passing a level forgets it, until you change a bridge again. It's kept under a new key of its own; the save's format doesn't change.
   - *Revised 2026-12-28 (from the build; the user was told and said to merge):* two keys, not one. A saved Sandbox bridge is recorded with the Sandbox's own data, because AC-M22-03 lets editing one write nothing else. The later change wins. What you see is the same.
+  - *Revised 2026-12-29 ([S14-more-sites.md](S14-more-sites.md); the user agreed; applies from the S14 build):* a free build is remembered with its site (AC-S14-10).
 - **AC-M24-06** `[Logic]` + `[Browser]` (revises AC-M20-01, 02, 03). Continue opens the last bridge, as it was saved. With none, or if it can't be opened, the opening screen is as today. With one, Continue shows and is the main button in every state, also for a player who has only used the Sandbox, or has passed every level (the message stays). *Revised 2026-12-29 (M26 adds Discover before Sandbox; the user agreed)*
 - **AC-M24-07** `[Browser]` (revises AC-M20-02, 05). Under "Continue": the level as today, "Sandbox · Free build", or "Sandbox · " and the saved bridge's name. At most two lines, a longer name ends with "…", and AC-M20-05's fit holds at all six sizes.
+  - *Revised 2026-12-29 (S14: the first site is renamed Ravine; the user asked)*: "Sandbox · Free build" now reads "Sandbox · " and the site's name (AC-S14-10).
+  - *Revised 2026-12-29 ([S14-more-sites.md](S14-more-sites.md); the user agreed; applies from the S14 build):* on a site other than Sandbox the words are "Sandbox · " and the site's name (AC-S14-10).
 - **AC-M24-08** `[Browser]` (revises AC-M20-10). On the level selection, the mark is on Continue's level. When Continue is a Sandbox bridge, it's on the first level without a star, as today.
 
 ## All four
 - **AC-M24-09** `[Logic]`. The single file grows by at most **2,500 bytes** (an estimate) and stays within 580,000. *Built: 562,577, up 2,472 on `main` at cdf1edd (560,105). Revised 2026-12-28 (S13 merged; the user agreed): the starting figure moved from 559,208.*
+  - *Revised 2026-12-29 (S14 build; the user agreed):* M24 has merged, so only the overall limit is checked.
 - **AC-M24-10** `[Manual]`. You play it, on a laptop and on the iPad.

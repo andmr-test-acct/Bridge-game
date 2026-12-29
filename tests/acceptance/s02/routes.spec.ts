@@ -9,6 +9,7 @@ import {
   openRow, reload, remix, row, rows, sandbox, saved, seed, snapshot, source, submit, twins,
 } from '../s01/ui';
 import { recordWrites } from './storage';
+import { pressBuildIt } from '../../support/free-build'; // Revised 2026-12-29 (S14)
 
 const build = useTestBuild();
 test.use({ hasTouch: true, viewport: { width: 1024, height: 768 }, deviceScaleFactor: 2 });
@@ -56,12 +57,13 @@ const progress = (page: Page) => page.evaluate(k => localStorage.getItem(k), PRO
 async function enterFree(page: Page) {
   // Revised 2026-12-26 (S6: the line is on the Build it door, which has a decorative picture, not a preview of your bridge; the user agreed)
   await expect(free(page)).toContainText(explanation);
-  await free(page).tap();
+  await pressBuildIt(page, 'tap'); // Revised 2026-12-29 (S14): three taps, by way of the chooser
   await expect.poll(() => screen(page)).toBe('build');
   expect((await level(page)).id).toBe('sandbox');
 }
 
-test('AC-S2-02: two taps restore the legacy bridge and edits stay in progress through Menu and reload', async ({ page }) => {
+// Revised 2026-12-29 (S14): the chooser adds a tap
+test('AC-S2-02: three taps restore the legacy bridge and edits stay in progress through Menu and reload', async ({ page }) => {
   const data = seed(twins);
   await boot(page, build.url(), data, campaign);
   await list(page);

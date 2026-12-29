@@ -6,6 +6,7 @@ import {
   atSandbox, buildDoor, carry, choose, click, destroyDoor, FIRST, openACopy, openOf, pictures, record, reference, remixButton, seedSaves,
   STONE, toMenu, useTestBuild, expectFocusInRow, KEY,
 } from './support';
+import { chooseTodaysSite } from '../../support/free-build'; // Revised 2026-12-29 (S14)
 
 const build = useTestBuild();
 test.use({ viewport: { width: 1024, height: 768 }, hasTouch: true, deviceScaleFactor: 1 });
@@ -65,6 +66,7 @@ for (const [name, mode, control, value, after] of entries) {
       await open(page, route, { ...two(), [KEY]: value });
       await expect(carry(page), 'fixture check: Carry on shows before you go in').toBeVisible();
       await click(control(page));
+      if (name === 'Build it') await chooseTodaysSite(page); // Revised 2026-12-29 (S14): by way of the chooser
       await expect.poll(() => screen(page)).toBe(mode);
       await leave(page, route);
       await atSandbox(page);

@@ -10,6 +10,7 @@ import { DESTROY_WORDS } from '../../learning/destroy-words';
 import { recordFor, readCarryOn, writeCarryOn, type CarryOn } from '../../sandbox/carry-on';
 import { STARTER } from '../../sandbox/starter';
 import { bridgePictures, doorPicture } from './bridge-picture';
+import { siteChooser } from './site-chooser';
 import { sandboxHistory } from './history';
 import './remixes.css';
 
@@ -40,7 +41,7 @@ export function mountRemixes(root: HTMLElement, game: Game, closeLayer: () => bo
   const choices = el('div', { class: 'sandbox-choices' });
   const pictures = bridgePictures();
   const header = el('div', { class: 'sandbox-heading' });
-  const free = button('sandbox-free', 'Build it', () => { returnTo = free; game.openSandbox(); }, 'primary');
+  const free = button('sandbox-free', 'Build it', sites, 'primary');
   free.append(el('span', {}, 'Your free build, Unlimited spending, Experiment!'), doorPicture(false));
   const remix = action('Remix a level', choose);
   remix.setAttribute('data-testid', 'sandbox-remix');
@@ -104,6 +105,16 @@ export function mountRemixes(root: HTMLElement, game: Game, closeLayer: () => bo
   }
   panel.addEventListener('keydown', keys);
   screen.addEventListener('keydown', keys);
+
+  /** The site you built on last since the page loaded (AC-S14-01). */
+  let site: string | undefined;
+  function sites() {
+    caller = returnTo = free;
+    const { content, focus } = siteChooser(game, action('Back', cancel), site, id => game.openSandbox(id));
+    panel.dataset.sites = 'true';
+    render('Where do you want to build?', content, focus);
+    navigation.save();
+  }
 
   function render(title: string, content: HTMLElement, focus?: HTMLElement) {
     panel.setAttribute('aria-label', title);
@@ -267,6 +278,7 @@ export function mountRemixes(root: HTMLElement, game: Game, closeLayer: () => bo
 
   function close() {
     screen.removeAttribute('aria-hidden');
+    delete panel.dataset.sites;
     panel.close();
     panel.replaceChildren();
     caller = chooser = null;
@@ -288,6 +300,7 @@ export function mountRemixes(root: HTMLElement, game: Game, closeLayer: () => bo
     saveHistory: navigation.save,
     update() {
       screen.hidden = game.screen !== 'sandbox';
+      if (game.place.kind === 'sandbox' && game.screen === 'build') site = game.place.site;
       const record = recordFor(game.place, game.destroy ? 'destroy' : game.screen);
       const key = record ? JSON.stringify(record) : '';
       if (record && key !== previousRecord && store) {

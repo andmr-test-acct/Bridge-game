@@ -155,6 +155,7 @@ The nine levels, in play order: 1 Stone arch, 2 Covered truss, 3 Stone viaduct, 
     - `own-materials` (world): only the level's `materials`, in material-table order, with Road always first.
   - Levels 1 to 10 and the sandbox: the toolbar's DOM is unchanged (same buttons, order, titles and states). No earlier test changes.
   - **Guard (browser):** on every second-pack level at 1024 × 768 with touch, the toolbar is at most **two rows** (its height at most two button rows, as measured on Heavy river today: 96 px in the M18 design check) and every material button is at least 44 × 44 px. In M18a1 this runs on the fixture pack; from M18a2 on every world level.
+  - *Revised 2026-12-29 ([S14-more-sites.md](S14-more-sites.md); the user agreed; applies from the S14 build):* the sandbox has Stone, so its toolbar button and Force Analysis note show there too.
 
 #### Tools and the build
 - **AC-M18-07** `[Logic]` (§12). **Tools by pack.**
@@ -241,6 +242,7 @@ None on its own: M18a1 changes nothing you can see in the shipped game. Its manu
   - **The price:** `costPerMetre` 70 ($70/m, above wood's $50/m; question 7). If it ever changes, only this entry, AC-M18-11's button title and AC-M18-13's calibration change with it; tests read `MATERIALS.masonry.costPerMetre`, never a hard-coded price.
   - *Probed 2026-12-17* (scratch worktree with only this entry added, the pull strength and price read from the environment; solver and simulation untouched): `probe --level-file <Stone arch draft, car> --design <the reference, AC-M18-13> --margin` at **10 kN → loses** (stone post M21 pulled apart, 3.35 s); **15 kN → wins, robust** (a stone post at 78%); **20 kN → wins, robust** (the road governs at 71%; stone at most 11.7 kN, 59%); 25 and 30 kN the same as 20. With **no pull at all** (the old one-way stone, the pass-2 loop patch): **5,552 car designs, none won**. So 20 kN is the smallest value with room to spare; 15 kN is the floor.
   - *Revised 2026-12-17 (question 6 (a)):* tension 0 replaced by a small pull strength. The entry says nothing about wood.
+  - *Revised 2026-12-29 ([S14-more-sites.md](S14-more-sites.md); the user agreed; applies from the S14 build):* the sandbox has Stone, so its toolbar button and Force Analysis note show there too.
 
 #### The physics
 - **AC-M18-10** `[Logic]` (§4, §5, §9; M4, M5). **Stone in the physics, with no engine change.**
@@ -275,6 +277,7 @@ None on its own: M18a1 changes nothing you can see in the shipped game. Its manu
     - The test stays loose: on the Stone arch, with the reference loaded and Force Analysis open, the line is visible with that text and inside the viewport; on First crossing it is absent or hidden. No pixel or layout values beyond that.
     - Size: about 100 bytes of text and a few bytes of code and CSS (estimate).
   - *Revised 2026-12-17 (question 6 (a)):* the "Slack: stone can't pull" tooltip, the "Slack (cable or stone)" legend entry and their fixture level are dropped.
+  - *Revised 2026-12-29 ([S14-more-sites.md](S14-more-sites.md); the user agreed; applies from the S14 build):* the sandbox has Stone, so its toolbar button and Force Analysis note show there too.
 
 #### The diagnosis card
 - **AC-M18-12** `[Logic]` (§9; M9). **"Stone is weak when pulled", and stone's name in messages.**

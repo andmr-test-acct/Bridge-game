@@ -6,6 +6,7 @@ import { openApp, screen, useDesign } from '../../support/loop';
 import { PROGRESS_KEY } from '../../support/m18-packs';
 import { gap, partBoxes, type Rect } from '../m20/support/opening';
 import { memory, ONE_ROAD, saveOf } from './support/continue';
+import { pressBuildIt } from '../../support/free-build'; // Revised 2026-12-29 (S14)
 
 const build = useTestBuild();
 const CONTINUE = 'bridge-game.continue';
@@ -51,11 +52,12 @@ test('AC-M24-06: a bridge built in the sandbox alone: Continue shows, is the mai
   await openApp(page, build.url());
   expect(await buttons(page)).toEqual(['menu-play!', 'menu-discover', 'menu-sandbox']);
   await byTestId(page, 'menu-sandbox').click();
-  await byTestId(page, 'sandbox-free').click();
+  await pressBuildIt(page); // Revised 2026-12-29 (S14): by way of the chooser
   await useDesign(page, { schemaVersion: 1, joints: [{ id: 'J1', x: 2, y: 0 }], members: [{ id: 'M1', a: 'A1', b: 'J1', material: 'road' }] });
   await page.reload();
   expect(await buttons(page)).toEqual(['menu-continue!', 'menu-play', 'menu-discover', 'menu-sandbox']);
-  await expect(byTestId(page, 'menu-continue')).toContainText('Sandbox · Free build');
+  // Revised 2026-12-29 (the user renamed the first site "Ravine").
+  await expect(byTestId(page, 'menu-continue')).toContainText('Sandbox · Ravine');
   await byTestId(page, 'menu-continue').click();
   await expect.poll(() => screen(page)).toBe('build');
   expect((await design(page)).members.length).toBe(1);

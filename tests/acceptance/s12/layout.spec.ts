@@ -154,6 +154,8 @@ test.describe('1024 × 768 comparison',()=>{
     await picker(page).selectOption('car');
     const freeBoxes=await controlBoxes(page);
     const freeHud=await hudBox(page);
+    const freeBar=(await barBox(page)).height; // Revised 2026-12-29 (S14)
+    expect(await cutOff(page)).toEqual([]);
     const title=(await byTestId(page,'level-title').boundingBox())!;
     const save=freeBoxes['free-save-copy'];
     expect(freeHud.x).toBeGreaterThanOrEqual(right(freeBoxes['grid-size'])-0.5);
@@ -166,9 +168,11 @@ test.describe('1024 × 768 comparison',()=>{
     const campaign=await controlBoxes(page);
     const budget=await hudBox(page);
     expect(budget.width).toBeCloseTo(200,0);
+    expect(freeBar).toBeCloseTo((await barBox(page)).height,0); // Revised 2026-12-29 (S14)
     expect(freeHud.x).toBeCloseTo(budget.x,0);
     expect(right(save)).toBeLessThanOrEqual(right(budget)+0.5);
-    const left=['levels-button','grid-size','undo','redo','clear-design','tool-build','tool-select','tool-erase','material-road','material-wood','material-steel','material-cable','lay-road','mirror-toggle','cancel-placement'];
+    // Revised 2026-12-29 (S14): free build has Stone, so its material buttons and what follows them may differ; everything still fits at the same height.
+    const left=['levels-button','grid-size','undo','redo','clear-design','tool-build','tool-select','tool-erase'];
     const select=(boxes:Boxes,ids:string[])=>Object.fromEntries(ids.map(id=>[id,boxes[id]]));
     // Levels and Menu use the same fixed slot.
     expectSame(select(freeBoxes,left),select(campaign,left),'original left and second row');

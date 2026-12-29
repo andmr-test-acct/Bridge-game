@@ -11,6 +11,20 @@ export async function openFreeBuild(page: Page, input: 'click' | 'tap' = 'click'
   }).not.toBe('menu');
   if (destination === 'build') return;
   expect(destination, 'unexpected destination from Sandbox').toBe('sandbox');
-  await page.getByTestId('sandbox-free')[input]();
+  await pressBuildIt(page, input);
   await expect.poll(() => screen(page)).toBe('build');
+}
+
+// Revised 2026-12-29 (S14): Build it opens the site chooser, where today's site is pressed. Before the S14 build there is no
+// chooser and Build it opens Build at once, so both work.
+export async function pressBuildIt(page: Page, input: 'click' | 'tap' = 'click') {
+  await page.getByTestId('sandbox-free')[input]();
+  await chooseTodaysSite(page, input);
+}
+
+/** After Build it: press Sandbox in the chooser, if the game has one. */
+export async function chooseTodaysSite(page: Page, input: 'click' | 'tap' = 'click') {
+  const site = page.getByTestId('sandbox-site-sandbox');
+  await expect.poll(async () => (await screen(page)) === 'build' || (await site.isVisible()), { message: 'Build it opens Build or the chooser' }).toBe(true);
+  if (await site.isVisible()) await site[input]();
 }

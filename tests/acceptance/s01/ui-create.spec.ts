@@ -4,7 +4,8 @@ import { ONE_PIECE, PROFILES, profile } from '../../support/hook-m20';
 import { runTest, screen, useDesign } from '../../support/loop';
 import { reference as bundled } from '../m20/support/test-run';
 import { EMPTY, FIRST, reference, STONE } from '../m22/support/saves';
-import { action, back, boot, choice, cleared, dialog, emptyList, entry, free, remix, form, inBuild, list, menu, nameBox, row, rows, saved, seed, snapshot, source, submit, twins } from './ui';
+import { action, back, boot, choice, cleared, dialog, emptyList, entry, remix, form, inBuild, list, menu, nameBox, row, rows, saved, seed, snapshot, source, submit, twins } from './ui';
+import { pressBuildIt } from '../../support/free-build'; // Revised 2026-12-29 (S14)
 
 const build = useTestBuild();
 test.describe.configure({ timeout: 20_000 });
@@ -31,7 +32,7 @@ for (const state of ['fresh', 'main4', 'all31Helped2'] as const) {
     await expect(buttons).toHaveText([...(returning ? [/Continue/] : []), state === 'fresh' ? 'Play' : 'Choose a level', 'Discover', 'Sandbox']);
     await expect(buttons.first()).toHaveClass(/\bprimary\b/);
     await list(page);
-    await free(page).click();
+    await pressBuildIt(page); // Revised 2026-12-29 (S14): by way of the chooser
     expect((await level(page)).id).toBe('sandbox');
     await menu(page);
     await byTestId(page, 'menu-play').click();
