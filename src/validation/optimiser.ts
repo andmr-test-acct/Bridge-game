@@ -8,7 +8,7 @@
 //   → annealing: a fixed number of seeded moves (a joint by one grid step, or a member's material)
 //   → fully stressed pass on the best, then the full margin on anything cheaper that passes the static check
 import { designCost, positionsOf, type Design, type Member } from '../core/design';
-import { anchorsWithPiers, pierCost, type LevelSpec } from '../core/level';
+import { insideTower, anchorsWithPiers, pierCost, type LevelSpec } from '../core/level';
 import { MATERIALS, type MaterialId } from '../core/materials';
 import { analyseDesign } from '../physics/static/analyse';
 import { compressionCapacity, tensionCapacity } from '../physics/static/capacity';
@@ -217,7 +217,7 @@ function optimiseOnce(level: LevelSpec, opts: OptimiserOptions): OptimiserResult
   const adaptedReference = (): Design | null => adapt(reference);
   /** Any design made to fit the run, as the reference is (M15: known designs too). */
   function adapt(from: Design | null): Design | null {
-    if (!from || !piersFit(from)) return null;
+    if (!from || !piersFit(from) || from.joints.some(j => insideTower(work, j))) return null;
     const d = structuredClone(from);
     const p = positionsOf(d, anchorsWithPiers(work, d.piers));
     if (!strongest && d.members.some((m) => !allowed.includes(m.material))) return null;
@@ -602,6 +602,7 @@ function optimiseOnce(level: LevelSpec, opts: OptimiserOptions): OptimiserResult
       const x = Number((j.x + dx * grid).toFixed(9));
       const y = Number((j.y + dy * grid).toFixed(9));
       if (x < ba.minX - EPS || x > ba.maxX + EPS || y < ba.minY - EPS || y > ba.maxY + EPS) return null;
+      if (insideTower(work, { x, y })) return null;
       for (const q of pos(d).values()) if (hypot(q.x - x, q.y - y) < 1e-6) return null;
       const next: Design = { ...d, joints: d.joints.map((q) => (q.id === j.id ? { ...q, x, y } : q)) };
       const p = pos(next);

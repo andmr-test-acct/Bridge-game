@@ -5,6 +5,9 @@
 // 2 on a usage error. A problem is reported against its file; a stack trace only with --verbose. With no pack option it works
 // on the main pack, as before M18; --pack <id> on one pack, --all-packs on every pack, and --level <id> finds a level in any pack.
 // Every run also checks the packs' level IDs and `pack` fields (AC-M18-01) and fails on a problem.
+import { loadKnownDesigns } from './lib/known';
+import { insideTower } from '../src/core/level';
+import { loadLevel, validateLevel, migrateLevel } from '../src/core/level-schema';
 import { parseArgs } from 'node:util';
 import { formatJson, formatReport, summarise } from '../src/validation/report';
 import { failedFileReport, validateLevelFully, type LevelReport } from '../src/validation/validate';
@@ -25,6 +28,15 @@ function main(): number {
   const reports: LevelReport[] = entries.map((e) => {
     if (e.problem) return failedFileReport(e.file, 'schema', e.problem, e.index);
     try {
+      const raw = e.raw as { towers?: unknown };
+      const level = raw?.towers && !validateLevel(migrateLevel(e.raw)).length ? loadLevel(e.raw) : null;
+      if (level?.towers) for (const [i, known] of loadKnownDesigns(level.id).entries()) {
+        const d = known.design as { joints: { x: number; y: number }[] };
+        for (const [j, joint] of d.joints.entries()) {
+          const tower = insideTower(level, joint);
+          if (tower) return failedFileReport(e.file, 'schema', `known-designs/${level.id}.json designs[${i}].design.joints[${j}]: inside tower ${tower}`, e.index);
+        }
+      }
       return validateLevelFully(e.raw, { index: e.index, file: e.file, shipped: values.dir === undefined });
     } catch (err) {
       const text = values.verbose && err instanceof Error && err.stack ? err.stack : (err as Error).message;

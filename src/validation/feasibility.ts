@@ -2,7 +2,7 @@
 // Reach, supports and the cost lower bound run without any pier and with every pier bought; a level fails one only if
 // both variants fail. The strength heuristic is a warning (decision 4). DOM-free.
 import type { Vec2 } from '../core/geometry';
-import { anchorsWithPiers, type LevelSpec } from '../core/level';
+import { insideTower, anchorsWithPiers, type LevelSpec } from '../core/level';
 import { MATERIALS } from '../core/materials';
 import { VEHICLES, isVehicleId, type VehicleId } from '../core/vehicles';
 import { analyseDesign } from '../physics/static/analyse';
@@ -53,7 +53,7 @@ function reach(level: LevelSpec, piers: readonly string[], variant: PierVariant 
   const ba = level.buildArea;
   const nodes: Vec2[] = [road.start, road.end, ...anchorsWithPiers(level, piers)];
   for (let x = Math.ceil(ba.minX / g - EPS) * g; x <= ba.maxX + EPS; x += g) {
-    for (let y = Math.ceil(ba.minY / g - EPS) * g; y <= ba.maxY + EPS; y += g) nodes.push({ x, y });
+    for (let y = Math.ceil(ba.minY / g - EPS) * g; y <= ba.maxY + EPS; y += g) if (!insideTower(level, { x, y })) nodes.push({ x, y });
   }
   // Breadth-first search from the road's start, linking nodes at most a road piece apart.
   const seen = new Array<boolean>(nodes.length).fill(false);

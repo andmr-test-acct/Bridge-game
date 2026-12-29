@@ -18,4 +18,5 @@ before=$(measure base "$base")
 after=$(measure head "$head")
 growth=$((after - before))
 printf 'Node %s\nBase %s  %d bytes\nHead %s  %d bytes\nChange %+d bytes\n' "$(node -v)" "$base" "$before" "$head" "$after" "$growth"
-test "$growth" -le 3000 && test "$after" -le 580000 || exit 1
+# Revised 2026-12-29 (the overall limit was raised from 580,000; the user agreed).
+test "$growth" -le 3000 && test "$after" -le 650000 || exit 1
