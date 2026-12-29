@@ -128,6 +128,20 @@ describe('AC-S16-03: the vehicle stays', () => {
     expect(memory.calls.filter((c) => c.endsWith(' ' + PROGRESS_KEY))).toEqual([]);
   });
 
+  it('AC-S16-03: your own saved bridge keeps the heavier vehicle when you open it again', () => {
+    const { game, room, openBraced, hold, heavier } = setup();
+    openBraced();
+    const saveId = (game.place as { saveId: string }).saveId;
+    hold();
+    heavier();
+    expect(game.sandboxStore!.open(saveId)).toMatchObject({ ok: true, vehicle: 'truck' });
+    game.navigate('destroy', { kind: 'sandbox-copy' });
+    expect(game.vehicleChoice, 'fixture check: the starter has its car').toBe('car');
+    game.navigate('destroy', { kind: 'sandbox-save', saveId });
+    expect(game.vehicleChoice).toBe('truck');
+    expect(room().edited).toBe(false);
+  });
+
   it('AC-S16-03: another bridge opens with its own vehicle', () => {
     const { game, room, hold, heavier } = setup();
     hold();
