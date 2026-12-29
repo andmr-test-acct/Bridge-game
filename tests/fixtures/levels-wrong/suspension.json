@@ -1,0 +1,401 @@
+{
+  "level": "suspension",
+  "description": "The main cable and hangers with no stiffening truss.",
+  "design": {
+    "schemaVersion": 1,
+    "joints": [
+      {
+        "id": "R2",
+        "x": 2,
+        "y": 0
+      },
+      {
+        "id": "R4",
+        "x": 4,
+        "y": 0
+      },
+      {
+        "id": "R6",
+        "x": 6,
+        "y": 0
+      },
+      {
+        "id": "R8",
+        "x": 8,
+        "y": 0
+      },
+      {
+        "id": "R10",
+        "x": 10,
+        "y": 0
+      },
+      {
+        "id": "R12",
+        "x": 12,
+        "y": 0
+      },
+      {
+        "id": "R14",
+        "x": 14,
+        "y": 0
+      },
+      {
+        "id": "R16",
+        "x": 16,
+        "y": 0
+      },
+      {
+        "id": "R18",
+        "x": 18,
+        "y": 0
+      },
+      {
+        "id": "R20",
+        "x": 20,
+        "y": 0
+      },
+      {
+        "id": "R22",
+        "x": 22,
+        "y": 0
+      },
+      {
+        "id": "R24",
+        "x": 24,
+        "y": 0
+      },
+      {
+        "id": "R26",
+        "x": 26,
+        "y": 0
+      },
+      {
+        "id": "R28",
+        "x": 28,
+        "y": 0
+      },
+      {
+        "id": "R30",
+        "x": 30,
+        "y": 0
+      },
+      {
+        "id": "C6",
+        "x": 6,
+        "y": 6.75
+      },
+      {
+        "id": "C8",
+        "x": 8,
+        "y": 5
+      },
+      {
+        "id": "C10",
+        "x": 10,
+        "y": 3.5
+      },
+      {
+        "id": "C12",
+        "x": 12,
+        "y": 2.25
+      },
+      {
+        "id": "C14",
+        "x": 14,
+        "y": 1.75
+      },
+      {
+        "id": "C16",
+        "x": 16,
+        "y": 1.5
+      },
+      {
+        "id": "C18",
+        "x": 18,
+        "y": 1.75
+      },
+      {
+        "id": "C20",
+        "x": 20,
+        "y": 2.25
+      },
+      {
+        "id": "C22",
+        "x": 22,
+        "y": 3.5
+      },
+      {
+        "id": "C24",
+        "x": 24,
+        "y": 5
+      },
+      {
+        "id": "C26",
+        "x": 26,
+        "y": 6.75
+      }
+    ],
+    "members": [
+      {
+        "id": "M1",
+        "a": "A1",
+        "b": "R2",
+        "material": "road"
+      },
+      {
+        "id": "M2",
+        "a": "R2",
+        "b": "R4",
+        "material": "road"
+      },
+      {
+        "id": "M3",
+        "a": "R4",
+        "b": "R6",
+        "material": "road"
+      },
+      {
+        "id": "M4",
+        "a": "R6",
+        "b": "R8",
+        "material": "road"
+      },
+      {
+        "id": "M5",
+        "a": "R8",
+        "b": "R10",
+        "material": "road"
+      },
+      {
+        "id": "M6",
+        "a": "R10",
+        "b": "R12",
+        "material": "road"
+      },
+      {
+        "id": "M7",
+        "a": "R12",
+        "b": "R14",
+        "material": "road"
+      },
+      {
+        "id": "M8",
+        "a": "R14",
+        "b": "R16",
+        "material": "road"
+      },
+      {
+        "id": "M9",
+        "a": "R16",
+        "b": "R18",
+        "material": "road"
+      },
+      {
+        "id": "M10",
+        "a": "R18",
+        "b": "R20",
+        "material": "road"
+      },
+      {
+        "id": "M11",
+        "a": "R20",
+        "b": "R22",
+        "material": "road"
+      },
+      {
+        "id": "M12",
+        "a": "R22",
+        "b": "R24",
+        "material": "road"
+      },
+      {
+        "id": "M13",
+        "a": "R24",
+        "b": "R26",
+        "material": "road"
+      },
+      {
+        "id": "M14",
+        "a": "R26",
+        "b": "R28",
+        "material": "road"
+      },
+      {
+        "id": "M15",
+        "a": "R28",
+        "b": "R30",
+        "material": "road"
+      },
+      {
+        "id": "M16",
+        "a": "R30",
+        "b": "A2",
+        "material": "road"
+      },
+      {
+        "id": "M17",
+        "a": "T1",
+        "b": "C6",
+        "material": "cable"
+      },
+      {
+        "id": "M18",
+        "a": "C6",
+        "b": "C8",
+        "material": "cable"
+      },
+      {
+        "id": "M19",
+        "a": "C8",
+        "b": "C10",
+        "material": "cable"
+      },
+      {
+        "id": "M20",
+        "a": "C10",
+        "b": "C12",
+        "material": "cable"
+      },
+      {
+        "id": "M21",
+        "a": "C12",
+        "b": "C14",
+        "material": "cable"
+      },
+      {
+        "id": "M22",
+        "a": "C14",
+        "b": "C16",
+        "material": "cable"
+      },
+      {
+        "id": "M23",
+        "a": "C16",
+        "b": "C18",
+        "material": "cable"
+      },
+      {
+        "id": "M24",
+        "a": "C18",
+        "b": "C20",
+        "material": "cable"
+      },
+      {
+        "id": "M25",
+        "a": "C20",
+        "b": "C22",
+        "material": "cable"
+      },
+      {
+        "id": "M26",
+        "a": "C22",
+        "b": "C24",
+        "material": "cable"
+      },
+      {
+        "id": "M27",
+        "a": "C24",
+        "b": "C26",
+        "material": "cable"
+      },
+      {
+        "id": "M28",
+        "a": "C26",
+        "b": "T2",
+        "material": "cable"
+      },
+      {
+        "id": "M29",
+        "a": "C6",
+        "b": "R6",
+        "material": "cable"
+      },
+      {
+        "id": "M30",
+        "a": "C8",
+        "b": "R8",
+        "material": "cable"
+      },
+      {
+        "id": "M31",
+        "a": "C10",
+        "b": "R10",
+        "material": "cable"
+      },
+      {
+        "id": "M32",
+        "a": "C12",
+        "b": "R12",
+        "material": "cable"
+      },
+      {
+        "id": "M33",
+        "a": "C14",
+        "b": "R14",
+        "material": "cable"
+      },
+      {
+        "id": "M34",
+        "a": "C16",
+        "b": "R16",
+        "material": "cable"
+      },
+      {
+        "id": "M35",
+        "a": "C18",
+        "b": "R18",
+        "material": "cable"
+      },
+      {
+        "id": "M36",
+        "a": "C20",
+        "b": "R20",
+        "material": "cable"
+      },
+      {
+        "id": "M37",
+        "a": "C22",
+        "b": "R22",
+        "material": "cable"
+      },
+      {
+        "id": "M38",
+        "a": "C24",
+        "b": "R24",
+        "material": "cable"
+      },
+      {
+        "id": "M39",
+        "a": "C26",
+        "b": "R26",
+        "material": "cable"
+      },
+      {
+        "id": "M40",
+        "a": "T1",
+        "b": "R2",
+        "material": "cable"
+      },
+      {
+        "id": "M41",
+        "a": "T1",
+        "b": "R4",
+        "material": "cable"
+      },
+      {
+        "id": "M42",
+        "a": "T2",
+        "b": "R28",
+        "material": "cable"
+      },
+      {
+        "id": "M43",
+        "a": "T2",
+        "b": "R30",
+        "material": "cable"
+      }
+    ]
+  },
+  "rule": "mechanism",
+  "variant": null
+}
