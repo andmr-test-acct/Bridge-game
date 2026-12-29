@@ -1,5 +1,12 @@
 # Build sessions: how the work is split
 
+## S14, more places to build: built on `claude/bridge-s14-build` (2026-12-29), head 08e8c9e; no PR; the sandbox coordinator reviews it
+- **What:** AC-S14-01 to 08 and 10. `src/sandbox/sites.ts`, `src/ui/sandbox/site-chooser.ts`; small edits in shared files (`game.ts`, `level-title.ts`, `tool-state.ts`, `progress.ts`, `opening.ts`, `start-state.ts`).
+- **Size:** 549,844, +2,346 on `main`'s 547,498 (limit 2,600).
+- **Open, for the coordinator:** AC-M25-11's cap (549,577) fails by 267; `s14/saved.test.ts` builds a wood piece over 2 m; `s14/copy.spec.ts` presses "Put it back" on River and Deep gorge where the bridge holds; `s12/copy.test.ts` line 37 expects four materials.
+- **Keep in mind:** `sites.ts` reads the level files, not the packs (test builds replace packs), and `starter.ts` must import no level file (browser specs import it).
+- **Left:** the user's play-test (AC-S14-09). Don't start S15 here.
+
 ## S11, Destroy it's buttons: built on `claude/s11-build` (2026-12-27), on `main` 93e89a5; not pushed, no PR
 - **What:** AC-S11-01 to 06. `destroy.ts`, `destroy.css` and `destroy-words.ts` only: no shared file. The row and strip reuse the toolbar's `.seg`, `.sep` and `.switch` from `styles.css`. `tests/s11-updates/earlier-tests.patch` is applied.
 - **Size:** 530,899 bytes, +1,419 on 529,480 (Node 22.24.0), so 101 under the 531,000 limit.
