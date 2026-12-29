@@ -23,8 +23,8 @@ const design: Design = {
     .map((m, i) => ({ id: `M${i + 1}`, ...m })),
 };
 
-// Today's site with every material, Stone included (S14). It's here, not in sites.ts, so that importing the starter reads no
+// The first site, Ravine: today's, with every material, Stone included (S14). It's here, not in sites.ts, so that importing the starter reads no
 // level file: browser specs import it.
-const level = { ...DEFAULT_LEVEL, materials: [...MATERIAL_IDS] };
+const level = { ...DEFAULT_LEVEL, name: 'Ravine', materials: [...MATERIAL_IDS] };
 
 export const STARTER = { id: 'starter', packId: 'sandbox', name: 'Starter bridge', level, vehicle: 'car' as const, design };

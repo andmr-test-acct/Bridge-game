@@ -83,6 +83,8 @@ export function readSave(id: string, raw: string): RecordResult {
     if (vehicle !== undefined && !isVehicleChoice(vehicle)) return bad('Unknown vehicle choice.');
     const scenario = scenarioOf(s.scenario);
     const level = parseLevelSpec({ ...scenario, id: 'sandbox:' + id, materials });
+    // The first site's older saves list under its new name (S14); the record keeps what it has.
+    if (levelId === 'sandbox') level.name = 'Ravine';
     if (level.pierSlots !== undefined && (!Array.isArray(level.pierSlots) || !level.pierSlots.every(
       p => typeof p?.id === 'string' && Number.isFinite(p.x) && Number.isFinite(p.y),
     ))) return bad();

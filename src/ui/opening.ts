@@ -62,7 +62,7 @@ export function mountOpening(game: Game): { menu: HTMLElement; update(shown: boo
       go.hidden = !target;
       if (target) {
         const { level } = siteOf(target.kind === 'free' ? target.site : undefined);
-        let words = `Sandbox · ${level.id === 'sandbox' ? 'Free build' : level.name}`;
+        let words = `Sandbox · ${level.name}`;
         open = () => game.openSandbox(level.id);
         if (target.kind === 'save') {
           words = `Sandbox · ${target.name}`;
