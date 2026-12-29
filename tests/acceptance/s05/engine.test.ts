@@ -33,7 +33,7 @@ it('AC-S5-01: even an undefined aim key is invalid on a quake', () => {
 it('AC-S5-01: ordinary, world and quake checkpoints remain byte-identical', () => {
   const frozen = {
     'tests/fixtures/determinism/hashes.json': '2a7d0a52ee640ba3ce0b7c0429a4cb6b310862c2f3b4687a45a41ab1dd5740f4',
-    'tests/fixtures/determinism/hashes-world.json': '605e68433bffdfa72480dd3f0089bd2ddf45db283e8a89df53f1303633c68387',
+    'tests/fixtures/determinism/hashes-world.json': '8eab9e0959cb9519e888aa0b4dde3f645042efe86828dabd4e7412943b15551c', // M18d1 revision
     'tests/fixtures/determinism/hashes-events.json': 'f511790fbaa009f967366cb33b2556670530804d34c4c3ca6b9f6804f649ddf0',
   };
   for (const [file, hash] of Object.entries(frozen)) expect(createHash('sha256').update(readFileSync(file)).digest('hex')).toBe(hash);

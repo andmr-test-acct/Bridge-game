@@ -1,5 +1,13 @@
 # Build sessions: how the work is split
 
+## M18d1 (2026-12-29): given towers and Cable-stayed, on `codex/m18d1-build`
+- Tower footprint shared by the editor, schema, search and remix; concrete columns in cached scenery. No physics or game.ts change. Approved compatibility patch applied.
+- Provisional price probe: both 300-step reference starts (seeds 1 and 2) found $18,447; seed 1 stored. Budget $25,650; two stars $22,510; three $19,360; engineer $18,447. This gives the reference three stars, and the $25,637 comparison one star under the new budget. Both need the user's decision; the comparisons remain outside known designs. No no-cable calibration.
+- Millau card, SVG and Why? hint lines in the level are **proposals pending user approval**. Sources: [Eiffage](https://www.eiffagemetal.com/what-we-do/structures/viaduc-millau), [ICE](https://www.ice.org.uk/what-is-civil-engineering/infrastructure-projects/millau-viaduct), [Normandy](https://www.bouygues-construction.com/en/sectors/mobility/bridges-and-viaducts/normandy-bridge), [Rion–Antirion](https://www.gefyra.gr/en/bridge/Meleth-Kataskeuh/).
+- New S8 digests and M23 result rows recorded; Steel arch reference and engineer only change their result metadata (Next level now available); all prior costs, stars, outcomes, seconds and saves stay unchanged.
+- The user requested the complete build SHA before regression. No PR or main changes.
+
+
 ## M27 slice B, the new opening: built on `claude/bridge-m27-build` (2026-12-29); no PR; the user sees it first
 - **What:** AC-M27-07 to 12. The signs are in `src/ui/opening.ts`, the lock in `signsOpen` (`start-state.ts`), the front bridge's move in `opening-scene.ts`. Create's screen is `remixes.ts` (the door pictures and chooser dialog are gone); `DestroyRoom.home` says where Back goes.
 - **Screens:** `docs/design/opening-screen/built/` (laptop, iPad; new, returning, Create).
