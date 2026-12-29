@@ -13,7 +13,7 @@ The main campaign's coordinator chat reads this first. It settles decisions with
 **What's to be done, and in what order, is on the backlog board** ("The backlog" in `CLAUDE.md`). Don't list it here.
 
 ## In progress: how to resume
-**M27 (B-020 and B-078), your request 2026-12-29:** `docs/acceptance/M27-opening-and-lay-road.md`. **Slice A** (Lay road on the real bridges, three-step walkthrough on Stone arch) is approved and built on this branch, not merged; it waits for your try and your yes to open a PR. Hold merges until the sandbox's S14 (PR #174) is in, then merge `main` in. **Slice B** (opening screen, layout B, Survive) is approved, not built: build after S14. Today's layout fault is card B-087.
+**M27 (B-020 and B-078), your request 2026-12-29:** `docs/acceptance/M27-opening-and-lay-road.md`. **Slice A** (Lay road on the real bridges, three-step walkthrough on Stone arch) is approved and built on this branch, not merged; it waits for your try and your yes to open a PR. S14 (PR #174) merged 2026-12-29 and `main` (91ec069d) is merged into this branch: single file 567,537 bytes, line coverage 80.15%. **Slice B** (opening screen, layout B, Survive) is approved, not built: next to build, now that S14 is in. Today's layout fault is card B-087.
 
 **M26, Discover with Sydney (B-064):** merged 2026-12-29 (PR #173, main 6fb4422, about 560,800 bytes), signed off. The opening screen (Discover beside Sandbox, open to everyone against B-078's 8 levels) is left for B-078; more bridges are B-065. The sandbox's S14 (`claude/friendly-gates-f1wa0x`) must merge `main` in: it also revises AC-M25-11 and the opening screen. Next on the board is the user's to pick.
 
