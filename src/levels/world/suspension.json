@@ -1,0 +1,1610 @@
+{
+  "schemaVersion": 2,
+  "id": "suspension",
+  "name": "Suspension",
+  "difficulty": 7,
+  "pack": "world",
+  "mood": "river-morning",
+  "tags": [
+    "river",
+    "rock",
+    "cable"
+  ],
+  "gridSpacing": 0.25,
+  "terrain": {
+    "banks": [
+      {
+        "polygon": [
+          {
+            "x": -8,
+            "y": 0
+          },
+          {
+            "x": 0,
+            "y": 0
+          },
+          {
+            "x": 0,
+            "y": -10
+          },
+          {
+            "x": -8,
+            "y": -10
+          }
+        ]
+      },
+      {
+        "polygon": [
+          {
+            "x": 32,
+            "y": 0
+          },
+          {
+            "x": 40,
+            "y": 0
+          },
+          {
+            "x": 40,
+            "y": -10
+          },
+          {
+            "x": 32,
+            "y": -10
+          }
+        ]
+      }
+    ]
+  },
+  "anchors": [
+    {
+      "id": "A1",
+      "x": 0,
+      "y": 0,
+      "type": "rock",
+      "support": "pin"
+    },
+    {
+      "id": "A2",
+      "x": 32,
+      "y": 0,
+      "type": "rock",
+      "support": "roller"
+    },
+    {
+      "id": "T1",
+      "x": 5,
+      "y": 8,
+      "type": "rock",
+      "support": "pin"
+    },
+    {
+      "id": "T2",
+      "x": 27,
+      "y": 8,
+      "type": "rock",
+      "support": "pin"
+    }
+  ],
+  "towers": [
+    {
+      "id": "west",
+      "x": 5,
+      "width": 0.5,
+      "bottomY": -10,
+      "topY": 8.5
+    },
+    {
+      "id": "east",
+      "x": 27,
+      "width": 0.5,
+      "bottomY": -10,
+      "topY": 8.5
+    }
+  ],
+  "shipChannel": {
+    "minX": 8,
+    "maxX": 24,
+    "topY": -0.5
+  },
+  "buildArea": {
+    "minX": -1,
+    "minY": 0,
+    "maxX": 33,
+    "maxY": 9
+  },
+  "mirrorAxisX": 16,
+  "road": {
+    "start": {
+      "x": 0,
+      "y": 0
+    },
+    "end": {
+      "x": 32,
+      "y": 0
+    }
+  },
+  "goal": {
+    "x": 33
+  },
+  "materials": [
+    "road",
+    "steel",
+    "cable"
+  ],
+  "vehicles": [
+    "heavy-truck"
+  ],
+  "budget": 29200,
+  "stars": {
+    "two": 25800,
+    "three": 22400
+  },
+  "engineerCost": 21335,
+  "description": "Ships pass under the middle. Hang the road from a cable between the towers.",
+  "hints": {
+    "text": [
+      "Ships need the space under the road, so you can't build there. Hang a cable from one tower top to the other, sagging in the middle, and hang the road from it.",
+      "A hanging cable changes shape when the truck rolls along. Stiffen the road with a shallow steel truss on top of it."
+    ],
+    "why": [
+      "A cable only pulls, so it can reach right over the channel and hold the road from above.",
+      "The truss spreads the truck's weight over several hangers."
+    ]
+  },
+  "why": "A suspension bridge hangs its road from a main cable draped over tall towers. Cables are very strong when pulled, so the span can be long and nothing needs to stand in the water between the towers.",
+  "reference": {
+    "schemaVersion": 1,
+    "joints": [
+      {
+        "id": "R2",
+        "x": 2,
+        "y": 0
+      },
+      {
+        "id": "R4",
+        "x": 4,
+        "y": 0
+      },
+      {
+        "id": "R6",
+        "x": 6,
+        "y": 0
+      },
+      {
+        "id": "R8",
+        "x": 8,
+        "y": 0
+      },
+      {
+        "id": "R10",
+        "x": 10,
+        "y": 0
+      },
+      {
+        "id": "R12",
+        "x": 12,
+        "y": 0
+      },
+      {
+        "id": "R14",
+        "x": 14,
+        "y": 0
+      },
+      {
+        "id": "R16",
+        "x": 16,
+        "y": 0
+      },
+      {
+        "id": "R18",
+        "x": 18,
+        "y": 0
+      },
+      {
+        "id": "R20",
+        "x": 20,
+        "y": 0
+      },
+      {
+        "id": "R22",
+        "x": 22,
+        "y": 0
+      },
+      {
+        "id": "R24",
+        "x": 24,
+        "y": 0
+      },
+      {
+        "id": "R26",
+        "x": 26,
+        "y": 0
+      },
+      {
+        "id": "R28",
+        "x": 28,
+        "y": 0
+      },
+      {
+        "id": "R30",
+        "x": 30,
+        "y": 0
+      },
+      {
+        "id": "C6",
+        "x": 6,
+        "y": 6.75
+      },
+      {
+        "id": "C8",
+        "x": 8,
+        "y": 5
+      },
+      {
+        "id": "C10",
+        "x": 10,
+        "y": 3.5
+      },
+      {
+        "id": "C12",
+        "x": 12,
+        "y": 2.25
+      },
+      {
+        "id": "C14",
+        "x": 14,
+        "y": 1.75
+      },
+      {
+        "id": "C16",
+        "x": 16,
+        "y": 1.5
+      },
+      {
+        "id": "C18",
+        "x": 18,
+        "y": 1.75
+      },
+      {
+        "id": "C20",
+        "x": 20,
+        "y": 2.25
+      },
+      {
+        "id": "C22",
+        "x": 22,
+        "y": 3.5
+      },
+      {
+        "id": "C24",
+        "x": 24,
+        "y": 5
+      },
+      {
+        "id": "C26",
+        "x": 26,
+        "y": 6.75
+      },
+      {
+        "id": "S2",
+        "x": 2,
+        "y": 1.5
+      },
+      {
+        "id": "S4",
+        "x": 4,
+        "y": 1.5
+      },
+      {
+        "id": "S6",
+        "x": 6,
+        "y": 1.5
+      },
+      {
+        "id": "S8",
+        "x": 8,
+        "y": 1.5
+      },
+      {
+        "id": "S10",
+        "x": 10,
+        "y": 1.5
+      },
+      {
+        "id": "S12",
+        "x": 12,
+        "y": 1.5
+      },
+      {
+        "id": "S14",
+        "x": 14,
+        "y": 1.5
+      },
+      {
+        "id": "S18",
+        "x": 18,
+        "y": 1.5
+      },
+      {
+        "id": "S20",
+        "x": 20,
+        "y": 1.5
+      },
+      {
+        "id": "S22",
+        "x": 22,
+        "y": 1.5
+      },
+      {
+        "id": "S24",
+        "x": 24,
+        "y": 1.5
+      },
+      {
+        "id": "S26",
+        "x": 26,
+        "y": 1.5
+      },
+      {
+        "id": "S28",
+        "x": 28,
+        "y": 1.5
+      },
+      {
+        "id": "S30",
+        "x": 30,
+        "y": 1.5
+      }
+    ],
+    "members": [
+      {
+        "id": "M1",
+        "a": "A1",
+        "b": "R2",
+        "material": "road"
+      },
+      {
+        "id": "M2",
+        "a": "R2",
+        "b": "R4",
+        "material": "road"
+      },
+      {
+        "id": "M3",
+        "a": "R4",
+        "b": "R6",
+        "material": "road"
+      },
+      {
+        "id": "M4",
+        "a": "R6",
+        "b": "R8",
+        "material": "road"
+      },
+      {
+        "id": "M5",
+        "a": "R8",
+        "b": "R10",
+        "material": "road"
+      },
+      {
+        "id": "M6",
+        "a": "R10",
+        "b": "R12",
+        "material": "road"
+      },
+      {
+        "id": "M7",
+        "a": "R12",
+        "b": "R14",
+        "material": "road"
+      },
+      {
+        "id": "M8",
+        "a": "R14",
+        "b": "R16",
+        "material": "road"
+      },
+      {
+        "id": "M9",
+        "a": "R16",
+        "b": "R18",
+        "material": "road"
+      },
+      {
+        "id": "M10",
+        "a": "R18",
+        "b": "R20",
+        "material": "road"
+      },
+      {
+        "id": "M11",
+        "a": "R20",
+        "b": "R22",
+        "material": "road"
+      },
+      {
+        "id": "M12",
+        "a": "R22",
+        "b": "R24",
+        "material": "road"
+      },
+      {
+        "id": "M13",
+        "a": "R24",
+        "b": "R26",
+        "material": "road"
+      },
+      {
+        "id": "M14",
+        "a": "R26",
+        "b": "R28",
+        "material": "road"
+      },
+      {
+        "id": "M15",
+        "a": "R28",
+        "b": "R30",
+        "material": "road"
+      },
+      {
+        "id": "M16",
+        "a": "R30",
+        "b": "A2",
+        "material": "road"
+      },
+      {
+        "id": "M17",
+        "a": "T1",
+        "b": "C6",
+        "material": "cable"
+      },
+      {
+        "id": "M18",
+        "a": "C6",
+        "b": "C8",
+        "material": "cable"
+      },
+      {
+        "id": "M19",
+        "a": "C8",
+        "b": "C10",
+        "material": "cable"
+      },
+      {
+        "id": "M20",
+        "a": "C10",
+        "b": "C12",
+        "material": "cable"
+      },
+      {
+        "id": "M21",
+        "a": "C12",
+        "b": "C14",
+        "material": "cable"
+      },
+      {
+        "id": "M22",
+        "a": "C14",
+        "b": "C16",
+        "material": "cable"
+      },
+      {
+        "id": "M23",
+        "a": "C16",
+        "b": "C18",
+        "material": "cable"
+      },
+      {
+        "id": "M24",
+        "a": "C18",
+        "b": "C20",
+        "material": "cable"
+      },
+      {
+        "id": "M25",
+        "a": "C20",
+        "b": "C22",
+        "material": "cable"
+      },
+      {
+        "id": "M26",
+        "a": "C22",
+        "b": "C24",
+        "material": "cable"
+      },
+      {
+        "id": "M27",
+        "a": "C24",
+        "b": "C26",
+        "material": "cable"
+      },
+      {
+        "id": "M28",
+        "a": "C26",
+        "b": "T2",
+        "material": "cable"
+      },
+      {
+        "id": "M29",
+        "a": "C6",
+        "b": "R6",
+        "material": "cable"
+      },
+      {
+        "id": "M30",
+        "a": "C8",
+        "b": "R8",
+        "material": "cable"
+      },
+      {
+        "id": "M31",
+        "a": "C10",
+        "b": "R10",
+        "material": "cable"
+      },
+      {
+        "id": "M32",
+        "a": "C12",
+        "b": "R12",
+        "material": "cable"
+      },
+      {
+        "id": "M33",
+        "a": "C14",
+        "b": "R14",
+        "material": "cable"
+      },
+      {
+        "id": "M34",
+        "a": "C16",
+        "b": "R16",
+        "material": "cable"
+      },
+      {
+        "id": "M35",
+        "a": "C18",
+        "b": "R18",
+        "material": "cable"
+      },
+      {
+        "id": "M36",
+        "a": "C20",
+        "b": "R20",
+        "material": "cable"
+      },
+      {
+        "id": "M37",
+        "a": "C22",
+        "b": "R22",
+        "material": "cable"
+      },
+      {
+        "id": "M38",
+        "a": "C24",
+        "b": "R24",
+        "material": "cable"
+      },
+      {
+        "id": "M39",
+        "a": "C26",
+        "b": "R26",
+        "material": "cable"
+      },
+      {
+        "id": "M40",
+        "a": "T1",
+        "b": "R2",
+        "material": "cable"
+      },
+      {
+        "id": "M41",
+        "a": "T1",
+        "b": "R4",
+        "material": "cable"
+      },
+      {
+        "id": "M42",
+        "a": "T2",
+        "b": "R28",
+        "material": "cable"
+      },
+      {
+        "id": "M43",
+        "a": "T2",
+        "b": "R30",
+        "material": "cable"
+      },
+      {
+        "id": "M44",
+        "a": "A1",
+        "b": "S2",
+        "material": "steel"
+      },
+      {
+        "id": "M45",
+        "a": "S2",
+        "b": "S4",
+        "material": "steel"
+      },
+      {
+        "id": "M46",
+        "a": "S4",
+        "b": "S6",
+        "material": "steel"
+      },
+      {
+        "id": "M47",
+        "a": "S6",
+        "b": "S8",
+        "material": "steel"
+      },
+      {
+        "id": "M48",
+        "a": "S8",
+        "b": "S10",
+        "material": "steel"
+      },
+      {
+        "id": "M49",
+        "a": "S10",
+        "b": "S12",
+        "material": "steel"
+      },
+      {
+        "id": "M50",
+        "a": "S12",
+        "b": "S14",
+        "material": "steel"
+      },
+      {
+        "id": "M51",
+        "a": "S14",
+        "b": "C16",
+        "material": "steel"
+      },
+      {
+        "id": "M52",
+        "a": "C16",
+        "b": "S18",
+        "material": "steel"
+      },
+      {
+        "id": "M53",
+        "a": "S18",
+        "b": "S20",
+        "material": "steel"
+      },
+      {
+        "id": "M54",
+        "a": "S20",
+        "b": "S22",
+        "material": "steel"
+      },
+      {
+        "id": "M55",
+        "a": "S22",
+        "b": "S24",
+        "material": "steel"
+      },
+      {
+        "id": "M56",
+        "a": "S24",
+        "b": "S26",
+        "material": "steel"
+      },
+      {
+        "id": "M57",
+        "a": "S26",
+        "b": "S28",
+        "material": "steel"
+      },
+      {
+        "id": "M58",
+        "a": "S28",
+        "b": "S30",
+        "material": "steel"
+      },
+      {
+        "id": "M59",
+        "a": "S30",
+        "b": "A2",
+        "material": "steel"
+      },
+      {
+        "id": "M60",
+        "a": "R2",
+        "b": "S2",
+        "material": "steel"
+      },
+      {
+        "id": "M61",
+        "a": "R4",
+        "b": "S4",
+        "material": "steel"
+      },
+      {
+        "id": "M62",
+        "a": "R6",
+        "b": "S6",
+        "material": "steel"
+      },
+      {
+        "id": "M63",
+        "a": "R8",
+        "b": "S8",
+        "material": "steel"
+      },
+      {
+        "id": "M64",
+        "a": "R10",
+        "b": "S10",
+        "material": "steel"
+      },
+      {
+        "id": "M65",
+        "a": "R12",
+        "b": "S12",
+        "material": "steel"
+      },
+      {
+        "id": "M66",
+        "a": "R14",
+        "b": "S14",
+        "material": "steel"
+      },
+      {
+        "id": "M67",
+        "a": "R18",
+        "b": "S18",
+        "material": "steel"
+      },
+      {
+        "id": "M68",
+        "a": "R20",
+        "b": "S20",
+        "material": "steel"
+      },
+      {
+        "id": "M69",
+        "a": "R22",
+        "b": "S22",
+        "material": "steel"
+      },
+      {
+        "id": "M70",
+        "a": "R24",
+        "b": "S24",
+        "material": "steel"
+      },
+      {
+        "id": "M71",
+        "a": "R26",
+        "b": "S26",
+        "material": "steel"
+      },
+      {
+        "id": "M72",
+        "a": "R28",
+        "b": "S28",
+        "material": "steel"
+      },
+      {
+        "id": "M73",
+        "a": "R30",
+        "b": "S30",
+        "material": "steel"
+      },
+      {
+        "id": "M74",
+        "a": "S2",
+        "b": "R4",
+        "material": "steel"
+      },
+      {
+        "id": "M75",
+        "a": "S4",
+        "b": "R6",
+        "material": "steel"
+      },
+      {
+        "id": "M76",
+        "a": "S6",
+        "b": "R8",
+        "material": "steel"
+      },
+      {
+        "id": "M77",
+        "a": "S8",
+        "b": "R10",
+        "material": "steel"
+      },
+      {
+        "id": "M78",
+        "a": "S10",
+        "b": "R12",
+        "material": "steel"
+      },
+      {
+        "id": "M79",
+        "a": "S12",
+        "b": "R14",
+        "material": "steel"
+      },
+      {
+        "id": "M80",
+        "a": "S14",
+        "b": "R16",
+        "material": "steel"
+      },
+      {
+        "id": "M81",
+        "a": "R16",
+        "b": "S18",
+        "material": "steel"
+      },
+      {
+        "id": "M82",
+        "a": "R18",
+        "b": "S20",
+        "material": "steel"
+      },
+      {
+        "id": "M83",
+        "a": "R20",
+        "b": "S22",
+        "material": "steel"
+      },
+      {
+        "id": "M84",
+        "a": "R22",
+        "b": "S24",
+        "material": "steel"
+      },
+      {
+        "id": "M85",
+        "a": "R24",
+        "b": "S26",
+        "material": "steel"
+      },
+      {
+        "id": "M86",
+        "a": "R26",
+        "b": "S28",
+        "material": "steel"
+      },
+      {
+        "id": "M87",
+        "a": "R28",
+        "b": "S30",
+        "material": "steel"
+      }
+    ]
+  },
+  "card": {
+    "name": "Golden Gate Bridge",
+    "place": "San Francisco, USA",
+    "year": "opened 1937",
+    "span": "main span 1,280 m",
+    "why": "A suspension design was chosen, using recent advances in bridge design and metallurgy. The water is 113 m deep at the centre of the channel.",
+    "more": [
+      "George Washington Bridge, USA",
+      "Akashi Kaikyo Bridge, Japan"
+    ],
+    "about": "When it opened in 1937, the bridge set records for the longest main span and tallest bridge towers. Its cables support the roadway across the Golden Gate.",
+    "picture": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 200 120\"><rect width=\"200\" height=\"120\" fill=\"#c5dce5\"/><rect y=\"87\" width=\"200\" height=\"33\" fill=\"#8eb8c4\"/><path d=\"M0 72L20 82 36 120H0M200 72L180 82 164 120H200\" fill=\"#8e9d88\"/><g fill=\"none\" stroke=\"#b54f32\" stroke-linejoin=\"round\"><path d=\"M43 95V20H49V95M151 95V20H157V95M43 32H49M43 47H49M43 68H49M151 32H157M151 47H157M151 68H157\" stroke-width=\"3\"/><path d=\"M0 69Q26 53 46 20Q100 94 154 20Q174 53 200 69\" stroke-width=\"2.7\"/><path d=\"M16 57V70M26 47V70M36 34V70M58 35V70M70 47V70M82 54V70M94 57V70M106 57V70M118 54V70M130 47V70M142 35V70M164 34V70M174 47V70M184 57V70\" stroke-width=\"1.2\"/><path d=\"M0 70H200\" stroke-width=\"4\"/><path d=\"M0 74H200\" stroke-width=\"1.5\"/></g></svg>",
+    "link": "https://en.wikipedia.org/wiki/Golden_Gate_Bridge"
+  },
+  "calibration": {
+    "bestCost": 21335,
+    "design": {
+      "schemaVersion": 1,
+      "joints": [
+        {
+          "id": "R2",
+          "x": 2,
+          "y": 0
+        },
+        {
+          "id": "R4",
+          "x": 4,
+          "y": 0
+        },
+        {
+          "id": "R6",
+          "x": 6,
+          "y": 0
+        },
+        {
+          "id": "R8",
+          "x": 8,
+          "y": 0
+        },
+        {
+          "id": "R10",
+          "x": 10,
+          "y": 0
+        },
+        {
+          "id": "R12",
+          "x": 12,
+          "y": 0
+        },
+        {
+          "id": "R14",
+          "x": 14,
+          "y": 0
+        },
+        {
+          "id": "R16",
+          "x": 16,
+          "y": 0
+        },
+        {
+          "id": "R18",
+          "x": 18,
+          "y": 0
+        },
+        {
+          "id": "R20",
+          "x": 20,
+          "y": 0
+        },
+        {
+          "id": "R22",
+          "x": 22,
+          "y": 0
+        },
+        {
+          "id": "R24",
+          "x": 24,
+          "y": 0
+        },
+        {
+          "id": "R26",
+          "x": 26,
+          "y": 0
+        },
+        {
+          "id": "R28",
+          "x": 28,
+          "y": 0
+        },
+        {
+          "id": "R30",
+          "x": 30,
+          "y": 0
+        },
+        {
+          "id": "C6",
+          "x": 6,
+          "y": 6.75
+        },
+        {
+          "id": "C8",
+          "x": 7.75,
+          "y": 5
+        },
+        {
+          "id": "C10",
+          "x": 10.5,
+          "y": 2.75
+        },
+        {
+          "id": "C12",
+          "x": 12,
+          "y": 2.5
+        },
+        {
+          "id": "C14",
+          "x": 14,
+          "y": 1.75
+        },
+        {
+          "id": "C16",
+          "x": 15.75,
+          "y": 1.75
+        },
+        {
+          "id": "C18",
+          "x": 17.75,
+          "y": 1.75
+        },
+        {
+          "id": "C20",
+          "x": 19.75,
+          "y": 2.5
+        },
+        {
+          "id": "C22",
+          "x": 22,
+          "y": 3.5
+        },
+        {
+          "id": "C24",
+          "x": 24,
+          "y": 5
+        },
+        {
+          "id": "C26",
+          "x": 26.25,
+          "y": 7
+        },
+        {
+          "id": "S2",
+          "x": 2.25,
+          "y": 1.5
+        },
+        {
+          "id": "S4",
+          "x": 4.25,
+          "y": 1.5
+        },
+        {
+          "id": "S6",
+          "x": 6.25,
+          "y": 1
+        },
+        {
+          "id": "S8",
+          "x": 8.25,
+          "y": 1
+        },
+        {
+          "id": "S10",
+          "x": 9.75,
+          "y": 1.25
+        },
+        {
+          "id": "S12",
+          "x": 12.5,
+          "y": 1.5
+        },
+        {
+          "id": "S14",
+          "x": 13.75,
+          "y": 1.25
+        },
+        {
+          "id": "S18",
+          "x": 17.75,
+          "y": 1.25
+        },
+        {
+          "id": "S20",
+          "x": 19.75,
+          "y": 1.25
+        },
+        {
+          "id": "S22",
+          "x": 22,
+          "y": 1.5
+        },
+        {
+          "id": "S24",
+          "x": 24,
+          "y": 1.25
+        },
+        {
+          "id": "S26",
+          "x": 26,
+          "y": 1.5
+        },
+        {
+          "id": "S28",
+          "x": 27.75,
+          "y": 1.75
+        },
+        {
+          "id": "S30",
+          "x": 30,
+          "y": 1.5
+        }
+      ],
+      "members": [
+        {
+          "id": "M1",
+          "a": "A1",
+          "b": "R2",
+          "material": "road"
+        },
+        {
+          "id": "M2",
+          "a": "R2",
+          "b": "R4",
+          "material": "road"
+        },
+        {
+          "id": "M3",
+          "a": "R4",
+          "b": "R6",
+          "material": "road"
+        },
+        {
+          "id": "M4",
+          "a": "R6",
+          "b": "R8",
+          "material": "road"
+        },
+        {
+          "id": "M5",
+          "a": "R8",
+          "b": "R10",
+          "material": "road"
+        },
+        {
+          "id": "M6",
+          "a": "R10",
+          "b": "R12",
+          "material": "road"
+        },
+        {
+          "id": "M7",
+          "a": "R12",
+          "b": "R14",
+          "material": "road"
+        },
+        {
+          "id": "M8",
+          "a": "R14",
+          "b": "R16",
+          "material": "road"
+        },
+        {
+          "id": "M9",
+          "a": "R16",
+          "b": "R18",
+          "material": "road"
+        },
+        {
+          "id": "M10",
+          "a": "R18",
+          "b": "R20",
+          "material": "road"
+        },
+        {
+          "id": "M11",
+          "a": "R20",
+          "b": "R22",
+          "material": "road"
+        },
+        {
+          "id": "M12",
+          "a": "R22",
+          "b": "R24",
+          "material": "road"
+        },
+        {
+          "id": "M13",
+          "a": "R24",
+          "b": "R26",
+          "material": "road"
+        },
+        {
+          "id": "M14",
+          "a": "R26",
+          "b": "R28",
+          "material": "road"
+        },
+        {
+          "id": "M15",
+          "a": "R28",
+          "b": "R30",
+          "material": "road"
+        },
+        {
+          "id": "M16",
+          "a": "R30",
+          "b": "A2",
+          "material": "road"
+        },
+        {
+          "id": "M17",
+          "a": "T1",
+          "b": "C6",
+          "material": "cable"
+        },
+        {
+          "id": "M18",
+          "a": "C6",
+          "b": "C8",
+          "material": "cable"
+        },
+        {
+          "id": "M19",
+          "a": "C8",
+          "b": "C10",
+          "material": "cable"
+        },
+        {
+          "id": "M20",
+          "a": "C10",
+          "b": "C12",
+          "material": "cable"
+        },
+        {
+          "id": "M21",
+          "a": "C12",
+          "b": "C14",
+          "material": "cable"
+        },
+        {
+          "id": "M22",
+          "a": "C14",
+          "b": "C16",
+          "material": "cable"
+        },
+        {
+          "id": "M23",
+          "a": "C16",
+          "b": "C18",
+          "material": "cable"
+        },
+        {
+          "id": "M24",
+          "a": "C18",
+          "b": "C20",
+          "material": "cable"
+        },
+        {
+          "id": "M25",
+          "a": "C20",
+          "b": "C22",
+          "material": "cable"
+        },
+        {
+          "id": "M26",
+          "a": "C22",
+          "b": "C24",
+          "material": "cable"
+        },
+        {
+          "id": "M27",
+          "a": "C24",
+          "b": "C26",
+          "material": "cable"
+        },
+        {
+          "id": "M28",
+          "a": "C26",
+          "b": "T2",
+          "material": "cable"
+        },
+        {
+          "id": "M29",
+          "a": "C6",
+          "b": "R6",
+          "material": "cable"
+        },
+        {
+          "id": "M30",
+          "a": "C8",
+          "b": "R8",
+          "material": "cable"
+        },
+        {
+          "id": "M31",
+          "a": "C10",
+          "b": "R10",
+          "material": "cable"
+        },
+        {
+          "id": "M32",
+          "a": "C12",
+          "b": "R12",
+          "material": "steel"
+        },
+        {
+          "id": "M33",
+          "a": "C14",
+          "b": "R14",
+          "material": "cable"
+        },
+        {
+          "id": "M34",
+          "a": "C16",
+          "b": "R16",
+          "material": "cable"
+        },
+        {
+          "id": "M35",
+          "a": "C18",
+          "b": "R18",
+          "material": "cable"
+        },
+        {
+          "id": "M36",
+          "a": "C20",
+          "b": "R20",
+          "material": "cable"
+        },
+        {
+          "id": "M37",
+          "a": "C22",
+          "b": "R22",
+          "material": "cable"
+        },
+        {
+          "id": "M38",
+          "a": "C24",
+          "b": "R24",
+          "material": "cable"
+        },
+        {
+          "id": "M39",
+          "a": "C26",
+          "b": "R26",
+          "material": "cable"
+        },
+        {
+          "id": "M42",
+          "a": "T2",
+          "b": "R28",
+          "material": "cable"
+        },
+        {
+          "id": "M44",
+          "a": "A1",
+          "b": "S2",
+          "material": "steel"
+        },
+        {
+          "id": "M45",
+          "a": "S2",
+          "b": "S4",
+          "material": "steel"
+        },
+        {
+          "id": "M46",
+          "a": "S4",
+          "b": "S6",
+          "material": "steel"
+        },
+        {
+          "id": "M47",
+          "a": "S6",
+          "b": "S8",
+          "material": "steel"
+        },
+        {
+          "id": "M48",
+          "a": "S8",
+          "b": "S10",
+          "material": "steel"
+        },
+        {
+          "id": "M49",
+          "a": "S10",
+          "b": "S12",
+          "material": "steel"
+        },
+        {
+          "id": "M50",
+          "a": "S12",
+          "b": "S14",
+          "material": "steel"
+        },
+        {
+          "id": "M51",
+          "a": "S14",
+          "b": "C16",
+          "material": "steel"
+        },
+        {
+          "id": "M52",
+          "a": "C16",
+          "b": "S18",
+          "material": "steel"
+        },
+        {
+          "id": "M53",
+          "a": "S18",
+          "b": "S20",
+          "material": "steel"
+        },
+        {
+          "id": "M54",
+          "a": "S20",
+          "b": "S22",
+          "material": "steel"
+        },
+        {
+          "id": "M55",
+          "a": "S22",
+          "b": "S24",
+          "material": "steel"
+        },
+        {
+          "id": "M56",
+          "a": "S24",
+          "b": "S26",
+          "material": "steel"
+        },
+        {
+          "id": "M57",
+          "a": "S26",
+          "b": "S28",
+          "material": "steel"
+        },
+        {
+          "id": "M59",
+          "a": "S30",
+          "b": "A2",
+          "material": "steel"
+        },
+        {
+          "id": "M60",
+          "a": "R2",
+          "b": "S2",
+          "material": "steel"
+        },
+        {
+          "id": "M61",
+          "a": "R4",
+          "b": "S4",
+          "material": "steel"
+        },
+        {
+          "id": "M62",
+          "a": "R6",
+          "b": "S6",
+          "material": "steel"
+        },
+        {
+          "id": "M63",
+          "a": "R8",
+          "b": "S8",
+          "material": "steel"
+        },
+        {
+          "id": "M64",
+          "a": "R10",
+          "b": "S10",
+          "material": "steel"
+        },
+        {
+          "id": "M65",
+          "a": "R12",
+          "b": "S12",
+          "material": "steel"
+        },
+        {
+          "id": "M66",
+          "a": "R14",
+          "b": "S14",
+          "material": "steel"
+        },
+        {
+          "id": "M67",
+          "a": "R18",
+          "b": "S18",
+          "material": "steel"
+        },
+        {
+          "id": "M68",
+          "a": "R20",
+          "b": "S20",
+          "material": "steel"
+        },
+        {
+          "id": "M69",
+          "a": "R22",
+          "b": "S22",
+          "material": "steel"
+        },
+        {
+          "id": "M70",
+          "a": "R24",
+          "b": "S24",
+          "material": "steel"
+        },
+        {
+          "id": "M71",
+          "a": "R26",
+          "b": "S26",
+          "material": "steel"
+        },
+        {
+          "id": "M72",
+          "a": "R28",
+          "b": "S28",
+          "material": "steel"
+        },
+        {
+          "id": "M73",
+          "a": "R30",
+          "b": "S30",
+          "material": "cable"
+        },
+        {
+          "id": "M74",
+          "a": "S2",
+          "b": "R4",
+          "material": "steel"
+        },
+        {
+          "id": "M75",
+          "a": "S4",
+          "b": "R6",
+          "material": "steel"
+        },
+        {
+          "id": "M76",
+          "a": "S6",
+          "b": "R8",
+          "material": "steel"
+        },
+        {
+          "id": "M77",
+          "a": "S8",
+          "b": "R10",
+          "material": "steel"
+        },
+        {
+          "id": "M78",
+          "a": "S10",
+          "b": "R12",
+          "material": "steel"
+        },
+        {
+          "id": "M79",
+          "a": "S12",
+          "b": "R14",
+          "material": "steel"
+        },
+        {
+          "id": "M80",
+          "a": "S14",
+          "b": "R16",
+          "material": "steel"
+        },
+        {
+          "id": "M81",
+          "a": "R16",
+          "b": "S18",
+          "material": "steel"
+        },
+        {
+          "id": "M82",
+          "a": "R18",
+          "b": "S20",
+          "material": "steel"
+        },
+        {
+          "id": "M83",
+          "a": "R20",
+          "b": "S22",
+          "material": "steel"
+        },
+        {
+          "id": "M84",
+          "a": "R22",
+          "b": "S24",
+          "material": "steel"
+        },
+        {
+          "id": "M85",
+          "a": "R24",
+          "b": "S26",
+          "material": "cable"
+        },
+        {
+          "id": "M86",
+          "a": "R26",
+          "b": "S28",
+          "material": "cable"
+        },
+        {
+          "id": "M87",
+          "a": "R28",
+          "b": "S30",
+          "material": "steel"
+        }
+      ]
+    },
+    "seed": 2,
+    "steps": 300,
+    "optimiser": 1,
+    "fromKnown": true
+  }
+}

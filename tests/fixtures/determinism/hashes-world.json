@@ -157,6 +157,64 @@
    "checkpoints": [
     "954e8945c2ac7ba2"
    ]
+  },
+  "cantilever/reference": {
+   "frames": 790,
+   "checkpoints": [
+    "213574b3ed736862",
+    "30bfe44d0855f198",
+    "49cc8e6a64b67f3c",
+    "b1d845820a713069",
+    "f482218ec75097b0",
+    "d8b7bcd9c17aa133",
+    "1bb02f40833a7eea",
+    "96a8f945a57e193e",
+    "67250987b1a4fbdc",
+    "6e83e4a884c425ba",
+    "77302caed40653f6",
+    "4cea208292f9da72",
+    "3b62137c40121d31",
+    "a6f68969ed1be589"
+   ]
+  },
+  "wrong/cantilever": {
+   "frames": 20,
+   "checkpoints": [
+    "41c1d0e5fbbde310"
+   ]
+  },
+  "suspension/reference": {
+   "frames": 791,
+   "checkpoints": [
+    "25435256ad1e41ae",
+    "d3d2fa0138c3e556",
+    "461479643bf3e8f7",
+    "439b5237d62960de",
+    "1a316569ee7a7564",
+    "2e97acea2713d516",
+    "7d677d8265a19835",
+    "1d6e03507a3b8f91",
+    "d32c3385cb9ee7d0",
+    "74023fdc5ec816ab",
+    "4af2db5446e82dcc",
+    "f3389ab1b55c851b",
+    "f549d9ba7b2f062b",
+    "91d5c1930e92c1f1"
+   ]
+  },
+  "wrong/suspension": {
+   "frames": 519,
+   "checkpoints": [
+    "39da828a54553a89",
+    "b09fae5494f123d3",
+    "6a1cf13ea88a19cd",
+    "56e0a8ddbbb97c10",
+    "85cd910a07f8c76f",
+    "ea1482118f258f45",
+    "73fd28333d5e66b3",
+    "82d5f12d949ccee8",
+    "c3d5180ad1dcee7c"
+   ]
   }
  }
 }

@@ -299,7 +299,7 @@ describe('AC-M18-28 to 30: the tools on the world pack, and the words’ rules',
     const r = npmScript('validate-levels', ['--pack', 'world'], 390_000);
     expect(r.status, r.stdout + r.stderr).toBe(0);
     for (const id of NEW_IDS) expect(r.stdout).toContain(`(${id})`);
-    expect(r.stdout).toContain('7 levels: 7 passed, 0 failed'); // M18d1 revision
+    expect(r.stdout).toContain('9 levels: 9 passed, 0 failed'); // M18d2 revision
     expect(r.stdout).not.toMatch(/✗/);
   });
 
@@ -310,5 +310,7 @@ describe('AC-M18-28 to 30: the tools on the world pack, and the words’ rules',
     expect(r.stdout).toMatch(/^\s*4 Tied arch\s+On soft ground, tie the arch \(soil against rock\)\s+\$11,966\s+\$9,974\s+\+20%\s+passes\s*$/m);
     expect(r.stdout).toMatch(/^\s*6 Steel arch\s+no lesson to check\s*$/m);
     expect(r.stdout).toMatch(/^\s*7 Cable-stayed\s+Hang the road from the towers\s+\$[\d,]+\s+no design\s+–\s+passes\s*$/m); // M18d1 revision
+    expect(r.stdout).toMatch(/^\s*8 Cantilever\s+Reach out from the piers\s+\$[\d,]+\s+no design\s+–\s+passes\s*$/m); // M18d2 revision
+    expect(r.stdout).toMatch(/^\s*9 Suspension\s+Hang the road from a cable\s+\$[\d,]+\s+\$[\d,]+\s+\+\d+%\s+passes\s*$/m); // M18d2 revision
   });
 });

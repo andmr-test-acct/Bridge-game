@@ -241,6 +241,14 @@
     "cable-stayed": [
       "d0d6bc32",
       "d039498d90cfa73b7a63bf91d1641a409030fdd0f19ad862efd1c52bcd089e59"
+    ],
+    "cantilever": [
+      "3c61d606",
+      "c2bbb308bb4141f07997561762930ccc116ec025d5d0b8ef5797a62e80e134be"
+    ],
+    "suspension": [
+      "1271e3ef",
+      "01ade35a9f9b99507aac28ce1a213492d426c34d72096e88fce300973d47961c"
     ]
   }
 }

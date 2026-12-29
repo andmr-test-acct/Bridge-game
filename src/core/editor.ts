@@ -500,7 +500,9 @@ export class Editor {
   pointRefusal(p: Vec2): string | null {
     if (this.anchors().some(a => same(a, p))) return null;
     if (insideTower(this.level, p)) return TOWER_REFUSAL;
-    return this.inBuildArea(p) ? null : 'Outside the build area';
+    if (this.inBuildArea(p)) return null;
+    const c = this.level.shipChannel;
+    return c && p.x >= c.minX && p.x <= c.maxX && p.y < c.topY ? 'Keep the ship channel clear' : 'Outside the build area';
   }
 
   private idAt(p: Vec2, design: Design): string | null {

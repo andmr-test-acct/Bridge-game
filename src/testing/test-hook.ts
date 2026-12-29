@@ -89,6 +89,7 @@ export interface TestHook {
   getLevel(): {
     id: string;
     towers?: import('../core/level').Tower[];
+    shipChannel?: import('../core/level').ShipChannel;
     pierSlots: { id: string; x: number; y: number; bottomY: number; cost: number; bought: boolean }[];
     anchors: { id: string; x: number; y: number; support: 'pin' | 'roller' }[];
     buildArea: Bounds;
@@ -327,6 +328,7 @@ export function createTestHook(app: HookTarget): TestHook {
       return {
         id: l.id,
         ...(l.towers && { towers: l.towers }),
+        ...(l.shipChannel && { shipChannel: l.shipChannel }),
         pierSlots: (l.pierSlots ?? []).map((p) => ({ ...p, bought: app.game.editor.isPierBought(p.id) })),
         anchors: l.anchors.map((a) => ({ id: a.id, x: a.x, y: a.y, support: a.support ?? 'pin' })),
         buildArea: { ...l.buildArea },
