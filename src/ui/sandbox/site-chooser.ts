@@ -54,9 +54,11 @@ function picture(level: LevelSpec, design: Design) {
   box('#6c9cbc', x(0), water, x(end) - x(0), H - water);
   c.setLineDash([6, 4]);
   for (const p of level.pierSlots ?? []) {
-    c.strokeStyle = '#fff';
-    c.lineWidth = 3;
-    c.strokeRect(x(p.x) - 6, y(p.y), 12, Math.min(y(p.bottomY), H - 4) - y(p.y));
+    const height = Math.min(y(p.bottomY), H - 4) - y(p.y);
+    box('#fff9', x(p.x) - 7, y(p.y), 14, height);
+    c.strokeStyle = '#211c2e';
+    c.lineWidth = 2;
+    c.strokeRect(x(p.x) - 7, y(p.y), 14, height);
   }
   c.setLineDash([]);
   const at = positionsOf(design, anchorsWithPiers(level, design.piers));
