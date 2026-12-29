@@ -13,7 +13,7 @@ The main campaign's coordinator chat reads this first. It settles decisions with
 **What's to be done, and in what order, is on the backlog board** ("The backlog" in `CLAUDE.md`). Don't list it here.
 
 ## In progress: how to resume
-**M26, Discover with Sydney (B-064), your request 2026-12-29:** criteria AC-M26-01..21 drafted in `docs/acceptance/M26-discover-sydney.md`, **waiting for your approval**; all five questions answered (export: a button with a name box). Nothing built. The Wikipedia photo still needs attaching (slice C). Probed design: `docs/ideas/m26-sydney-probe/`.
+**M26, Discover with Sydney (B-064), your request 2026-12-29:** approved; slices A, B and D built on `claude/modest-pasteur-46ep1k`, M26's tests pass, no PR. To do: agree the older tests that list the opening screen's buttons (M20, M24 and any the run finds) and AC-M25-11's size figure; slice C (scenery), which needs the Wikipedia photo attached (file is 562,063 of the 16,000 allowed growth: +14,565, so shrink `sydney.json` if the scenery doesn't fit); your play-test; PR when you say.
 
 **M25, a smaller game file (B-023):** merged 2026-12-29 (PR #171, main 06c8faa, 547,498 bytes). Shipped builds no longer run the level checker. Only your quick check is owed (B-085, AC-M25-12). Next on the board is yours to pick.
 
