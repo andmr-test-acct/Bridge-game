@@ -27,6 +27,7 @@ const LIP_PRESSED = 'rgba(30, 27, 46, 0.18) 0px 1px 0px 0px';
 const GRAPE_BORDER = `2px solid ${GRAPE_RGB}`;
 const INK_BORDER = `2px solid ${INK_RGB}`;
 const BUTTONS = '#ui button:not(.level-tile)';
+const SIGNS = ['menu-play', 'menu-discover', 'menu-sandbox', 'menu-survive'];
 
 /** 'rgb(r, g, b)' or 'rgba(r, g, b, a)' to '#rrggbb' and alpha. */
 function parse(c: string): { hex: string; alpha: number } {
@@ -90,7 +91,8 @@ for (const vp of [V_LAPTOP, V_IPAD] as Viewport[]) {
             if (inToolbar) toggleWeights.add(s.weight);
           } else {
             off++;
-            expect(s.background, `${where}: fill`).toBe(WHITE_RGB);
+            // Revised 2026-12-29 (M27 slice B; the user agreed): the four opening signs are wooden (locked ones pale), not white.
+            if (!SIGNS.includes(id)) expect(s.background, `${where}: fill`).toBe(WHITE_RGB);
             expect(s.borderTop, `${where}: border`).toBe(INK_BORDER);
             expect(s.shadow, `${where}: lip`).toBe(LIP);
             if (f.pressed === 'false' && inToolbar) toggleWeights.add(s.weight);

@@ -177,8 +177,8 @@ test('AC-S16-03: Reset, Shake it!, Edit’s picker and Save a copy keep the truc
   await press(page, 'done-edit');
   await press(page, 'back');
   await expect(d(page, 'leave')).toBeHidden();
-  await expect(page.getByTestId('sandbox-destroy')).toBeFocused();
-  await page.getByTestId('sandbox-destroy').click();
+  await expect(page.getByTestId('sandbox-starter')).toBeFocused(); // Revised 2026-12-29 (M27 slice B; the user agreed)
+  await page.getByTestId('sandbox-starter').click();
   await press(page, 'strong');
   await toCard(page);
   await tryNext(page);

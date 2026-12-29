@@ -20,32 +20,21 @@ async function controls(root: Locator) {
   }).map(e => e.textContent))).toEqual([]);
 }
 
-async function rows(page: Page, visible: number) {
+async function rows(page: Page) {
   const area = list(page);
-  const doors = () => Promise.all([buildDoor(page).boundingBox(), enter(page).boundingBox()]);
+  const doors = () => buildDoor(page).boundingBox(); // Revised 2026-12-29: Destroy it is now the starter row, checked with the rows
   await expect(button(page, bridges[4])).toBeVisible();
   const before = await doors();
   await controls(area);
-  for (const door of [buildDoor(page), enter(page)]) {
-    await expect(door).toBeInViewport({ ratio: 0.99 });
-    expect((await door.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  await expect(buildDoor(page)).toBeInViewport({ ratio: 0.99 });
+  expect((await doors())!.height).toBeGreaterThanOrEqual(44);
+  // Revised 2026-12-29 (M27 slice B; the user agreed): the six places are above the five ready-made rows, so they need
+  // not fit without scrolling; each is reached by scrolling and is then fully visible.
+  for (const bridge of bridges) {
+    await button(page, bridge).scrollIntoViewIfNeeded();
+    await expect(button(page, bridge)).toBeInViewport({ ratio: 0.99 });
   }
-  const fit = await area.evaluate(el => {
-    const view = el.getBoundingClientRect();
-    return [...el.querySelectorAll('[role=group]')].filter(r => {
-      const b = r.getBoundingClientRect();
-      return b.top >= view.top - 1 && b.bottom <= view.bottom + 1;
-    }).length;
-  });
-  if (visible) expect(fit).toBe(visible);
-  const scroll = visible !== 5;
-  expect(await area.evaluate(e => e.scrollHeight > e.clientHeight + 1)).toBe(scroll);
-  if (scroll) {
-    await button(page, bridges[4]).scrollIntoViewIfNeeded();
-    expect(await area.evaluate(e => e.scrollTop)).toBeGreaterThan(0);
-    await expect(button(page, bridges[4])).toBeInViewport({ ratio: 0.99 });
-    expect(await doors()).toEqual(before);
-  }
+  expect(await doors()).toEqual(before);
   expect(await page.evaluate(() => document.documentElement.scrollHeight <= innerHeight + 1 && scrollY === 0)).toBe(true);
 }
 
@@ -84,7 +73,7 @@ for (const [width, height] of [[1024, 768], [1180, 820], [1280, 720], [1280, 800
       test.setTimeout(45000);
       await start(page, build.url());
       await expect(list(page)).toContainText('Your own saved bridges will appear above these.');
-      await rows(page, height === 720 ? 4 : 5);
+      await rows(page);
       await enter(page).click();
       await press(page, 'bridge');
       const panel = d(page, 'shelf');
@@ -109,7 +98,7 @@ for (const [width, height] of [[1024, 768], [1180, 820], [1280, 720], [1280, 800
       await reload(page);
       await entry(page).click();
       await expect(savedRows(page)).toHaveCount(10);
-      await rows(page, 0);
+      await rows(page);
     });
   });
 }
