@@ -108,6 +108,7 @@ Open **Destroy it** and pick from five ready-made bridges: today's Starter bridg
 - **AC-S15-05** `[Browser]` **It fits.** At 1024 × 768 and 1180 × 820 (touch), and 1280 × 720, 1280 × 800 and 1366 × 768, with the tests' wide font:
   - With no saves, all five rows show without scrolling, except at 1280 × 720, where four show and the list scrolls to the fifth. With saves, the list scrolls. The doors always stay put.
   - With no saves, the shelf shows without scrolling.
+  - *Revised 2026-12-29 (M27 slice B; the user agreed):* the six places now sit above the rows on the Create screen, so the five ready-made rows are reached by scrolling and needn't all show at once. The doors are gone.
   - Every button is at least 44 px tall, and no name is cut off.
   - Each bridge, its supports and the car are in view between the strip and the dock. The aim slider covers none of them (AC-S11-02).
   - *Probed 2026-12-28 (a throwaway prototype, Chromium, DejaVu Sans):* with no saves, the list needs 315 px. It has that at four sizes, and 268 px at 1280 × 720. The page itself never scrolls. The shelf is 480 × 431 px and doesn't scroll. The longest shelf label, "Two towers · Wide river", is 175 px of 440. The longest row title, "Two towers · Wide river · Ready-made", is 342 px. With Aim on, the lowest support ends at least 32 px above the slider, worst at 1280 × 720 on The cricket.
