@@ -1,0 +1,121 @@
+diff --git a/src/physics/dynamic/simulation.ts b/src/physics/dynamic/simulation.ts
+index 166c06a4..521cac70 100644
+--- a/src/physics/dynamic/simulation.ts
++++ b/src/physics/dynamic/simulation.ts
+@@ -534,6 +534,21 @@ export class Simulation {
+       }
+     }
+ 
++    const g = (globalThis as any).__snow;
++    if (g && t > 0) {
++      if (g.t0 === undefined) g.t0 = t;
++      g.since = t - g.t0;
++      const q = g.q * Math.min(1, g.since / 6) * KN;
++      g.front = g.left + (g.since - 7) * 3;
++      for (let i = 0; i < this.ma.length; i++) {
++        if (this.broken[i] || this.cable[i]) continue;
++        const a = this.ma[i], b = this.mb[i], mid = (px[a] + px[b]) / 2;
++        const heavy = g.slab && g.since >= 7 && mid <= g.front && mid > g.front - 4 ? g.slab * KN : 0;
++        const half = ((q + heavy) * Math.abs(px[b] - px[a])) / 2;
++        fy[a] -= half; fy[b] -= half;
++      }
++    }
++
+     // A shaking ground: the run stays in the ground's frame, so every joint feels its mass × the ground's acceleration, backwards.
+     // Null while it's still, so nothing (not even a zero) is added.
+     let ground: { ax: number; ay: number } | null = null;
+diff --git a/src/physics/events/engine.ts b/src/physics/events/engine.ts
+index df1ada44..43185c99 100644
+--- a/src/physics/events/engine.ts
++++ b/src/physics/events/engine.ts
+@@ -62,7 +62,7 @@ export function createEvents(plan: EventPlan): SimEvents {
+   const falling = (t: number) => bodies.length > 0 && t >= start && t - start < ROCK_SECONDS - EPS;
+   const acting = (t: number) => shaking(t) || visiting(t) || falling(t);
+ 
+-  const ground = (t: number) => (shaking(t) ? shake!.ground(t - start) : STILL);
++  const ground = (t: number) => (shaking(t) && !(globalThis as any).__snow ? shake!.ground(t - start) : STILL);
+ 
+   return {
+     beginFrame(frame) {
+@@ -79,7 +79,7 @@ export function createEvents(plan: EventPlan): SimEvents {
+     moment: (t) => {
+       const { ax, ay } = ground(t);
+       return {
+-        offset: shaking(t) ? shake!.offset(t - start) : { x: 0, y: 0 },
++        offset: shaking(t) && !(globalThis as any).__snow ? shake!.offset(t - start) : { x: 0, y: 0 },
+         acceleration: { x: ax, y: ay },
+         acting: acting(t),
+         ...(falling(t) ? { rocks: { since: t - start, aim: aim!, meteor: strength === 'extreme', bodies: bodies.map((b) => ({ x: b.x, y: b.y, spin: b.spin, hit: b.hit < 0 ? null : t - start - b.hit })) } } : {}),
+diff --git a/src/render/design-renderer.ts b/src/render/design-renderer.ts
+index 2678ae25..b78b5c55 100644
+--- a/src/render/design-renderer.ts
++++ b/src/render/design-renderer.ts
+@@ -390,6 +390,8 @@ function drawSimulation(ctx: CanvasRenderingContext2D, camera: Camera, game: Gam
+     drawMember(ctx, m, highlight?.member === m.id ? [{ colour: DESIGN_COLOURS.highlight, extra: HALO_PX }] : []);
+   };
+   // Road members, then the vehicles (ghosts included), then web members (AC-M13-11).
++  const snow = (globalThis as any).__snow;
++  if (snow) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = 'rgba(120,135,165,0.38)'; ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height); ctx.restore(); }
+   lastDrawOrder.push('road-members');
+   for (const m of ds.members) if (isRoad(m.material)) drawSimMember(m);
+   lastDrawOrder.push('vehicles');
+@@ -403,6 +405,7 @@ function drawSimulation(ctx: CanvasRenderingContext2D, camera: Camera, game: Gam
+   for (const a of ds.anchors) drawAnchor(ctx, a);
+   lastDrawOrder.push('joints');
+   for (const j of ds.joints) drawJoint(ctx, j);
++  if (snow) drawSnowMock(ctx, camera, game, sim, snow);
+   if (highlight) {
+     const r = jointRadiusPx(camera.zoom) + 5;
+     for (const id of highlight.joints) circle(ctx, s(sim.position(id)), r, null, DESIGN_COLOURS.highlight, 3.5);
+@@ -568,3 +571,51 @@ function circle(ctx: CanvasRenderingContext2D, p: Vec2, r: number, fill: string
+   ctx.lineWidth = width;
+   ctx.stroke();
+ }
++
++function drawSnowMock(ctx: any, camera: any, game: any, sim: any, g: any) {
++  const z = camera.zoom, k = Math.min(1, (g.since ?? 0) / 6), depth = g.depth * Math.sqrt(k);
++  ctx.save();
++  ctx.lineCap = 'round';
++  for (const m of game.editor.design.members) {
++    if (m.material === 'cable' || sim.member(m.id).broken) continue;
++    const a = camera.worldToScreen(sim.position(m.a)), b = camera.worldToScreen(sim.position(m.b));
++    const flat = Math.abs(b.x - a.x) / Math.hypot(b.x - a.x, b.y - a.y);
++    if (flat < 0.3) continue;
++    // lumpy caps: small mounds along the piece, fewer and thinner the steeper it is
++    const h = depth * flat * flat * z;
++    const len = Math.hypot(b.x - a.x, b.y - a.y), n = Math.max(2, Math.round(len / (0.09 * z)));
++    for (const [c, extra] of [['#8fa6c8', 2], ['#ffffff', 0]] as const) {
++      ctx.fillStyle = c;
++      for (let i = 1; i < n; i++) {
++        const u = i / n, wob = 0.75 + 0.25 * Math.sin(i * 2.3 + a.x);
++        ctx.beginPath(); ctx.arc(a.x + (b.x - a.x) * u, a.y + (b.y - a.y) * u - 0.08 * z - h * 0.35 * wob, Math.max(1, h * 0.55 * wob) + extra, 0, 7); ctx.fill();
++      }
++    }
++  }
++  const W = ctx.canvas.clientWidth, H = ctx.canvas.clientHeight, t = performance.now() / 1000;
++  const n = Math.round(120 + g.q * 160);
++  ctx.fillStyle = 'rgba(255,255,255,0.92)';
++  for (let i = 0; i < n; i++) {
++    const r = (s: number) => { const v = Math.sin(i * 127.1 + s * 311.7) * 43758.5453; return v - Math.floor(v); };
++    const x = (r(1) * W + Math.sin(t + i) * 12 + W) % W, y = (r(2) * H + t * (40 + 60 * r(3))) % H;
++    ctx.beginPath(); ctx.arc(x, y, 1.5 + 2.5 * r(4), 0, 7); ctx.fill();
++  }
++  if (g.slab && g.since >= 7 && g.since < 12) {
++    // a wedge of snow running along the deck: steep tumbling front, long tail, loose chunks ahead
++    const at = (x: number, y: number) => camera.worldToScreen({ x, y });
++    const f = g.front;
++    const shape: [number, number][] = [[f - 6, 0.1], [f - 4.5, 0.55], [f - 3, 0.8], [f - 1.8, 1.45], [f - 1, 1.2], [f - 0.4, 1.55], [f + 0.2, 1.0], [f + 0.45, 0.5], [f + 0.3, 0.1]];
++    ctx.beginPath();
++    shape.forEach(([x, y], i) => { const q = at(x, y); if (!i) return ctx.moveTo(q.x, q.y); const prev = at(...shape[i - 1]); ctx.quadraticCurveTo((prev.x + q.x) / 2, Math.min(prev.y, q.y) - 0.3 * z, q.x, q.y); });
++    ctx.closePath();
++    ctx.fillStyle = '#ffffff'; ctx.fill(); ctx.strokeStyle = '#6f86ad'; ctx.lineWidth = 2.5; ctx.stroke();
++    for (const [x, y, r] of [[0.9, 0.9, 0.22], [1.3, 0.4, 0.16], [0.6, 1.6, 0.13], [1.9, 0.2, 0.11], [-0.4, 2.0, 0.12]]) {
++      const q = at(f + x, y); ctx.beginPath(); ctx.arc(q.x, q.y, r * z, 0, 7); ctx.fill(); ctx.stroke();
++    }
++    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3;
++    for (const [x, y, l] of [[-6.6, 0.5, 1.2], [-5.8, 0.95, 1.5], [-4.2, 1.35, 1]]) {
++      const q = at(f + x, y), r = at(f + x + l, y); ctx.beginPath(); ctx.moveTo(q.x, q.y); ctx.lineTo(r.x, r.y); ctx.stroke();
++    }
++  }
++  ctx.restore();
++}
