@@ -33,7 +33,10 @@ export function mountOpening(game: Game): { menu: HTMLElement; update(shown: boo
   const go = button('menu-continue', '', () => open(), 'primary big');
   const play = button('menu-play', '', () => game.navigate('levels'));
   const nav = el('div', { class: 'go' });
-  nav.append(message, go, play, button('menu-discover', 'Discover', () => game.famous.enter()), button('menu-sandbox', 'Sandbox', () => game.navigate('sandbox')));
+  // Side by side (M26): a fourth row would crowd the scenery.
+  const pair = el('div', { class: 'go-pair' });
+  pair.append(button('menu-discover', 'Discover', () => game.famous.enter()), button('menu-sandbox', 'Sandbox', () => game.navigate('sandbox')));
+  nav.append(message, go, play, pair);
   menu.append(scenery, title, nav);
 
   const draw = () => (scenery.innerHTML = openingScene(window.innerWidth, window.innerHeight));

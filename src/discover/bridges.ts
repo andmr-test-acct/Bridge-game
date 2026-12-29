@@ -2,6 +2,7 @@
 // it's in no pack, has no budget or stars, and keeps your changes under its own key.
 import type { Design } from '../core/design';
 import { parseLevelSpec, type LevelSpec } from '../core/level';
+import type { MaterialId } from '../core/materials';
 import type { VehicleChoice } from '../core/vehicles';
 import sydney from './sydney.json';
 
@@ -20,13 +21,31 @@ export interface DiscoverBridge {
   note: string;
 }
 
+/** The materials' one-letter names in a bridge's file. */
+const MATERIAL: Record<string, MaterialId> = { r: 'road', o: 'wood', t: 'steel', a: 'cable' };
+
+/** A bridge as its file keeps it, to save room: joints "id x y" and members "a b material", split by ";". */
+function unpack(joints: string, members: string): Design {
+  return {
+    schemaVersion: 1,
+    joints: joints.split(';').map((s) => {
+      const [id, x, y] = s.split(' ');
+      return { id, x: Number(x), y: Number(y) };
+    }),
+    members: members.split(';').map((s, i) => {
+      const [a, b, m] = s.split(' ');
+      return { id: `m${i}`, a, b, material: MATERIAL[m] };
+    }),
+  };
+}
+
 export const BRIDGES: DiscoverBridge[] = [
   {
     id: 'sydney',
     name: sydney.level.name,
     place: 'Sydney, Australia',
     level: parseLevelSpec(sydney.level),
-    design: sydney.design as Design,
+    design: unpack(sydney.joints, sydney.members),
     vehicles: ['car', 'truck', 'heavy-truck'],
     about: [
       ['Where', 'Sydney, Australia'],

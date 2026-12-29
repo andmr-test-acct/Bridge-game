@@ -708,6 +708,13 @@
   font-size: 17px;
   font-weight: 700;
 }
+#ui .go-pair {
+  display: flex;
+  gap: 12px;
+}
+#ui .go .go-pair button {
+  width: 134px;
+}
 #ui .go button.big {
   width: 280px;
   min-height: 60px;

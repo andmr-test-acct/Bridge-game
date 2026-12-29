@@ -1,5 +1,6 @@
 // Draws the scenery behind the bridge (M14c): sky, sun and clouds, two parallax ridges, terrain, floor and water, Force Analysis's wash
 // and the grid. What it draws comes from `sceneryOf` (scenery.ts); the hook reads the same numbers (AC-M14-19 to 24).
+import { drawHarbour, drawTowers } from './harbour';
 import type { Vec2 } from '../core/geometry';
 import type { LevelSpec } from '../core/level';
 import type { Camera } from './camera';
@@ -42,6 +43,7 @@ export function drawBackLayer(ctx: CanvasRenderingContext2D, camera: Camera, s: 
   const mood = MOODS[s.mood.id];
   const band = bridgeBand(mood);
   drawSky(ctx, s, width, height);
+  if (s.harbour) return drawHarbour(ctx, camera);
   drawRidge(ctx, s, width, height, camera.zoom, { origin: s.parallax.far, base: 120, amp: 60, colour: band.washedFar, seed: 1, snow: mood.snowcaps });
   drawRidge(ctx, s, width, height, camera.zoom, { origin: s.parallax.near, base: 58, amp: 30, colour: band.washedNear, seed: 7, snow: null });
   drawHorizonTrees(ctx, s, width, camera.zoom, band.horizonTrees);
@@ -63,6 +65,7 @@ export function drawFrontLayer(ctx: CanvasRenderingContext2D, camera: Camera, le
   const { width, height } = camera.viewport;
   const mood = MOODS[s.mood.id];
   drawnBanks(level).forEach((bank, i) => drawBank(ctx, camera, bank.polygon, s.banks[i], mood));
+  if (s.harbour) drawTowers(ctx, camera);
   for (const p of s.props) drawProp(ctx, camera, p);
   if (s.haze) {
     const top = camera.worldToScreen({ x: 0, y: s.haze.top }).y;
@@ -109,7 +112,7 @@ export function drawScenery(ctx: CanvasRenderingContext2D, camera: Camera, level
     drawCloud(ctx, c);
   }
   // The water goes under the banks, so it shows only where there's no bank.
-  if (s.floor.water) {
+  if (s.floor.water && !s.harbour) {
     layers.push('water');
     drawWater(ctx, camera, s, mood);
   }

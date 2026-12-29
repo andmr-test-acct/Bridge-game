@@ -61,7 +61,7 @@ The dates and the "why" are from [the Wikipedia article](https://en.wikipedia.or
 ## Acceptance criteria
 
 ### Slice A: getting there
-- **AC-M26-01** `[Browser]`. The opening screen has a **Discover** button between "Choose a level" (or "Play") and "Sandbox", open to everyone, new players too. The screen still fits at all six sizes, as today.
+- **AC-M26-01** `[Browser]`. The opening screen has a **Discover** button after "Choose a level" (or "Play"), side by side with "Sandbox" so the screen isn't taller, open to everyone, new players too. *Revised 2026-12-29 (a fourth row crowded the opening drawing; waiting for your agreement)* The screen still fits at all six sizes, as today.
 - **AC-M26-02** `[Browser]`. Pressing it shows the choice screen with a splash on top, every time: the heading "Discover", your words (decision 7) and one button, "Choose a bridge". That button or Escape closes it. Nothing behind it can be pressed meanwhile.
 - **AC-M26-03** `[Browser]`. The choice screen looks like the level selection: three cards in order, **Sydney Harbour Bridge** (picture, "Sydney, Australia"), **Brooklyn Bridge** and **Leonel Viera Bridge**, and a button back to the opening screen.
 - **AC-M26-04** `[Browser]`. The last two say "Coming soon". They aren't buttons and take no keyboard focus.
@@ -79,7 +79,7 @@ The dates and the "why" are from [the Wikipedia article](https://en.wikipedia.or
 - **AC-M26-14** `[Logic]`. Nothing you do in Discover changes level progress, stars, badges, best bridges, unlocks or Continue.
 
 ### Slice C: the Sydney scenery
-- **AC-M26-15** `[Browser]`. Sydney has its own dusk backdrop in the game's style, following the Wikipedia photo, with the Opera House. Open harbour fills the gap between the banks, with no rock behind the bridge.
+- **AC-M26-15** `[Browser]`. Sydney has its own dusk backdrop in the game's style, following your photo, with the Opera House bigger than in it and the stone towers at each end (scenery only). Open harbour fills the gap between the banks, with no rock behind the bridge. *Revised 2026-12-29 (your photo, with the Opera House bigger)*
 - **AC-M26-16** `[Browser]`. The scenery never covers a piece, joint, vehicle or force color, can't be pressed, and changes nothing in the physics.
 - **AC-M26-17** `[Logic]`. All of M26 adds at most **16,000 bytes** to the single file (an estimate; 32,502 are free), which stays within 580,000.
 

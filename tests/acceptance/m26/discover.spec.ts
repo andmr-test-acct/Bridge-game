@@ -3,6 +3,8 @@ import { expect, test, type Page } from '@playwright/test';
 import { byTestId, design, useTestBuild } from '../../support/game';
 import { openApp, runTest, screen } from '../../support/loop';
 import { SIX_SIZES } from '../../support/hook-m20';
+import { expectWithinSizeLimit } from '../../support/size';
+import { gap, partBoxes } from '../m20/support/opening';
 
 const build = useTestBuild();
 const SPLASH = 'Discover flips the script. Here are famous bridges, already built and simplified. See how each one works, then change it and find out if you can do better.';
@@ -25,8 +27,15 @@ test('AC-M26-01: Discover is on the opening screen for a new player, and the scr
     await openApp(page, build.url());
     const ids = await byTestId(page, 'main-menu').locator('button').filter({ visible: true }).evaluateAll((bs) => bs.map((b) => b.getAttribute('data-testid')));
     expect(ids).toEqual(['menu-play', 'menu-discover', 'menu-sandbox']);
-    const box = (await byTestId(page, 'menu-sandbox').boundingBox())!;
-    expect(box.y + box.height).toBeLessThanOrEqual(size.height);
+    // As the other buttons: on screen, big enough to tap, and 8 px clear of the drawing behind.
+    for (const id of ['menu-discover', 'menu-sandbox']) {
+      const b = (await byTestId(page, id).boundingBox())!;
+      expect(b.height).toBeGreaterThanOrEqual(44);
+      expect(b.y + b.height).toBeLessThanOrEqual(size.height);
+      const box = { left: b.x, top: b.y, right: b.x + b.width, bottom: b.y + b.height, name: id };
+      for (const part of ['cliff', 'deck', 'viaduct', 'near-tree', 'truss'])
+        for (const other of await partBoxes(page, part)) expect(gap(box, other), `${size.width}: ${id} to ${part}`).toBeGreaterThanOrEqual(8);
+    }
   }
 });
 
@@ -138,4 +147,38 @@ test('AC-M26-18: Export to Sandbox asks for a name, then opens the copy; Cancel 
   await expect(byTestId(page, 'discover-export')).toBeHidden();
   await expect(byTestId(page, 'level-title')).toContainText('Sydney Harbour Bridge copy 1');
   expect(await members(page)).toBe(98);
+});
+
+/** The canvas colour at a world point. */
+const colourAt = (page: Page, x: number, y: number) =>
+  page.evaluate(([x, y]) => {
+    const at = window.__bridgeTest!.worldToScreen({ x, y });
+    const canvas = document.querySelector('canvas#game, canvas') as HTMLCanvasElement;
+    const box = canvas.getBoundingClientRect();
+    const k = canvas.width / box.width;
+    return [...canvas.getContext('2d')!.getImageData(Math.round((at.x - box.left) * k), Math.round((at.y - box.top) * k), 1, 1).data.slice(0, 3)];
+  }, [x, y] as const);
+
+test('AC-M26-15: Sydney has open harbour between the banks, its stone towers and the Opera House (with AC-M26-16)', async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await toBridge(page);
+  await byTestId(page, 'discover-about-close').click();
+  // Water under the bridge, where rock would be: more blue than green.
+  await expect.poll(async () => { const [, g, b] = await colourAt(page, 9, -5.2); return b - g; }).toBeGreaterThan(20);
+  // A shell of the Opera House is pale; a tower is sandstone, on the bank beyond each end.
+  const [r, g] = await colourAt(page, 18.9, -2.4);
+  expect(r).toBeGreaterThan(220);
+  expect(g).toBeGreaterThan(195);
+  for (const x of [-1.2, 32.6]) {
+    const [tr, tg, tb] = await colourAt(page, x, 1.3);
+    expect(tr, `tower at ${x}`).toBeGreaterThan(150);
+    expect(tr - tb, `tower at ${x}`).toBeGreaterThan(30);
+    expect(tg - tb, `tower at ${x}`).toBeGreaterThan(8);
+  }
+  // Nothing is drawn over the bridge: a joint in front of the harbour is still white.
+  expect(Math.min(...(await colourAt(page, 2, -2)))).toBeGreaterThan(240);
+});
+
+test('AC-M26-17: the single file stays within the overall limit', () => {
+  expectWithinSizeLimit(['Sydney Harbour Bridge', 'Choose a bridge', 'Export to Sandbox']);
 });
