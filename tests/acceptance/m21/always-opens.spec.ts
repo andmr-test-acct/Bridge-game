@@ -16,7 +16,7 @@ test('AC-M21-02: with `last: {}` on First crossing and no star, the opening work
   await seed(page, save({ 'first-crossing': record(0, {}) }));
   await page.setViewportSize({ width: 1024, height: 700 });
   await page.goto(build.url());
-  await expect(byTestId(page, 'menu-play'), 'the opening shows its working buttons').toHaveText('Play');
+  await expect(byTestId(page, 'menu-play'), 'the opening shows its working buttons').toContainText('Build'); // Revised 2026-12-29 (M27 slice B)
   await expect(byTestId(page, 'menu-sandbox')).toBeVisible();
   await byTestId(page, 'menu-play').click();
   await openById(page, 'first-crossing');

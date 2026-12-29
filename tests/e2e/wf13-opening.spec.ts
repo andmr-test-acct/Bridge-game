@@ -8,7 +8,7 @@ const build = useTestBuild();
 
 test('WF-13: from the opening, pass level 1; Continue then names level 2, also after a reload', async ({ page }) => {
   await openApp(page, build.url());
-  await expect(byTestId(page, 'menu-play')).toHaveText('Play');
+  await expect(byTestId(page, 'menu-play')).toContainText('Build'); // Revised 2026-12-29 (M27 slice B)
   await expect(byTestId(page, 'menu-continue')).toBeHidden();
   await byTestId(page, 'menu-play').click();
   await byTestId(page, 'level-tile').first().click();
@@ -19,7 +19,7 @@ test('WF-13: from the opening, pass level 1; Continue then names level 2, also a
   const go = byTestId(page, 'menu-continue');
   const label = 'Level 2 · Wider gap';
   await expect(go).toContainText(label);
-  await expect(byTestId(page, 'menu-play')).toHaveText('Choose a level');
+  await expect(byTestId(page, 'menu-play')).toContainText('Levels to solve'); // Revised 2026-12-29 (M27 slice B)
   await page.reload();
   await expect(go).toContainText(label);
   await go.click();

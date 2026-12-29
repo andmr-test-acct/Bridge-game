@@ -119,7 +119,7 @@ test('AC-S12-05: starter form still offers Try again after failed list write',as
   const { landing }=await import('./support');
   await free(page,build.url());
   await landing(page);
-  await page.getByTestId('sandbox-destroy').click();
+  await page.getByTestId('sandbox-starter').click(); // Revised 2026-12-29 (M27 slice B)
   await starterForm(page);
   await page.evaluate(()=>{sessionStorage.fault='index';});
   await d(page,'copy-save').click();

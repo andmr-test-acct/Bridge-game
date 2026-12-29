@@ -97,28 +97,18 @@ test('AC-M2-07: the pressed Sandbox button lets go of the keyboard focus at once
   await waitForHook(page);
   await expectSceneDrawn(page);
   await page.getByTestId('menu-sandbox').click();
-  // Fixture check: the button holds the focus before it is pressed.
-  await expect(page.getByTestId('sandbox-free')).toBeFocused();
+  // Fixture check: the button holds the focus before it is pressed. Revised 2026-12-29 (M27 slice B): Ravine, on Create itself.
+  await expect(page.getByTestId('sandbox-site-sandbox')).toBeFocused();
   // One call, so that no frame can run between the click and the check.
-  // Revised 2026-12-29 (S14): Build it opens the site chooser, whose Sandbox button is the one that opens Build. Before the
-  // S14 build there is no chooser, and Build it is that button.
   const stillFocused = await page.evaluate(() => {
-    const door = document.querySelector<HTMLElement>('[data-testid=sandbox-free]')!;
-    const screen = door.closest('section')!;
-    let button = door;
-    door.click();
-    const site = document.querySelector<HTMLElement>('[data-testid=sandbox-site-sandbox]');
-    if (site?.checkVisibility()) {
-      button = site;
-      site.click();
-    }
-    const chooser = document.querySelector('[data-testid=sandbox-sites]');
-    return document.activeElement === button || screen.contains(document.activeElement) || !!chooser?.contains(document.activeElement);
+    const button = document.querySelector<HTMLElement>('[data-testid=sandbox-site-sandbox]')!;
+    const screen = button.closest('section')!;
+    button.click();
+    return document.activeElement === button || screen.contains(document.activeElement);
   });
   expect(stillFocused).toBe(false);
   // The press did open Build.
-  await expect(page.getByTestId('sandbox-free')).toBeHidden();
-  await expect(page.getByTestId('sandbox-sites')).toBeHidden(); // Revised 2026-12-29 (S14)
+  await expect(page.getByTestId('sandbox-site-sandbox')).toBeHidden();
 });
 
 // Revised 2026-12-24 (S2: Sandbox opens the Sandbox screen; the user agreed)

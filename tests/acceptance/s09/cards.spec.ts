@@ -106,7 +106,7 @@ test('AC-S9-11: Edit\'s "Drop it!" drops rocks at your aim and the chosen streng
 test('AC-S9-11: leaving Destroy it goes back to Earthquake', async ({ page }) => {
   await startRock(page, build.url());
   await press(page, 'back');
-  await page.getByTestId('sandbox-destroy').click();
+  await page.getByTestId('sandbox-starter').click(); // Revised 2026-12-29 (M27 slice B)
   await expect(d(page, 'disaster')).toHaveAccessibleName('Disaster: Earthquake');
 });
 

@@ -242,8 +242,11 @@ test('AC-S1-30: Remix a level precedes a long list visually, in reading order an
   await page.keyboard.press('Tab');
   await expect(free(page)).toBeFocused();
   await page.keyboard.press('Tab');
-  await expect(page.getByTestId('sandbox-destroy')).toBeFocused();
-  await page.keyboard.press('Tab');
+  // Revised 2026-12-29 (M27 slice B): the other five places follow Ravine; there is no Destroy it door.
+  for (const site of ['river', 'soft', 'gorge', 'wide', 'high']) {
+    await expect(page.getByTestId(`sandbox-site-${site}`)).toBeFocused();
+    await page.keyboard.press('Tab');
+  }
   await expect(make).toBeFocused();
   await make.click();
   await above(source(page), source(page, 'Soft ground'));

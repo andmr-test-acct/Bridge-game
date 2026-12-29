@@ -26,9 +26,9 @@ test('AC-M26-01: Discover is on the opening screen for a new player, and the scr
     await page.setViewportSize(size);
     await openApp(page, build.url());
     const ids = await byTestId(page, 'main-menu').locator('button').filter({ visible: true }).evaluateAll((bs) => bs.map((b) => b.getAttribute('data-testid')));
-    expect(ids).toEqual(['menu-play', 'menu-discover', 'menu-sandbox']);
+    expect(ids).toEqual(['menu-play', 'menu-discover', 'menu-sandbox', 'menu-survive']); // Revised 2026-12-29 (M27 slice B)
     // As the other buttons: on screen, big enough to tap, and 8 px clear of the drawing behind.
-    for (const id of ['menu-discover', 'menu-sandbox']) {
+    for (const id of ['menu-discover', 'menu-sandbox', 'menu-survive']) { // Revised 2026-12-29 (M27 slice B)
       const b = (await byTestId(page, id).boundingBox())!;
       expect(b.height).toBeGreaterThanOrEqual(44);
       expect(b.y + b.height).toBeLessThanOrEqual(size.height);

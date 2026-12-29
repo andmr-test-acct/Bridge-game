@@ -123,7 +123,7 @@ test('AC-S2-05: Destroy it returns to its invoker without history', async ({ pag
   await noHistory(page);
   await boot(page, build.url());
   await list(page);
-  const open = page.getByTestId('sandbox-destroy');
+  const open = page.getByTestId('sandbox-starter'); // Revised 2026-12-29 (M27 slice B): Destroy it opens from the list
   await expect(open).toBeVisible();
   await open.tap();
   await page.getByTestId('destroy-back').tap();

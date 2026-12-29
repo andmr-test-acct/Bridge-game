@@ -697,8 +697,8 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 11px;
-  margin-top: 3.6vh;
+  gap: 8px;
+  margin-top: 2vh;
 }
 #ui .go button {
   flex-direction: column;
@@ -707,13 +707,6 @@
   min-height: 46px;
   font-size: 17px;
   font-weight: 700;
-}
-#ui .go-pair {
-  display: flex;
-  gap: 12px;
-}
-#ui .go .go-pair button {
-  width: 134px;
 }
 #ui .go button.big {
   width: 280px;
@@ -740,10 +733,58 @@
   vertical-align: -0.06em;
   margin-right: 0.5em;
 }
-/* "Choose a level" is one line of text; the triangle sits in it. */
-#ui .go [data-testid='menu-play'] {
-  flex-direction: row;
-  gap: 0;
+#ui .signs {
+  position: absolute;
+  bottom: 16px;
+  left: 50%;
+  translate: -50%;
+  display: flex;
+  gap: 13px;
+}
+#ui .signs button {
+  position: relative;
+  flex-direction: column;
+  justify-content: center;
+  width: min(207px, 25vw - 16px);
+  height: 88px;
+  padding: 4px;
+  font-weight: 700;
+}
+/* The ropes up to the road. */
+#ui .signs button::before {
+  content: '';
+  position: absolute;
+  bottom: 100%;
+  left: 22%;
+  right: 22%;
+  height: 24px;
+  border: solid #fff4e0;
+  border-width: 0 4px;
+  pointer-events: none;
+}
+#ui .signs button:not(.primary) {
+  background: repeating-linear-gradient(179deg, #0000 0 24px, #c67f33 24px 27px, #0000 27px 40px) #eeb05c;
+}
+#ui .signs button[aria-disabled] {
+  background: #eaedf5;
+  color: #4a4866;
+  cursor: default;
+}
+#ui .signs b {
+  font-size: 21px;
+}
+#ui .signs small {
+  font-size: 14px;
+}
+#ui .signs svg {
+  width: 1em;
+  height: 1em;
+  margin-right: 7px;
+  vertical-align: -0.1em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linejoin: round;
 }
 #ui .done {
   box-sizing: border-box;
@@ -777,6 +818,12 @@
 #ui .storage-notice.low {
   top: auto;
   bottom: 8px;
+}
+/* On the opening: a corner, clear of the title and the signs. */
+#ui .storage-notice.corner {
+  left: 8px;
+  transform: none;
+  max-width: 250px;
 }
 
 /* ---- The level selection (M20c2; the look is docs/design/mockups/m20c-mockup.html) ---- */

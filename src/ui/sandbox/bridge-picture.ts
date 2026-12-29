@@ -1,14 +1,13 @@
 import { positionsOf, type Design } from '../../core/design';
 import { anchorsWithPiers, type LevelSpec } from '../../core/level';
 import { MATERIALS } from '../../core/materials';
-import { STARTER } from '../../sandbox/starter';
 import { el } from '../dom';
 
 function canvas() {
   return el('canvas', { 'aria-hidden': 'true', width: '160', height: '90', 'data-testid': 'sandbox-row-picture' });
 }
 
-function draw(c: HTMLCanvasElement, level: LevelSpec, design: Design, broken = false) {
+function draw(c: HTMLCanvasElement, level: LevelSpec, design: Design) {
   const ctx = c.getContext?.('2d');
   if (!ctx) return;
   const points = positionsOf(design, anchorsWithPiers(level, design.piers));
@@ -31,17 +30,10 @@ function draw(c: HTMLCanvasElement, level: LevelSpec, design: Design, broken = f
     ctx.strokeStyle = MATERIALS[m.material].colour;
     ctx.lineWidth = MATERIALS[m.material].deck ? 4 : 2;
     ctx.beginPath();
-    ctx.moveTo(x(a.x), y(a.y) + (broken && a.x > 3 && a.x < 9 ? 14 : 0));
-    ctx.lineTo(x(b.x), y(b.y) + (broken && b.x > 3 && b.x < 9 ? 14 : 0));
+    ctx.moveTo(x(a.x), y(a.y));
+    ctx.lineTo(x(b.x), y(b.y));
     ctx.stroke();
   }
-}
-
-export function doorPicture(broken: boolean) {
-  const c = canvas();
-  delete c.dataset.testid;
-  draw(c, STARTER.level, STARTER.design, broken);
-  return c;
 }
 
 export const sandboxPictureLog = { drawn: [] as string[], ms: [] as number[], maxPerFrame: 0 };

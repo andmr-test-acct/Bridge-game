@@ -134,7 +134,7 @@ test('AC-S6-02: no row picture is drawn in Destroy it', async ({ page }) => {
   await boot(page, build.url(), two());
   await list(page);
   await settle(page, 3);
-  await page.getByTestId('sandbox-destroy').click();
+  await page.getByTestId('sandbox-starter').click(); // Revised 2026-12-29 (M27 slice B)
   await page.getByTestId('destroy-shake').click();
   await page.clock.runFor(3000);
   expect(await drawn(page)).toHaveLength(3);

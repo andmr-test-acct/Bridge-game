@@ -29,7 +29,7 @@ for (const state of ['fresh', 'main4', 'all31Helped2'] as const) {
     await expect(entry(page)).toBeFocused();
     const buttons = byTestId(page, 'main-menu').getByRole('button');
     const returning = state === 'main4';
-    await expect(buttons).toHaveText([...(returning ? [/Continue/] : []), state === 'fresh' ? 'Play' : 'Choose a level', 'Discover', 'Sandbox']);
+    await expect(buttons).toHaveText([...(returning ? [/Continue/] : []), /Build/, /Discover/, /Create/, /Survive/]); // Revised 2026-12-29 (M27 slice B)
     await expect(buttons.first()).toHaveClass(/\bprimary\b/);
     await list(page);
     await pressBuildIt(page); // Revised 2026-12-29 (S14): by way of the chooser

@@ -63,7 +63,7 @@ for (const mode of ['read-only', 'no storage'] as const) {
       // Storage starts refusing, then Destroy it opens again.
       await press(page, 'back');
       await page.evaluate(() => { sessionStorage.fault = 'unavailable'; });
-      await page.getByTestId('sandbox-destroy').click();
+      await page.getByTestId('sandbox-starter').click(); // Revised 2026-12-29 (M27 slice B)
     }
     const button = saveCopyButton(page);
     await expect(button).toBeVisible();

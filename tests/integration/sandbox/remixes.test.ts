@@ -10,7 +10,7 @@ test('list, confirm and edit through the store, with Back at each step', () => {
   class Node extends FakeElement {
     open = false;
     getContext() {
-      return { fillRect() {}, beginPath() {}, moveTo() {}, lineTo() {}, fill() {}, stroke() {} };
+      return { fillRect() {}, strokeRect() {}, setLineDash() {}, beginPath() {}, moveTo() {}, lineTo() {}, fill() {}, stroke() {} }; // strokeRect, setLineDash: the places draw here since M27
     }
     showModal() { this.open = true; }
     close() { this.open = false; }
