@@ -100,3 +100,6 @@
 #ui .site-list button { display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; padding: 6px; text-align: left; line-height: 1.4; }
 .site-list canvas { width: 100%; border-radius: 4px; }
 .site-list span { font-size: 14px; font-weight: 400; }
+/* S15: a ready-made row's title stays on one line, so five rows fit; its second line wraps instead. */
+.remix-list [role=group]:not([data-save-id]) > strong { flex: none; }
+.remix-list [role=group]:not([data-save-id]) > span { flex: 1 1 200px; }

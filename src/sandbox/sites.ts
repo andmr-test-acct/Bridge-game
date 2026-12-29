@@ -4,12 +4,12 @@ import { DEFAULT_LEVEL, type LevelSpec } from '../core/level';
 import { MATERIAL_IDS } from '../core/materials';
 // The level files are read directly, not through the packs, which a test build may replace.
 import { loadLevel } from '../core/level-schema';
-import softGround from '../levels/l02.json';
-import riverCrossing from '../levels/l03.json';
-import steelArch from '../levels/world/steel-arch.json';
-import stoneViaduct from '../levels/world/stone-viaduct.json';
+import softGround from '../levels/l02.json' with { type: 'json' };
+import riverCrossing from '../levels/l03.json' with { type: 'json' };
+import steelArch from '../levels/world/steel-arch.json' with { type: 'json' };
+import stoneViaduct from '../levels/world/stone-viaduct.json' with { type: 'json' };
 import { scenarioOf } from './save-format';
-import { STARTER } from './starter';
+import { STARTER } from './starter-bridge';
 
 const materials = [...MATERIAL_IDS];
 
