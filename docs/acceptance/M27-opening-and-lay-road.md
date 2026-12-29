@@ -14,8 +14,6 @@ No level, save, price or physics change. Older tests that expect the button off 
 ## Slice B: the opening screen
 Rules to follow, with pictures of the layout, once these are answered.
 
-**Already decided (B-078, 28 December):** Continue plus four sections, Build, Discover, Create and Destroy. Create and Destroy open after 2 campaign levels are passed. Locked sections are shown, with what opens them. No special handling for people already playing. The free build door "Build it" is renamed, so it isn't confused with Build.
+**Already decided (B-078):** Continue plus four sections, Build, Discover, Create and Destroy. **Discover, Create and Destroy all open once levels 1 and 2 are passed with at least one star** (you, 29 December; this replaces the 8-level rule for Discover, and AC-M26-01's open to everyone). Locked sections are shown, with what opens them. No special handling for people already playing. The free build door "Build it" is renamed, so it isn't confused with Build.
 
-**Open:**
-1. **Who can open Discover?** (a) everyone, as in M26; (b) after stars on 8 of the first 10 levels, as decided on 28 December.
-2. **What do Create and Destroy open?** (a) Create: today's Sandbox screen without the Destroy it door (free build, Remix a level, Your bridges). Destroy: straight to Destroy it. (b) Both open today's Sandbox screen.
+**Open:** what do Create and Destroy open? (a) Create: today's Sandbox screen without the Destroy it door (free build, Remix a level, Your bridges). Destroy: straight to Destroy it. (b) Both open today's Sandbox screen.
