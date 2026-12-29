@@ -171,6 +171,7 @@ The project owner's decisions on the expanded sandbox, newest last. Kept by a Cl
 | 2026-12-29 | The user | **S14 ("Yes to both"):** free build's toolbar need match the campaign's only in the top row and up to Erase (M13-03, M20-17, M20-19, M23-77, S12-01); Continue remembers the site (AC-S14-10) |
 | 2026-12-29 | The user | **"Ok to both fixes":** three S14/S12 test mistakes corrected; AC-M25-11 checks only the overall limit |
 | 2026-12-29 | The user | The first Build it site is renamed **Ravine** (was "Sandbox"); the site pictures are to change (mock-up first) |
+| 2026-12-29 | The user | After the S14 play-test: the mock-up's pictures; a sixth site **High rocks** for cables, steel kept (option 1); S14 allowance 5,000; "Build it" |
 
 ## Backlog and open questions
 
