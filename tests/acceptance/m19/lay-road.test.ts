@@ -201,12 +201,10 @@ describe('AC-M19-05: when it isn’t offered', () => {
     expect(e.canUndo).toBe(couldUndo);
   };
 
-  it.each(['stone-arch', 'stone-viaduct'])('AC-M19-05: the world-pack level %s', (id) => {
-    const level = levelOf(id);
-    expect(level.pack, 'fixture check').toBe('world');
-    expect(level.materials, 'fixture check: Road is allowed there, so only the pack rules it out').toContain('road');
-    expect(fresh(FIRST_CROSSING).canLayRoad, 'it is offered on a main level').toBe(true);
-    refusesToLay(fresh(id));
+  // Revised 2026-12-29 (M27: Lay road is offered on the real-bridge levels too; the user agreed)
+  it.each(['stone-arch', 'stone-viaduct'])('AC-M19-05: the world-pack level %s now offers it (AC-M27-01)', (id) => {
+    expect(levelOf(id).pack, 'fixture check').toBe('world');
+    expect(fresh(id).canLayRoad).toBe(true);
   });
 
   it('AC-M19-05: a level without Road in its materials', () => {

@@ -14,7 +14,8 @@ const STEEL = 'stronger-stuff';
 const up = (g: NewGame) => g.introShown?.level ?? null;
 
 describe('AC-M23-02: when the card shows', () => {
-  for (const id of CARD_LEVELS)
+  // Revised 2026-12-29 (M27: the Stone arch has a walkthrough in place of its card, walkthrough.test.ts; the user agreed)
+  for (const id of CARD_LEVELS.filter((id) => id !== 'stone-arch'))
     it(`AC-M23-02: ${id}: its card is up the first time you open it, until you close it, and "What’s new here?" brings it back`, () => {
       const g = openOn(id);
       expect(up(g.game)).toBe(id);
@@ -49,7 +50,7 @@ describe('AC-M23-02: when the card shows', () => {
   });
 
   it('AC-M23-02: "Try it" picks the material in Build, from any tool; "Got it" changes no tool and no material', () => {
-    for (const [id, material] of [[STEEL, 'steel'], ['cable-stays', 'cable'], ['stone-arch', 'masonry']] as const) {
+    for (const [id, material] of [[STEEL, 'steel'], ['cable-stays', 'cable']] as const) {
       const { game } = openOn(id);
       game.builder.setTool('select');
       game.closeIntro();
@@ -212,7 +213,8 @@ describe('AC-M23-06: old saves, and what the cards never do', () => {
       expect([up(g.game), g.game.unlock, g.game.discovery], id).toEqual([null, null, null]);
     }
     open(g.game, 'stone-arch');
-    expect(up(g.game), 'fixture check: a level not passed yet has its card').toBe('stone-arch');
+    // Revised 2026-12-29 (M27: the Stone arch's card is now a walkthrough; the user agreed)
+    expect([g.game.demoShown, g.game.demoKind], 'fixture check: a level not passed yet has its walkthrough').toEqual([true, 'stone']);
     expect(g.data.get(PROGRESS_KEY)).toBe(text);
     expect(g.data.has(SEEN_KEY)).toBe(false);
   });

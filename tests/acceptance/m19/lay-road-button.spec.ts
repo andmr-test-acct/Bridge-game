@@ -5,8 +5,8 @@
 //   data-testid="lay-road" in the toolbar, reading "Lay road", between the materials and "mirror-toggle" (M20a revision;
 //   it was in the old Delete button's place). Title when enabled: "Lay Road across the gap in 2 m pieces
 //   (one undo)". Disabled with any Road member on the bridge: "There's already road on the bridge. Undo or Clear to lay it
-//   again." On a world-pack level (the Stone arch): "The road is part of this puzzle: lay it piece by piece." Also disabled
-//   in Test mode, in the replay and in the compare view.
+//   again." Also disabled
+//   in Test mode, in the replay and in the compare view. (Real-bridge levels offer it too since M27.)
 import { expect, test, type Page } from '@playwright/test';
 import { fastForwardUntil } from '../../support/clock';
 import { byTestId, cost, design, useTestBuild } from '../../support/game';
@@ -21,7 +21,6 @@ const build = useTestBuild();
 
 const TITLE = 'Lay Road across the gap in 2 m pieces (one undo)';
 const HAS_ROAD = "There's already road on the bridge. Undo or Clear to lay it again.";
-const PUZZLE = 'The road is part of this puzzle: lay it piece by piece.';
 
 const layRoad = (page: Page) => byTestId(page, 'lay-road');
 const roads = async (page: Page) => (await design(page)).members.filter((m) => m.material === 'road');
@@ -85,16 +84,15 @@ test('AC-M19-06: "Clear the structure" (the road is kept) leaves Lay road disabl
 });
 
 // Revised 2026-12-24 (S2: Sandbox opens the Sandbox screen; the user agreed)
-test('AC-M19-06: offered in the sandbox; on the Stone arch it is there but disabled, with the puzzle title', async ({ page }) => {
+// Revised 2026-12-29 (M27: Lay road is offered on the Stone arch too; the user agreed)
+test('AC-M19-06: offered in the sandbox, and on the Stone arch (AC-M27-02)', async ({ page }) => {
   await openForToolbar(page, build.url(), 'laptop', 'sandbox');
   await expectEnabled(page, 'the sandbox');
   await byTestId(page, 'levels-button').click(); // "Menu" in the sandbox
   await byTestId(page, 'menu-play').click();
   await startLevelById(page, 'stone-arch');
   expect((await design(page)).members, 'fixture check: no road on the arch').toHaveLength(0);
-  await expect(layRoad(page)).toBeVisible();
-  await expect(layRoad(page)).toBeDisabled();
-  await expect(layRoad(page)).toHaveAttribute('title', PUZZLE);
+  await expectEnabled(page, 'the Stone arch');
 });
 
 test('AC-M19-06: disabled in Test mode and in the replay, enabled again back in Build', async ({ page }) => {

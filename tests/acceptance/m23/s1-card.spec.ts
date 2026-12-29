@@ -4,7 +4,7 @@ import { expect, test } from '@playwright/test';
 import { byTestId, design, editor, useTestBuild } from '../../support/game';
 import { fitView } from '../../support/grid';
 import { focused } from '../m20/support/test-run';
-import { bottom, boxOf, contextOf, controlBoxes, IPAD_VIEW, LAPTOP, LAPTOP_SMALL, press, right, type Box, type View } from '../m20/support/toolbar';
+import { bottom, contextOf, controlBoxes, IPAD_VIEW, LAPTOP, LAPTOP_SMALL, press, right, type Box, type View } from '../m20/support/toolbar';
 import { expectTouchable } from '../../support/touch';
 import { box, cameraOf, covers, cutOffIn, freeRect, inside, kNLabels, moving, openLevelAs, pressScene, reopen, sceneBoxes, seenKey, watchLabels, words } from './support/page';
 import { CARD_LEVELS, CARDS, say, WORDS } from './support/words';
@@ -20,7 +20,8 @@ for (const view of [LAPTOP, LAPTOP_SMALL, IPAD_VIEW] as readonly View[]) {
     test(`AC-M23-04: ${view.name}: every card reads as approved, fits at the top centre of the scene, and covers nothing; only level 4 on a laptop needs the view moved`, async ({ page }) => {
       test.setTimeout(90_000);
       await watchLabels(page);
-      for (const id of CARD_LEVELS) {
+      // Revised 2026-12-29 (M27: the Stone arch has a walkthrough in place of its card; the user agreed)
+      for (const id of CARD_LEVELS.filter((id) => id !== 'stone-arch')) {
         await openLevelAs(page, build.url(), view, id);
         const card = byTestId(page, 'intro-card');
         await expect(card, id).toBeVisible();
@@ -166,7 +167,7 @@ test.describe('laptop', () => {
     expect(await seenKey(page)).toBe('soft-ground');
   });
 
-  test('AC-M23-04: "What’s new here?" makes room again, and with the Stone arch’s grid message both are in view', async ({ page }) => {
+  test('AC-M23-04: "What’s new here?" makes room again', async ({ page }) => {
     await openLevelAs(page, build.url(), LAPTOP, 'soft-ground', { seen: 'soft-ground' });
     await expect(byTestId(page, 'intro-card')).toBeHidden();
     const plain = await cameraOf(page);
@@ -175,9 +176,6 @@ test.describe('laptop', () => {
     await expect.poll(async () => (await cameraOf(page)).center.y).toBeGreaterThan(plain.center.y);
     expect(covers(await box(page, 'intro-card'), (await sceneBoxes(page)).buildArea)).toBe(false);
 
-    await openLevelAs(page, build.url(), LAPTOP, 'stone-arch');
-    await expect(byTestId(page, 'intro-card')).toBeVisible();
-    await expect(byTestId(page, 'grid-note')).toBeVisible();
-    expect(covers(await box(page, 'intro-card'), await boxOf(page, '.left-rail'))).toBe(false);
+    // Revised 2026-12-29 (M27: no level has both a card and the grid's message now: the Stone arch has a walkthrough; the user agreed)
   });
 });

@@ -77,12 +77,13 @@ describe('AC-M18-31: how the three levels open', () => {
     return { grid: g.builder.gridSize, note: g.gridNote, layRoad: g.editor.canLayRoad };
   };
 
-  it('AC-M18-31: the Covered truss opens on 0.5 m with no message; the Tied arch and the Steel arch on 0.25 m with the short one, once; no Lay road', () => {
+  // Revised 2026-12-29 (M27: the Stone arch's walkthrough replaces its note, and Lay road is offered; the user agreed)
+  it('AC-M18-31: the Covered truss opens on 0.5 m with no message; the Tied arch and the Steel arch on 0.25 m with the short one, once; Lay road offered', () => {
     const g = gameWith();
-    expect(visit(g, 'stone-arch').note, 'fixture check: the first level on the finer grid').toBe('first');
-    expect(visit(g, 'covered-truss')).toEqual({ grid: 0.5, note: '', layRoad: false });
-    expect(visit(g, 'tied-arch')).toEqual({ grid: 0.25, note: 'again', layRoad: false });
-    expect(visit(g, 'steel-arch')).toEqual({ grid: 0.25, note: 'again', layRoad: false });
+    expect(visit(g, 'stone-arch').note, 'fixture check: the first level on the finer grid; its walkthrough says it').toBe('');
+    expect(visit(g, 'covered-truss')).toEqual({ grid: 0.5, note: '', layRoad: true });
+    expect(visit(g, 'tied-arch')).toEqual({ grid: 0.25, note: 'again', layRoad: true });
+    expect(visit(g, 'steel-arch')).toEqual({ grid: 0.25, note: 'again', layRoad: true });
     expect(visit(g, 'tied-arch').note, 'the second visit').toBe('');
   });
 
