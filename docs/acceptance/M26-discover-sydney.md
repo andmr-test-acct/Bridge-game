@@ -1,6 +1,6 @@
 # M26: Discover, with the Sydney Harbour Bridge
 
-**Status:** 2026-12-29, scope and decisions (planning pass 1); six of seven decided; criteria not written, nothing built. Backlog card B-064. You asked for this.
+**Status:** 2026-12-29, scope and decisions (planning pass 1); all seven decided, backdrop added; criteria not written, nothing built. Backlog card B-064. You asked for this.
 
 ## What you asked for
 1. Choosing Discover shows a splash screen, describing the section, over a bridge selection screen.
@@ -37,8 +37,9 @@ The real bridge differs: it is far bigger, carries rail as well as road, and its
 6. **Coming soon:** the Brooklyn Bridge, and the Leonel Viera Bridge (Uruguay, a concrete stressed ribbon bridge, opened 1965; https://en.wikipedia.org/wiki/Leonel_Viera_Bridge).
 7. **Splash words:** "Discover flips the script. Here are famous bridges, already built and simplified. See how each one works, then change it and find out if you can do better."
 
-**Still open:**
-5. **Export to the Sandbox.** a (recommended): a button that saves a named copy of the bridge as you have it and opens it. b: Discover bridges are listed under the Sandbox's "Remix a level", as campaign levels are. c: opens free build without saving. *Today, a campaign level reaches the Sandbox only through "Remix a level" (needs a star on it); the win screen's button (B-019) isn't built.*
+5. **Export to the Sandbox: b, for now, for simplicity.** Discover bridges are listed under the Sandbox's "Remix a level", as campaign levels are, with no star needed. *Coordinator's note: looking at the code, a (a button that saves a copy, using the Sandbox's existing "save a copy") is likely the smaller change; b changes the Sandbox's Remix list, star rule and start choices. You've been told.*
+
+**Scenery (your request, 2026-12-29):** each Discover bridge has its own backdrop, like the real place but in the game's style; Sydney shows the Opera House. Sydney's should follow the lead photo on its Wikipedia page (captioned "from the northwest in 2025"), with the dusk colors. The photo hasn't been seen by a session (its image host is blocked here): it needs attaching to the chat. The first sketch is a guess at the layout.
 
 *Probed 2026-12-29:* a Leonel Viera ribbon made of plain road pieces doesn't work: with little sag it breaks under its own weight, with more the truck can't climb it. It needs its own design round before it's more than "coming soon". Brooklyn (suspension) hasn't been probed.
 

@@ -6,7 +6,7 @@
 
 | Card | What | Category | Type | Owner | Size | Notes |
 |---|---|---|---|---|---|---|
-| B-064 | Try one Discover bridge, such as Sydney Harbour | Discover | feature | Campaign | Large | The first Discover bridge, Sydney Harbour: a section intro, a bridge chooser, an about panel, play with it, restore it, and export it to the Sandbox. Tested: a simplified arch stands in the game's physics. Waiting for your decisions; nothing built. [Link](https://github.com/andmr-test-acct/Bridge-game/blob/claude/modest-pasteur-46ep1k/docs/acceptance/M26-discover-sydney.md) |
+| B-064 | Try one Discover bridge, such as Sydney Harbour | Discover | feature | Campaign | Large | The first Discover bridge, Sydney Harbour: a section intro, a bridge chooser, an about panel, play with it, restore it, a real-place backdrop, and play with it in the Sandbox through Remix a level. Decisions made; screen mock-ups shown. Next: written criteria for your approval. Nothing built. [Link](https://github.com/andmr-test-acct/Bridge-game/blob/claude/modest-pasteur-46ep1k/docs/acceptance/M26-discover-sydney.md) |
 | B-071 | A set of ready-made bridges to destroy | Destroy | feature | Sandbox | Medium | Several different bridges ready to use in Destroy it, so players can start the fun without building first. From your vision. There is one starter bridge today. |
 | B-083 | Multiple scenarios in create | Create | idea | Sandbox | Medium | Let the player pick from a few different scenarios to build their bridge. This could just be one of the existing scenarios from the campaign. But we should have enough diversity to account for being able to use piers, cables, low anchors and long bridges. The current sandbox is relatively limited in what materials can be used |
 
@@ -24,7 +24,7 @@
 | B-084 | Play-test the four small fixes (M24) | UI/UX | check | Campaign | Small | Merged without your play-test. Try Continue after changing a Sandbox bridge, the Moving around line in Help, and on the iPad the win panel on River crossing. AC-M24-10. Laptop and real iPad. [Link](https://github.com/andmr-test-acct/Bridge-game/pull/170) |
 | B-085 | Quick check of the smaller game file (M25) | Architecture & engineering | check | Campaign | Small | Play a few levels and open a Sandbox bridge: nothing should look or behave differently. AC-M25-12. [Link](https://github.com/andmr-test-acct/Bridge-game/pull/171) |
 
-## Next (4)
+## Next (5)
 
 | Card | What | Category | Type | Owner | Size | Notes |
 |---|---|---|---|---|---|---|
@@ -32,8 +32,9 @@
 | B-020 | Lay road on the real-bridge levels, with a note about road joins | UI/UX | feature | Campaign |  | Lay road puts the whole road down in one go, but it's switched off on the real-bridge levels. This turns it on there, and warns that the structure may not line up with the road's joins. Held for the broader UX review. |
 | B-031 | Snowstorm (S10) | Destroy | feature | Sandbox | Large | A new disaster for Destroy it: a snowstorm for your bridge to stand up to. No design yet. Estimated at 4,000 to 7,000 bytes. Also named in your vision. |
 | B-078 | Redesign the opening screen: four sections and Continue | UI/UX | feature | Campaign |  | Replace today's big Play button and smaller Sandbox button with the four sections (Build, Discover, Create, Destroy) plus Continue, so a new player starts simply and has more to look forward to. Decided by you, 28 December 2026: (1) Create and Destroy open after 2 campaign levels are passed. (2) Locked sections are shown, with what opens them. (3) Discover opens with a star on 8 of the first 10 levels, the same rule as Bridges of the world. (4) No special handling for people already playing. (5) Discover shows as "Coming soon" until its first bridge is ready (B-064), so this doesn't wait for it. No criteria yet; they should cover renaming today's "Build it" door (free build) to Create, so it isn't confused with the Build section. Today the Sandbox is open from the start. |
+| B-028 | Bring the acceptance status page up to date | Architecture & engineering | task | Campaign | Small | The page that lists what's built and signed off has fallen behind. This corrects it, so chats don't work from old facts. docs/acceptance/README.md is behind on M18c and the new toolbar. |
 
-## Later (47)
+## Later (46)
 
 | Card | What | Category | Type | Owner | Size | Notes |
 |---|---|---|---|---|---|---|
@@ -42,7 +43,6 @@
 | B-030 | M18d2: the ship channel, Cantilever and Suspension | Build | feature | Campaign | Medium | Two more real-bridge levels, a cantilever bridge and a suspension bridge, over a channel kept clear for ships. The Golden Gate is on the suspension level's fact card. Criteria approved; tests not written; on hold while you work out the disasters. Waits for B-029. [Link](https://github.com/andmr-test-acct/Bridge-game/blob/main/docs/acceptance/M18-real-bridges.md) |
 | B-065 | A collection of famous bridges, such as Tower Bridge and Brooklyn Bridge | Discover | feature |  | Large | Fill the Discover section with more ready-made famous bridges, once the first one works well. From your vision. Tower Bridge's lifting road needs new physics. Waits for B-064. |
 | B-022 | Revisit how the view frames the chosen vehicle | UI/UX | feature | Campaign |  | How far the view zooms out to fit the vehicle you've picked. Fitting a long one, such as the train, can make the bridge look tiny. Perhaps an exception for the train. Includes two trucks zooming the view out in Destroy it. Now due. |
-| B-028 | Bring the acceptance status page up to date | Architecture & engineering | task | Campaign | Small | The page that lists what's built and signed off has fallen behind. This corrects it, so chats don't work from old facts. docs/acceptance/README.md is behind on M18c and the new toolbar. |
 | B-027 | Update the player observation sheet for the new toolbar | UI/UX | task | Campaign | Small | The sheet you'd use to take notes while watching someone play still describes the old toolbar. This brings it up to date. |
 | B-079 | Decide: must the game stay one offline file? | Architecture & engineering | decision |  |  | Today the whole game is one file that works without the internet. Keeping that limits how much we can add; dropping it would allow far more bridges. A full Discover collection may not fit under the size limit. |
 | B-032 | M17b: the bonus challenges | Build | feature | Campaign | Large | One extra challenge on each of the first ten levels, mostly carrying a heavier load within its own budget. It opens with your best passing bridge already in place. Scope agreed; no criteria yet. Still to design: a different kind of challenge for Soft ground, Marsh and Last crossing. [Link](https://github.com/andmr-test-acct/Bridge-game/blob/main/docs/ideas/2026-12-m17-slim.md) |
