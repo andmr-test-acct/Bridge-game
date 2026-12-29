@@ -1,0 +1,5 @@
+# Sandbox: S10, the snowstorm (merged 2026-12-29)
+
+Moved unchanged from STATUS.md.
+
+- **Now: B-031 (snowstorm, S10).** Criteria approved (Strong = 0.2, thinnest margin 14%). PR A ([#180](https://github.com/andmr-test-acct/Bridge-game/pull/180)) merged 2026-12-29 as `f8f85dab` (+1,575 of 6,500 bytes; snow not yet in the chooser). PR B's tests approved (no monster ring after a snow cut) and pushed (`ea3e2d33` on `claude/friendly-gates-f1wa0x`). PR B is built (Sonnet helper), reviewed and pushed (`62927f1f` on `claude/friendly-gates-f1wa0x`; +4,911 bytes, 6,486 of 6,500 for both). The avalanche is its own commit (`41d8a623`; revert it to cut). Play-test round 1 done (2026-12-29): the left bank's snow stays; caps wait 0.6 s (drawing only). Head `fecb7250`, +5,067 bytes: 6,642 bytes; **the user raised the share to 6,700** and accepted the 500 px chooser and "Snow!". Round 2 done and pushed (`da7b10c6`, 6,478 of 6,700). The user passed the play-test and approved open and merge: [#181](https://github.com/andmr-test-acct/Bridge-game/pull/181). **Next:** mark ready after the quick job, merge when green and level with `main`, then card B-031 done.

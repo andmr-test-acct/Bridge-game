@@ -2,12 +2,11 @@
 
 **A copy, not the live list.** The live backlog is the board (link in `CLAUDE.md`, "The backlog"). Don't edit this page: change the board, then run `npm run backlog:copy`. Within a stage, the top row comes first.
 
-## Now (2)
+## Now (1)
 
 | Card | What | Category | Type | Owner | Size | Notes |
 |---|---|---|---|---|---|---|
 | B-030 | M18d2: the ship channel, Cantilever and Suspension | Build | feature | Campaign | Medium | Two more real-bridge levels, cantilever and suspension, over a channel kept clear for ships. The tests are written and your six answers are in (29 December). Next: Codex builds it, then you approve prices, star targets and card text. Waits for B-029. [Link](https://github.com/andmr-test-acct/Bridge-game/blob/main/docs/acceptance/M18-real-bridges.md) |
-| B-031 | Snowstorm (S10) | Destroy | feature | Sandbox | Large | Part A, the engine, is merged (PR 180). Part B, the screen, drawing and avalanche, is being built; you won't see snow in the game until it's merged. [Link](https://github.com/andmr-test-acct/Bridge-game/pull/180) |
 
 ## Waiting on you (11)
 
@@ -87,7 +86,7 @@
 | B-088 | A ready-made cable bridge at High rocks | Destroy | feature | Sandbox | Small | A ready-made cable bridge at the High rocks site, to destroy, beside the four other ready-made bridges. It must stand in traffic and at Strong, and fall at Severe and Extreme. Design work stopped on 29 December: a full cable fan is too strong, fewer cables drop a car, and a wooden frame makes it too strong again. Not yet tried to the end: a short weak link at the road end of some cables. Waits for B-071. |
 | B-082 | Check how long the game takes to open on a real iPad | Architecture & engineering | check | Sandbox | Small | Time how long the game takes to open on a real iPad, inside the Claude app. You agreed this check on 25 December, for the first Sandbox play-test. |
 
-## Done (29)
+## Done (30)
 
 | Card | What | Category | Type | Owner | Size | Notes |
 |---|---|---|---|---|---|---|
@@ -115,6 +114,7 @@
 | B-007 | Play-test Destroy it (S4) | Destroy | check | Sandbox |  | Set earthquakes of different strengths on a bridge, and check that it's fun and clear what happened. This was the first version of Destroy it. AC-S4-11. Laptop and real iPad. |
 | B-071 | A set of ready-made bridges to destroy | Destroy | feature | Sandbox | Medium | Several different bridges ready to use in Destroy it, so players can start the fun without building first. From your vision. There is one starter bridge today. [Link](https://github.com/andmr-test-acct/Bridge-game/pull/176) |
 | B-020 | Lay road and a Stone arch introduction for the real bridges | UI/UX | feature | Campaign |  | Done 29 December (M27, slice A, merged): Lay road on the six real bridges, and the three-step introduction on Stone arch. You tried Stone arch and Covered truss and both work. [Link](https://github.com/andmr-test-acct/Bridge-game/pull/175) |
+| B-031 | Snowstorm (S10) | Destroy | feature | Sandbox | Large | Done and published: the snowstorm in Survive, with an avalanche at Extreme (PRs 180 and 181). Your manual play-test of the published game is still worth doing. [Link](https://github.com/andmr-test-acct/Bridge-game/pull/181) |
 | B-083 | Multiple scenarios in create | Create | idea | Sandbox | Medium | Let the player pick from a few different scenarios to build their bridge. This could just be one of the existing scenarios from the campaign. But we should have enough diversity to account for being able to use piers, cables, low anchors and long bridges. The current sandbox is relatively limited in what materials can be used [Link](https://github.com/andmr-test-acct/Bridge-game/pull/174) |
 | B-028 | Bring the acceptance status page up to date | Architecture & engineering | task | Campaign | Small | Done 29 December: the status page now shows M18c and the new toolbar as built and merged. It reaches main with the next campaign pull request. [Link](https://github.com/andmr-test-acct/Bridge-game/blob/claude/modest-pasteur-46ep1k/docs/acceptance/README.md) |
 | B-086 | Keep game.ts from growing | Architecture & engineering | task | Campaign | Medium | Decided by you, 29 December: no split (it would add about 4,500 bytes for nothing players notice) and no line limit. New features go in their own file instead. The split design is kept if that code ever changes heavily. [Link](https://github.com/andmr-test-acct/Bridge-game/blob/claude/modest-pasteur-46ep1k/docs/architecture/2026-12-game-split.md) |
