@@ -141,3 +141,19 @@ Apply m18d1.patch only after approval at build time. Check with git apply --chec
 - AC-S5-03 adds the three Cable-stayed strike positions to s05/fixtures.ts. Seeds 1–3 produced no breaks over 900 frames each.
 
 Still needed at build time after approval and final data: budget, stars, engineerCost and calibration in the level (the draft's money figures are placeholders); the optimiser's best in fixtures/known-designs/cable-stayed.json; S8 scenario and full level digests in s08/baseline.json, M23 clear-results.json for Cable-stayed and review any previous last-level changes. Do not blanket-record earlier entries.
+
+## M18d2: `m18d2.patch`
+
+*Written 2026-12-29.* Apply it in the same change as M18d2, from the repository root: `git apply --3way tests/m18-updates/m18d2.patch`. Changed places are marked `M18d2 revision` (the hash file can't carry a mark). Checked with `git apply --check` on be2494a1. The count changes were not run against a finished build.
+
+| File | For | Change |
+|---|---|---|
+| `tests/unit/levels/packs.test.ts`, `tests/acceptance/m18/card-schema.test.ts`, `tests/acceptance/m20/start-state.test.ts` | AC-M18-16, 40, 41 | nine world levels, 19 in all |
+| `tests/acceptance/m18/coming-soon.test.ts`, `coming-soon.spec.ts` | AC-M18-61 | one placeholder (10); "1 more bridge coming soon" |
+| `tests/acceptance/m18/m18c-levels.test.ts`, `stone-arch-level.test.ts`, `railway-truss-level.test.ts`, `stone-viaduct-level.test.ts` | AC-M18-13, 19, 25, 28 | `validate-levels` counts nine; lesson rows for Cantilever and Suspension |
+| `tests/acceptance/m21/design.test.ts`, `tests/acceptance/m23/fix-tips.test.ts` | AC-M21-01, AC-M23-43 | 19 levels |
+| `tests/acceptance/m27/lay-road.test.ts` | AC-M27-01 | 16 road pieces on each new level |
+| `tests/fixtures/determinism/hashes-world.json`, `s05/engine`, `s08/campaign`, `s09/engine` | AC-S5-01, S8-02, S9-01 | the four new runs and the file's new digest; every earlier run is kept |
+| `tests/acceptance/s05/fixtures.ts` | AC-S5-03 | strike positions for the two levels (no breaks at seeds 1 to 3, checked on the drafts) |
+
+Still for the build, after the user approves the figures: budget, stars, `engineerCost` and `calibration` in both level files (the drafts' money figures are placeholders from the 2026-12-18 probes); a line each in `tests/fixtures/m17/engineer-costs.json`; the S8 scenario and level digests in `tests/acceptance/s08/baseline.json`; M23's `clear-results.json`. Add only new entries. Cards: the drafts have none; `validate-levels` fails a world level without one.
