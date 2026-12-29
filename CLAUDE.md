@@ -43,6 +43,7 @@ When a coordinator moves to a new chat or branch, it updates its line here.
 - **Approved criteria and acceptance tests change only with the user's agreement**, marked "*Revised YYYY-MM-DD (reason)*". Criterion IDs never change.
 - **Style** for docs and messages: plain English, US spelling, short sentences, "you" for the player.
 - **The user decides.** Give options with a recommendation, numbered so they can answer in one message.
+- **`src/game.ts` doesn't grow with new features** (the user, 2026-12-29): a new one gets its own file in `src/game/`; `Game` gets one field for it, and callers use `game.<part>.<name>`, not a new pass-through. No line limit, and no split for its own sake.
 - **Git:** work on your session's branch; open PRs only when asked; the user has limited GitHub access, so use `gh api` and give them text to paste.
 
 ## Keeping cost down (tokens and GitHub Actions minutes)
