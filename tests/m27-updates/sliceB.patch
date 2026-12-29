@@ -1,0 +1,1216 @@
+diff --git a/tests/acceptance/m02/scene-camera.spec.ts b/tests/acceptance/m02/scene-camera.spec.ts
+index 730cb6f..58975fe 100644
+--- a/tests/acceptance/m02/scene-camera.spec.ts
++++ b/tests/acceptance/m02/scene-camera.spec.ts
+@@ -97,28 +97,18 @@ test('AC-M2-07: the pressed Sandbox button lets go of the keyboard focus at once
+   await waitForHook(page);
+   await expectSceneDrawn(page);
+   await page.getByTestId('menu-sandbox').click();
+-  // Fixture check: the button holds the focus before it is pressed.
+-  await expect(page.getByTestId('sandbox-free')).toBeFocused();
++  // Fixture check: the button holds the focus before it is pressed. Revised 2026-12-29 (M27 slice B): Ravine, on Create itself.
++  await expect(page.getByTestId('sandbox-site-sandbox')).toBeFocused();
+   // One call, so that no frame can run between the click and the check.
+-  // Revised 2026-12-29 (S14): Build it opens the site chooser, whose Sandbox button is the one that opens Build. Before the
+-  // S14 build there is no chooser, and Build it is that button.
+   const stillFocused = await page.evaluate(() => {
+-    const door = document.querySelector<HTMLElement>('[data-testid=sandbox-free]')!;
+-    const screen = door.closest('section')!;
+-    let button = door;
+-    door.click();
+-    const site = document.querySelector<HTMLElement>('[data-testid=sandbox-site-sandbox]');
+-    if (site?.checkVisibility()) {
+-      button = site;
+-      site.click();
+-    }
+-    const chooser = document.querySelector('[data-testid=sandbox-sites]');
+-    return document.activeElement === button || screen.contains(document.activeElement) || !!chooser?.contains(document.activeElement);
++    const button = document.querySelector<HTMLElement>('[data-testid=sandbox-site-sandbox]')!;
++    const screen = button.closest('section')!;
++    button.click();
++    return document.activeElement === button || screen.contains(document.activeElement);
+   });
+   expect(stillFocused).toBe(false);
+   // The press did open Build.
+-  await expect(page.getByTestId('sandbox-free')).toBeHidden();
+-  await expect(page.getByTestId('sandbox-sites')).toBeHidden(); // Revised 2026-12-29 (S14)
++  await expect(page.getByTestId('sandbox-site-sandbox')).toBeHidden();
+ });
+ 
+ // Revised 2026-12-24 (S2: Sandbox opens the Sandbox screen; the user agreed)
+diff --git a/tests/acceptance/m20/opening-buttons.spec.ts b/tests/acceptance/m20/opening-buttons.spec.ts
+index 557bbd1..09000b4 100644
+--- a/tests/acceptance/m20/opening-buttons.spec.ts
++++ b/tests/acceptance/m20/opening-buttons.spec.ts
+@@ -3,6 +3,8 @@
+ // Contract (docs/acceptance/M20-visual-redesign.md, Conventions (M20c)):
+ //   In [data-testid="main-menu"], the only visible buttons, in DOM order: menu-continue (returning, a level left), menu-play
+ //   ("Play" for a new player, else "Choose a level"), menu-sandbox ("Sandbox"). The main button has class `primary`.
++//   Revised 2026-12-29 (M27 slice B): the signs menu-play (Build), menu-discover, menu-sandbox (Create), menu-survive replace Play/Choose a level and
++//   Sandbox; only Continue has the triangle.
+ //   menu-continue shows "Continue" and "Level <n> · <name>" or "<pack title> <n> · <name>".
+ //   Play and Continue hold an <svg aria-hidden="true"> triangle drawn in white. The scenery is in "screen-scenery".
+ import { expect, test, type Page } from '@playwright/test';
+@@ -23,10 +25,11 @@ const visibleButtons = (page: Page) =>
+ 
+ // Revised 2026-12-24 (S1 UI: AC-M20-02's dated note adds Remixes, "menu-remixes", right after Sandbox in all three states; the user agreed).
+ // Revised 2026-12-29 (M26 adds Discover before Sandbox; the user agreed)
++// Revised 2026-12-29 (M27 slice B): four signs; the Play and Choose a level words are gone.
+ const STATES = [
+-  { state: 'new', saved: PROFILES.fresh, buttons: ['menu-play', 'menu-discover', 'menu-sandbox'], primary: 'menu-play', play: 'Play' },
+-  { state: 'continue', saved: PROFILES.main4, buttons: ['menu-continue', 'menu-play', 'menu-discover', 'menu-sandbox'], primary: 'menu-continue', play: 'Choose a level' },
+-  { state: 'complete', saved: PROFILES.all31Helped2, buttons: ['menu-play', 'menu-discover', 'menu-sandbox'], primary: 'menu-play', play: 'Choose a level' },
++  { state: 'new', saved: PROFILES.fresh, buttons: ['menu-play', 'menu-discover', 'menu-sandbox', 'menu-survive'], primary: 'menu-play' },
++  { state: 'continue', saved: PROFILES.main4, buttons: ['menu-continue', 'menu-play', 'menu-discover', 'menu-sandbox', 'menu-survive'], primary: 'menu-continue' },
++  { state: 'complete', saved: PROFILES.all31Helped2, buttons: ['menu-play', 'menu-discover', 'menu-sandbox', 'menu-survive'], primary: 'menu-play' },
+ ] as const;
+ 
+ /** Every button is drawn, on top and still: nothing to wait for. */
+@@ -71,11 +74,11 @@ test('AC-M20-02: each state has its buttons, in order, with one main button, usa
+       if (id === s.primary) await expect(byTestId(page, id), `${s.state}: ${id}`).toHaveClass(/(^|\s)primary(\s|$)/);
+       else await expect(byTestId(page, id), `${s.state}: ${id}`).not.toHaveClass(/(^|\s)primary(\s|$)/);
+     }
+-    await expect(byTestId(page, 'menu-play')).toHaveText(s.play);
+-    await expect(byTestId(page, 'menu-sandbox')).toHaveText('Sandbox');
++    // Revised 2026-12-29 (M27 slice B)
++    await expect(byTestId(page, 'menu-play')).toContainText('Build');
++    await expect(byTestId(page, 'menu-sandbox')).toContainText('Create');
+     await expect(byTestId(page, 'menu-remixes')).toHaveCount(0);
+     await expect(page.getByRole('button', { name: 'Remixes', exact: true })).toHaveCount(0);
+-    if (s.state === 'new') await expectTriangle(page, 'menu-play');
+     if (s.state === 'continue') await expectTriangle(page, 'menu-continue');
+     expect(await byTestId(page, 'main-menu').textContent(), 'no triangle character').not.toContain('▶');
+ 
+@@ -84,7 +87,7 @@ test('AC-M20-02: each state has its buttons, in order, with one main button, usa
+     await byTestId(page, 'level-select-back').click();
+     await byTestId(page, 'menu-sandbox').click();
+     await expect.poll(() => screen(page)).toBe('sandbox');
+-    await expect(page.getByRole('heading', { name: 'Sandbox', exact: true })).toBeVisible();
++    await expect(page.getByRole('heading', { name: 'Where do you want to build?', exact: true })).toBeVisible(); // Revised 2026-12-29 (M27 slice B)
+     await pressBuildIt(page); // Revised 2026-12-29 (S14): by way of the chooser
+     await expect.poll(() => screen(page)).toBe('build');
+     await expect(byTestId(page, 'levels-button'), 'the sandbox: its way back says Menu').toHaveText('Menu');
+@@ -158,7 +161,7 @@ test('AC-M20-02: when progress can\'t be saved, the notice shows over the new op
+     const notice = byTestId(page, 'storage-notice');
+     await expect(notice).toBeVisible();
+     const n = (await notice.boundingBox())!;
+-    for (const id of ['menu-play', 'menu-discover', 'menu-sandbox']) {
++    for (const id of ['menu-play', 'menu-discover', 'menu-sandbox', 'menu-survive']) { // Revised 2026-12-29 (M27 slice B)
+       const b = (await byTestId(page, id).boundingBox())!;
+       const overlap = n.x < b.x + b.width && b.x < n.x + n.width && n.y < b.y + b.height && b.y < n.y + n.height;
+       expect(overlap, `the notice covers ${id} at ${size.width} x ${size.height}`).toBe(false);
+diff --git a/tests/acceptance/m20/selector-pictures.spec.ts b/tests/acceptance/m20/selector-pictures.spec.ts
+index 36abc6d..f815b9e 100644
+--- a/tests/acceptance/m20/selector-pictures.spec.ts
++++ b/tests/acceptance/m20/selector-pictures.spec.ts
+@@ -152,7 +152,7 @@ test('AC-M20-13: only open levels are drawn, each once per page load, and none i
+   expect((await levelPictures(page)).drawn, 'none on the opening or in the sandbox').toEqual([]);
+   await page.goBack();
+   await expect.poll(() => screen(page)).toBe('sandbox');
+-  await expect(byTestId(page, 'sandbox-free')).toBeFocused();
++  await expect(byTestId(page, 'sandbox-site-sandbox')).toBeFocused(); // Revised 2026-12-29 (M27 slice B)
+   await page.goBack();
+   await expect.poll(() => screen(page)).toBe('menu');
+   await byTestId(page, 'menu-play').click();
+diff --git a/tests/acceptance/m21/always-opens.spec.ts b/tests/acceptance/m21/always-opens.spec.ts
+index 983a31f..e2da92f 100644
+--- a/tests/acceptance/m21/always-opens.spec.ts
++++ b/tests/acceptance/m21/always-opens.spec.ts
+@@ -16,7 +16,7 @@ test('AC-M21-02: with `last: {}` on First crossing and no star, the opening work
+   await seed(page, save({ 'first-crossing': record(0, {}) }));
+   await page.setViewportSize({ width: 1024, height: 700 });
+   await page.goto(build.url());
+-  await expect(byTestId(page, 'menu-play'), 'the opening shows its working buttons').toHaveText('Play');
++  await expect(byTestId(page, 'menu-play'), 'the opening shows its working buttons').toContainText('Build'); // Revised 2026-12-29 (M27 slice B)
+   await expect(byTestId(page, 'menu-sandbox')).toBeVisible();
+   await byTestId(page, 'menu-play').click();
+   await openById(page, 'first-crossing');
+diff --git a/tests/acceptance/m24/continue.spec.ts b/tests/acceptance/m24/continue.spec.ts
+index 9b18dac..13518f6 100644
+--- a/tests/acceptance/m24/continue.spec.ts
++++ b/tests/acceptance/m24/continue.spec.ts
+@@ -50,14 +50,14 @@ test('AC-M24-06: Continue opens the level you last changed, though you’ve pass
+ // Revised 2026-12-29 (M26 adds Discover before Sandbox; the user agreed)
+ test('AC-M24-06: a bridge built in the sandbox alone: Continue shows, is the main button, and opens it', async ({ page }) => {
+   await openApp(page, build.url());
+-  expect(await buttons(page)).toEqual(['menu-play!', 'menu-discover', 'menu-sandbox']);
++  expect(await buttons(page)).toEqual(['menu-play!', 'menu-discover', 'menu-sandbox', 'menu-survive']); // Revised 2026-12-29 (M27 slice B)
+   await byTestId(page, 'menu-sandbox').click();
+   await pressBuildIt(page); // Revised 2026-12-29 (S14): by way of the chooser
+   await useDesign(page, { schemaVersion: 1, joints: [{ id: 'J1', x: 2, y: 0 }], members: [{ id: 'M1', a: 'A1', b: 'J1', material: 'road' }] });
+   await page.reload();
+-  expect(await buttons(page)).toEqual(['menu-continue!', 'menu-play', 'menu-discover', 'menu-sandbox']);
++  expect(await buttons(page)).toEqual(['menu-continue!', 'menu-play', 'menu-discover', 'menu-sandbox', 'menu-survive']); // Revised 2026-12-29 (M27 slice B)
+   // Revised 2026-12-29 (the user renamed the first site "Ravine").
+-  await expect(byTestId(page, 'menu-continue')).toContainText('Sandbox · Ravine');
++  await expect(byTestId(page, 'menu-continue')).toContainText('Create · Ravine');
+   await byTestId(page, 'menu-continue').click();
+   await expect.poll(() => screen(page)).toBe('build');
+   expect((await design(page)).members.length).toBe(1);
+@@ -68,17 +68,17 @@ test('AC-M24-06: with every level passed, Continue shows beside the message; a s
+   await seed(page, { [PROGRESS_KEY]: JSON.stringify(profile(starsFor([...MAIN_IDS, ...WORLD_IDS], [3, 3]))), [CONTINUE]: 'free' });
+   await openApp(page, build.url());
+   await expect(byTestId(page, 'menu-message')).toBeVisible();
+-  expect(await buttons(page)).toEqual(['menu-continue!', 'menu-play', 'menu-discover', 'menu-sandbox']);
++  expect(await buttons(page)).toEqual(['menu-continue!', 'menu-play', 'menu-discover', 'menu-sandbox', 'menu-survive']); // Revised 2026-12-29 (M27 slice B)
+   await page.evaluate((k) => localStorage.setItem(k, 'save:gone'), CONTINUE);
+   await page.reload();
+-  expect(await buttons(page)).toEqual(['menu-play!', 'menu-discover', 'menu-sandbox']);
++  expect(await buttons(page)).toEqual(['menu-play!', 'menu-discover', 'menu-sandbox', 'menu-survive']); // Revised 2026-12-29 (M27 slice B)
+ });
+ 
+ test('AC-M24-07: a saved bridge’s name, at most two lines, fits at all six sizes', async ({ page }) => {
+   const save = withSave(LONG);
+   await seed(page, { ...save.entries, [PROGRESS_KEY]: JSON.stringify(passed(3)), [CONTINUE]: save.last });
+   await openApp(page, build.url());
+-  await expect(byTestId(page, 'menu-continue')).toContainText('Sandbox · WWWWWWWWWW');
++  await expect(byTestId(page, 'menu-continue')).toContainText('Create · WWWWWWWWWW');
+   for (const size of SIX_SIZES) {
+     const what = `${size.width} × ${size.height}`;
+     await page.setViewportSize(size);
+diff --git a/tests/acceptance/m26/discover.spec.ts b/tests/acceptance/m26/discover.spec.ts
+index baf5c3c..345dd17 100644
+--- a/tests/acceptance/m26/discover.spec.ts
++++ b/tests/acceptance/m26/discover.spec.ts
+@@ -26,9 +26,9 @@ test('AC-M26-01: Discover is on the opening screen for a new player, and the scr
+     await page.setViewportSize(size);
+     await openApp(page, build.url());
+     const ids = await byTestId(page, 'main-menu').locator('button').filter({ visible: true }).evaluateAll((bs) => bs.map((b) => b.getAttribute('data-testid')));
+-    expect(ids).toEqual(['menu-play', 'menu-discover', 'menu-sandbox']);
++    expect(ids).toEqual(['menu-play', 'menu-discover', 'menu-sandbox', 'menu-survive']); // Revised 2026-12-29 (M27 slice B)
+     // As the other buttons: on screen, big enough to tap, and 8 px clear of the drawing behind.
+-    for (const id of ['menu-discover', 'menu-sandbox']) {
++    for (const id of ['menu-discover', 'menu-sandbox', 'menu-survive']) { // Revised 2026-12-29 (M27 slice B)
+       const b = (await byTestId(page, id).boundingBox())!;
+       expect(b.height).toBeGreaterThanOrEqual(44);
+       expect(b.y + b.height).toBeLessThanOrEqual(size.height);
+diff --git a/tests/acceptance/s01/finding.spec.ts b/tests/acceptance/s01/finding.spec.ts
+index bc0c177..06a8121 100644
+--- a/tests/acceptance/s01/finding.spec.ts
++++ b/tests/acceptance/s01/finding.spec.ts
+@@ -242,8 +242,11 @@ test('AC-S1-30: Remix a level precedes a long list visually, in reading order an
+   await page.keyboard.press('Tab');
+   await expect(free(page)).toBeFocused();
+   await page.keyboard.press('Tab');
+-  await expect(page.getByTestId('sandbox-destroy')).toBeFocused();
+-  await page.keyboard.press('Tab');
++  // Revised 2026-12-29 (M27 slice B): the other five places follow Ravine; there is no Destroy it door.
++  for (const site of ['river', 'soft', 'gorge', 'wide', 'high']) {
++    await expect(page.getByTestId(`sandbox-site-${site}`)).toBeFocused();
++    await page.keyboard.press('Tab');
++  }
+   await expect(make).toBeFocused();
+   await make.click();
+   await above(source(page), source(page, 'Soft ground'));
+diff --git a/tests/acceptance/s01/ui-campaign.spec.ts b/tests/acceptance/s01/ui-campaign.spec.ts
+index 8ee0be6..5b2141f 100644
+--- a/tests/acceptance/s01/ui-campaign.spec.ts
++++ b/tests/acceptance/s01/ui-campaign.spec.ts
+@@ -74,7 +74,7 @@ async function expectUntouched(page: Page, before: unknown, choicesBefore: strin
+   expect(after.filter((t) => !isContinue(t))).toEqual(choicesBefore.filter((t) => !isContinue(t)));
+   const now = after.filter(isContinue);
+   expect(now.length).toBeLessThanOrEqual(1);
+-  for (const t of now) if (!choicesBefore.includes(t)) expect(t).toContain('Sandbox · ');
++  for (const t of now) if (!choicesBefore.includes(t)) expect(t).toContain('Create · '); // Revised 2026-12-29 (M27 slice B)
+ }
+ 
+ async function create(page: Page, levelName: string, start: string, name: string) {
+@@ -160,8 +160,8 @@ test('AC-S1-21: Destroy it leaves campaign bytes alone and writes bridge-game.fo
+   await menu(page);
+   await list(page);
+   const button = (id: string) => page.getByTestId(id);
+-  await expect(button('sandbox-destroy')).toBeVisible();
+-  await button('sandbox-destroy').click();
++  await expect(button('sandbox-starter')).toBeVisible(); // Revised 2026-12-29 (M27 slice B)
++  await button('sandbox-starter').click();
+   await button('destroy-shake').click();
+   await page.clock.runFor(1200);
+   await button('destroy-restore').click();
+diff --git a/tests/acceptance/s01/ui-create.spec.ts b/tests/acceptance/s01/ui-create.spec.ts
+index e963d42..4d40466 100644
+--- a/tests/acceptance/s01/ui-create.spec.ts
++++ b/tests/acceptance/s01/ui-create.spec.ts
+@@ -29,7 +29,7 @@ for (const state of ['fresh', 'main4', 'all31Helped2'] as const) {
+     await expect(entry(page)).toBeFocused();
+     const buttons = byTestId(page, 'main-menu').getByRole('button');
+     const returning = state === 'main4';
+-    await expect(buttons).toHaveText([...(returning ? [/Continue/] : []), state === 'fresh' ? 'Play' : 'Choose a level', 'Discover', 'Sandbox']);
++    await expect(buttons).toHaveText([...(returning ? [/Continue/] : []), /Build/, /Discover/, /Create/, /Survive/]); // Revised 2026-12-29 (M27 slice B)
+     await expect(buttons.first()).toHaveClass(/\bprimary\b/);
+     await list(page);
+     await pressBuildIt(page); // Revised 2026-12-29 (S14): by way of the chooser
+diff --git a/tests/acceptance/s01/ui-layout.spec.ts b/tests/acceptance/s01/ui-layout.spec.ts
+index 30f334e..a020f87 100644
+--- a/tests/acceptance/s01/ui-layout.spec.ts
++++ b/tests/acceptance/s01/ui-layout.spec.ts
+@@ -261,7 +261,7 @@ test('AC-S1-22: Tab follows actions within each dialogue and the opening cannot
+   await back(page).click();
+   await action(rows(page).first(), /^delete/i).click();
+   await tabCycle(page);
+-  for (const id of ['menu-play', 'sandbox-free']) {
++  for (const id of ['menu-play', 'sandbox-site-sandbox']) { // Revised 2026-12-29 (M27 slice B)
+     const underlying = byTestId(page, id);
+     if (!await underlying.count()) continue;
+     await underlying.evaluate(e => (e as HTMLElement).focus());
+diff --git a/tests/acceptance/s02/access.spec.ts b/tests/acceptance/s02/access.spec.ts
+index 32639cd..451a96c 100644
+--- a/tests/acceptance/s02/access.spec.ts
++++ b/tests/acceptance/s02/access.spec.ts
+@@ -20,11 +20,12 @@ test('AC-S2-06: Enter opens the named screen, Tab and Shift+Tab visit the native
+   await boot(page, build.url(), seed(twins), cleared);
+   await entry(page).press('Enter');
+   await expect.poll(() => screen(page)).toBe('sandbox');
+-  await expect(sandbox(page).getByRole('heading', { name: 'Sandbox', exact: true })).toBeVisible();
+-  await expect(sandbox(page)).toHaveAccessibleName(/Sandbox/i);
++  await expect(sandbox(page).getByRole('heading', { name: 'Where do you want to build?', exact: true })).toBeVisible(); // Revised 2026-12-29 (M27 slice B)
++  await expect(sandbox(page)).toHaveAccessibleName(/Where do you want to build/i);
+   await keyboardFocus(free(page));
+   // Revised 2026-12-26 (S6: Back, Build it, Destroy it, Remix a level, then each row's buttons as they show, ending with Open a copy; the user agreed)
+-  const order = [back(page), free(page), page.getByTestId('sandbox-destroy'), remix(page)];
++  // Revised 2026-12-29 (M27 slice B): Back, the six places, then Remix a level and the rows.
++  const order = [back(page), ...['sandbox', 'river', 'soft', 'gorge', 'wide', 'high'].map(s => page.getByTestId(`sandbox-site-${s}`)), remix(page)];
+   await expect(rows(page)).toHaveCount(2);
+   for (const row of await rows(page).all()) {
+     await expect(row).toHaveAccessibleName(/Twin/);
+@@ -74,25 +75,23 @@ for (const view of [LAPTOP, LAPTOP_SMALL, IPAD_VIEW, IPAD_AIR]) {
+       await target(back(page));
+       const left = await target(free(page));
+       const rightChoice = await target(remix(page));
+-      // Revised 2026-12-26 (S6: two doors side by side, then "Your bridges" with Remix a level on its line, above three rows; the user agreed)
+-      const third = await target(page.getByTestId('sandbox-destroy'));
+-      expect(right(left)).toBeLessThanOrEqual(third.x);
+-      expect(Math.abs(left.y - third.y)).toBeLessThanOrEqual(1);
++      // Revised 2026-12-29 (M27 slice B): no doors; the places take the top of the screen, and the rows are reached by scrolling.
+       const heading = sandbox(page).getByRole('heading', { name: 'Your bridges', exact: true });
+       await expect(heading).toBeVisible();
+       const headingBox = (await heading.boundingBox())!;
+       const top = headingBox.y;
+-      expect(Math.max(third.y + third.height, left.y + left.height)).toBeLessThanOrEqual(top);
++      expect(left.y + left.height).toBeLessThanOrEqual(top);
+       expect(rightChoice.x).toBeGreaterThan(headingBox.x + headingBox.width);
+       expect(rightChoice.y).toBeLessThan(headingBox.y + headingBox.height);
+       expect(rightChoice.y + rightChoice.height).toBeGreaterThan(headingBox.y);
+       await expect(rows(page)).toHaveCount(100);
+-      const bounds = [left, rightChoice, third];
++      const bounds: { x: number; y: number; width: number; height: number }[] = [];
+       for (let i = 0; i < 3; i++) {
+         const item = rows(page).nth(i);
++        await item.scrollIntoViewIfNeeded();
+         await expect(item).toBeInViewport({ ratio: 0.99 });
+         const box = (await item.boundingBox())!;
+-        expect(box.y).toBeGreaterThan(top);
++        expect(box.y).toBeGreaterThan((await heading.boundingBox())!.y);
+         bounds.push(box);
+         const actions = [];
+         for (const verb of [/^open/i, /^rename/i, /^delete/i]) {
+@@ -108,9 +107,6 @@ for (const view of [LAPTOP, LAPTOP_SMALL, IPAD_VIEW, IPAD_AIR]) {
+       const last = rows(page).last();
+       await last.scrollIntoViewIfNeeded();
+       await target(action(last, /^delete/i));
+-      expect(await target(free(page))).toEqual(left);
+-      expect(await target(remix(page))).toEqual(rightChoice);
+-      expect(await target(page.getByTestId('sandbox-destroy'))).toEqual(third);
+       await press(remix(page));
+       const lastLevel = source(page, 'Railway truss');
+       await lastLevel.scrollIntoViewIfNeeded();
+diff --git a/tests/acceptance/s02/navigation.spec.ts b/tests/acceptance/s02/navigation.spec.ts
+index fda59e9..5328b98 100644
+--- a/tests/acceptance/s02/navigation.spec.ts
++++ b/tests/acceptance/s02/navigation.spec.ts
+@@ -123,7 +123,7 @@ test('AC-S2-05: Destroy it returns to its invoker without history', async ({ pag
+   await noHistory(page);
+   await boot(page, build.url());
+   await list(page);
+-  const open = page.getByTestId('sandbox-destroy');
++  const open = page.getByTestId('sandbox-starter'); // Revised 2026-12-29 (M27 slice B): Destroy it opens from the list
+   await expect(open).toBeVisible();
+   await open.tap();
+   await page.getByTestId('destroy-back').tap();
+diff --git a/tests/acceptance/s02/routes.spec.ts b/tests/acceptance/s02/routes.spec.ts
+index 88a8d28..ae72ff9 100644
+--- a/tests/acceptance/s02/routes.spec.ts
++++ b/tests/acceptance/s02/routes.spec.ts
+@@ -15,8 +15,6 @@ const build = useTestBuild();
+ test.use({ hasTouch: true, viewport: { width: 1024, height: 768 }, deviceScaleFactor: 2 });
+ // Revised 2026-12-26 (S6: "Your bridges"; Build it's own line replaces the fixed one; the user agreed)
+ const yours = (p: Page) => sandbox(p).getByRole('heading', { name: 'Your bridges', exact: true });
+-// Revised 2026-12-27 (new door subtitles; the user agreed)
+-const explanation = /Your free build, Unlimited spending, Experiment!/;
+ 
+ for (const state of ['fresh', 'main4', 'all31Helped2'] as const) {
+   // Revised 2026-12-29 (M26 adds Discover before Sandbox; the user agreed)
+@@ -27,7 +25,7 @@ for (const state of ['fresh', 'main4', 'all31Helped2'] as const) {
+     for (const visit of ['first', 'return', 'reload']) {
+       if (visit === 'reload') await reload(page);
+       await expect(buttons).toHaveText([...(state === 'main4' ? [/Continue/] : []),
+-        state === 'fresh' ? 'Play' : 'Choose a level', 'Discover', 'Sandbox']);
++        /Build/, /Discover/, /Create/, /Survive/]); // Revised 2026-12-29 (M27 slice B)
+       await expect(buttons.first()).toHaveClass(/\bprimary\b/);
+       await expect(opening.locator('button.primary:visible')).toHaveCount(1);
+       await expect(opening.locator('button:visible')).toHaveCount(await buttons.count());
+@@ -37,12 +35,12 @@ for (const state of ['fresh', 'main4', 'all31Helped2'] as const) {
+       await list(page);
+       await expect(opening).toBeHidden();
+       // Revised 2026-12-26 (S6: the Free build choice is the Build it door; the user agreed)
+-      await expect(free(page)).toHaveAccessibleName(/^Build it\b/);
++      await expect(free(page)).toHaveAccessibleName(/Ravine/); // Revised 2026-12-29 (M27 slice B): the places, not a Build it door
+       await expect(remix(page)).toBeVisible();
+       // Revised 2026-12-26 (S4: third Sandbox choice; the user agreed)
+-      await expect(page.getByTestId('sandbox-destroy')).toHaveAccessibleName(/^Destroy it\b/);
++      await expect(page.getByTestId('sandbox-starter')).toBeVisible(); // Revised 2026-12-29 (M27 slice B): Destroy it opens from the list
+       await expect(yours(page)).toBeVisible();
+-      await expect(sandbox(page)).toContainText(/unlimited|no (spending )?limit|no budget/i);
++      // Revised 2026-12-29 (M27 slice B): the words about unlimited spending went with the Build it door.
+       await expect(sandbox(page)).toContainText(/campaign.*(?:alone|unchanged|safe)|(?:won.t|never|without|doesn.t).*campaign/i);
+       await back(page).tap();
+       await expect(entry(page)).toBeFocused();
+@@ -56,7 +54,7 @@ const campaign = profile({ [FIRST]: [1, 1] }, { sandbox: old });
+ const progress = (page: Page) => page.evaluate(k => localStorage.getItem(k), PROGRESS_KEY);
+ async function enterFree(page: Page) {
+   // Revised 2026-12-26 (S6: the line is on the Build it door, which has a decorative picture, not a preview of your bridge; the user agreed)
+-  await expect(free(page)).toContainText(explanation);
++  await expect(free(page)).toContainText('Ravine'); // Revised 2026-12-29 (M27 slice B)
+   await pressBuildIt(page, 'tap'); // Revised 2026-12-29 (S14): three taps, by way of the chooser
+   await expect.poll(() => screen(page)).toBe('build');
+   expect((await level(page)).id).toBe('sandbox');
+@@ -171,7 +169,7 @@ test('AC-S2-04: identify twins, open in two taps and manage the chosen ID to the
+   await expect(yours(page)).toBeVisible();
+   // Revised 2026-12-26 (S6: "Your bridges" is below the two doors, with Remix a level on its line; the user agreed)
+   const heading = (await yours(page).boundingBox())!;
+-  for (const choice of [free(page), page.getByTestId('sandbox-destroy')]) {
++  for (const choice of [free(page)]) { // Revised 2026-12-29 (M27 slice B): the places are above Your bridges
+     await expect(choice).toBeVisible();
+     const box = (await choice.boundingBox())!;
+     expect(box.y + box.height).toBeLessThanOrEqual(heading.y);
+diff --git a/tests/acceptance/s02/size.spec.ts b/tests/acceptance/s02/size.spec.ts
+index 5a93f3c..f99fe69 100644
+--- a/tests/acceptance/s02/size.spec.ts
++++ b/tests/acceptance/s02/size.spec.ts
+@@ -5,5 +5,6 @@ import { expectWithinSizeLimit } from '../../support/size';
+ // bytes over the merge base, is gone.
+ 
+ test('AC-S2-08: the single file includes S2 and stays within the overall limit', () => {
+-  expectWithinSizeLimit(['sandbox-free', 'Remix a level']);
++  // Revised 2026-12-29 (M27 slice B): the Build it door is gone.
++  expectWithinSizeLimit(['sandbox-starter', 'Remix a level']);
+ });
+diff --git a/tests/acceptance/s04/routes.spec.ts b/tests/acceptance/s04/routes.spec.ts
+index 311cff6..6fae1aa 100644
+--- a/tests/acceptance/s04/routes.spec.ts
++++ b/tests/acceptance/s04/routes.spec.ts
+@@ -15,7 +15,7 @@ test('AC-S4-01: third choice explains the shake and opens a waiting temporary st
+   await list(page);
+   // Revised 2026-12-27 (new door subtitles; the user agreed)
+   // Revised 2026-12-28 (S13; the user agreed)
+-  await expect(enter(page)).toContainText('Earthquakes, Monsters, Falling Rocks and more!');
++  // Revised 2026-12-29 (M27 slice B): no Destroy it door, so no line about the disasters here.
+   await enter(page).click();
+   expect(await screen(page)).toBe('destroy');
+   await expect(d(page, 'top')).toContainText('Temporary copy');
+diff --git a/tests/acceptance/s05/room.spec.ts b/tests/acceptance/s05/room.spec.ts
+index 29cec2d..4154827 100644
+--- a/tests/acceptance/s05/room.spec.ts
++++ b/tests/acceptance/s05/room.spec.ts
+@@ -292,7 +292,7 @@ test('AC-S5-04: closing a held card advances the next call, Edit preserves the l
+ test('AC-S5-11: leaving Destroy it resets the choice and the quake card has no face', async ({ page }) => {
+   await start(page, build.url());
+   await press(page, 'back');
+-  await page.getByTestId('sandbox-destroy').click();
++  await page.getByTestId('sandbox-starter').click(); // Revised 2026-12-29 (M27 slice B)
+   await expect(d(page, 'disaster')).toHaveAccessibleName('Disaster: Earthquake');
+   await card(page, 'strong');
+   await expect(d(page, 'card-face')).toHaveCount(0);
+diff --git a/tests/acceptance/s06/access.spec.ts b/tests/acceptance/s06/access.spec.ts
+index 49e8a87..8bb2019 100644
+--- a/tests/acceptance/s06/access.spec.ts
++++ b/tests/acceptance/s06/access.spec.ts
+@@ -3,11 +3,13 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
+ import { screen } from '../../support/loop';
+ import { action, boot, cleared, entry, list, row, rows } from '../s01/ui';
+ import {
+-  backButton, box, bridges, buildDoor, carry, destroyDoor, heading, KEY, LONG, openACopy, record, remixButton,
++  backButton, box, buildDoor, carry, heading, KEY, LONG, openACopy, record, remixButton,
+   seedSaves, starterRow, useTestBuild, yourBridges,
+ } from './support';
+ 
++// Revised 2026-12-29 (M27 slice B): no doors. Back, Carry on, the six places, Remix a level, the rows, Open a copy.
+ const build = useTestBuild();
++const places = (p: Page) => ['sandbox', 'river', 'soft', 'gorge', 'wide', 'high'].map(s => p.getByTestId(`sandbox-site-${s}`));
+ test.use({ viewport: { width: 1024, height: 768 }, deviceScaleFactor: 1 });
+ 
+ /** Three short names, newest first, then the 40-character one, which Carry on names. */
+@@ -36,22 +38,22 @@ async function fromMenu(page: Page) {
+ }
+ 
+ for (const shown of [true, false]) {
+-  test(`AC-S6-06: on entry the heading names the screen and Build it has focus, ${shown ? 'with' : 'without'} Carry on`, async ({ page }) => {
++  test(`AC-S6-06: on entry the heading names the screen and Ravine has focus, ${shown ? 'with' : 'without'} Carry on`, async ({ page }) => {
+     await boot(page, build.url(), shown ? four() : seedSaves([{ name: 'Arch' }]), cleared);
+     await fromMenu(page);
+     await expect(heading(page)).toBeVisible();
+-    await expect(page.locator('[aria-labelledby], [aria-label]').filter({ has: buildDoor(page) }).first()).toHaveAccessibleName(/Sandbox/);
++    await expect(page.locator('[aria-labelledby], [aria-label]').filter({ has: buildDoor(page) }).first()).toHaveAccessibleName(/Where do you want to build/); // Revised 2026-12-29 (M27 slice B)
+     await expect(carry(page)).toHaveCount(shown ? 1 : 0);
+-    await expect(buildDoor(page)).toHaveAccessibleName(/^Build it\b/);
++    await expect(buildDoor(page)).toHaveAccessibleName(/Ravine/); // Revised 2026-12-29 (M27 slice B)
+     await keyboardFocus(buildDoor(page));
+   });
+ }
+ 
+-test('AC-S6-06: Tab and Shift+Tab go Back, Carry on, Build it, Destroy it, Remix a level, the rows as seen, then Open a copy', async ({ page }) => {
++test('AC-S6-06: Tab and Shift+Tab go Back, Carry on, the places, Remix a level, the rows as seen, then Open a copy', async ({ page }) => {
+   await boot(page, build.url(), four(), cleared);
+   await fromMenu(page);
+   await expect(rows(page)).toHaveCount(4);
+-  const order = [backButton(page), carry(page), buildDoor(page), destroyDoor(page), remixButton(page)];
++  const order = [backButton(page), carry(page), ...places(page), remixButton(page)];
+   for (const id of rowsNewestFirst) order.push(...await visual(row(page, id)));
+   order.push(openACopy(page));
+   await keyboardFocus(buildDoor(page));
+@@ -72,21 +74,21 @@ test('AC-S6-06: Tab and Shift+Tab go Back, Carry on, Build it, Destroy it, Remix
+ test('AC-S6-06: Space presses nothing and game keys stay inactive, while Enter activates', async ({ page }) => {
+   await boot(page, build.url(), four(), cleared);
+   await fromMenu(page);
+-  await expect(buildDoor(page)).toHaveAccessibleName(/^Build it\b/);
++  await expect(buildDoor(page)).toHaveAccessibleName(/Ravine/); // Revised 2026-12-29 (M27 slice B)
+   await page.keyboard.press('Space');
+   await page.keyboard.press('t');
+   await page.keyboard.press('z');
+   expect(await screen(page)).toBe('sandbox');
+   await page.keyboard.press('Tab');
+-  await expect(destroyDoor(page)).toBeFocused();
++  await expect(places(page)[1]).toBeFocused();
+   await page.keyboard.press('Enter');
+-  await expect.poll(() => screen(page)).toBe('destroy');
++  await expect.poll(() => screen(page)).toBe('build');
+ });
+ 
+ test('AC-S6-06: every control is a native button, each row a named group, and disabled Remix a level says why', async ({ page }) => {
+   await boot(page, build.url(), four());
+   await list(page);
+-  for (const control of [carry(page), buildDoor(page), destroyDoor(page), remixButton(page), openACopy(page)]) {
++  for (const control of [carry(page), ...places(page), remixButton(page), openACopy(page)]) {
+     await expect(control).toBeVisible();
+     expect(await control.evaluate(e => e.tagName)).toBe('BUTTON');
+   }
+@@ -125,47 +127,31 @@ for (const size of SIZES) {
+     // The criterion's own sizes: DPR 2 for the iPads, 1 for the laptops.
+     test.use({ viewport: { width: size.width, height: size.height }, hasTouch: size.touch, deviceScaleFactor: size.touch ? 2 : 1 });
+ 
+-    test(`AC-S6-06: ${size.name}: top bar, both doors, the Your bridges line and three rows fit before scrolling, centred`, async ({ page }) => {
++    test(`AC-S6-06: ${size.name}: the top bar and the six places fit before scrolling, and Your centred, are reached by scrolling`, async ({ page }) => {
+       await boot(page, build.url(), four());
+       await list(page);
+       const parts: [string, Box][] = [];
+-      for (const [what, control] of [['Back', backButton(page)], ['heading', heading(page)], ['Carry on', carry(page)],
+-        ['Build it', buildDoor(page)], ['Destroy it', destroyDoor(page)], ['Your bridges', yourBridges(page)],
+-        ['Remix a level', remixButton(page)]] as const) parts.push([what, await onScreen(control, what)]);
+-      parts.push(['reason', await onScreen(page.getByText(/Earn a star first\. Help counts too\./), 'reason')]);
+-      const view = await box(bridges(page));
+-      expect(await bridges(page).evaluate(e => e.scrollTop)).toBe(0);
+-      for (const id of rowsNewestFirst.slice(0, 3)) {
+-        const at = await onScreen(row(page, id), id);
+-        expect(at.y + at.height, id + ' is inside the list').toBeLessThanOrEqual(view.y + view.height + 1);
+-        parts.push([id, at]);
+-      }
+-      const doors = parts.filter(([w]) => w === 'Build it' || w === 'Destroy it').map(([, b]) => b);
+-      expect(Math.abs(doors[0].y - doors[1].y)).toBeLessThanOrEqual(1);
+-      expect(doors[0].x + doors[0].width).toBeLessThanOrEqual(doors[1].x);
++      for (const [what, control] of [['Back', backButton(page)], ['heading', heading(page)], ['Carry on', carry(page)]] as const)
++        parts.push([what, await onScreen(control, what)]);
++      for (const [i, place] of places(page).entries()) parts.push([`place ${i + 1}`, await onScreen(place, `place ${i + 1}`)]);
+       for (const [i, [a, ab]] of parts.entries()) for (const [z, zb] of parts.slice(i + 1)) expect(meet(ab, zb), `${a} overlaps ${z}`).toBe(false);
+-      const min = Math.min(...parts.map(([, b]) => b.x));
+-      const max = Math.max(...parts.map(([, b]) => b.x + b.width));
+-      expect(max - min).toBeLessThanOrEqual(901);
+-      expect(Math.abs((max + min - size.width) / 2)).toBeLessThanOrEqual(2);
+-      expect(await page.evaluate(() => [...document.querySelectorAll('.screen.sandbox')].some(e => e.scrollHeight > e.clientHeight + 1)),
+-        'the screen itself does not scroll').toBe(false);
++      for (const [what, control] of [['Your bridges', yourBridges(page)], ['Remix a level', remixButton(page)],
++        ['reason', page.getByText(/Earn a star first\. Help counts too\./)], ...rowsNewestFirst.slice(0, 3).map(id => [id, row(page, id)] as const)] as const) {
++        await control.scrollIntoViewIfNeeded();
++        await onScreen(control, what);
++      }
+       expect(await sideways(page)).toEqual([]);
+     });
+ 
+-    test(`AC-S6-06: ${size.name}: the list alone scrolls to row 100 and the starter, the doors and Carry on staying put`, async ({ page }) => {
++    test(`AC-S6-06: ${size.name}: row 100 and the starter can be reached`, async ({ page }) => {
+       const data = seedSaves(Array.from({ length: 100 }, (_, i) => ({ name: 'Bridge ' + (i + 1) })));
+       await boot(page, build.url(), { ...data, [KEY]: record('s100', 'build') }, cleared);
+       await list(page);
+-      const fixed = [carry(page), buildDoor(page), destroyDoor(page)];
+-      const before = await Promise.all(fixed.map(c => onScreen(c, 'before')));
+       await expect(rows(page)).toHaveCount(100);
+       for (const [what, control] of [['row 100', action(rows(page).last(), /^delete/i)], ['Open a copy', openACopy(page)]] as const) {
+         await control.scrollIntoViewIfNeeded();
+         await onScreen(control, what);
+       }
+-      expect(await bridges(page).evaluate(e => e.scrollTop), 'the list scrolled').toBeGreaterThan(0);
+-      expect(await Promise.all(fixed.map(c => onScreen(c, 'after')))).toEqual(before);
+       expect(await sideways(page)).toEqual([]);
+     });
+ 
+@@ -173,7 +159,7 @@ for (const size of SIZES) {
+       test(`AC-S6-06: ${size.name}: every button on the screen is at least 44 by 44`, async ({ page }) => {
+         await boot(page, build.url(), four(), cleared);
+         await list(page);
+-        const controls = [backButton(page), carry(page), buildDoor(page), destroyDoor(page), remixButton(page), openACopy(page)];
++        const controls = [backButton(page), carry(page), ...places(page), remixButton(page), openACopy(page)];
+         for (const id of rowsNewestFirst) controls.push(...await row(page, id).getByRole('button').all());
+         expect(controls.length).toBeGreaterThanOrEqual(18);
+         for (const control of controls) {
+@@ -191,7 +177,7 @@ test.describe('iPad portrait 768 x 1024', () => {
+   test('AC-S6-06: portrait: every control can be reached and nothing is cut off sideways', async ({ page }) => {
+     await boot(page, build.url(), four(), cleared);
+     await list(page);
+-    const controls = [backButton(page), carry(page), buildDoor(page), destroyDoor(page), remixButton(page), openACopy(page)];
++    const controls = [backButton(page), carry(page), ...places(page), remixButton(page), openACopy(page)];
+     for (const id of rowsNewestFirst) controls.push(...await row(page, id).getByRole('button').all());
+     for (const control of controls) {
+       await expect(control).toBeVisible();
+diff --git a/tests/acceptance/s06/carry-on.spec.ts b/tests/acceptance/s06/carry-on.spec.ts
+index d95ead6..0535215 100644
+--- a/tests/acceptance/s06/carry-on.spec.ts
++++ b/tests/acceptance/s06/carry-on.spec.ts
+@@ -46,12 +46,11 @@ test('AC-S6-04: Carry on sits at the top right, in the top bar with Back and the
+   const top = await box(back(page));
+   const title = await box(heading(page));
+   const button = await box(carry(page));
+-  const door = await box(destroyDoor(page));
++  const door = await box(buildDoor(page)); // Revised 2026-12-29 (M27 slice B): the places are below the top bar
+   expect(button.x).toBeGreaterThan(title.x + title.width - 1);
+   expect(button.y).toBeLessThan(top.y + top.height);
+   expect(button.y + button.height).toBeGreaterThan(top.y);
+   expect(button.y + button.height).toBeLessThanOrEqual(door.y + 1);
+-  expect(button.x + button.width).toBeGreaterThan(door.x + door.width / 2);
+ });
+ 
+ test('AC-S6-04: the top bar keeps its height when Carry on appears', async ({ page }) => {
+@@ -71,7 +70,7 @@ test('AC-S6-04: after Build it, Carry on is hidden', async ({ page }) => {
+   await expect(carry(page)).toHaveCount(0);
+ });
+ 
+-for (const [route, go] of [['the Destroy it door', destroyDoor], ['the starter row', openACopy]] as const) {
++for (const [route, go] of [['the starter row', openACopy]] as const) {
+   test(`AC-S6-04: after opening the starter by ${route}, Carry on is hidden`, async ({ page }) => {
+     await start(page);
+     await visit(page, 's1');
+diff --git a/tests/acceptance/s06/navigation.spec.ts b/tests/acceptance/s06/navigation.spec.ts
+index ee1a6ad..6dce4fd 100644
+--- a/tests/acceptance/s06/navigation.spec.ts
++++ b/tests/acceptance/s06/navigation.spec.ts
+@@ -3,10 +3,9 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
+ import { screen } from '../../support/loop';
+ import { action, back, boot, cleared, confirmDelete, entry, inBuild, list, nameBox, row, seed, source } from '../s01/ui';
+ import {
+-  atSandbox, buildDoor, carry, choose, click, destroyDoor, FIRST, openACopy, openOf, pictures, record, reference, remixButton, seedSaves,
++  atSandbox, buildDoor, carry, choose, click, FIRST, openACopy, openOf, pictures, record, reference, remixButton, seedSaves,
+   STONE, toMenu, useTestBuild, expectFocusInRow, KEY,
+ } from './support';
+-import { chooseTodaysSite } from '../../support/free-build'; // Revised 2026-12-29 (S14)
+ 
+ const build = useTestBuild();
+ test.use({ viewport: { width: 1024, height: 768 }, hasTouch: true, deviceScaleFactor: 1 });
+@@ -33,9 +32,9 @@ async function open(page: Page, route: Route, data = two()) {
+ }
+ 
+ for (const route of routes) {
+-  test(`AC-S6-05: ${route}: form to chooser to landing (Remix a level focused) to the opening (Sandbox focused)`, async ({ page }) => {
++  test(`AC-S6-05: ${route}: form to chooser to landing (Remix a level focused) to the opening (Create focused)`, async ({ page }) => {
+     await open(page, route);
+-    await expect(buildDoor(page)).toHaveAccessibleName(/^Build it\b/);
++    await expect(buildDoor(page)).toHaveAccessibleName(/Ravine/); // Revised 2026-12-29 (M27 slice B)
+     await remixButton(page).click();
+     const level = source(page, 'Soft ground');
+     await level.click();
+@@ -52,10 +51,10 @@ for (const route of routes) {
+ 
+ /** Each way in: its control, the record Carry on starts with, and the save Carry on names on the way back (null: it's hidden). */
+ const entries: [string, 'build' | 'destroy', (p: Page) => Locator, string, string | null][] = [
+-  ['Build it', 'build', buildDoor, record('s1', 'build'), null],
++  ['Ravine', 'build', buildDoor, record('s1', 'build'), null],
+   ['a row’s Open', 'build', p => openOf(p, 's1'), record('s2', 'build'), 'Arch'],
+   ['Carry on building', 'build', carry, record('s1', 'build'), 'Arch'],
+-  ['Destroy it', 'destroy', destroyDoor, record('s1', 'destroy'), null],
++  // Revised 2026-12-29 (M27 slice B): no Destroy it door; Open a copy, below, is its way in.
+   ['Open a copy', 'destroy', openACopy, record('s1', 'destroy'), null],
+   ['Carry on destroying', 'destroy', carry, record('s1', 'destroy'), 'Arch'],
+ ];
+@@ -66,7 +65,6 @@ for (const [name, mode, control, value, after] of entries) {
+       await open(page, route, { ...two(), [KEY]: value });
+       await expect(carry(page), 'fixture check: Carry on shows before you go in').toBeVisible();
+       await click(control(page));
+-      if (name === 'Build it') await chooseTodaysSite(page); // Revised 2026-12-29 (S14): by way of the chooser
+       await expect.poll(() => screen(page)).toBe(mode);
+       await leave(page, route);
+       await atSandbox(page);
+@@ -85,14 +83,14 @@ test('AC-S6-05: back from a bridge, Carry on names the bridge you just left', as
+   await expect(carry(page)).toContainText('Carry on building');
+ });
+ 
+-test('AC-S6-05: if Carry on is hidden on the way back, focus goes to the door you used', async ({ page }) => {
++test('AC-S6-05: if Carry on is hidden on the way back, focus goes to the starter row', async ({ page }) => {
+   await open(page, 'controls', { ...two(), [KEY]: record('s1', 'destroy') });
+   await click(carry(page));
+   await choose(page, 'Starter bridge');
+   await page.getByTestId('destroy-back').click();
+   await atSandbox(page);
+   await expect(carry(page)).toHaveCount(0);
+-  await expect(destroyDoor(page)).toBeFocused();
++  await expect(openACopy(page)).toBeFocused(); // Revised 2026-12-29 (M27 slice B): you came by Carry on, which is gone
+ });
+ 
+ for (const [route, go] of [['Carry on', carry], ['the starter row', openACopy]] as const) {
+@@ -147,5 +145,5 @@ test('AC-S6-05: ten entries and exits leave no layer behind and no picture still
+   await page.clock.runFor(3000);
+   expect((await pictures(page)).drawn.length).toBe(first);
+   await list(page);
+-  await expect(page.getByRole('heading', { name: 'Sandbox', exact: true })).toHaveCount(1);
++  await expect(page.getByRole('heading', { name: 'Where do you want to build?', exact: true })).toHaveCount(1); // Revised 2026-12-29 (M27 slice B)
+ });
+diff --git a/tests/acceptance/s06/pictures.spec.ts b/tests/acceptance/s06/pictures.spec.ts
+index f593364..40aa2ef 100644
+--- a/tests/acceptance/s06/pictures.spec.ts
++++ b/tests/acceptance/s06/pictures.spec.ts
+@@ -134,7 +134,7 @@ test('AC-S6-02: no row picture is drawn in Destroy it', async ({ page }) => {
+   await boot(page, build.url(), two());
+   await list(page);
+   await settle(page, 3);
+-  await page.getByTestId('sandbox-destroy').click();
++  await page.getByTestId('sandbox-starter').click(); // Revised 2026-12-29 (M27 slice B)
+   await page.getByTestId('destroy-shake').click();
+   await page.clock.runFor(3000);
+   expect(await drawn(page)).toHaveLength(3);
+diff --git a/tests/acceptance/s06/screen.spec.ts b/tests/acceptance/s06/screen.spec.ts
+index 6a32638..4876928 100644
+--- a/tests/acceptance/s06/screen.spec.ts
++++ b/tests/acceptance/s06/screen.spec.ts
+@@ -1,13 +1,15 @@
+ // AC-S6-01: two doors, then your bridges. Contract: see ./support.ts.
++// Revised 2026-12-29 (M27 slice B): the doors are gone. The six places are on this screen, then your bridges; Destroy it opens from the starter
++// row. The doors' pictures and lines went with them.
+ import { expect, test, type Page } from '@playwright/test';
+ import { drawnVehicles } from '../../support/hook-m14b';
+ import { profile, PROFILES } from '../../support/hook-m20';
+ import { screen } from '../../support/loop';
+ import { PROGRESS_KEY } from '../../support/m18-packs';
+-import { action, back, boot, cleared, entry, INDEX, list, menu, reload, snapshot } from '../s01/ui';
++import { action, back, boot, cleared, entry, INDEX, list, reload, snapshot } from '../s01/ui';
+ import { recordWrites } from '../s02/storage';
+ import {
+-  box, bridges, buildDoor, destroyDoor, destroyState, EMPTY, FIRST, heading, levelDesign, remixButton, seedSaves,
++  box, bridges, buildDoor, destroyDoor, destroyState, FIRST, heading, levelDesign, remixButton, seedSaves,
+   useTestBuild, yourBridges, atSandbox,
+ } from './support';
+ import { pressBuildIt } from '../../support/free-build'; // Revised 2026-12-29 (S14)
+@@ -22,14 +24,14 @@ const orderLabel = (p: Page) => p.getByText('Most recently changed first', { exa
+ const eligibility = /A level you.ve cleared\. Your campaign stays unchanged\./;
+ 
+ for (const state of ['fresh', 'main4', 'all31Helped2'] as const) {
+-  test(`AC-S6-01: ${state}: Sandbox opens the screen with Back, two doors, then Your bridges, on entry and after a reload`, async ({ page }) => {
++  test(`AC-S6-01: ${state}: Create opens the screen with Back, the places, then Your bridges, on entry and after a reload`, async ({ page }) => {
+     await boot(page, build.url(), seedSaves(two), PROFILES[state]);
+     for (const visit of ['first', 'reload']) {
+       if (visit === 'reload') await reload(page);
+       await list(page);
+       const top = await box(back(page));
+       const title = await box(heading(page));
+-      const doors = [await box(buildDoor(page)), await box(destroyDoor(page))];
++      const doors = [await box(buildDoor(page))];
+       const yours = await box(yourBridges(page));
+       const listBox = await box(bridges(page));
+       for (const door of doors) {
+@@ -43,64 +45,23 @@ for (const state of ['fresh', 'main4', 'all31Helped2'] as const) {
+   });
+ }
+ 
+-test('AC-S6-01: the two doors sit side by side, Build it on the left, centred', async ({ page }) => {
++test('AC-S6-01: there are no doors: each place is one native button with a hidden picture that does not move', async ({ page }) => {
+   await boot(page, build.url());
+   await list(page);
+-  const left = await box(buildDoor(page));
+-  const right = await box(destroyDoor(page));
+-  await expect(buildDoor(page)).toHaveAccessibleName(/^Build it\b/);
+-  await expect(destroyDoor(page)).toHaveAccessibleName(/^Destroy it\b/);
+-  expect(Math.abs(left.y - right.y)).toBeLessThanOrEqual(1);
+-  expect(left.x + left.width).toBeLessThanOrEqual(right.x);
+-  expect(Math.abs((left.x + right.x + right.width) / 2 - 512)).toBeLessThanOrEqual(2);
++  await expect(page.getByTestId('sandbox-free')).toHaveCount(0);
++  await expect(page.getByTestId('sandbox-destroy')).toHaveCount(0);
++  const site = buildDoor(page);
++  expect(await site.evaluate(e => e.tagName)).toBe('BUTTON');
++  await expect(site).toHaveAccessibleName(/Ravine/);
++  const art = site.locator('canvas, svg, img');
++  expect(await art.count(), 'a picture').toBeGreaterThan(0);
++  expect(await art.first().evaluate(e => !!e.closest('[aria-hidden=true]') || e.getAttribute('alt') === '')).toBe(true);
++  await page.mouse.move(0, 0);
++  await page.clock.runFor(500);
++  expect(await site.evaluate(e => e.getAnimations({ subtree: true }).length)).toBe(0);
+ });
+ 
+-for (const [id, name] of [['sandbox-free', 'Build it'], ['sandbox-destroy', 'Destroy it']] as const) {
+-  test(`AC-S6-01: ${name} is one native button holding a picture, its name and one line`, async ({ page }) => {
+-    await boot(page, build.url());
+-    await list(page);
+-    const door = page.getByTestId(id);
+-    expect(await door.evaluate(e => e.tagName)).toBe('BUTTON');
+-    await expect(door).toHaveAccessibleName(new RegExp('^' + name + '\\b'));
+-    await expect(door.locator('button, a, input')).toHaveCount(0);
+-    const art = door.locator('canvas, svg, img');
+-    expect(await art.count(), 'a picture').toBeGreaterThan(0);
+-    const size = await box(art.first());
+-    expect(size.width * size.height).toBeGreaterThan(2000);
+-  });
+-
+-  test(`AC-S6-01: the ${name} picture is hidden from screen readers and does not move`, async ({ page }) => {
+-    await boot(page, build.url());
+-    await list(page);
+-    const door = page.getByTestId(id);
+-    const art = door.locator('canvas, svg, img');
+-    expect(await art.count(), 'fixture check: a picture').toBeGreaterThan(0);
+-    for (const item of await art.all())
+-      expect(await item.evaluate(e => !!e.closest('[aria-hidden=true]') || e.getAttribute('alt') === '')).toBe(true);
+-    await door.evaluate(e => (e as HTMLElement).blur());
+-    await page.mouse.move(0, 0);
+-    await page.clock.runFor(500);
+-    expect(await door.evaluate(e => e.getAnimations({ subtree: true }).length)).toBe(0);
+-    const first = await art.first().screenshot();
+-    await page.clock.runFor(1700);
+-    expect((await art.first().screenshot()).equals(first), 'the same pixels later').toBe(true);
+-  });
+-}
+-
+-test('AC-S6-01: Build it’s picture is the same whether your free build has pieces or not, so it is no preview', async ({ page, browser }) => {
+-  await boot(page, build.url(), seedSaves(), PROFILES.fresh);
+-  await list(page);
+-  await expect(buildDoor(page).locator('canvas, svg, img').first()).toBeVisible();
+-  const empty = await buildDoor(page).locator('canvas, svg, img').first().screenshot();
+-  const other = await browser.newPage({ viewport: { width: 1024, height: 768 }, hasTouch: true, deviceScaleFactor: 1 });
+-  await boot(other, build.url(), seedSaves(), built);
+-  await list(other);
+-  await expect(buildDoor(other)).toContainText(/your free build/i);
+-  expect((await buildDoor(other).locator('canvas, svg, img').first().screenshot()).equals(empty)).toBe(true);
+-  await other.close();
+-});
+-
+-test('AC-S6-01: opening the screen with its door pictures makes no network request', async ({ page }) => {
++test('AC-S6-01: opening the screen with its pictures makes no network request', async ({ page }) => {
+   await boot(page, build.url());
+   const requests: string[] = [];
+   page.on('request', r => requests.push(r.url()));
+@@ -111,57 +72,18 @@ test('AC-S6-01: opening the screen with its door pictures makes no network reque
+   expect(requests.filter(u => !u.startsWith('data:'))).toEqual([]);
+ });
+ 
+-// Revised 2026-12-27 (new door subtitles; the user agreed)
+-for (const [what, campaign] of [['nothing saved', PROFILES.fresh], ['an empty saved free build', profile({}, { sandbox: EMPTY })]] as const) {
+-  test(`AC-S6-01: with ${what}, Build it’s line is the same`, async ({ page }) => {
+-    await boot(page, build.url(), seedSaves(), campaign);
+-    await list(page);
+-    await expect(buildDoor(page)).toContainText('Your free build, Unlimited spending, Experiment!');
+-  });
+-}
+-
+-test('AC-S6-01: with pieces in your free build, Build it says it is your free build with unlimited spending', async ({ page }) => {
+-  await boot(page, build.url(), seedSaves(), built);
+-  await list(page);
+-  await expect(buildDoor(page)).toContainText(/your free build/i);
+-  await expect(buildDoor(page)).toContainText(/unlimited/i);
+-  await expect(buildDoor(page)).not.toContainText(/empty/i);
+-});
+-
+-// Revised 2026-12-27 (new door subtitles; the user agreed)
+-test('AC-S6-01: Build it’s line is there before and after you build something', async ({ page }) => {
+-  await boot(page, build.url(), seedSaves(), PROFILES.fresh);
+-  await list(page);
+-  await expect(buildDoor(page)).toContainText('Your free build, Unlimited spending, Experiment!');
+-  await pressBuildIt(page); // Revised 2026-12-29 (S14): by way of the chooser
+-  await page.getByTestId('lay-road').click();
+-  await menu(page);
+-  await list(page);
+-  await expect(buildDoor(page)).toContainText(/your free build/i);
+-});
+-
+-test('AC-S6-01: reading your free build for Build it’s line writes nothing', async ({ page }) => {
++test('AC-S6-01: showing your free build on Ravine writes nothing', async ({ page }) => {
+   // A save, so that the list's index is already there and listing it has nothing to repair.
+   await boot(page, build.url(), seedSaves([{ name: 'Arch' }]), built);
+   const writes = await recordWrites(page);
+   const before = await page.evaluate(k => localStorage.getItem(k), PROGRESS_KEY);
+   await list(page);
+-  await expect(buildDoor(page)).toContainText(/your free build/i);
++  await expect(buildDoor(page)).toContainText('Your bridge is here');
+   await back(page).click();
+   expect(await writes()).toEqual([]);
+   expect(await page.evaluate(k => localStorage.getItem(k), PROGRESS_KEY)).toBe(before);
+ });
+ 
+-// Revised 2026-12-27 (new door subtitles; the user agreed)
+-// Revised 2026-12-28 (S13; the user agreed)
+-test('AC-S6-01: Destroy it’s line is "Earthquakes, Monsters, Falling Rocks and more!"', async ({ page }) => {
+-  await boot(page, build.url());
+-  await list(page);
+-  await expect(buildDoor(page)).toHaveAccessibleName(/^Build it\b/);
+-  // Revised 2026-12-28 (S13; the user agreed)
+-  await expect(destroyDoor(page)).toContainText('Earthquakes, Monsters, Falling Rocks and more!');
+-});
+-
+ test('AC-S6-01: Your bridges is a level 2 heading with Remix a level at the right of the same line', async ({ page }) => {
+   await boot(page, build.url(), seedSaves(two));
+   await list(page);
+@@ -206,7 +128,7 @@ test('AC-S6-01: with a star, Remix a level keeps its line and opens the chooser'
+   await expect(page.getByRole('dialog').getByRole('button', { name: /First crossing/ })).toBeVisible();
+ });
+ 
+-test('AC-S6-01: a read-only warning is announced between the doors and the list', async ({ page }) => {
++test('AC-S6-01: a read-only warning is announced between the places and the list', async ({ page }) => {
+   await boot(page, build.url(), { ...seedSaves(two), [INDEX]: '{"version":2}' });
+   await list(page);
+   const warning = page.getByRole('alert').filter({ hasText: /newer version.*read.only/i });
+@@ -218,12 +140,11 @@ test('AC-S6-01: a read-only warning is announced between the doors and the list'
+ });
+ 
+ // Revised 2026-12-29 (S14): Build it opens the chooser, so it takes three taps
+-test('AC-S6-01: Build it leads to your free build in three taps, with the old bridge, and imports nothing', async ({ page }) => {
++test('AC-S6-01: Create leads to your free build in two taps, with the old bridge, and imports nothing', async ({ page }) => {
+   const data = seedSaves(two);
+   await boot(page, build.url(), data, built);
+   await entry(page).tap();
+-  await expect(buildDoor(page)).toHaveAccessibleName(/^Build it\b/);
+-  await pressBuildIt(page, 'tap'); // Revised 2026-12-29 (S14): by way of the chooser
++  await pressBuildIt(page, 'tap'); // Revised 2026-12-29 (M27 slice B): the place is on the screen
+   await expect.poll(() => screen(page)).toBe('build');
+   expect(await levelDesign(page)).toMatchObject({ joints: old.joints, members: old.members });
+   const after = await snapshot(page);
+@@ -231,11 +152,9 @@ test('AC-S6-01: Build it leads to your free build in three taps, with the old br
+   expect(Object.keys(after).filter(k => k !== 'bridge-game.sandbox.last').sort()).toEqual(Object.keys(data).sort());
+ });
+ 
+-test('AC-S6-01: Destroy it opens the starter, standing, Severe chosen, Traffic on, the car waiting', async ({ page }) => {
++test('AC-S6-01: the starter row opens Destroy it on the starter, standing, Severe chosen, Traffic on, the car waiting', async ({ page }) => {
+   await boot(page, build.url(), seedSaves(two));
+   await list(page);
+-  await expect(destroyDoor(page)).toHaveAccessibleName(/^Destroy it\b/);
+-  await expect(destroyDoor(page).locator('canvas, svg, img').first()).toBeVisible();
+   await destroyDoor(page).click();
+   await expect.poll(() => screen(page)).toBe('destroy');
+   expect(await destroyState(page)).toMatchObject({ bridge: { kind: 'starter' }, phase: 'ready', frame: 0, strength: 'severe', traffic: true });
+@@ -248,7 +167,7 @@ test('AC-S6-01: Destroy it opens the starter, standing, Severe chosen, Traffic o
+ test('AC-S6-01: the old large choices, the fixed line and "Your remixes" are gone from the page and accessibility tree', async ({ page }) => {
+   await boot(page, build.url(), seedSaves(two), cleared);
+   await list(page);
+-  await expect(buildDoor(page)).toHaveAccessibleName(/^Build it\b/);
++  await expect(buildDoor(page)).toHaveAccessibleName(/Ravine/);
+   await expect(page.getByRole('button', { name: /^Free build\b/ })).toHaveCount(0);
+   await expect(page.getByRole('button', { name: /^Remix a level\b/ })).toHaveCount(1);
+   await expect(page.getByRole('heading', { name: 'Your remixes' })).toHaveCount(0);
+diff --git a/tests/acceptance/s07/refused.spec.ts b/tests/acceptance/s07/refused.spec.ts
+index 472b129..5a1fef1 100644
+--- a/tests/acceptance/s07/refused.spec.ts
++++ b/tests/acceptance/s07/refused.spec.ts
+@@ -63,7 +63,7 @@ for (const mode of ['read-only', 'no storage'] as const) {
+       // Storage starts refusing, then Destroy it opens again.
+       await press(page, 'back');
+       await page.evaluate(() => { sessionStorage.fault = 'unavailable'; });
+-      await page.getByTestId('sandbox-destroy').click();
++      await page.getByTestId('sandbox-starter').click(); // Revised 2026-12-29 (M27 slice B)
+     }
+     const button = saveCopyButton(page);
+     await expect(button).toBeVisible();
+diff --git a/tests/acceptance/s09/cards.spec.ts b/tests/acceptance/s09/cards.spec.ts
+index 3fd9cff..027b967 100644
+--- a/tests/acceptance/s09/cards.spec.ts
++++ b/tests/acceptance/s09/cards.spec.ts
+@@ -106,7 +106,7 @@ test('AC-S9-11: Edit\'s "Drop it!" drops rocks at your aim and the chosen streng
+ test('AC-S9-11: leaving Destroy it goes back to Earthquake', async ({ page }) => {
+   await startRock(page, build.url());
+   await press(page, 'back');
+-  await page.getByTestId('sandbox-destroy').click();
++  await page.getByTestId('sandbox-starter').click(); // Revised 2026-12-29 (M27 slice B)
+   await expect(d(page, 'disaster')).toHaveAccessibleName('Disaster: Earthquake');
+ });
+ 
+diff --git a/tests/acceptance/s12/failures.spec.ts b/tests/acceptance/s12/failures.spec.ts
+index bc04be9..ad1e826 100644
+--- a/tests/acceptance/s12/failures.spec.ts
++++ b/tests/acceptance/s12/failures.spec.ts
+@@ -119,7 +119,7 @@ test('AC-S12-05: starter form still offers Try again after failed list write',as
+   const { landing }=await import('./support');
+   await free(page,build.url());
+   await landing(page);
+-  await page.getByTestId('sandbox-destroy').click();
++  await page.getByTestId('sandbox-starter').click(); // Revised 2026-12-29 (M27 slice B)
+   await starterForm(page);
+   await page.evaluate(()=>{sessionStorage.fault='index';});
+   await d(page,'copy-save').click();
+diff --git a/tests/acceptance/s12/flow.spec.ts b/tests/acceptance/s12/flow.spec.ts
+index 6e45350..4f6d842 100644
+--- a/tests/acceptance/s12/flow.spec.ts
++++ b/tests/acceptance/s12/flow.spec.ts
+@@ -30,7 +30,7 @@ test('AC-S12-04: copy stays independent, appears newest first and opens through
+   await save(page,'Second copy');
+   expect((await stored(page)).map(s => s.name)).toEqual(['Older','My copy','Second copy']);
+   await landing(page);
+-  await expect(byTestId(page,'sandbox-free')).toBeVisible();
++  await expect(byTestId(page,'sandbox-site-sandbox')).toBeVisible(); // Revised 2026-12-29 (M27 slice B)
+   await expect(byTestId(page,'sandbox-carry-on')).toBeHidden();
+   const mine = row(page,'s2');
+   await expect(mine).toContainText('My copy');
+diff --git a/tests/acceptance/s13/door.spec.ts b/tests/acceptance/s13/door.spec.ts
+index 6ca0042..07660e1 100644
+--- a/tests/acceptance/s13/door.spec.ts
++++ b/tests/acceptance/s13/door.spec.ts
+@@ -1,16 +1,14 @@
+-// AC-S13-05: the Destroy it door names all three disasters, on one line. No new test hooks.
++// AC-S13-05: the Destroy it door named all three disasters, on one line. No new test hooks.
++// Revised 2026-12-29 (M27 slice B): the door is gone. Its place is the Survive sign on the opening, whose line is "Disasters!"
++// (AC-M27-07): that line stays on one line, and pressing the sign still opens Destroy it.
+ import { expect, test, type Locator, type Page } from '@playwright/test';
+-import { useTestBuild } from '../../support/game';
+-import { screen } from '../../support/loop';
++import { byTestId, useTestBuild } from '../../support/game';
++import { openApp, screen } from '../../support/loop';
+ import { IPAD_LANDSCAPE } from '../../support/touch';
+-import { boot, free, list } from '../s01/ui';
+ 
+ const build = useTestBuild();
+ test.use({ deviceScaleFactor: 1 });
+ 
+-const LINE = 'Earthquakes, Monsters, Falling Rocks and more!';
+-const BUILD_LINE = 'Your free build, Unlimited spending, Experiment!';
+-const door = (p: Page) => p.getByTestId('sandbox-destroy');
+ const lines = (of: Locator) => of.evaluate((el) => {
+   const range = document.createRange();
+   range.selectNodeContents(el);
+@@ -19,33 +17,27 @@ const lines = (of: Locator) => of.evaluate((el) => {
+ 
+ async function check(page: Page, sizes: { width: number; height: number }[]) {
+   await page.setViewportSize(sizes[0]);
+-  await boot(page, build.url());
+-  await list(page);
+-  await expect(door(page)).toHaveAccessibleName(/^Destroy it\b/);
+-  const line = door(page).getByText(LINE, { exact: true });
+-  await expect(line).toBeVisible();
+-  await expect(free(page)).toContainText(BUILD_LINE);
+-  await expect(door(page).locator('canvas, svg, img')).toHaveCount(1);
++  await openApp(page, build.url());
++  const sign = byTestId(page, 'menu-survive');
++  await expect(sign).toHaveAccessibleName(/Survive/);
++  const line = sign.getByText('Disasters!', { exact: true });
+   for (const size of sizes) {
+     await test.step(`${size.width} x ${size.height}`, async () => {
+       await page.setViewportSize(size);
+       await expect(line).toBeVisible();
+       expect(await lines(line)).toBe(1);
+-      const destroy = (await door(page).boundingBox())!, buildIt = (await free(page).boundingBox())!;
+-      expect(destroy.height).toBeGreaterThan(0);
+-      expect(Math.abs(destroy.height - buildIt.height), 'the two doors are the same height').toBeLessThanOrEqual(1);
+     });
+   }
+-  await door(page).click();
+-  expect(await screen(page)).toBe('destroy');
++  await sign.click();
++  await expect.poll(() => screen(page)).toBe('destroy');
+ }
+ 
+ test.describe('iPad', () => {
+   test.use({ hasTouch: true });
+-  test('AC-S13-05: iPad: the door names all three disasters on one line, and the doors stay the same height', async ({ page }) => {
++  test('AC-S13-05: iPad: the disasters\u2019 sign keeps its line on one line', async ({ page }) => {
+     await check(page, [IPAD_LANDSCAPE, { width: 1180, height: 820 }]);
+   });
+ });
+-test('AC-S13-05: laptop: the door names all three disasters on one line, and the doors stay the same height', async ({ page }) => {
++test('AC-S13-05: laptop: the disasters\u2019 sign keeps its line on one line', async ({ page }) => {
+   await check(page, [{ width: 1280, height: 720 }, { width: 1280, height: 800 }, { width: 1366, height: 768 }]);
+ });
+diff --git a/tests/acceptance/s13/size.spec.ts b/tests/acceptance/s13/size.spec.ts
+index d0eef0f..b3e10a3 100644
+--- a/tests/acceptance/s13/size.spec.ts
++++ b/tests/acceptance/s13/size.spec.ts
+@@ -3,5 +3,6 @@ import { test } from '@playwright/test';
+ import { expectWithinSizeLimit } from '../../support/size';
+ 
+ test('AC-S13-07: the single file holds the new words and stays within the overall limit', () => {
+-  expectWithinSizeLimit(['Earthquakes, Monsters, Falling Rocks and more!', 'It broke before the meteor landed.']);
++  // Revised 2026-12-29 (M27 slice B): the door's line is gone.
++  expectWithinSizeLimit(['It broke before the meteor landed.']);
+ });
+diff --git a/tests/acceptance/s14/choose.spec.ts b/tests/acceptance/s14/choose.spec.ts
+index db4318c..e03f38e 100644
+--- a/tests/acceptance/s14/choose.spec.ts
++++ b/tests/acceptance/s14/choose.spec.ts
+@@ -5,7 +5,7 @@ import { screen } from '../../support/loop';
+ import { expectTouchable, IPAD_LANDSCAPE, IPAD_PORTRAIT } from '../../support/touch';
+ import { barBox, controlBoxes, cutOff, expectSame, meet, type Boxes } from '../m20/support/toolbar';
+ import { boot, cleared, list, seed } from '../s01/ui';
+-import { buildOn, chooseSite, door, openChooser, panel, siteButton, toSandbox } from './pages';
++import { buildOn, chooseSite, openChooser, panel, siteButton, toSandbox } from './pages';
+ import { ALL_MATERIALS, SITE_ROWS, type SiteRow } from './table';
+ 
+ const build = useTestBuild();
+@@ -27,10 +27,10 @@ async function picture(page: Page, row: SiteRow) {
+   return drawn.screenshot();
+ }
+ 
+-test('AC-S14-01: a first visit with no stars: the heading, six open sites with picture, name, line and "Empty"; nothing written; Build it’s line', async ({ page }) => {
++test('AC-S14-01: a first visit with no stars: the heading, six open sites with picture, name, line and "Empty"; nothing written', async ({ page }) => {
+   await boot(page, build.url());
+   await list(page);
+-  await expect(door(page)).toContainText('Your free build, Unlimited spending, Experiment!');
++  // Revised 2026-12-29 (M27 slice B): the places are on the Create screen itself, with no Build it door or panel over it.
+   const before = await everything(page);
+   await openChooser(page);
+   await expect(page.getByRole('heading', { name: 'Where do you want to build?', exact: true })).toBeVisible();
+@@ -55,7 +55,6 @@ test('AC-S14-01: each button opens Build on its site, titled with its name, and
+     await buildOn(page, row);
+     await expect(byTestId(page, 'level-title')).toHaveText(row.name);
+     await toSandbox(page);
+-    await expect(panel(page), 'the panel is closed when you come back').toBeHidden();
+   }
+ });
+ 
+@@ -96,25 +95,19 @@ test('AC-S14-01: Tab follows the order you see', async ({ page }) => {
+   expect(tabbed).toEqual(seen);
+ });
+ 
++// Revised 2026-12-29 (M27 slice B): there is no panel to close; one Back leaves Create.
+ for (const route of ['the Back button', 'Escape', 'browser Back', 'the Back button without history', 'Escape without history']) {
+-  test(`AC-S14-01: ${route} closes the panel and returns focus to Build it; a second goes on to the opening`, async ({ page }) => {
++  test(`AC-S14-01: ${route} goes from the places to the opening`, async ({ page }) => {
+     if (route.endsWith('without history'))
+       await page.addInitScript(() => {
+         history.back = () => {};
+         history.pushState = () => {};
+       });
+     await start(page);
+-    const leave = async () => {
+-      if (route.startsWith('Escape')) await page.keyboard.press('Escape');
+-      else if (route === 'browser Back') await page.goBack();
+-      else await page.getByRole('button', { name: /^(back|cancel)\b/i }).filter({ visible: true }).last().click();
+-    };
+     await openChooser(page);
+-    await leave();
+-    await expect(panel(page)).toBeHidden();
+-    await expect(door(page)).toBeFocused();
+-    expect(await screen(page)).toBe('sandbox');
+-    await leave();
++    if (route.startsWith('Escape')) await page.keyboard.press('Escape');
++    else if (route === 'browser Back') await page.goBack();
++    else await page.getByRole('button', { name: /^(back|cancel)\b/i }).filter({ visible: true }).last().click();
+     await expect(byTestId(page, 'main-menu')).toBeVisible();
+     await expect(byTestId(page, 'menu-sandbox')).toBeFocused();
+   });
+@@ -125,13 +118,8 @@ async function panelFits(page: Page, where: string) {
+   await openChooser(page);
+   await expect(page.getByRole('heading', { name: 'Where do you want to build?' })).toBeInViewport({ ratio: 0.99 });
+   await expect(panel(page)).toBeInViewport({ ratio: 0.99 });
+-  const scrolls = await panel(page).evaluate((list) => {
+-    const out: string[] = [];
+-    for (let e: Element | null = list; e; e = e.parentElement)
+-      if (e.scrollHeight > e.clientHeight + 1 || e.scrollWidth > e.clientWidth + 1) out.push(e.tagName + '.' + e.className);
+-    return out;
+-  });
+-  expect(scrolls, `${where}: nothing scrolls`).toEqual([]);
++  // Revised 2026-12-29 (M27 slice B): your bridges are below, so the screen may scroll down; the six places still fit on entry.
++  expect(await panel(page).evaluate((list) => list.scrollWidth > list.clientWidth + 1), `${where}: nothing scrolls sideways`).toBe(false);
+   for (const row of SITE_ROWS) {
+     const button = siteButton(page, row);
+     await expect(button).toBeInViewport({ ratio: 0.99 });
+@@ -156,7 +144,7 @@ async function toolbarsFit(page: Page, size: { width: number; height: number },
+   let base: Boxes | null = null;
+   for (const row of SITE_ROWS) {
+     await test.step(`${where}: ${row.name}`, async () => {
+-      if (!(await panel(page).isVisible())) await openChooser(page);
++      if (!(await panel(page).isVisible())) await openChooser(page); // Revised 2026-12-29 (M27 slice B): Menu goes to the opening
+       await chooseSite(page, row);
+       await page.evaluate(() => document.fonts.ready.then(() => true));
+       for (const m of ALL_MATERIALS) await expect(byTestId(page, `material-${m}`)).toBeInViewport({ ratio: 0.99 });
+diff --git a/tests/acceptance/s14/continue.spec.ts b/tests/acceptance/s14/continue.spec.ts
+index 64e32e1..89380e0 100644
+--- a/tests/acceptance/s14/continue.spec.ts
++++ b/tests/acceptance/s14/continue.spec.ts
+@@ -9,6 +9,7 @@ import { memory, ONE_ROAD } from '../m24/support/continue';
+ import { buildOn } from './pages';
+ import { SITE_ROWS } from './table';
+ 
++// Revised 2026-12-29 (M27 slice B): Continue says Create · where it said Sandbox · .
+ const build = useTestBuild();
+ test.use({ deviceScaleFactor: 1 });
+ const [sandbox, river, soft] = SITE_ROWS;
+@@ -39,17 +40,17 @@ async function buildAndReload(page: Page, row: (typeof SITE_ROWS)[number]) {
+   await page.reload();
+ }
+ 
+-test('AC-S14-10: after building on River, Continue reads "Sandbox · River" and opens it; then Ravine reads "Ravine"', async ({ page }) => {
++test('AC-S14-10: after building on River, Continue reads "Create · River" and opens it; then Ravine reads "Ravine"', async ({ page }) => {
+   await openApp(page, build.url());
+   await buildAndReload(page, river);
+-  await expect(words(page)).toHaveText('Sandbox · River');
++  await expect(words(page)).toHaveText('Create · River');
+   await goOn(page, river.id);
+   expect((await design(page)).members).toHaveLength(1);
+   await byTestId(page, 'levels-button').click();
+-  await expect(words(page), 'without a reload too').toHaveText('Sandbox · River');
++  await expect(words(page), 'without a reload too').toHaveText('Create · River');
+   await page.reload();
+   await buildAndReload(page, sandbox);
+-  await expect(words(page)).toHaveText('Sandbox · Ravine');
++  await expect(words(page)).toHaveText('Create · Ravine');
+   await goOn(page, 'sandbox');
+ });
+ 
+@@ -60,7 +61,7 @@ for (const [what, entries] of [
+   test(`AC-S14-10: ${what}, opens Ravine`, async ({ page }) => {
+     await seed(page, entries);
+     await openApp(page, build.url());
+-    await expect(words(page)).toHaveText('Sandbox · Ravine');
++    await expect(words(page)).toHaveText('Create · Ravine');
+     await goOn(page, 'sandbox');
+   });
+ }
+@@ -68,7 +69,7 @@ for (const [what, entries] of [
+ test('AC-S14-10: with the longest site name, Continue fits at all six sizes', async ({ page }) => {
+   await seed(page, record(soft.id));
+   await openApp(page, build.url());
+-  await expect(words(page)).toHaveText(`Sandbox · ${soft.name}`);
++  await expect(words(page)).toHaveText(`Create · ${soft.name}`);
+   for (const size of SIX_SIZES) {
+     const what = `${size.width} × ${size.height}`;
+     await page.setViewportSize(size);
+diff --git a/tests/acceptance/s14/copy.spec.ts b/tests/acceptance/s14/copy.spec.ts
+index f24f173..684782a 100644
+--- a/tests/acceptance/s14/copy.spec.ts
++++ b/tests/acceptance/s14/copy.spec.ts
+@@ -73,7 +73,7 @@ for (const site of NEW_SITES as readonly SiteRow[]) {
+     await toSandbox(page);
+     const title = `Free build copy 1 · ${site.name}`;
+     await expect(savedRow(page, 's1')).toContainText(title);
+-    await byTestId(page, 'sandbox-destroy').click();
++    await byTestId(page, 'sandbox-starter').click(); // Revised 2026-12-29 (M27 slice B)
+     await press(page, 'bridge');
+     await d(page, 'shelf').getByRole('button', { name: title }).click();
+     expect((await run(page)).bridge.saveId).toBe('s1');
+diff --git a/tests/e2e/wf13-opening.spec.ts b/tests/e2e/wf13-opening.spec.ts
+index acecee0..f9ac51a 100644
+--- a/tests/e2e/wf13-opening.spec.ts
++++ b/tests/e2e/wf13-opening.spec.ts
+@@ -8,7 +8,7 @@ const build = useTestBuild();
+ 
+ test('WF-13: from the opening, pass level 1; Continue then names level 2, also after a reload', async ({ page }) => {
+   await openApp(page, build.url());
+-  await expect(byTestId(page, 'menu-play')).toHaveText('Play');
++  await expect(byTestId(page, 'menu-play')).toContainText('Build'); // Revised 2026-12-29 (M27 slice B)
+   await expect(byTestId(page, 'menu-continue')).toBeHidden();
+   await byTestId(page, 'menu-play').click();
+   await byTestId(page, 'level-tile').first().click();
+@@ -19,7 +19,7 @@ test('WF-13: from the opening, pass level 1; Continue then names level 2, also a
+   const go = byTestId(page, 'menu-continue');
+   const label = 'Level 2 · Wider gap';
+   await expect(go).toContainText(label);
+-  await expect(byTestId(page, 'menu-play')).toHaveText('Choose a level');
++  await expect(byTestId(page, 'menu-play')).toContainText('Levels to solve'); // Revised 2026-12-29 (M27 slice B)
+   await page.reload();
+   await expect(go).toContainText(label);
+   await go.click();
