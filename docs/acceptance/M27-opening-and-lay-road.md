@@ -22,8 +22,24 @@
 No level, save, price or physics change. Older tests that expect the Stone card, the grid note on Stone arch, or Lay road off on real-bridge levels change with your agreement.
 
 ## Slice B: the opening screen
-Rules to follow once a layout is chosen: three mock-ups are in [the design write-up](../design/opening-screen/options.md) (A two by two, B signs on the bridge, C a list).
+**Draft 2026-12-29**, waits for your yes. Layout B, "signs on the bridge" ([mock-ups](../design/opening-screen/options.md)). Built after the sandbox's S14 merges, which brings the six places to build.
 
-**Already decided (B-078):** Continue plus four sections, Build, Discover, Create and Destroy. **Discover, Create and Destroy all open once levels 1 and 2 are passed with at least one star** (you, 29 December; this replaces the 8-level rule for Discover, and AC-M26-01's open to everyone). Locked sections are shown, with what opens them. No special handling for people already playing. The free build door "Build it" is renamed, so it isn't confused with Build.
+- **AC-M27-07** `[Browser]` (revises AC-M20-02 to 05). **Four signs.** Title, the message once every level is passed, Continue when there is something to continue, and four signs hung under the front bridge. They replace today's Play or Choose a level, Discover and Sandbox buttons.
 
-**Open:** what do Create and Destroy open? (a) Create: today's Sandbox screen without the Destroy it door (free build, Remix a level, Your bridges). Destroy: straight to Destroy it. (b) Both open today's Sandbox screen.
+  | Sign | Line | Opens |
+  |---|---|---|
+  | Build | Levels to solve | The level list |
+  | Discover | Famous bridges | Discover |
+  | Create | No budget, no limits | "Where do you want to build?" (AC-M27-10) |
+  | Survive | Disasters! | Destroy it (AC-M27-11) |
+
+- **AC-M27-08** `[Logic]` + `[Browser]` (revises AC-M26-01). **Locked at first.** Discover, Create and Survive open once levels 1 and 2 each have at least one star. Until then each shows a lock, its line reads **"Unlocked after Level 2"**, and pressing it does nothing. A screen reader says it's locked. No special handling for people already playing; Continue still opens your own last bridge.
+- **AC-M27-09** `[Browser]` (revises M24's Continue words). **Continue** says "Create · *name*" where it said "Sandbox · *name*".
+- **AC-M27-10** `[Browser]` (revises AC-S14-01 and S6's first screen). **Create** opens the six places (Ravine, River, Soft ground, Deep gorge, Wide river, High rocks) with "Remix a level" and "Your bridges" on the same screen. Back returns to the opening screen.
+- **AC-M27-11** `[Browser]` (revises S6's first screen). **Survive** opens Destroy it directly. Back returns to the opening screen.
+- **AC-M27-12** `[Browser]`. **It fits** at 1366 x 768, 1280 x 720, 1366 x 650, 1180 x 820, 1024 x 768 and 1024 x 690, new, returning and all passed with Continue (fixes B-087). Signs are at least 44 px high. The "can't save" notice doesn't cover them. All three bridges stay.
+- **AC-M27-13** `[Manual]`. You play it on the laptop and the iPad.
+
+**Size:** at most 3,000 bytes (the estimate is 2,000 to 2,500). Older tests that expect today's buttons or words change with your agreement.
+
+**Open:** does the screen Survive opens keep the name "Destroy it" (recommended), or become "Survive it"? "Survive it" is already the name of a planned mode (B-033), where the bridge has to stay standing.
