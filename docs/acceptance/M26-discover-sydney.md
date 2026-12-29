@@ -1,6 +1,6 @@
 # M26: Discover, with the Sydney Harbour Bridge
 
-**Status:** **approved 2026-12-29** (the user: the rules, with the About panel wording). All four slices built 2026-12-29 and M26's tests pass. Waiting for your play-test and your decision whether Discover goes ahead. Backlog card B-064. You asked for this.
+**Status:** **approved 2026-12-29** (the user: the rules, with the About panel wording). All four slices built 2026-12-29, their tests pass, and you said Discover goes ahead (AC-M26-21). Backlog card B-064. You asked for this.
 
 ## What you asked for
 1. Choosing Discover shows a splash screen, describing the section, over a bridge selection screen.
