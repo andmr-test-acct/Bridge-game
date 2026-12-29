@@ -1,13 +1,13 @@
 # S10: the snowstorm, with an avalanche at Extreme
 
-**Draft for approval, 2026-12-29. Not approved.** Backlog card B-031. Written against `main` at `9ccc86c7` (M27 slice B is in; single file 571,679 bytes). Design trial: [snowstorm/README.md](https://github.com/andmr-test-acct/Bridge-game/blob/claude/modest-babbage-mbzc29/docs/design/sandbox-disasters/snowstorm/README.md) on `claude/modest-babbage-mbzc29`. Builds on [S3](S3-disaster-engine.md), [S4](S4-destroy-it.md), [S5](S5-monster.md), [S9](S9-rock-fall.md), [S11](S11-destroy-buttons.md), [S13](S13-plain-words.md) and [S16](S16-heavier-vehicle.md). What they say about Destroy it applies here unless this file says otherwise.
+**Approved by the user, 2026-12-29** (every recommendation, except that Strong is 0.2). Backlog card B-031. Written against `main` at `9ccc86c7` (M27 slice B is in; single file 571,679 bytes). Design trial: [snowstorm/README.md](https://github.com/andmr-test-acct/Bridge-game/blob/claude/modest-babbage-mbzc29/docs/design/sandbox-disasters/snowstorm/README.md) on `claude/modest-babbage-mbzc29`. Builds on [S3](S3-disaster-engine.md), [S4](S4-destroy-it.md), [S5](S5-monster.md), [S9](S9-rock-fall.md), [S11](S11-destroy-buttons.md), [S13](S13-plain-words.md) and [S16](S16-heavier-vehicle.md). What they say about Destroy it applies here unless this file says otherwise.
 
 You choose **Snowstorm** and press **Let it snow!** Snow piles up on the whole bridge and gets heavier until weak spots break. At Extreme an avalanche also comes along the road, as a surprise. Nothing is scored.
 
 **In:** the fourth disaster: its engine, words, buttons, cards, replay and drawing.
 **Out:** snow on campaign levels; sheltered pieces catching less snow; snow slowing, pushing or burying a vehicle in the physics; snow on the ground, piers or vehicles; melting; wind; tuning the other disasters; snowstorms in `npm run probe`.
 
-- **Two PRs** (question 7). **PR A**, the engine, strength rule, diagnosis words and replay data: AC-S10-01 to 06. **PR B**, Destroy it's screen and drawing: AC-S10-07 to 12. AC-S10-13 (size) covers both. AC-S10-14 is your play-test.
+- **Two PRs** (decision 13). **PR A**, the engine, strength rule, diagnosis words and replay data: AC-S10-01 to 06. **PR B**, Destroy it's screen and drawing: AC-S10-07 to 12. AC-S10-13 (size) covers both. AC-S10-14 is your play-test.
 - **The avalanche's drawing is the last commit of PR B,** so it can be dropped without touching the rest.
 
 ## Decided (the user, 2026-12-29)
@@ -18,26 +18,21 @@ You choose **Snowstorm** and press **Let it snow!** Snow piles up on the whole b
 4. The look in the trial pictures: snow caps, falling flakes, a greyer sky, and that avalanche.
 5. The strength rule: Strong breaks no starter or level solution; the starter falls at Severe; only the strongest bridges survive Extreme.
 6. The avalanche is the first thing to cut if size is tight.
-
-## Questions for you (recommendations first)
-
-These criteria are written as if every recommendation is accepted. "All as recommended" is enough.
-
-1. **Lower Strong from 0.25 to 0.15?** *Recommend yes.* At 0.25, two bridges break: The mantis (a ready-made bridge) with the car, and level 6's solution with its own truck. The trial missed both, because it stopped at 12 s and tried only the car. Both hold up to 0.22. The other choice is 0.2, which holds with only a tenth to spare.
-2. **What does a second storm do on a snowy bridge?** *Recommend:* a **stronger** storm brings the snow up to its own depth; the **same or a weaker** one adds its full load on top. So "Try Extreme" is a fair test, and pressing "More snow" always does something, until the bridge breaks. The other choices: always add (then, with the car, only one of the 21 bridges survives "Try Extreme" after Severe, not four), or never add (then "More snow" does nothing).
-3. **When does the avalanche come?** *Recommend early:* it rolls in from the left at once and crosses the road from 1.5 to 4.5 s, while the snow is still piling up. The trial had it last. But 15 of the 21 bridges break under the pile first, so you'd almost never see it on a standing bridge. Early, 20 of 21 are still whole when it reaches them. The final weight is the same.
-4. **Does the avalanche stay a surprise?** *Recommend yes,* like the meteor and Rift: no button, chooser entry or live strip mentions it. The card names it afterwards. The other choice is to say "Avalanche" when you pick Extreme.
-5. **Does the snow stay until Reset, even if you call another disaster next?** *Recommend yes:* "on the bridge as it stands" is already the rule for damage. A quake on a snowy bridge is then harder to survive. The other choice is to clear the snow whenever another disaster starts.
-6. **Once the road is cut, may the run end while it's still snowing?** *Recommend yes:* the starter's card comes about 3 s after it falls. The other choice is to wait for the full 8 s, as with the monster and rocks, which means watching snow fall on a wreck.
-7. **Two PRs, and a size share of 6,500 bytes?** *Recommend yes.* A working trial of everything added 6,134 bytes, 2,228 of them the avalanche. `main` has 8,321 spare, so 1,821 would be left for the campaign and everything else. The other choice is no avalanche: about 3,900 bytes.
-8. **Extreme with a level's own heavy vehicle?** *Recommend leaving it.* Four level solutions survive Extreme with the car or with no traffic. None of the four does with its own truck, convoy or heavy truck. The other choice is a much lighter Extreme (under half), which would no longer be extreme for the car.
+7. **Strong is 0.2 kN/m.** At the trial's 0.25, two bridges break: The mantis with the car, and level 6's solution with its own truck. 0.15 was recommended; the user chose 0.2.
+8. **A second storm:** a stronger one brings the snow up to its own depth. The same or a weaker one adds its full load on top.
+9. **The avalanche comes early,** crossing the road from 1.5 to 4.5 s while the snow is still piling up, so you see it reach a standing bridge.
+10. **The avalanche is a surprise,** like the meteor and Rift: only the card names it.
+11. **The snow stays until Reset,** even under another disaster.
+12. **Once the road is cut, the run may end** while it's still snowing.
+13. **Two PRs, and a size share of 6,500 bytes.**
+14. **Extreme isn't made lighter for heavy vehicles.** The solutions that survive it do so with the car or no traffic, not with a level's own heavy vehicle.
 
 ## Conventions (the interfaces the tests rely on)
 
 - **Units:** loads are in kN for each metre of a piece's level span (its width seen from above, at that moment). A vertical piece carries none.
 - **The plan** (`src/core/event-plan.ts`): `EventKind` adds `'snow'`. A snow plan has no `aim`, like a quake's. There is no `'avalanche'` kind: it's a `'snow'` plan or command at `'extreme'`. `EventCause.kind` is `'snow'` for both.
 - **The engine:** a new `src/physics/events/snow.ts` (DOM-free) exports:
-  - `SNOW = { strong: 0.15, severe: 1.5, extreme: 2.5, road: 2 }` (kN/m; `road` is the avalanche's). A plain object, read on each call, so the guard fixtures can change it;
+  - `SNOW = { strong: 0.2, severe: 1.5, extreme: 2.5, road: 2 }` (kN/m; `road` is the avalanche's). A plain object, read on each call, so the guard fixtures can change it;
   - `PILE_SECONDS = 6`, `SNOW_SECONDS = 8` (a storm), `SLIDE = { at: 1.5, seconds: 3 }`;
   - `storm(strength, was)`, which returns the snow at each moment of one storm, starting from the snow already there.
   - `Snow` is `{ pile, laid, road, front }`: the load on every piece; the avalanche snow already on the whole road; what this avalanche adds; and how far along the road it has come (0 to 1).
@@ -55,8 +50,8 @@ Each is a `DisasterRun` from the first press to its ending, with one storm. **Ca
 
 | ID | Bridge | Strength | Vehicles | Expected |
 |---|---|---|---|---|
-| F1 | the five ready-made bridges, and every bundled and world level's solution | Strong, 0.15 | car, off, own | nothing breaks |
-| F2 | the same | a guard, 0.2 | the same | nothing breaks |
+| F1 | the five ready-made bridges, and every bundled and world level's solution | Strong, 0.2 | car, off, own | nothing breaks |
+| F2 | the same | a guard, 0.21 | the same | nothing breaks |
 | F3 | the starter | Severe, 1.5 | car, off | falls |
 | F4 | the starter | a guard, 1.2 | car, off | falls |
 | F5 | the starter | Extreme | car, off | falls |
@@ -68,10 +63,11 @@ Each is a `DisasterRun` from the first press to its ending, with one storm. **Ca
 
 | Strength | Load | The limit that matters | Margin |
 |---|---|---|---|
-| Strong | 0.15 | The mantis with the car, and level 6's solution with its truck: both hold to 0.22. The starter holds to 0.55 | 1.4 times |
+| Strong | 0.2 | The mantis with the car holds to 0.228, and level 6's solution with its truck to 0.233. The starter holds to 0.55 | 14% |
 | Severe | 1.5 | The starter falls from 0.55 with the car, 1.13 with traffic off | 2.7 and 1.3 times |
 | Extreme | 2.5, and 2 on the road | Marsh with the car holds to 1.18 times this; Heavy river to 1.73. The starter falls from 0.17 times (car) and 0.35 (off) | 18% or more |
 
+- **Strong is the thin one.** Its guard is 0.21: 5% above Strong, and 8% below what breaks The mantis. If the build's engine breaks a bridge in F1 or F2, stop and ask: the fix is a lighter Strong with the user's yes, not dropping the bridge.
 - *Not fixtures:* that exactly four level solutions survive. At 0.9 times Extreme it's five, so a small physics change could move it. Nothing here describes levels 9 and 10 beyond F1 and F2.
 - *How it was probed:* `npm run probe` can't run disasters. A throwaway build of this whole slice on `main` at `9ccc86c7` ran every fixture through `DisasterRun` and `diagnose()`. The trial's own scripts gave the README's results again first.
 
@@ -81,12 +77,12 @@ Each is a `DisasterRun` from the first press to its ending, with one storm. **Ca
 
 - **AC-S10-01** `[Logic]` **A snow plan; no change for anything else.**
   - `parseEventPlan` accepts a `'snow'` plan at each strength, and it survives a JSON round trip unchanged. A snow plan with an `aim` is refused without throwing. Every other plan parses as before, and `'meteor'` and `'avalanche'` are refused.
-  - The five frozen files in `tests/fixtures/determinism/` are unchanged and pass. S3's, S5's and S9's acceptance tests pass, apart from the changes listed below.
+  - The five frozen files in `tests/fixtures/determinism/` stay as they are on `main` when PR A starts (M18d1 adds to `hashes-world.json`), and pass. S3's, S5's and S9's acceptance tests pass, apart from the changes listed below.
   - The new code runs only inside the simulation's existing `if (this.events)` guard, and adds nothing to a run in which no snow has been called. Static analysis never sees snow. No campaign level, save or challenge can hold a plan.
   - `snow.ts` is DOM-free and uses no `Math.random`, `Date`, `Math.hypot` or platform maths beyond S3's rules.
 
 - **AC-S10-02** `[Logic]` **How the snow lands.** From the start of the frame after a snow call:
-  - **The pile** grows steadily from nothing to its full load (0.15, 1.5 or 2.5) over 6 s, then stays there.
+  - **The pile** grows steadily from nothing to its full load (0.2, 1.5 or 2.5) over 6 s, then stays there.
   - **It pushes straight down on every unbroken piece except cables,** road and structure alike, sheltered or not: the load times the piece's level span at that moment, half at each end. It adds weight, not mass.
   - **At Extreme, the avalanche** reaches the road's left end at 1.5 s and its right end at 4.5 s, at a steady speed on every bridge. Behind its front, each unbroken road piece carries 2 more, in proportion to how much of the piece it has covered. This weight stays.
   - `acting` is true for 8 s from the call. The ground doesn't move, `push(t)` is empty and there are no bodies.
@@ -96,8 +92,8 @@ Each is a `DisasterRun` from the first press to its ending, with one storm. **Ca
 - **AC-S10-03** `[Logic]` **The snow stays, and more can come.**
   - **After the storm,** the snow keeps its full weight until the bridge is whole again.
   - **A stronger storm brings the pile up to its own load. The same or a weaker one adds its own load on top.** The avalanche's 2 follows the same rule. In both cases it grows from what's there, over the new storm's 6 s, and never dips.
-    - Strong, Strong: 0.15, 0.3. Strong, Severe, Extreme: 0.15, 1.5, then 2.5 and 2 on the road. Extreme, Extreme: 5, and 4 on the road.
-    - *Probed 2026-12-29:* the surviving solutions hold Severe then Extreme, and all three in turn, with the car and with traffic off, ending **held-extreme**. A second Extreme brings each down. Strong storms with the car cut the road on the 4th press on the starter, the 2nd on The mantis and the 8th on Two towers.
+    - Strong, Strong: 0.2, 0.4. Strong, Severe, Extreme: 0.2, 1.5, then 2.5 and 2 on the road. Extreme, Extreme: 5, and 4 on the road.
+    - *Probed 2026-12-29:* the surviving solutions hold Severe then Extreme, and all three in turn, with the car and with traffic off, ending **held-extreme**. A second Extreme brings each down. With the car, Strong storms cut the road on the 3rd press on the starter, the 2nd on The mantis, the 4th on The cricket, and the 6th on Low rider and Two towers. A Strong storm then a Strong quake brings the starter down.
   - **A piece that breaks drops its snow** and carries none afterwards. The others keep theirs.
   - **Another disaster on a snowy bridge** leaves the snow and its weight as they are. In the engine, one called during a storm stops the snowfall, and the avalanche, where they are. A snow call during another disaster takes over at once.
   - **A whole bridge has no snow:** after Reset, Edit, another bridge, a heavier vehicle (S16), or a call after a collapse.
@@ -113,7 +109,7 @@ Each is a `DisasterRun` from the first press to its ending, with one storm. **Ca
   - S13's everyday words hold (AC-S13-02): `whyWords().lines` has no piece numbers, "kN" or "%", and starts with the first break's own sentence. No advice, no static estimate and no "own weight" sentence, as for every event run.
   - Quake, monster, rock-fall and ordinary runs keep today's words exactly, even on a snowy bridge: the words follow the latest call.
   - *Probed 2026-12-29:* the starter at Severe with the car: "The road was stretched too far and snapped.", the why line above, and "Road member M2 failed in tension at 100% of its capacity (120.0 kN against 120.0 kN) during the snowstorm, when the car's front wheels were 50% across." Low rider at Severe: "A soft ground support carried too much and pulled out."
-  - *Probed 2026-12-29, the 1 s:* with the monster truck the starter breaks at 0.82 s with no snow at all, and at 0.72 to 0.82 s with it. With the train it's 0.93 s, and 0.80 to 0.93 s. Blaming the snow there would be wrong.
+  - *Probed 2026-12-29, the 1 s:* with the monster truck the starter breaks at 0.82 s with no snow at all, and at 0.72 to 0.80 s with it. With the train it's 0.93 s, and 0.80 to 0.93 s. Blaming the snow there would be wrong.
 
 - **AC-S10-06** `[Logic]` **A snowstorm can be replayed.**
   - Each frame from the first snow call on carries `event.snow`. Replay runs no simulation, so the pile, the avalanche, the flakes and the sky come only from it.
@@ -175,7 +171,7 @@ Each is a `DisasterRun` from the first press to its ending, with one storm. **Ca
 
 ### Size, and you
 
-- **AC-S10-13** `[Build]` **Size.** PR A and PR B together add at most **6,500 bytes**, each measured over its own merge base with `main` (`compare-size.sh`, both byte counts recorded). The file stays within the overall 580,000.
+- **AC-S10-13** `[Build]` **Size.** PR A and PR B together add at most **6,500 bytes**, each measured over its own merge base with `main` (`compare-size.sh`, both byte counts recorded). The file stays within the overall limit in `tests/support/size.ts`.
   - *Probed 2026-12-29:* the working trial took `main` from 571,679 to 577,813 bytes: **+6,134**. Without the avalanche it was 2,228 less. The trial has no spill into the gap and no snow lying on the bank, so expect about 6,300.
   - **If it goes over,** cut in this order: the avalanche's lumps and folds; the heap; the whole avalanche drawing (AC-S10-10) with its card name and face. If the avalanche goes, its weight goes too, and Extreme needs a new number, new fixtures and your yes.
 
@@ -191,7 +187,7 @@ Each is a `DisasterRun` from the first press to its ending, with one storm. **Ca
 
 ## Changes to approved criteria and tests
 
-Each needs your yes and a dated note. IDs don't change.
+Agreed by the user, 2026-12-29, with these criteria. Each gets a dated note. IDs don't change.
 
 | Criterion | What changes |
 |---|---|
@@ -206,11 +202,15 @@ Each needs your yes and a dated note. IDs don't change.
 
 **Tests that must change** (as patches in `tests/s10-updates/`, applied by PR B): `s05/access.spec.ts` about line 162 and `s09/access.spec.ts` lines 17 to 23 (Tab order), and `s09/room.spec.ts` line 45 (the chooser's list). The test writer checks for others.
 
+**M18d1 (PR #179, not merged on 2026-12-29)** adds the Cable-stayed level, whose solution then joins F1 and F2.
+  - *Probed 2026-12-29 on its branch:* it holds Strong and the guard with the car, with traffic off and with its own heavy truck. All 22 bridges then hold. It also survives Extreme with the car and with traffic off, so five level solutions do, not four.
+  - **Size:** its branch builds to 577,826 bytes, and to 583,960 with the S10 trial. That's over 580,000, so S10's PR B waits for the campaign's raise of the overall limit.
+
 **M27 slice B is on `main`** and S10 meets it in two places. The door's line that named the disasters is gone ("Survive · Disasters!"), so no opening-screen words change. The opener in `tests/acceptance/s04/room.ts` already uses its new screens; S10's tests start from it or from `menu-survive`.
 
 ## Implementation tests expected
 
-- **Logic:** AC-S10-01 to 07, and the pure parts of 09. F1 to F8 are about 140 runs, about 30 s.
+- **Logic:** AC-S10-01 to 07, and the pure parts of 09. F1 to F8 are about 125 runs, about 30 s.
 - **Determinism (Chromium and WebKit):** `tests/determinism/determinism-snow.spec.ts`.
 - **Browser** (fake clock, `stepDestroy`): AC-S10-08 to 12, about 12 tests, looping over sizes inside a test.
 - **Build:** AC-S10-13.
