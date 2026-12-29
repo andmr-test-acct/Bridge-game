@@ -2,11 +2,12 @@
 
 **A copy, not the live list.** The live backlog is the board (link in `CLAUDE.md`, "The backlog"). Don't edit this page: change the board, then run `npm run backlog:copy`. Within a stage, the top row comes first.
 
-## Now (2)
+## Now (3)
 
 | Card | What | Category | Type | Owner | Size | Notes |
 |---|---|---|---|---|---|---|
 | B-029 | M18d1: given towers and Cable-stayed | Build | feature | Campaign | Medium | A new real-bridge level: a cable-stayed bridge, hung from towers that are already there. Criteria approved. A Codex chat has been writing its tests since 29 December. Building still waits: the file has too little room left under the limit for M18d as estimated, so raise the limit or shrink first. [Link](https://github.com/andmr-test-acct/Bridge-game/blob/main/docs/acceptance/M18-real-bridges.md) |
+| B-031 | Snowstorm (S10) | Destroy | feature | Sandbox | Large | A new disaster for Destroy it: a snowstorm for your bridge to stand up to. No design yet. Estimated at 4,000 to 7,000 bytes. Also named in your vision. |
 | B-078 | Redesign the opening screen: four sections and Continue | UI/UX | feature | Campaign |  | Rules approved by you, 29 December (M27, slice B): layout B, four signs under the front bridge: Build, Discover, Create and Survive (Destroy renamed). Locked signs say "Unlocked after Level 2" and open once levels 1 and 2 have a star each. Tests are written; a build chat is building it on claude/bridge-m27-build. You see the built screen before any pull request. [Link](https://github.com/andmr-test-acct/Bridge-game/blob/claude/modest-pasteur-46ep1k/docs/acceptance/M27-opening-and-lay-road.md) |
 
 ## Waiting on you (9)
@@ -23,13 +24,12 @@
 | B-084 | Play-test the four small fixes (M24) | UI/UX | check | Campaign | Small | Merged without your play-test. Try Continue after changing a Sandbox bridge, the Moving around line in Help, and on the iPad the win panel on River crossing. AC-M24-10. Laptop and real iPad. [Link](https://github.com/andmr-test-acct/Bridge-game/pull/170) |
 | B-085 | Quick check of the smaller game file (M25) | Architecture & engineering | check | Campaign | Small | Play a few levels and open a Sandbox bridge: nothing should look or behave differently. AC-M25-12. [Link](https://github.com/andmr-test-acct/Bridge-game/pull/171) |
 
-## Next (3)
+## Next (2)
 
 | Card | What | Category | Type | Owner | Size | Notes |
 |---|---|---|---|---|---|---|
 | B-030 | M18d2: the ship channel, Cantilever and Suspension | Build | feature | Campaign | Medium | Two more real-bridge levels, a cantilever bridge and a suspension bridge, over a channel kept clear for ships. The Golden Gate is on the suspension level's fact card. Criteria approved; tests not written; on hold while you work out the disasters. Waits for B-029. [Link](https://github.com/andmr-test-acct/Bridge-game/blob/main/docs/acceptance/M18-real-bridges.md) |
 | B-019 | "Try it in the sandbox" from the campaign's win screen (S7b) | Create | feature | Sandbox | Medium | A button on the win screen that takes the bridge you've just passed with into the Sandbox, to play with freely. It's the first direct link between two of your sections. Planned after the play-test; no criteria yet. |
-| B-031 | Snowstorm (S10) | Destroy | feature | Sandbox | Large | A new disaster for Destroy it: a snowstorm for your bridge to stand up to. No design yet. Estimated at 4,000 to 7,000 bytes. Also named in your vision. |
 
 ## Later (44)
 

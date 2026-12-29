@@ -180,6 +180,7 @@ The project owner's decisions on the expanded sandbox, newest last. Kept by a Cl
 | 2026-12-29 | The user | "Merge S15 now, button next"; S16 (B-089) criteria approved as recommended; a test writer agent once S15 is on `main` |
 | 2026-12-29 | The user | "Yea to both": S16 tests approved; a saved bridge keeps the heavier vehicle; a Sonnet helper (Claude) builds S16 |
 | 2026-12-29 | The user | S16 play-test passed, no fixes: "Open pt and merge" (PR #177) |
+| 2026-12-29 | The user | "Let's start 2": the snowstorm (B-031) is next, ahead of B-019 |
 
 ## Backlog and open questions
 

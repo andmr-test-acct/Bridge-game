@@ -11,7 +11,7 @@ For the sandbox coordinator (branch `claude/modest-babbage-mbzc29`). Updated 29 
 
 ## State
 - **S14, S15 and S16 merged** (PRs #174, #176, #177; S16 is `a1d9e1ff`, 2026-12-29): single file 570,643 bytes of 580,000. Cards B-083, B-071 and B-089 done. The ready-made cable bridge is parked as B-088.
-- **Now: nothing in progress.** `next` on the board: B-019 ("Try it in the sandbox" from the win screen), then B-031 (snowstorm). Ask the user before starting either.
+- **Now: B-031 (snowstorm, S10).** The user started it 2026-12-29. No design yet: the first design questions are with the user. 9,357 bytes spare under 580,000 at `a1d9e1ff` (the card estimates 4,000 to 7,000).
 - Also waiting on the user (no action): play-tests B-010, B-011, B-012.
 - Rule to remember: once a slice has merged, its size test checks only the overall limit (`tests/support/size.ts`). Codex works from prompts in `docs/sandbox/` on this branch (`S15-*-prompt.md` are the latest pattern).
 - **Campaign coordinator is now** `session_017SqYsbqceiozF2LF8PwkF4` (branch `claude/modest-pasteur-46ep1k`), building M27 slice B.
