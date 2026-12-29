@@ -10,8 +10,8 @@ For the sandbox coordinator (branch `claude/modest-babbage-mbzc29`). Updated 29 
 3. Read [decisions.md](decisions.md) only for what you need.
 
 ## State
-- **S14 merged** as PR #174 and **S15 merged** as PR #176 (`041ca6de`, 2026-12-29): single file 570,284 bytes of 580,000. Cards B-083 and B-071 done. The ready-made cable bridge is parked as B-088.
-- **Now: B-089 (S16, try a heavier vehicle), [PR #177](https://github.com/andmr-test-acct/Bridge-game/pull/177).** Play-test passed; the user approved PR and merge 2026-12-29. Draft at `7e053ec2`. **Next:** quick `test` job, mark ready, full checks, merge only on a full pass with `behind_by` 0; then unsubscribe, check the Pages deploy, tell the campaign coordinator, card B-089 done, this file, backlog copy.
+- **S14, S15 and S16 merged** (PRs #174, #176, #177; S16 is `a1d9e1ff`, 2026-12-29): single file 570,643 bytes of 580,000. Cards B-083, B-071 and B-089 done. The ready-made cable bridge is parked as B-088.
+- **Now: nothing in progress.** `next` on the board: B-019 ("Try it in the sandbox" from the win screen), then B-031 (snowstorm). Ask the user before starting either.
 - Also waiting on the user (no action): play-tests B-010, B-011, B-012.
 - Rule to remember: once a slice has merged, its size test checks only the overall limit (`tests/support/size.ts`). Codex works from prompts in `docs/sandbox/` on this branch (`S15-*-prompt.md` are the latest pattern).
 - **Campaign coordinator is now** `session_017SqYsbqceiozF2LF8PwkF4` (branch `claude/modest-pasteur-46ep1k`), building M27 slice B.
