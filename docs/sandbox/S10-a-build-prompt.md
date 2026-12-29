@@ -1,20 +1,20 @@
-# S10 PR A build prompt (Codex): the snowstorm's engine
+# S10 PR A build brief: the snowstorm's engine
 
-Paste into a **fresh** Codex session. The user approved the criteria and these tests (2026-12-29) and chose Codex to build.
+For a Claude build agent. The user approved the criteria and these tests, and moved the build from Codex to Claude because it's physics (2026-12-29).
 
 You're building **S10 PR A: the snowstorm's engine, strength rule, diagnosis words and replay data** (AC-S10-01 to 06, and AC-S10-13's size check), in repository `andmr-test-acct/Bridge-game`. Claude, the sandbox coordinator, reviews your work, opens the PR and merges with the user's yes. **Every merge to `main` publishes the game to the user's friends.**
 
 **Not in this task:** the chooser, buttons, cards and drawing (PR B: AC-S10-07 to 12).
 
-**Branch:** `git fetch origin main claude/friendly-gates-f1wa0x`, then create `codex/sb-s10-build` from `7fc6764c` (the approved tests, which aren't on `main`). If `origin/main` has moved past `9ccc86c7`, merge it in. Record the starting SHA. Push only to your branch. No PR.
+**Branch:** work on `claude/friendly-gates-f1wa0x`, which holds the approved tests (`7fc6764c`). If `origin/main` has moved past `9ccc86c7`, merge it in. Commit locally; the coordinator reviews and pushes. No PR.
 
 ## Read first
-- `CLAUDE.md` and `AGENTS.md` (the sandbox sections).
+- `CLAUDE.md`, and the "Rules for a build session" section of `docs/BUILD-SESSION.md`.
 - `docs/acceptance/S10-snowstorm.md`: the top, "Conventions", "Fixtures" and AC-S10-01 to 06 and 13.
 - `tests/acceptance/s10/` (the notes at the top of each file), `tests/determinism/determinism-snow.spec.ts` and `tests/s10-updates/README.md`.
 
 ## How to build
-1. **This task does allow physics changes,** which `AGENTS.md` otherwise keeps for Claude: the new `src/physics/events/snow.ts`, and what the criteria need in the event plan, the simulation, the disaster run, replay frames and the diagnosis words. List every shared file you change and why.
+1. **Physics changes are part of this task:** the new `src/physics/events/snow.ts`, and what the criteria need in the event plan, the simulation, the disaster run, replay frames and the diagnosis words. List every shared file you change and why.
 2. **Keep it narrow.** No level files, materials, vehicles, save formats or static analysis. `src/game.ts` doesn't change. A run with no snow call behaves exactly as before, and the existing determinism files don't change.
 3. **Numbers come from the criteria.** If a bridge breaks in fixture F1 or F2 (Strong is the thin one, 14% to spare), stop and report it: don't change a number or drop a bridge.
 4. **The "before much snow had landed" line** counts from the first call of any disaster since the bridge was whole, so there's no such line after an earthquake (the user, 2026-12-29).
