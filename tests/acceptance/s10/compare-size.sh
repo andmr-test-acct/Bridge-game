@@ -1,4 +1,5 @@
 #!/bin/sh
+# Revised 2026-12-29 (the user, play-test): the share is 6,700 bytes, was 6,500.
 # AC-S10-13: measure both committed builds with identical tools. PR A and PR B each run this over their own merge base and
 # record both byte counts; together they may add at most 6,500 bytes (pass PR A's change as $1 when measuring PR B).
 set -eu
@@ -21,6 +22,6 @@ growth=$((after - before))
 # The overall limit, read from the one place that holds it.
 limit=$(sed -n 's/^export const SIZE_LIMIT = \([0-9_]*\);.*/\1/p' "$work/head/tests/support/size.ts" | tr -d _)
 test -n "$limit"
-printf 'Base %s: %s bytes; head %s: %s bytes; change %+d, %d used before (limit 6500); overall limit %s\n' "$base" "$before" "$head" "$after" "$growth" "$used" "$limit"
-test "$((growth + used))" -le 6500
+printf 'Base %s: %s bytes; head %s: %s bytes; change %+d, %d used before (limit 6700); overall limit %s\n' "$base" "$before" "$head" "$after" "$growth" "$used" "$limit"
+test "$((growth + used))" -le 6700
 test "$after" -le "$limit"

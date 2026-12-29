@@ -37,7 +37,7 @@ function named(kind: EventKind): (Node | string)[] {
   return [lineIcon(kind === 'snow' ? FLAKE : 'M2 17h6l3-9 4 12 3-10 2 7h6'), DISASTER_NAMES[kind]];
 }
 
-const FLAKE = 'M13 2v22M4 7l18 12M22 7L4 19M10 3l3 3 3-3M10 23l3-3 3 3';
+const FLAKE = 'M13 13L13 1.5M10 3.3L13 6 16 3.3M13 13L23 7.2M19.9 5.6L19.1 9.5 22.9 10.7M13 13L23 18.7M22.9 15.3L19.1 16.5 19.9 20.4M13 13L13 24.5M16 22.7L13 20 10 22.7M13 13L3 18.8M6.1 20.4L6.9 16.5 3.1 15.3M13 13L3 7.2M3.1 10.7L6.9 9.5 6.1 5.6';
 const HEAP = 'M2 22q1-7 7-6 0-9 8-7 7 2 5 8 3 2 2 5z';
 function lineIcon(path: string) {
   const icon = el('span', { 'aria-hidden': 'true' });

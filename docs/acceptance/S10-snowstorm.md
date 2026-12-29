@@ -15,6 +15,7 @@ You choose **Snowstorm** and press **Let it snow!** Snow piles up on the whole b
 1. Snow piles up and gets heavier until weak spots break. It falls on the whole bridge: nothing to aim, no spot, no ring.
 2. It settles on every unbroken piece except cables, sheltered or not.
 3. At Extreme, an avalanche moves along the road. It leaves deep snow on the road (the vehicle and structures may be hidden) and a heap by the goal flag (the flag may be hidden). The road snow keeps its weight.
+   - *Revised 2026-12-29 (the user, play-test):* no heap. The snow carries on along the right bank as it lies on the left: one pile from bank to bank. Only the road's snow has weight.
 4. The look in the trial pictures: snow caps, falling flakes, a greyer sky, and that avalanche.
 5. The strength rule: Strong breaks no starter or level solution; the starter falls at Severe; only the strongest bridges survive Extreme.
 6. The avalanche is the first thing to cut if size is tight.
@@ -24,7 +25,7 @@ You choose **Snowstorm** and press **Let it snow!** Snow piles up on the whole b
 10. **The avalanche is a surprise,** like the meteor and Rift: only the card names it.
 11. **The snow stays until Reset,** even under another disaster.
 12. **Once the road is cut, the run may end** while it's still snowing.
-13. **Two PRs, and a size share of 6,500 bytes.**
+13. **Two PRs, and a size share of 6,500 bytes.** *Revised 2026-12-29 (the user, play-test):* 6,700 bytes.
 14. **Extreme isn't made lighter for heavy vehicles.** The solutions that survive it do so with the car or no traffic, not with a level's own heavy vehicle.
 
 ## Conventions (the interfaces the tests rely on)
@@ -153,6 +154,7 @@ Each is a `DisasterRun` from the first press to its ending, with one storm. **Ca
   - **It rolls in from the left edge of the view** along the bank from about 0.5 s, reaches the road at 1.5 s and the far end at 4.5 s. The snow's edge is where the weight is: the hook's `front` matches `event.snow.front` within 0.1 m.
   - **It leaves deep snow lying on the road,** a lumpy white bank about 1.2 m deep, over whatever is there. It may hide the vehicle and the structure. It's never a cloud or a slab in the air.
   - **A heap grows by the goal flag** once it has crossed, up to about 2.9 m, full by 5.5 s. It may hide the flag. It weighs nothing on the bridge.
+    - *Revised 2026-12-29 (the user, play-test):* replaces the heap. The snow carries on along the right bank exactly like the left (same depth and lumps, out past the view's edge however it's panned), with no line where the road starts or ends. It starts once the avalanche has crossed, is all there by 5.5 s, and stays until the bridge is whole. With the road cut none reaches the right bank. It weighs nothing; Reduce Motion is the same. The hook's `heap` is now the right bank's progress (0 to 1).
   - **If the road is cut,** the front stops at the first gap and the snow spills into it. No snow hangs in the air, deep snow lies only on road that's still up, and no heap grows.
     - *Probed 2026-12-29:* the starter with the car breaks at 1.60 s, just as the front arrives. The trial build drew lumps floating over the gap there, so this needs its own test.
   - The deep snow and the heap stay until the bridge is whole again. With Reduce Motion the front still moves, without tumbling lumps.
@@ -178,6 +180,7 @@ Each is a `DisasterRun` from the first press to its ending, with one storm. **Ca
 ### Size, and you
 
 - **AC-S10-13** `[Build]` **Size.** PR A and PR B together add at most **6,500 bytes**, each measured over its own merge base with `main` (`compare-size.sh`, both byte counts recorded). The file stays within the overall limit in `tests/support/size.ts`.
+  - *Revised 2026-12-29 (the user, play-test):* at most **6,700 bytes**.
   - *Probed 2026-12-29:* the working trial took `main` from 571,679 to 577,813 bytes: **+6,134**. Without the avalanche it was 2,228 less. The trial has no spill into the gap and no snow lying on the bank, so expect about 6,300.
   - **If it goes over,** cut in this order: the avalanche's lumps and folds; the heap; the whole avalanche drawing (AC-S10-10) with its card name and face. If the avalanche goes, its weight goes too, and Extreme needs a new number, new fixtures and your yes.
 

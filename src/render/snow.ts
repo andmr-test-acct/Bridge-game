@@ -1,5 +1,5 @@
 // S10: the snow of the frame on show: caps on the pieces, falling flakes, a greyer sky and, after Extreme, the
-// avalanche's bank on the road and heap by the flag. Drawing only: no simulation here.
+// avalanche's snow from bank to bank. Drawing only: no simulation here.
 import { MATERIALS } from '../core/materials';
 import type { Game } from '../game';
 import type { ReplayFrame } from '../replay/frame';
@@ -10,12 +10,12 @@ import type { DrawnMember } from './structure';
 type C = CanvasRenderingContext2D;
 type Recorded = NonNullable<NonNullable<ReplayFrame['event']>['snow']>;
 export const SNOW_COLOURS = { snow: '#ffffff', edge: '#8fa6c8', fold: '#c4d2ea', sky: '#7887a5' };
-const { snow, edge, fold, sky } = SNOW_COLOURS;
+const { snow, edge, sky } = SNOW_COLOURS;
 
 /** How a recorded frame's snow looks. Flakes and the grey sky fade in over the storm's first second and out over its last. */
 export function snowLook({ since, pile, laid, road, front }: Recorded, reduceMotion: boolean) {
   const falling = since === null ? 0 : Math.max(0, Math.min(1, since, SNOW_SECONDS - since));
-  // The heap grows for a second once the avalanche has crossed.
+  // `heap` is the right bank's: it covers it in the second after the avalanche has crossed.
   const heap = laid ? 1 : road && front >= 1 ? Math.max(0, Math.min(1, ((since ?? SNOW_SECONDS) - 4.5) / 0.99)) : 0;
   return { sky: falling, flakes: reduceMotion ? 0 : Math.round(250 * falling), depth: Math.min(0.6, 0.335 * pile ** 0.3), heap };
 }
@@ -60,7 +60,7 @@ export function snowPose(game: Game) {
     look.depth *= Math.max(0, since - 0.6) / 1.2;
   }
   const on = visit.laid || (visit.road && visit.front);
-  // With the road cut, the front stops at the first gap and no heap grows.
+  // With the road cut, the front stops at the first gap and nothing reaches the right bank.
   const gap = on ? roadNow(game, frame!).gap : Infinity;
   const x = visit.road ? start.x + (end.x - start.x) * visit.front : end.x;
   return { ...look, heap: gap < Infinity ? 0 : look.heap, front: on ? Math.min(x, gap) : null };
@@ -110,7 +110,7 @@ function cap(ctx: C, { from, to, width }: DrawnMember, depth: number): void {
   mound(ctx, top, [at(1, width / 2), at(0, width / 2)], h * 0.45);
 }
 
-/** The avalanche: rolling in along the left bank, lying deep on the road that's still up, and heaped by the flag. */
+/** The avalanche: rolling in along the left bank, lying deep on the road that's still up, and on along the right bank. */
 function avalanche(ctx: C, camera: Camera, game: Game, visit: Recorded, heap: number): void {
   const { start, end } = game.destroy!.run.span;
   const { since, laid, road, front } = visit;
@@ -131,15 +131,25 @@ function avalanche(ctx: C, camera: Camera, game: Game, visit: Recorded, heap: nu
       return to(x, y(x) + 1.2 + 0.15 * Math.sin(x * 4));
     });
   };
-  let top: [number, number][] = [], base: [number, number][] = [], last = { x: NaN, y: NaN }, lip = start.y;
+  // It rolls in from the view's left edge from 0.5 s, and what it leaves on the bank stays. (A stopped storm's null is under 0.5.)
+  const banked = laid || (road && (front || since! > 0.5));
+  // Past the view's edges however far it's panned.
+  const left = Math.min(camera.screenToWorld({ x: 0, y: 0 }).x, start.x) - 1;
+  const right = Math.max(camera.screenToWorld({ x: camera.viewport.width, y: 0 }).x, end.x) + 1;
+  const nose = laid || front ? start.x : start.x - (start.x - left) * Math.max(0, 1.5 - since!);
+  // One pile: the left bank, the road and the right bank share an outline wherever they meet.
+  let top: [number, number][] = [], base: [number, number][] = [], last = { x: NaN, y: NaN };
   const close = () => {
-    if (top.length) mound(ctx, top, base.reverse(), 0.2 * z);
+    if (!top.length) return;
+    // At the gap it pours over the edge.
+    if (last.x === gap) {
+      top.push(to(gap + 0.6, last.y + 0.4), to(gap + 0.7, last.y - 0.9));
+      base.push(to(gap + 0.2, last.y - 0.9));
+    }
+    mound(ctx, top, base.reverse(), 0.2 * z);
     top = [];
   };
-  for (const [a, b] of up) {
-    const x1 = Math.min(b.x, reach);
-    if (x1 <= a.x) continue;
-    const y = (x: number) => a.y + ((b.y - a.y) * (x - a.x)) / (b.x - a.x || 1);
+  const add = (a: { x: number; y: number }, x1: number, y: (x: number) => number) => {
     const points = lumps(a.x, x1, y);
     if (near(a, last)) top.push(...points.slice(1));
     else {
@@ -149,21 +159,15 @@ function avalanche(ctx: C, camera: Camera, game: Game, visit: Recorded, heap: nu
     }
     last = { x: x1, y: y(x1) };
     base.push(to(x1, last.y));
-    if (x1 === gap) lip = last.y;
+  };
+  if (banked) add({ x: left, y: start.y }, nose, () => start.y);
+  for (const [a, b] of up) {
+    const x1 = Math.min(b.x, reach);
+    if (x1 > a.x) add(a, x1, (x) => a.y + ((b.y - a.y) * (x - a.x)) / (b.x - a.x || 1));
   }
+  // Once across, it carries on along the right bank.
+  if (heap) add(end, end.x + (right - end.x) * heap, () => end.y);
   close();
-  // It rolls in from the view's left edge from 0.5 s, and what it leaves on the bank stays. (A stopped storm's null is under 0.5.)
-  const banked = laid || (road && (front || since! > 0.5));
-  // At the gap it pours over the edge.
-  if (banked && gap < Infinity && (laid || head >= gap)) {
-    mound(ctx, [to(gap, lip + 1.1), to(gap + 0.6, lip + 0.4), to(gap + 0.7, lip - 0.9)], [to(gap + 0.2, lip - 0.9), to(gap, lip)], 0.2 * z);
-  }
-  // Past the view's edge however far it's panned.
-  const left = Math.min(camera.screenToWorld({ x: 0, y: 0 }).x, start.x) - 1;
-  const nose = laid || front ? start.x : start.x - (start.x - left) * Math.max(0, 1.5 - since!);
-  if (banked) {
-    mound(ctx, lumps(left, nose, () => start.y), [to(nose, start.y), to(left, start.y)], 0.2 * z);
-  }
   if (road && since! > 0.5 && since! < 4.5) {
     const x = since! < 1.5 ? nose : head;
     if (!game.reducedMotion() && x < gap) {
@@ -174,24 +178,6 @@ function avalanche(ctx: C, camera: Camera, game: Game, visit: Recorded, heap: nu
         ctx.fill();
         ctx.stroke();
       }
-    }
-  }
-  if (heap) {
-    const c = (game.level.goal?.x ?? end.x + 1) - 0.9;
-    const t = 2.9 * heap;
-    mound(
-      ctx,
-      [[-2.6, 0.3], [-1.7, 0.7], [-0.9, 0.92], [0, 1], [0.8, 0.94], [1.4, 0.6], [1.75, 0.1]].map(([dx, k]) => to(c + dx, end.y + t * k)),
-      [to(c + 1.8, end.y), to(c - 2.6, end.y)],
-      0.2 * z,
-    );
-    ctx.strokeStyle = fold;
-    ctx.lineWidth = 4;
-    for (const [dx, k] of [[-1.5, 0.45], [-0.3, 0.6], [0.4, 0.3]]) {
-      const [x, y] = to(c + dx, end.y + k * t);
-      ctx.beginPath();
-      ctx.arc(x, y + 0.6 * z, 0.6 * z, 4, 5.4);
-      ctx.stroke();
     }
   }
 }

@@ -12,10 +12,10 @@ test.beforeEach(() => test.setTimeout(30000));
 
 const WHITE = '#ffffff';
 /** Heavy river: the road runs from 0 to 20 m at height 0, and the goal flag stands at 21 m. */
-const ROAD = { from: 0, to: 20, flag: 21 };
-/** Just above the road, deeper than any cap reaches, and by the flag. */
+const ROAD = { from: 0, to: 20 };
+/** Just above the road, deeper than any cap reaches, and on the right bank past the flag. */
 const BANK: [number, number, number, number] = [6, 0.6, 14, 0.85];
-const FLAG: [number, number, number, number] = [ROAD.flag - 0.6, 1.6, ROAD.flag + 0.6, 2.1];
+const RIGHT: [number, number, number, number] = [ROAD.to + 1.5, 0.6, ROAD.to + 2.5, 0.85];
 
 async function extremeOnHeavy(page: Page) {
   await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -44,13 +44,14 @@ test('AC-S10-10: the edge is where the weight is: it reaches the road at 1.5 s a
   expect(at(5.5).heap).toBe(1);
 });
 
-test('AC-S10-10: deep snow lies on the road and a heap stands by the flag, until the bridge is whole again', async ({ page }) => {
+// Revised 2026-12-29 (the user, play-test): the snow carries on along the right bank; there's no heap by the flag.
+test('AC-S10-10: deep snow lies on the road and the right bank, until the bridge is whole again', async ({ page }) => {
   await extremeOnHeavy(page);
   await step(page, 30);
-  const before = { bank: await share(page, WHITE, BANK), flag: await share(page, WHITE, FLAG) };
+  const before = { bank: await share(page, WHITE, BANK), right: await share(page, WHITE, RIGHT) };
   await step(page, 470); // 8.33 s: all of it has landed, and no card covers the scene yet
   expect((await share(page, WHITE, BANK)) - before.bank, 'the bank').toBeGreaterThan(0.5);
-  expect((await share(page, WHITE, FLAG)) - before.flag, 'the heap').toBeGreaterThan(0.2);
+  expect((await share(page, WHITE, RIGHT)) - before.right, 'the right bank').toBeGreaterThan(0.5);
   await press(page, 'restore');
   expect((await read(page)).snow).toBeNull();
   expect(Math.abs((await share(page, WHITE, BANK)) - before.bank)).toBeLessThan(0.05);
@@ -73,6 +74,13 @@ for (const [name, bridge, reduced] of [['holds', 'heavy', false], ['holds, Reduc
     expect(Math.abs((await left()) - before)).toBeLessThan(0.05);
   });
 }
+
+// Revised 2026-12-29 (the user, play-test): one pile from bank to bank, with no line where the road starts or ends.
+test('AC-S10-10: the banks and the road are one pile, with no line at either join', async ({ page }) => {
+  await extremeOnHeavy(page);
+  await step(page, 500);
+  for (const x of [ROAD.from, ROAD.to]) expect(await share(page, WHITE, [x - 0.12, 0.25, x + 0.12, 0.85]), `at ${x} m`).toBeGreaterThan(0.98);
+});
 
 test('AC-S10-10: a Severe storm leaves no bank or heap', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -104,6 +112,8 @@ for (const [name, traffic, frames, broke] of [['car', true, 270, 1.6], ['off', f
     const later = seen.filter((s) => s.frame >= 240).map((s) => s.snow!.front!);
     expect(Math.max(...later) - Math.min(...later), 'it stays there').toBeLessThan(0.5);
     for (const s of seen) expect(s.snow!.heap, `frame ${s.frame}`).toBe(0);
+    // Revised 2026-12-29 (the user, play-test): nor does any snow reach the right bank (the starter's road ends at 12 m).
+    expect(await share(page, WHITE, [13, 0.6, 14, 0.85])).toBeLessThan(0.1);
     // Where the bank would be past the gap: sky, not snow in the air.
     const gap = last.snow!.front!;
     expect(await share(page, WHITE, [gap + 1, 0.6, gap + 2, 0.85])).toBeLessThan(0.1);

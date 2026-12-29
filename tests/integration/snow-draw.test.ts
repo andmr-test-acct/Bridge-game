@@ -52,7 +52,7 @@ describe('the snow in the scene', () => {
     expect(snowPose(game)!.heap).toBe(0);
   });
 
-  it('lays the bank along a road that holds, with a heap by the flag and its folds', () => {
+  it('lays the bank along a road that holds, and on along the right bank', () => {
     const was = { ...SNOW };
     // Next to no weight, so the road holds.
     Object.assign(SNOW, { extreme: 0.01, road: 0.01 });
@@ -62,7 +62,8 @@ describe('the snow in the scene', () => {
     Object.assign(SNOW, was);
     const { fills, calls } = draw(game);
     expect(fills).toContain(SNOW_COLOURS.snow);
-    expect(calls.map((c) => c.args[0])).toContain(SNOW_COLOURS.fold);
+    // Past the view's right edge, at x = 16 m.
+    expect(Math.max(...calls.filter((c) => c.op === 'quadraticCurveTo').map((c) => c.args[2] as number))).toBeGreaterThan(1000);
     expect(snowPose(game)).toMatchObject({ heap: 1, front: room.run.span.end.x });
   });
 });
