@@ -7,4 +7,6 @@ import tiedArch from './tied-arch.json';
 import railwayTruss from './railway-truss.json';
 import steelArch from './steel-arch.json' with { type: 'json' };
 
-export const WORLD_LEVEL_JSON: readonly unknown[] = [stoneArch, coveredTruss, stoneViaduct, tiedArch, railwayTruss, steelArch];
+import cableStayed from './cable-stayed.json';
+
+export const WORLD_LEVEL_JSON: readonly unknown[] = [stoneArch, coveredTruss, stoneViaduct, tiedArch, railwayTruss, steelArch, cableStayed];

@@ -299,7 +299,7 @@ describe('AC-M18-28 to 30: the tools on the world pack, and the words’ rules',
     const r = npmScript('validate-levels', ['--pack', 'world'], 390_000);
     expect(r.status, r.stdout + r.stderr).toBe(0);
     for (const id of NEW_IDS) expect(r.stdout).toContain(`(${id})`);
-    expect(r.stdout).toContain('6 levels: 6 passed, 0 failed');
+    expect(r.stdout).toContain('7 levels: 7 passed, 0 failed'); // M18d1 revision
     expect(r.stdout).not.toMatch(/✗/);
   });
 
@@ -309,5 +309,6 @@ describe('AC-M18-28 to 30: the tools on the world pack, and the words’ rules',
     expect(r.stdout).toMatch(/^\s*2 Covered truss\s+no lesson to check\s*$/m);
     expect(r.stdout).toMatch(/^\s*4 Tied arch\s+On soft ground, tie the arch \(soil against rock\)\s+\$11,966\s+\$9,974\s+\+20%\s+passes\s*$/m);
     expect(r.stdout).toMatch(/^\s*6 Steel arch\s+no lesson to check\s*$/m);
+    expect(r.stdout).toMatch(/^\s*7 Cable-stayed\s+Hang the road from the towers\s+\$[\d,]+\s+no design\s+–\s+passes\s*$/m); // M18d1 revision
   });
 });

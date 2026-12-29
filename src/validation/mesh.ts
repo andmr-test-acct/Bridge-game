@@ -3,7 +3,7 @@
 // to the grid points within one grid step, and road members between consecutive points along the road's line. DOM-free.
 import type { Design, Joint, Member } from '../core/design';
 import type { Vec2 } from '../core/geometry';
-import { anchorsWithPiers, type LevelSpec } from '../core/level';
+import { insideTower, anchorsWithPiers, type LevelSpec } from '../core/level';
 import { MATERIALS, type MaterialId } from '../core/materials';
 import { hypot } from '../core/trig';
 
@@ -47,10 +47,11 @@ export function buildMesh(level: LevelSpec, opts: MeshOptions = {}): Design {
     at.set(key(a), a.id);
     pos.set(a.id, a);
   }
-  const node = (p: Vec2): string => {
+  const node = (p: Vec2): string | undefined => {
     const k = key(p);
     let id = at.get(k);
     if (!id) {
+      if (insideTower(level, p)) return undefined;
       id = `J${joints.length + 1}`;
       joints.push({ id, x: p.x, y: p.y });
       at.set(k, id);
@@ -81,15 +82,20 @@ export function buildMesh(level: LevelSpec, opts: MeshOptions = {}): Design {
     const length = hypot(road.end.x - road.start.x, road.end.y - road.start.y);
     const n = Math.max(1, Math.ceil(length / g - 1e-9));
     const ids = Array.from({ length: n + 1 }, (_, i) => node({ x: road.start.x + ((road.end.x - road.start.x) * i) / n, y: road.start.y + ((road.end.y - road.start.y) * i) / n }));
-    for (let i = 0; i < n; i++) link(ids[i], ids[i + 1], 'road');
+    const clear = ids.filter((id): id is string => id !== undefined);
+    for (let i = 1; i < clear.length; i++) link(clear[i-1], clear[i], 'road');
   }
 
   // Each grid point to its 8 neighbours (each pair once), and each anchor to the grid points within one grid step.
   const gridIds = new Map<string, string>();
-  for (const x of xs) for (const y of ys) gridIds.set(key({ x, y }), node({ x, y }));
+  for (const x of xs) for (const y of ys) {
+    const id = node({ x, y });
+    if (id) gridIds.set(key({ x, y }), id);
+  }
   for (const x of xs) {
     for (const y of ys) {
-      const a = gridIds.get(key({ x, y }))!;
+      const a = gridIds.get(key({ x, y }));
+      if (!a) continue;
       for (const [dx, dy] of [
         [g, 0],
         [0, g],
@@ -106,7 +112,8 @@ export function buildMesh(level: LevelSpec, opts: MeshOptions = {}): Design {
       if (Math.abs(x - a.x) > g + EPS) continue;
       for (const y of ys) {
         if (Math.abs(y - a.y) > g + EPS) continue;
-        link(a.id, gridIds.get(key({ x, y }))!, strong);
+        const b = gridIds.get(key({ x, y }));
+        if (b) link(a.id, b, strong);
       }
     }
   }

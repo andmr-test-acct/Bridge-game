@@ -1,5 +1,5 @@
 import { memberLength, positionsOf, type Design } from '../core/design';
-import type { LevelSpec } from '../core/level';
+import { insideTower, TOWER_REFUSAL, type LevelSpec } from '../core/level';
 import { isMaterialId, MATERIALS } from '../core/materials';
 import type { Result, Rules } from './store';
 
@@ -25,6 +25,7 @@ export function checkImport(
     if (ids.has(j.id)) return refuse(`Duplicate joint ID ${j.id}.`);
     ids.add(j.id);
     if (!Number.isFinite(j.x) || !Number.isFinite(j.y)) return refuse(`Joint ${j.id} needs finite coordinates.`);
+    if (insideTower(scenario, j)) return refuse(TOWER_REFUSAL);
   }
   const members = new Set<string>();
   for (const m of design.members) {

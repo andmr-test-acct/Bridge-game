@@ -4,14 +4,15 @@ A 2D bridge-building puzzle game that runs in your browser. Build a bridge from 
 
 **[Play the game](https://andmr-test-acct.github.io/Bridge-game/)**
 
-[![The opening screen: the Bridge Builder title above a truck crossing a wooden truss bridge](docs/images/opening.jpg)](https://andmr-test-acct.github.io/Bridge-game/)
+[![The opening screen: the Bridge Builder title above a truck crossing a wooden truss bridge, with signs for Build, Discover, Create and Survive](docs/images/opening.jpg)](https://andmr-test-acct.github.io/Bridge-game/)
 
 ## What's in it
-- **First bridges:** levels that teach you to build, one idea at a time. Cheaper bridges earn more stars.
-- **Bridges of the world:** levels based on real bridges. They open once you've earned enough stars.
+The opening screen has four signs. Discover, Create and Survive open once you've passed the first levels.
+
+- **Build:** First bridges, levels that teach you to build one idea at a time, where cheaper bridges earn more stars. Then Bridges of the world, based on real bridges, which open once you've earned enough stars.
 - **Discover:** famous bridges, already built. See how one works, change it, and find out if you can do better. It starts with the Sydney Harbour Bridge.
-- **Build it:** free building in the Sandbox, with unlimited spending. You can also remix a level you've passed.
-- **Destroy it:** set an earthquake, a monster, a rock fall or a meteor on a bridge, and see whether it stands.
+- **Create:** free building, with unlimited spending. You can also remix a level you've passed.
+- **Survive:** set an earthquake, a monster, a rock fall or a meteor on a bridge, and see whether it stands.
 
 It works with a mouse or by touch. Your stars and bridges are saved in your browser. The game is still being built, so expect changes.
 

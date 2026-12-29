@@ -508,8 +508,9 @@ export class Builder {
       return;
     }
     if (!this.placing) {
-      if (!this.editor.inBuildArea(p.point)) {
-        this.flash('Outside the build area');
+      const reason = this.editor.pointRefusal(p.point);
+      if (reason) {
+        this.flash(reason);
         return;
       }
       this.placing = { from: p.point };

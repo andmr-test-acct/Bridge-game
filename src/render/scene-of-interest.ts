@@ -17,6 +17,7 @@ export function sceneOfInterest(level: LevelSpec): Bounds {
     { x: level.buildArea.minX, y: level.buildArea.minY },
     { x: level.buildArea.maxX, y: level.buildArea.maxY },
     ...level.anchors.map((a) => ({ x: a.x, y: a.y })),
+    ...(level.towers ?? []).flatMap(t => [{ x: t.x - t.width / 2, y: t.bottomY }, { x: t.x + t.width / 2, y: t.topY }]),
     ...(level.pierSlots ?? []).map((p) => ({ x: p.x, y: p.y })),
   ];
   const road = levelRoad(level);
