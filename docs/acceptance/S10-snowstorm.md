@@ -126,6 +126,7 @@ Each is a `DisasterRun` from the first press to its ending, with one storm. **Ca
   - **closest** looks at every frame from the call to the ending, not only the 8 s, because the snow is still there when the car crosses.
   - **No call of any disaster during the 8 s,** unless the run has ended: `ready` is false and the big button shows it. As with S5 and S9, Edit's button always works, because Edit ends the run.
   - No spot: `spot.shown` is false, and a tap on the scene does nothing. Your aim for the monster and rocks is kept for when you switch back.
+  - *Decided 2026-12-29 (the user):* a storm that cuts the road marks no monster spot or ring as hit, also after you switch back to Monster or Rock fall.
   - *Probed 2026-12-29:* the starter falls and ends at 5.72 s (Severe, car), 7.33 s (Severe, off), 4.65 s (Extreme, car) and 5.02 s (Extreme, off). Marsh at Extreme ends **held-extreme** at 14.37 s with the car and 9.00 s with traffic off.
 
 - **AC-S10-08** `[Browser]` **The chooser, the dock and the words** *(words: check in play-test)*.
