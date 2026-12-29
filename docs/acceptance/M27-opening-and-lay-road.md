@@ -1,6 +1,6 @@
 # M27: Lay road and the Stone arch introduction (B-020), and the new opening screen (B-078)
 
-**Status:** 2026-12-29. **Slice A (AC-M27-01 to 06) approved by you and built;** AC-M27-03, your try of it, is still to do. **Slice B (AC-M27-07 to 13) approved**, next to build (S14 has merged). Slice A merged in PR #175.
+**Status:** 2026-12-29. **Slice A (AC-M27-01 to 06) approved by you, built and tried (AC-M27-03, passed 2026-12-29).** **Slice B (AC-M27-07 to 13) approved**, next to build (S14 has merged). Slice A merged in PR #175.
 
 ## Slice A: Lay road on the real-bridge levels
 **What we checked (2026-12-29):** with the world-level block taken out in a trial run, Lay road succeeds on all six, and every pier top is at an even x, so the road joins the piers.
