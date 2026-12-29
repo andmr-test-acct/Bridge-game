@@ -15,6 +15,8 @@ The main campaign's coordinator chat reads this first. It settles decisions with
 ## In progress: how to resume
 **Nothing is being built.** **M25, a smaller game file (B-023):** merged 2026-12-29 (PR #171, main 06c8faa, 547,498 bytes). Shipped builds no longer run the level checker. Only your quick check is owed (B-085, AC-M25-12). Next on the board is yours to pick.
 
+**B-086, break up `game.ts`:** designed 2026-12-29 (`docs/architecture/2026-12-game-split.md`); waiting for your four decisions. Nothing moved.
+
 **B-026, building rules on load:** you put it off (2026-12-29); unreachable in play today. Note: `docs/architecture/2026-12-building-rules.md`; its criteria are AC-M25-01 to 08, not approved.
 
 **M24, four small fixes:** merged 2026-12-28 (PR #170, main 771f2a0, 562,577 bytes). Only your play-test is owed (B-084, AC-M24-10).

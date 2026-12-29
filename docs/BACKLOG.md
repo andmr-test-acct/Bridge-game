@@ -9,7 +9,7 @@
 | B-071 | A set of ready-made bridges to destroy | Destroy | feature | Sandbox | Medium | Several different bridges ready to use in Destroy it, so players can start the fun without building first. From your vision. There is one starter bridge today. |
 | B-083 | Multiple scenarios in create | Create | idea | Sandbox | Medium | Let the player pick from a few different scenarios to build their bridge. This could just be one of the existing scenarios from the campaign. But we should have enough diversity to account for being able to use piers, cables, low anchors and long bridges. The current sandbox is relatively limited in what materials can be used |
 
-## Waiting on you (9)
+## Waiting on you (10)
 
 | Card | What | Category | Type | Owner | Size | Notes |
 |---|---|---|---|---|---|---|
@@ -22,6 +22,7 @@
 | B-005 | Play levels 9 and 10 yourself | Build | check | Campaign | Small | Play The canyon and Last crossing, the two hardest of the first ten levels, to check they're fair and fun. The checks still open from M11 and M14. |
 | B-084 | Play-test the four small fixes (M24) | UI/UX | check | Campaign | Small | Merged without your play-test. Try Continue after changing a Sandbox bridge, the Moving around line in Help, and on the iPad the win panel on River crossing. AC-M24-10. Laptop and real iPad. [Link](https://github.com/andmr-test-acct/Bridge-game/pull/170) |
 | B-085 | Quick check of the smaller game file (M25) | Architecture & engineering | check | Campaign | Small | Play a few levels and open a Sandbox bridge: nothing should look or behave differently. AC-M25-12. [Link](https://github.com/andmr-test-acct/Bridge-game/pull/171) |
+| B-086 | Break up game.ts, the game's main control file | Architecture & engineering | task | Campaign | Medium | It's about 1,530 lines, about twice what it was on 1 December, and both chats change it often. Players would notice nothing. Designed: move five parts into their own files (1,127 lines left, about 4,500 bytes bigger). Waiting for your decisions. [Link](https://github.com/andmr-test-acct/Bridge-game/blob/claude/modest-pasteur-46ep1k/docs/architecture/2026-12-game-split.md) |
 
 ## Next (5)
 
