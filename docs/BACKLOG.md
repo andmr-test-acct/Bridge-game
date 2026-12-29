@@ -7,7 +7,7 @@
 | Card | What | Category | Type | Owner | Size | Notes |
 |---|---|---|---|---|---|---|
 | B-071 | A set of ready-made bridges to destroy | Destroy | feature | Sandbox | Medium | Several different bridges ready to use in Destroy it, so players can start the fun without building first. From your vision. There is one starter bridge today. |
-| B-078 | Redesign the opening screen: four sections and Continue | UI/UX | feature | Campaign |  | Rules approved by you, 29 December (M27, slice B): layout B, four signs under the front bridge: Build, Discover, Create and Survive (Destroy renamed). Locked signs say "Unlocked after Level 2" and open once levels 1 and 2 have a star each. Create opens the six places to build; Survive opens Destroy it directly. The sandbox's S14 is merged. Next to build, in a new coordinator chat: tests first, then you see the built screen. [Link](https://github.com/andmr-test-acct/Bridge-game/blob/claude/modest-pasteur-46ep1k/docs/acceptance/M27-opening-and-lay-road.md) |
+| B-078 | Redesign the opening screen: four sections and Continue | UI/UX | feature | Campaign |  | Rules approved by you, 29 December (M27, slice B): layout B, four signs under the front bridge: Build, Discover, Create and Survive (Destroy renamed). Locked signs say "Unlocked after Level 2" and open once levels 1 and 2 have a star each. Tests are written; a build chat is building it on claude/bridge-m27-build. You see the built screen before any pull request. [Link](https://github.com/andmr-test-acct/Bridge-game/blob/claude/modest-pasteur-46ep1k/docs/acceptance/M27-opening-and-lay-road.md) |
 
 ## Waiting on you (9)
 
