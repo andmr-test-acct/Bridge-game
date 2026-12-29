@@ -278,12 +278,7 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
     gridMenu.update(!building || testing || game.compareOpen || game.modalOpen || menuLevel !== level);
     menuLevel = level;
     road.disabled = testing || game.compareOpen || !game.editor.canLayRoad;
-    road.title =
-      level.pack === 'world'
-        ? 'The road is part of this puzzle: lay it piece by piece.'
-        : game.editor.canLayRoad
-          ? 'Lay Road across the gap in 2 m pieces (one undo)'
-          : "There's already road on the bridge. Undo or Clear to lay it again.";
+    road.title = game.editor.canLayRoad ? 'Lay Road across the gap in 2 m pieces (one undo)' : "There's already road on the bridge. Undo or Clear to lay it again.";
     cancelPlacing.style.visibility = !builder.placing || !!game.test ? 'hidden' : '';
     cancelPlacing.tabIndex = cancelPlacing.style.visibility ? -1 : 0;
     analysis.setAttribute('aria-pressed', String(game.analysis.open));

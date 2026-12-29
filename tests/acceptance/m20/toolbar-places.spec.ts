@@ -69,7 +69,8 @@ for (const view of MAIN_VIEWS) {
       }
       await openToolbar(page, build.url(), 'stone-arch');
       expectRows(await controlBoxes(page), row1('hint-button'), row2(['road', 'masonry']), 'the Stone arch');
-      await expect(byTestId(page, 'lay-road'), 'Lay road stays greyed out on a world level').toBeDisabled();
+      // Revised 2026-12-29 (M27: Lay road is offered on the real-bridge levels; the user agreed)
+      await expect(byTestId(page, 'lay-road'), 'Lay road is offered on a world level').toBeEnabled();
     });
   });
 }

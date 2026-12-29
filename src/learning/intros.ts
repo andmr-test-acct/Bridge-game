@@ -23,6 +23,8 @@ export interface Intro {
   earned?: string;
   /** The demo plays by itself before this card (AC-M23-12). */
   demo?: boolean;
+  /** Its steps are shown in the demo's card, in place of this one, with no note about the finer grid (AC-M27-04 and 06). */
+  walkthrough?: 'stone';
 }
 
 const INK = '#1e1b2e';
@@ -93,6 +95,7 @@ export const INTROS: Intro[] = [
     level: 'stone-arch',
     introduces: ['material:masonry'],
     unlock: 'masonry',
+    walkthrough: 'stone',
     title: 'Stone',
     text: "Strong when it's squeezed, weak when it's stretched. Build it so that every stone is pushed together.",
     picture: picture(bar('M14 78A36 40 0 0 1 86 78', masonry.colour, 16) + '<path d="M14 78A36 40 0 0 1 86 78" stroke-width=16 stroke-dasharray="2 15"/>' + bar('M-4 20H104', road.colour)),
@@ -135,6 +138,12 @@ export const WORDS = {
   pier: { title: 'Pier.', text: 'Join your road to its top. To sell it, tap it with Erase.' },
   pierPrice: 'Piers cost more in deeper water.',
   pierSell: 'To sell one, tap it with Erase.',
+  /** The Stone arch's three steps (AC-M27-04). The first heading has the "Unlocked" label. */
+  stone: [
+    { title: '<i>Unlocked</i> Stone', text: "Strong when it's squeezed, weak when it's stretched. Build it so that every stone is pushed together.", control: 'material-masonry' },
+    { title: 'Lay road', text: 'Lay road works as before, but some bridges may need shorter road segments than the standard 2 m.', control: 'lay-road' },
+    { title: 'Finer grid', text: 'The grid here is finer (0.25 m) to allow more precise placement. You can always switch the grid size.', control: 'grid-size' },
+  ],
   demoTitle: 'Three ways to build faster',
   /** `control` is the test ID of the button that a part is about. As by mouse; `demoFor` gives a finger's words. */
   demo: [
@@ -234,7 +243,7 @@ export const MATERIAL_TIPS: HelpTip[] = [
 ];
 
 /** "Demos", in Help. */
-export type DemoKind = 'first' | 'faster';
+export type DemoKind = 'first' | 'faster' | 'stone';
 export const DEMOS: { kind: DemoKind; title: string; text: string; picture: string }[] = [
   { kind: 'first', title: WORDS.firstTitle, text: 'Road, triangles, and join their tops', picture: TRIANGLES },
   { kind: 'faster', title: WORDS.demoTitle, text: 'Mirror, Undo and Redo', picture: MIRRORED },

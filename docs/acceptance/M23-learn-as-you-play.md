@@ -53,6 +53,7 @@ Today's note stays at the side; the card is new. *(Settled: wording A of the two
   - Adding an introduction for a new material needs an entry in the data and no other code. The test proves it with a made-up level and material.
 
 - **AC-M23-02** `[Browser]`. **The card.** *Revised 2026-12-25 (the user's play-test): pressing Test closes it for good; see AC-M23-27.*
+  - *Revised 2026-12-29 (M27; the user agreed):* the Stone arch has a three-step walkthrough in place of its card (AC-M27-04).
   - It shows when you open a level that has one, haven't passed the level, and haven't closed its card before.
   - It has the picture, the title, "Unlocked" where the table says so, the text and one button. **Try it** closes it and picks that material in Build. **Got it** just closes it.
   - You can build, undo and test while it shows. It takes no focus when it appears, is read out once by a screen reader, and can be reached with Tab.

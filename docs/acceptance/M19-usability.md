@@ -94,6 +94,7 @@ Settled by the user's answers, 2026-12-22 (the choices are in the questions file
   - *Revised 2026-12-23 (M20a; the user agreed), from the build of M20a ([M20a-toolbar.md](M20a-toolbar.md)):* `grid-size` keeps its words, for screen readers, but pressing it opens the grid menu, where you choose the size (AC-M20-22). **G** still steps through the sizes.
 
 - **AC-M19-05** `[Logic]` (U2; decisions 3, 11). **Lay road lays the shortest-count road of ordinary pieces.**
+  - *Revised 2026-12-29 (M27; the user agreed):* Lay road is offered on the real-bridge levels too (AC-M27-01).
   - **Pieces:** `Editor.layRoad()` adds n Road members along the level's road, from its start to its end, where n is the smallest count whose pieces are at most Road's `maxLength` (2.0 m); all n are the same length. On every main level and the sandbox that's 2.0 m: for example 4 pieces on First crossing, 14 on Last crossing. No piece is longer than 2.0 m (checked by the test itself, without relying on the probe's warning).
   - **Joints:** the ends join the road-level anchors (A1 and A2). A joint point that's already a joint, an anchor or a bought pier's top is reused; otherwise a new free joint is made. On River crossing with P1 bought, the road joins P1's anchor at (8, 0); with no pier bought, the joint at (8, 0) is a free joint that attaches when you buy P1 (AC-M13-08).
   - **All or nothing, one undo:** the road is one undo step; one undo removes every piece, one redo puts them back. If any piece fails the editor's checks (for example a member in the way), nothing is added, no undo step is added, and the result says why.
@@ -102,6 +103,7 @@ Settled by the user's answers, 2026-12-22 (the choices are in the questions file
   - **Saves and data:** no level, save format, reference, calibration or known design changes; a laid road saves and reloads like hand-placed pieces.
 
 - **AC-M19-06** `[Browser]` (U2; decision 11). **The Lay road button.**
+  - *Revised 2026-12-29 (M27; the user agreed):* the button works on the real-bridge levels too, so the "part of this puzzle" title is gone (AC-M27-02).
   - **Place:** `lay-road`, reading "Lay road", with the title "Lay Road across the gap in 2 m pieces (one undo)", sits beside Erase in the space Delete used. *(Q6.)*
   - **Laptop:** on First crossing, pressing `lay-road` adds the 4 pieces, the HUD reads $800, the button becomes disabled with the title "There's already road on the bridge. Undo or Clear to lay it again.", and Undo removes all 4 and enables it again.
   - **Touch:** on the iPad project, tapping `lay-road` on River crossing adds 8 pieces.

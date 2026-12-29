@@ -213,10 +213,9 @@ export class Editor {
     return { design: next, cost: this.costOf(next), other };
   }
 
-  /** Lay road is offered: Road is allowed, the level isn't a world one, and no road is on the bridge yet (AC-M19-05). */
+  /** Lay road is offered: Road is allowed and no road is on the bridge yet (AC-M19-05, AC-M27-01). */
   get canLayRoad(): boolean {
-    const { materials, pack } = this.level;
-    return materials.includes('road') && pack !== 'world' && !this.current.members.some((m) => m.material === 'road');
+    return this.level.materials.includes('road') && !this.current.members.some((m) => m.material === 'road');
   }
 
   /** Road from A1 to A2 in the fewest equal pieces within its length limit: one undo step, all or nothing. No mirroring. */
