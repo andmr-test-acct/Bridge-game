@@ -167,6 +167,7 @@ The project owner's decisions on the expanded sandbox, newest last. Kept by a Cl
 | 2026-12-28 | The user | **AC-M18-63 now checks only the overall 580,000 limit** (M18c has merged; its allowance had 43 bytes left and failed S13's full checks) |
 | 2026-12-28 | The user | **Start B-071 and B-083 after S13 is merged** |
 | 2026-12-28 | The user | **B-083 and B-071 scope ("All as recommended"):** sites first; five sites open from the start (today's, River crossing, Soft ground, Steel arch valley, Stone viaduct); all materials on every site; one ready-made bridge per new site |
+| 2026-12-29 | The user | **S14 and S15 criteria approved ("Yes to all"),** including the changes to earlier criteria and allowances of 2,600 and 2,900 bytes |
 
 ## Backlog and open questions
 
