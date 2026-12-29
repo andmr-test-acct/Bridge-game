@@ -40,6 +40,8 @@ No level, save, price or physics change. Older tests that expect the Stone card,
 - **AC-M27-12** `[Browser]`. **It fits** at 1366 x 768, 1280 x 720, 1366 x 650, 1180 x 820, 1024 x 768 and 1024 x 690, new, returning and all passed with Continue (fixes B-087). Signs are at least 44 px high. The "can't save" notice doesn't cover them. All three bridges stay.
 - **AC-M27-13** `[Manual]`. You play it on the laptop and the iPad.
 
+*Revised 2026-12-29 (six places now fill Create; you agreed):* older tests no longer require your saved bridges, "Remix a level" and "Your bridges" to fit without scrolling (AC-S2-06, AC-S6-06); "nothing scrolls" becomes "nothing scrolls sideways" (AC-S14-02); Create needn't say spending is unlimited (AC-S2-01).
+
 **Size:** at most 3,000 bytes (the estimate is 2,000 to 2,500). Older tests that expect today's buttons or words change with your agreement.
 
 **Settled (you, 2026-12-29):** the screen inside Survive keeps the name "Destroy it". The board's Destroy column and CLAUDE.md are renamed to Survive when the screen ships.
