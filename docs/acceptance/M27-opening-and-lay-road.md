@@ -42,6 +42,8 @@ No level, save, price or physics change. Older tests that expect the Stone card,
 
 *Revised 2026-12-29 (six places now fill Create; you agreed):* older tests no longer require your saved bridges, "Remix a level" and "Your bridges" to fit without scrolling (AC-S2-06, AC-S6-06); "nothing scrolls" becomes "nothing scrolls sideways" (AC-S14-02); Create needn't say spending is unlimited (AC-S2-01).
 
+*Added 2026-12-29 (your look at the first build):* the words on the wooden signs are white, in the title's format (cream with a dark outline). Locked signs keep dark words.
+
 **Size:** at most 3,000 bytes (the estimate is 2,000 to 2,500). Older tests that expect today's buttons or words change with your agreement.
 
 **Settled (you, 2026-12-29):** the screen inside Survive keeps the name "Destroy it". The board's Destroy column and CLAUDE.md are renamed to Survive when the screen ships.
