@@ -249,7 +249,7 @@ export class DestroyRoom {
     const { game, run } = this;
     const { sim, atBreak } = run;
     const { card } = diagnose({ level: game.vehicleLevel, design: game.editor.design, result: sim.result(), vehicles: sim.vehicles });
-    const lines = [run.firstBreak!.name, atBreak.early ? W.early : atBreak.unlanded ? W.before[atBreak.unlanded] : card.why];
+    const lines = [run.firstBreak!.name, atBreak.early ? W.early : atBreak.early ? W.early : atBreak.unlanded ? W.before[atBreak.unlanded] : card.why];
     if (this.instant) lines.push(atBreak.called ? W.instantCalled : W.instant);
     return { lines, figures: card.what };
   }
