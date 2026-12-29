@@ -36,6 +36,8 @@
     "S12": "in-progress",
     "S13": "in-progress",
     "S14": "in-progress",
+    "S15": "in-progress",
+    "S16": "in-progress",
     "M25": "in-progress",
     "M26": "done",
     "M27": "in-progress"
@@ -53,6 +55,16 @@
       "AC-M27-10",
       "AC-M27-11",
       "AC-M27-12"
+    ],
+    "S15": [
+      "AC-S15-01",
+      "AC-S15-02",
+      "AC-S15-03",
+      "AC-S15-04",
+      "AC-S15-05",
+      "AC-S15-06",
+      "AC-S15-07",
+      "AC-S15-08"
     ],
     "S14": [
       "AC-S14-01",

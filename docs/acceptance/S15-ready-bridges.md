@@ -17,10 +17,12 @@ Open **Destroy it** and pick from five ready-made bridges: today's Starter bridg
 
 **Settled (the user, 2026-12-29: every recommendation):**
 
-1. **Are these the right four bridges, and the right names?** **Two humps** (River), **Low rider** (Soft ground), **Long legs** (Deep gorge) and **Two towers** (Wide river). Each looks different, uses what its site is for, and falls the first time you press Shake it! at Severe. The builder may adjust a bridge's looks if every rule in AC-S15-01 to 03 still holds.
+1. **Are these the right four bridges, and the right names?** **The mantis** (River), **Low rider** (Soft ground), **The cricket** (Deep gorge) and **Two towers** (Wide river). Each looks different, uses what its site is for, and falls the first time you press Shake it! at Severe. The builder may adjust a bridge's looks if every rule in AC-S15-01 to 03 still holds.
 2. **Where do you pick them?** The Destroy it door still opens the Starter bridge at once. The list under the bridge's name, and Your bridges on the Sandbox screen, show all five. The other way is a chooser behind the door, as Build it has, which costs a tap before the fun.
 3. **You've changed one ready-made bridge and pick another. What happens?** It asks first, with today's Stay, Leave and Save a copy. The other way is to keep the changes to all five until you leave, then ask about each one.
 4. **Approve the changes to earlier criteria** listed at the end, and an allowance of **2,900 bytes**? *Agreed.*
+
+*Revised 2026-12-29 (the user's play-test):* the River bridge is called **The mantis** and the Deep gorge bridge **The cricket**. Their IDs stay `humps` and `legs`.
 
 ## Conventions
 
@@ -29,13 +31,13 @@ Open **Destroy it** and pick from five ready-made bridges: today's Starter bridg
 - **`room.bridge.kind`** stays `'starter'` for all five, and gains `ready` (its ID). `DestroyRoom.choose(saveId, ready?)` picks one.
 - **Test IDs:** `sandbox-starter` stays. The new rows' buttons are `sandbox-ready-humps`, `-low`, `-legs` and `-towers`.
 - **Fixture:** `tests/fixtures/sandbox/ready-bridges.json`, the four designs written out.
-- **The four designs,** in the starter's notation (joints as ID, x, y; then each material and its pieces). Low rider and Long legs buy no piers.
+- **The four designs,** in the starter's notation (joints as ID, x, y; then each material and its pieces). Low rider and The cricket buy no piers.
 
   | ID and name | Site | Pieces | Cost | Piers |
   |---|---|---|---|---|
-  | `humps`, Two humps | River | 34 | $11,363 | P1 |
+  | `humps`, The mantis | River | 34 | $11,363 | P1 |
   | `low`, Low rider | Soft ground | 13 | $2,911 | none |
-  | `legs`, Long legs | Deep gorge | 40 | $10,866 | none |
+  | `legs`, The cricket | Deep gorge | 40 | $10,866 | none |
   | `towers`, Two towers | Wide river | 33 | $12,396 | P1 and P2 |
 
   ```
@@ -60,7 +62,7 @@ Open **Destroy it** and pick from five ready-made bridges: today's Starter bridg
 - **AC-S15-01** `[Logic]` **They stand until you call something.** Each new bridge equals its fixture, fits its site, and is a legal design there (piece lengths, build area, bought piers).
   - With the car it stands through 150 s of ordinary traffic with nothing broken.
   - **At Strong, nothing breaks,** for the earthquake, and for the monster and the rock fall at every half metre of the middle 60% of the road, with traffic on and off.
-  - *Probed 2026-12-28 (a script on `DisasterRun`; `npm run probe` can't run disasters):* all four pass. The closest any piece came at Strong was 96% (Two humps), 88% (Low rider), 93% (Long legs) and 95% (Two towers). The starter's was 94% in the earthquake.
+  - *Probed 2026-12-28 (a script on `DisasterRun`; `npm run probe` can't run disasters):* all four pass. The closest any piece came at Strong was 96% (The mantis), 88% (Low rider), 93% (The cricket) and 95% (Two towers). The starter's was 94% in the earthquake.
   - **A guard:** nothing breaks at 10% over Strong either, in the same cases. A small physics change that made Strong break one fails here. If that happens, the bridge is adjusted, not the disaster.
   - *Probed 2026-12-28 (the strengths changed in a scratch copy):* the guard passes for all four. The closest was 97.6% (Two towers).
 
@@ -69,14 +71,14 @@ Open **Destroy it** and pick from five ready-made bridges: today's Starter bridg
 
     | Bridge | First spot | Earthquake | Monster | Rocks |
     |---|---|---|---|---|
-    | Two humps | 9 m | 3 of 34 broke | 6 | 5 |
+    | The mantis | 9 m | 3 of 34 broke | 6 | 5 |
     | Low rider | 4.5 m | 0 of 13 broke, 2 supports pulled out | 3 | 3 |
-    | Long legs | 14 m | 29 of 40 broke | 28 | 26 |
+    | The cricket | 14 m | 29 of 40 broke | 28 | 26 |
     | Two towers | 14 m | 21 of 33 broke | 19 | 18 |
 
   - **It isn't promised everywhere.** At some spots, or with traffic off, a bridge holds at Severe or Extreme. For example, the monster at Extreme leaves Two towers standing at 10 of 29 spots. The starter is weaker: it falls at every spot.
   - Tests check that each ends in a fall, not the exact counts.
-  - *Probed 2026-12-28:* at 10% **under** Severe, 9 of these 12 cases still fall. Low rider and Long legs hold in the earthquake, and Two towers in the rocks. So there's no guard on this side (see Risks).
+  - *Probed 2026-12-28:* at 10% **under** Severe, 9 of these 12 cases still fall. Low rider and The cricket hold in the earthquake, and Two towers in the rocks. So there's no guard on this side (see Risks).
 
 - **AC-S15-03** `[Logic]` **None of them is a campaign answer.** For each new bridge and the campaign level its ground comes from:
   - It uses at least one material that level doesn't allow, so `checkImport` with that level's own materials refuses it.
@@ -85,9 +87,9 @@ Open **Destroy it** and pick from five ready-made bridges: today's Starter bridg
 
     | Bridge | Not allowed on that level | Other reasons it wouldn't pass |
     |---|---|---|
-    | Two humps | Cable, Stone | Over budget, and it falls under that level's vehicle |
+    | The mantis | Cable, Stone | Over budget, and it falls under that level's vehicle |
     | Low rider | Cable, Stone | It falls under that level's vehicle |
-    | Long legs | Wood, Cable | It falls under that level's vehicle, and reaches above its build area |
+    | The cricket | Wood, Cable | It falls under that level's vehicle, and reaches above its build area |
     | Two towers | Wood, Steel, Cable | It reaches above its build area. A car does cross it |
 
   - Two swaps were tried on each: every piece that isn't allowed became the cheapest allowed material that fits, or became steel where that's allowed (stone on the last). None of the results passed.
@@ -108,7 +110,7 @@ Open **Destroy it** and pick from five ready-made bridges: today's Starter bridg
   - With no saves, the shelf shows without scrolling.
   - Every button is at least 44 px tall, and no name is cut off.
   - Each bridge, its supports and the car are in view between the strip and the dock. The aim slider covers none of them (AC-S11-02).
-  - *Probed 2026-12-28 (a throwaway prototype, Chromium, DejaVu Sans):* with no saves, the list needs 315 px. It has that at four sizes, and 268 px at 1280 × 720. The page itself never scrolls. The shelf is 480 × 431 px and doesn't scroll. The longest shelf label, "Two towers · Wide river", is 175 px of 440. The longest row title, "Two towers · Wide river · Ready-made", is 342 px. With Aim on, the lowest support ends at least 32 px above the slider, worst at 1280 × 720 on Long legs.
+  - *Probed 2026-12-28 (a throwaway prototype, Chromium, DejaVu Sans):* with no saves, the list needs 315 px. It has that at four sizes, and 268 px at 1280 × 720. The page itself never scrolls. The shelf is 480 × 431 px and doesn't scroll. The longest shelf label, "Two towers · Wide river", is 175 px of 440. The longest row title, "Two towers · Wide river · Ready-made", is 342 px. With Aim on, the lowest support ends at least 32 px above the slider, worst at 1280 × 720 on The cricket.
 
 ### Playing with one
 
@@ -177,5 +179,5 @@ Agreed 2026-12-29, with a dated "Revised" note on each. IDs don't change.
 
 ## Risks
 
-- **It depends on S14.** Long legs reaches 3 m above the road and Two towers 3 m, so both need S14's question 3 answered yes. If the answer is no, both need a new design.
+- **It depends on S14.** The cricket reaches 3 m above the road and Two towers 3 m, so both need S14's question 3 answered yes. If the answer is no, both need a new design.
 - **Tuning the strengths later** can change which bridges fall, most of all if Severe gets weaker. AC-S15-01 and 02 will show it, and the bridges may need adjusting with it.

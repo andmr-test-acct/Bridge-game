@@ -36,7 +36,7 @@ export function copyDialog(cancel: () => void) {
 
 export function showCopyForm(display: ReturnType<typeof copyDialog>['display'], { saves, reason }: ReturnType<typeof copyEntries>,
   cancel: () => void, save: (name: string) => Result<{ id: string }>, done: () => void, free = false,
-  own?: { base: string; words: string }, site = 'sandbox') {
+  own?: { base: string; words: string }, site = 'sandbox', base = free ? 'Free build' : 'Starter bridge') {
   const btn = (id: string, text: string, act: () => void, cls = '') => button('destroy-copy-' + id, text, act, cls);
   const notice = (text: string) => {
     const ok = btn('cancel', 'OK', cancel);
@@ -48,7 +48,7 @@ export function showCopyForm(display: ReturnType<typeof copyDialog>['display'], 
     return;
   }
   const field = el('input', { type: 'text', 'data-testid': 'destroy-copy-name' });
-  field.value = copyName(saves, own?.base ?? (free ? 'Free build' : 'Starter bridge'));
+  field.value = copyName(saves, own?.base ?? base);
   const label = el('label', {}, 'Name');
   label.append(field);
   const error = el('p', { role: 'alert', 'data-testid': 'destroy-copy-error' });

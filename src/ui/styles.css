@@ -765,6 +765,14 @@
 #ui .signs button:not(.primary) {
   background: repeating-linear-gradient(179deg, #0000 0 24px, #c67f33 24px 27px, #0000 27px 40px) #edaf6c;
 }
+/* The words on wood are the title's: cream, outlined in ink (the user). */
+#ui .signs button:not(.primary, [aria-disabled]) {
+  color: #fff6df;
+}
+#ui .signs button:not(.primary, [aria-disabled]) :is(b, small) {
+  -webkit-text-stroke: 0.18em var(--ink);
+  paint-order: stroke fill;
+}
 #ui .signs button[aria-disabled] {
   background: #eaedf5;
   color: #4a4866;
@@ -785,6 +793,10 @@
   stroke: currentColor;
   stroke-width: 2.2;
   stroke-linejoin: round;
+  overflow: visible;
+}
+#ui .signs button:not(.primary, [aria-disabled]) svg {
+  filter: drop-shadow(1px 1px 0 var(--ink)) drop-shadow(-1px -1px 0 var(--ink));
 }
 #ui .done {
   box-sizing: border-box;
