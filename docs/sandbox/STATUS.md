@@ -11,7 +11,7 @@ For the sandbox coordinator (branch `claude/modest-babbage-mbzc29`). Updated 29 
 
 ## State
 - **S14, S15 and S16 merged** (PRs #174, #176, #177; S16 is `a1d9e1ff`, 2026-12-29): single file 570,643 bytes of 580,000. Cards B-083, B-071 and B-089 done. The ready-made cable bridge is parked as B-088.
-- **Now: B-031 (snowstorm, S10).** Criteria approved 2026-12-29 (all as recommended except Strong = 0.2): `docs/acceptance/S10-snowstorm.md` on `claude/friendly-gates-f1wa0x`; the requirements writer is updating the numbers. **Next:** test-writer writes the failing tests, the user approves them, then build (two PRs; ask who builds). The campaign says the user raised the size limit to 650,000; it lands after their #179.
+- **Now: B-031 (snowstorm, S10).** Criteria approved and pushed (`93cf866b` on `claude/friendly-gates-f1wa0x`; Strong = 0.2, thinnest margin 14%). A `test-writer` agent is writing PR A's tests (AC-S10-01 to 06), committing without pushing. **Next:** review, push, user approves; then PR B's tests (07 to 12) and the build (ask who builds). PR B needs the 650,000 size limit (the campaign's change after their #179).
 - Also waiting on the user (no action): play-tests B-010, B-011, B-012.
 - Rule to remember: once a slice has merged, its size test checks only the overall limit (`tests/support/size.ts`). Codex works from prompts in `docs/sandbox/` on this branch (`S15-*-prompt.md` are the latest pattern).
 - **Campaign coordinator is now** `session_017SqYsbqceiozF2LF8PwkF4` (branch `claude/modest-pasteur-46ep1k`), building M27 slice B.
