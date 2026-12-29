@@ -169,7 +169,7 @@ export function mountScreens(root: HTMLElement, game: Game, camera: Camera, clos
     if (notice.hidden !== !words) notice.hidden = !words;
     // At the bottom away from Build, clear of the titles; in Build the layout places it under the toolbar.
     notice.classList.toggle('low', game.screen !== 'build' && !onMenu);
-    notice.classList.toggle('corner', onMenu);
+    menu.classList.toggle('noted', onMenu && !!words);
     levelSelect.update(game.screen === 'levels');
     chooser.update();
     bridgeView.update();
