@@ -1,6 +1,6 @@
 # S15 tests prompt (Codex): ready-made bridges to destroy
 
-Paste into a **fresh** Codex session, **once andmr-test-acct/Bridge-game#174 (S14) is merged**.
+Paste into a **fresh** Codex session, now that andmr-test-acct/Bridge-game#174 (S14) is merged.
 
 You're the sandbox **TESTS** session for **S15: ready-made bridges to destroy**. Write failing tests for AC-S15-01 to AC-S15-08; for AC-S15-09 (manual) write its checklist only. This session writes tests only. A separate session builds.
 
