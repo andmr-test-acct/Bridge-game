@@ -1,5 +1,9 @@
 # Build sessions: how the work is split
 
+## M18d2 review fixes (2026-12-29), on `claude/bridge-m18d2-build`, no PR
+- Outlined Forth and Golden Gate card drawings, the two approved wording fixes, both new levels' S8 digests.
+- Faster drawing for AC-M18-43 (no design copy per frame, crossings searched only in new frames, fewer canvas calls). `drawMember` expects no line dash and restores only alpha and line cap. The local 8 ms mean is not reliably met: figures are in the report to the campaign coordinator.
+
 ## M18d1 (2026-12-29): given towers and Cable-stayed, on `codex/m18d1-build`
 - Tower footprint shared by the editor, schema, search and remix; concrete columns in cached scenery. No physics or game.ts change. Approved compatibility patch applied.
 - Provisional price probe: both 300-step reference starts (seeds 1 and 2) found $18,447; seed 1 stored. Budget $25,650; two stars $22,510; three $19,360; engineer $18,447. This gives the reference three stars, and the $25,637 comparison one star under the new budget. Both need the user's decision; the comparisons remain outside known designs. No no-cable calibration.

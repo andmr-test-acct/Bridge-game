@@ -220,7 +220,7 @@ export function tagBoxOf(level: LevelSpec, slot: PierSlot, camera: Camera): PxBo
 export function drawnStructure(game: Game, camera: Camera): DrawnStructure {
   const { editor, builder } = game;
   const level = game.level;
-  const design = editor.design;
+  const design = editor.shown;
   const zoom = camera.zoom;
   const s = (p: Vec2) => camera.worldToScreen(p);
   const sim = game.test ? (game.replay?.player.sim ?? (game.resultScene?.player ? game.resultScene.player.sim : null) ?? game.test.sim) : null;
