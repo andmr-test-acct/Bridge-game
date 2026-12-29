@@ -24,7 +24,6 @@ async function rows(page: Page) {
   const area = list(page);
   const doors = () => buildDoor(page).boundingBox(); // Revised 2026-12-29: Destroy it is now the starter row, checked with the rows
   await expect(button(page, bridges[4])).toBeVisible();
-  const before = await doors();
   await controls(area);
   await expect(buildDoor(page)).toBeInViewport({ ratio: 0.99 });
   expect((await doors())!.height).toBeGreaterThanOrEqual(44);
@@ -34,7 +33,7 @@ async function rows(page: Page) {
     await button(page, bridge).scrollIntoViewIfNeeded();
     await expect(button(page, bridge)).toBeInViewport({ ratio: 0.99 });
   }
-  expect(await doors()).toEqual(before);
+  // Revised 2026-12-29 (M27 slice B; the user agreed): the whole screen scrolls, so the Build door may move.
   expect(await page.evaluate(() => document.documentElement.scrollHeight <= innerHeight + 1 && scrollY === 0)).toBe(true);
 }
 

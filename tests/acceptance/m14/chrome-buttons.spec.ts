@@ -99,7 +99,20 @@ for (const vp of [V_LAPTOP, V_IPAD] as Viewport[]) {
           }
           // Text against its fill, when the fill is opaque (covers the colour-mode toggles in both states).
           const bg = parse(s.background);
-          if (bg.alpha === 1) expect(contrastRatio(parse(s.color).hex, bg.hex), `${where}: text ${s.color} on ${s.background}`).toBeGreaterThanOrEqual(4.5);
+          // Revised 2026-12-29 (M27 slice B; the user agreed): a sign's light words are read against their outline, not the wood.
+          if (SIGNS.includes(id) && !f.cls.split(' ').includes('primary') && luminanceSum(s.color) > 382) {
+            const words = await byTestId(page, id).locator('b, small').evaluateAll((els) =>
+              els.map((el) => {
+                const cs = getComputedStyle(el);
+                return { color: cs.color, stroke: cs.getPropertyValue('-webkit-text-stroke-color'), width: parseFloat(cs.getPropertyValue('-webkit-text-stroke-width')) };
+              }),
+            );
+            expect(words.length, `${where}: the sign's words`).toBeGreaterThan(0);
+            for (const w of words) {
+              expect(w.width, `${where}: outline`).toBeGreaterThan(0);
+              expect(contrastRatio(parse(w.color).hex, parse(w.stroke).hex), `${where}: text ${w.color} on outline ${w.stroke}`).toBeGreaterThanOrEqual(4.5);
+            }
+          } else if (bg.alpha === 1) expect(contrastRatio(parse(s.color).hex, bg.hex), `${where}: text ${s.color} on ${s.background}`).toBeGreaterThanOrEqual(4.5);
         }
       });
       expect(off, 'ordinary buttons were checked').toBeGreaterThan(30);
