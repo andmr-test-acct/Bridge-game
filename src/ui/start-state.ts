@@ -38,7 +38,7 @@ export function startState(progress: Progress, packs: readonly PackDef[] = PACKS
 /** What Continue goes back to: the last bridge you changed (M24). */
 export type Resume =
   | ({ kind: 'level' } & NonNullable<StartState['next']>)
-  | { kind: 'free' }
+  | { kind: 'free'; site?: string }
   | { kind: 'save'; saveId: string; name: string };
 
 /** Null without one, or when it can't be opened. `saveName` is null for a sandbox save that can't be. */

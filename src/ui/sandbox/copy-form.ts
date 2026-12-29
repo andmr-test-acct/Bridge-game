@@ -35,7 +35,8 @@ export function copyDialog(cancel: () => void) {
 }
 
 export function showCopyForm(display: ReturnType<typeof copyDialog>['display'], { saves, reason }: ReturnType<typeof copyEntries>,
-  cancel: () => void, save: (name: string) => Result<{ id: string }>, done: () => void, free = false) {
+  cancel: () => void, save: (name: string) => Result<{ id: string }>, done: () => void, site?: string) {
+  const free = site !== undefined;
   const btn = (id: string, text: string, act: () => void, cls = '') => button('destroy-copy-' + id, text, act, cls);
   const notice = (text: string) => {
     const ok = btn('cancel', 'OK', cancel);
@@ -53,7 +54,7 @@ export function showCopyForm(display: ReturnType<typeof copyDialog>['display'], 
   const error = el('p', { role: 'alert', 'data-testid': 'destroy-copy-error' });
   if (free) field.oninput = () => {
     const matches = saves.filter(s => s.name === field.value.trim());
-    const local = matches.some(s => s.name !== undefined && s.packId === 'sandbox' && s.levelId === 'sandbox');
+    const local = matches.some(s => s.name !== undefined && s.packId === 'sandbox' && s.levelId === site);
     setText(error, matches.length && !local ? 'This name is already used on another level.' : '');
   };
   const confirm = btn('save', 'Save', () => {

@@ -76,7 +76,9 @@ export function readSave(id: string, raw: string): RecordResult {
     if (typeof packId !== 'string' || typeof levelId !== 'string' ||
         typeof levelHash !== 'string' || !/^[0-9a-f]{8}$/.test(levelHash)) return bad();
     if (!timestamp(s.createdAt) || !timestamp(s.updatedAt) || !['empty', 'road', 'best', 'last', 'copy'].includes(s.start)) return bad();
-    const { spending, vehicles, vehicle, materials } = s.rules;
+    const { spending, vehicles, vehicle } = s.rules;
+    // Free build and the starter offer every material, older saves of theirs included (S14); the next edit writes it.
+    const materials = packId === 'sandbox' ? [...MATERIAL_IDS] : s.rules.materials;
     if (spending !== 'unlimited' || vehicles !== 'choice') return bad();
     if (vehicle !== undefined && !isVehicleChoice(vehicle)) return bad('Unknown vehicle choice.');
     const scenario = scenarioOf(s.scenario);

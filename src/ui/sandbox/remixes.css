@@ -103,3 +103,10 @@
 [data-testid=sandbox-carry-on] span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 .sandbox > .sandbox-heading:first-child { min-height: 66px; }
+
+/* Where to build (S14): two columns, each a picture and its words. */
+#ui .remixes[data-sites] { width: min(688px, 94vw); }
+.site-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+#ui .remixes .site-list button { display: grid; grid-template-columns: 112px minmax(0, 1fr); align-content: center; align-items: center; column-gap: 8px; margin: 0; padding: 6px; text-align: left; }
+.site-list canvas { grid-row: span 3; width: 112px; height: 63px; border-radius: 4px; }
+.site-list span { font-size: 14px; font-weight: 400; }

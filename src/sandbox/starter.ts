@@ -1,8 +1,8 @@
 // The Starter bridge (S4, AC-S4-03): Destroy it opens with it on the Sandbox's own 12 m site. It stands through ordinary traffic and a
 // Strong earthquake, and falls at Severe. tests/fixtures/sandbox/starter-bridge.json is the same bridge written out.
 import type { Design } from '../core/design';
-import { DEFAULT_LEVEL } from '../core/level';
 import type { MaterialId } from '../core/materials';
+import { SITES } from './sites';
 
 /** Each joint and where it is. */
 const JOINTS = 'D1,2,0 T1,2,1 D2,4,0 T2,4,1 D3,6,0 T3,6,3 D4,8,0 T4,8,1 D5,10,0 T5,10,1';
@@ -23,4 +23,4 @@ const design: Design = {
     .map((m, i) => ({ id: `M${i + 1}`, ...m })),
 };
 
-export const STARTER = { id: 'starter', packId: 'sandbox', name: 'Starter bridge', level: DEFAULT_LEVEL, vehicle: 'car' as const, design };
+export const STARTER = { id: 'starter', packId: 'sandbox', name: 'Starter bridge', level: SITES[0].level, vehicle: 'car' as const, design };

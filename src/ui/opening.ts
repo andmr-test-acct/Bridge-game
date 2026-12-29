@@ -2,6 +2,7 @@
 // is passed, and the buttons. The scenery and the words are made when the screen shows; the scenery goes when it's left.
 import type { Game } from '../game';
 import { PACKS } from '../levels/packs';
+import { siteOf } from '../sandbox/sites';
 import { openingScene } from './opening-scene';
 import { startMessage, startState } from './start-state';
 import { button, el } from './dom';
@@ -60,8 +61,9 @@ export function mountOpening(game: Game): { menu: HTMLElement; update(shown: boo
       const target = game.resume ?? (state.kind === 'continue' && state.next ? { kind: 'level' as const, ...state.next } : null);
       go.hidden = !target;
       if (target) {
-        let words = 'Sandbox · Free build';
-        open = () => game.openSandbox();
+        const { level } = siteOf(target.kind === 'free' ? target.site : undefined);
+        let words = `Sandbox · ${level.id === 'sandbox' ? 'Free build' : level.name}`;
+        open = () => game.openSandbox(level.id);
         if (target.kind === 'save') {
           words = `Sandbox · ${target.name}`;
           open = () => game.navigate('build', { kind: 'sandbox-save', saveId: target.saveId });

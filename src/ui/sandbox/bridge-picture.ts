@@ -37,12 +37,15 @@ function draw(c: HTMLCanvasElement, level: LevelSpec, design: Design, broken = f
   }
 }
 
-export function doorPicture(broken: boolean) {
+/** A picture that isn't a bridge's row: drawn at once. */
+export function picture(level: LevelSpec, design: Design, broken = false) {
   const c = canvas();
   delete c.dataset.testid;
-  draw(c, STARTER.level, STARTER.design, broken);
+  draw(c, level, design, broken);
   return c;
 }
+
+export const doorPicture = (broken: boolean) => picture(STARTER.level, STARTER.design, broken);
 
 export const sandboxPictureLog = { drawn: [] as string[], ms: [] as number[], maxPerFrame: 0 };
 type Picture = { canvas: HTMLCanvasElement; signature: string; draw: () => void; done: boolean };

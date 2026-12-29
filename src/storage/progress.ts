@@ -71,7 +71,7 @@ export const FORCES_KEY = 'bridge-game.forces';
  */
 export const CONTINUE_KEY = 'bridge-game.continue';
 export const SANDBOX_CONTINUE_KEY = 'bridge-game.sandbox.continue';
-export type LastBridge = { kind: 'level'; id: string } | { kind: 'free' } | { kind: 'save'; id: string };
+export type LastBridge = { kind: 'level'; id: string } | { kind: 'free'; site?: string } | { kind: 'save'; id: string };
 
 export class Progress {
   /** The storage can be read. */
@@ -130,12 +130,14 @@ export class Progress {
   get lastBridge(): LastBridge | null {
     const [kind, ...rest] = this.newestBridge().bridge.split(':');
     const id = rest.join(':');
-    if (kind === 'free') return { kind };
+    // A version before S14 reads only the word before the colon, so it still finds the free build.
+    if (kind === 'free') return id ? { kind, site: id } : { kind };
     return (kind === 'level' || kind === 'save') && id ? { kind, id } : null;
   }
 
   set lastBridge(last: LastBridge | null) {
-    const bridge = !last ? '' : last.kind === 'free' ? last.kind : `${last.kind}:${last.id}`;
+    const of = last?.kind === 'free' ? last.site : last?.id;
+    const bridge = !last ? '' : of ? `${last.kind}:${of}` : last.kind;
     const newest = this.newestBridge();
     if (bridge === newest.bridge) return;
     const key = last?.kind === 'save' ? SANDBOX_CONTINUE_KEY : CONTINUE_KEY;
