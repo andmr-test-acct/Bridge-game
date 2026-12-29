@@ -59,7 +59,8 @@ describe('your free builds', () => {
     expect(JSON.parse(memory.data.get(PROGRESS_KEY)!).version).toBe(1);
     const saved = levelsIn(memory);
     const designs = SITE_ROWS.map((row) => JSON.stringify(saved[row.id].last));
-    expect(new Set(designs).size, 'five different bridges').toBe(5);
+    // Revised 2026-12-29 (the user agreed: the first site is Ravine, and there are six sites).
+    expect(new Set(designs).size, 'six different bridges').toBe(6);
     const reloaded = newGame(memory);
     for (const [i, row] of SITE_ROWS.entries()) {
       openSite(reloaded, row.id);
