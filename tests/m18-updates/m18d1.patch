@@ -1,0 +1,260 @@
+diff --git a/tests/acceptance/m18/card-schema.test.ts b/tests/acceptance/m18/card-schema.test.ts
+--- a/tests/acceptance/m18/card-schema.test.ts
++++ b/tests/acceptance/m18/card-schema.test.ts
+@@ -153,7 +153,7 @@
+ 
+   it('AC-M18-16: the pack holds at least the Stone arch and the Stone viaduct (the Railway truss is M18b2), and each has a card with no schema error', () => {
+     expect(levels.length).toBeGreaterThanOrEqual(2);
+-    expect(levels.map((l) => l.id)).toEqual(['stone-arch', 'covered-truss', 'stone-viaduct', 'tied-arch', 'railway-truss', 'steel-arch']); // M18c revision
++    expect(levels.map((l) => l.id)).toEqual(['stone-arch', 'covered-truss', 'stone-viaduct', 'tied-arch', 'railway-truss', 'steel-arch', 'cable-stayed']); // M18d1 revision
+     for (const l of levels) {
+       expect(l.card, `${String(l.id)} has a card`).toBeDefined();
+       expect(errorsOf(l).filter((e) => e.startsWith('card')), String(l.id)).toEqual([]);
+diff --git a/tests/acceptance/m18/coming-soon.test.ts b/tests/acceptance/m18/coming-soon.test.ts
+--- a/tests/acceptance/m18/coming-soon.test.ts
++++ b/tests/acceptance/m18/coming-soon.test.ts
+@@ -4,8 +4,8 @@
+ import { comingSoon } from '../../../src/levels/packs';
+ 
+ describe('AC-M18-61: the bridges still to come', () => {
+-  it('AC-M18-61: six shipped bridges leave four placeholders', () => {
++  it('AC-M18-61: seven shipped bridges leave three placeholders', () => { // M18d1 revision
+-    expect(comingSoon('world', WORLD_LEVEL_JSON.length)).toEqual([7, 8, 9, 10]);
++    expect(comingSoon('world', WORLD_LEVEL_JSON.length)).toEqual([8, 9, 10]); // M18d1 revision
+   });
+   it('AC-M18-61: numbered on from the real ones up to ten, in Bridges of the world only; none at ten or more', () => {
+     expect(comingSoon('world', 3)).toEqual([4, 5, 6, 7, 8, 9, 10]);
+diff --git a/tests/acceptance/m18/coming-soon.spec.ts b/tests/acceptance/m18/coming-soon.spec.ts
+--- a/tests/acceptance/m18/coming-soon.spec.ts
++++ b/tests/acceptance/m18/coming-soon.spec.ts
+@@ -20,8 +20,8 @@
+ test('AC-M18-61: once the collection is open, numbered "Coming soon" cards follow the real ones, up to ten; no padlock, picture or stars; the book counts only real bridges', async ({ page }) => {
+   await openSelect(page, build.url(), { save: PROFILES.main8 });
+   await expect(world(page).getByTestId('level-tile')).toHaveCount(REAL);
+-  expect(REAL).toBe(6);
++  expect(REAL).toBe(7); // M18d1 revision
+-  await expect(soon(page).locator('.level-number')).toHaveText(['7', '8', '9', '10']);
++  await expect(soon(page).locator('.level-number')).toHaveText(['8', '9', '10']); // M18d1 revision
+   await expect(soon(page)).toHaveCount(TOTAL - REAL);
+   await expect(world(page).getByTestId('level-soon'), 'all in Bridges of the world').toHaveCount(TOTAL - REAL);
+   expect(await world(page).locator('.level-grid > *').evaluateAll((all) => all.map((e) => (e as HTMLElement).dataset.testid))).toEqual([...WORLD_IDS.map(() => 'level-tile'), ...Array.from({ length: TOTAL - REAL }, () => 'level-soon')]);
+@@ -91,7 +91,7 @@
+   }
+ });
+ 
+-test('AC-M18-61: the last main level done (Golden Hour): still four, and none in First bridges', async ({ page }) => {
++test('AC-M18-61: the last main level done (Golden Hour): still three, and none in First bridges', async ({ page }) => { // M18d1 revision
+   await openSelect(page, build.url(), { save: PROFILES.all39 });
+   await expect(section(page, 'main').getByTestId('level-tile')).toHaveCount(MAIN_IDS.length);
+   await expect(section(page, 'main').getByTestId('level-soon')).toHaveCount(0);
+diff --git a/tests/acceptance/m18/m18c-levels.test.ts b/tests/acceptance/m18/m18c-levels.test.ts
+--- a/tests/acceptance/m18/m18c-levels.test.ts
++++ b/tests/acceptance/m18/m18c-levels.test.ts
+@@ -299,7 +299,7 @@
+     const r = npmScript('validate-levels', ['--pack', 'world'], 390_000);
+     expect(r.status, r.stdout + r.stderr).toBe(0);
+     for (const id of NEW_IDS) expect(r.stdout).toContain(`(${id})`);
+-    expect(r.stdout).toContain('6 levels: 6 passed, 0 failed');
++    expect(r.stdout).toContain('7 levels: 7 passed, 0 failed'); // M18d1 revision
+     expect(r.stdout).not.toMatch(/✗/);
+   });
+ 
+diff --git a/tests/acceptance/m18/railway-truss-level.test.ts b/tests/acceptance/m18/railway-truss-level.test.ts
+--- a/tests/acceptance/m18/railway-truss-level.test.ts
++++ b/tests/acceptance/m18/railway-truss-level.test.ts
+@@ -198,7 +198,7 @@
+     const r = npmScript('validate-levels', ['--pack', 'world'], 390_000); // M18c revision: six levels take longer
+     expect(r.status, r.stdout + r.stderr).toBe(0);
+     expect(r.stdout).toContain('railway-truss');
+-    expect(r.stdout).toContain('6 levels: 6 passed, 0 failed');
++    expect(r.stdout).toContain('7 levels: 7 passed, 0 failed'); // M18d1 revision
+     expect(r.stdout).not.toMatch(/✗/);
+   });
+ 
+diff --git a/tests/acceptance/m18/stone-arch-level.test.ts b/tests/acceptance/m18/stone-arch-level.test.ts
+--- a/tests/acceptance/m18/stone-arch-level.test.ts
++++ b/tests/acceptance/m18/stone-arch-level.test.ts
+@@ -248,7 +248,7 @@
+     const r = npmScript('validate-levels', ['--pack', 'world'], 390_000); // M18c revision: six levels take longer
+     expect(r.status, r.stdout + r.stderr).toBe(0);
+     expect(r.stdout).toContain('stone-arch');
+-    expect(r.stdout).toContain('6 levels: 6 passed, 0 failed'); // M18c revision: all six levels
++    expect(r.stdout).toContain('7 levels: 7 passed, 0 failed'); // M18d1 revision
+     expect(r.stdout).toMatch(/margin/);
+     expect(r.stdout).not.toMatch(/✗/);
+   });
+diff --git a/tests/acceptance/m18/stone-viaduct-level.test.ts b/tests/acceptance/m18/stone-viaduct-level.test.ts
+--- a/tests/acceptance/m18/stone-viaduct-level.test.ts
++++ b/tests/acceptance/m18/stone-viaduct-level.test.ts
+@@ -276,7 +276,7 @@
+     const r = npmScript('validate-levels', ['--pack', 'world'], 390_000); // M18c revision: six levels take longer
+     expect(r.status, r.stdout + r.stderr).toBe(0);
+     expect(r.stdout).toContain('stone-viaduct');
+-    expect(r.stdout).toContain('6 levels: 6 passed, 0 failed'); // M18c revision: all six levels
++    expect(r.stdout).toContain('7 levels: 7 passed, 0 failed'); // M18d1 revision
+     expect(r.stdout).not.toMatch(/✗/);
+   });
+ 
+diff --git a/tests/acceptance/m20/start-state.test.ts b/tests/acceptance/m20/start-state.test.ts
+--- a/tests/acceptance/m20/start-state.test.ts
++++ b/tests/acceptance/m20/start-state.test.ts
+@@ -52,7 +52,7 @@
+ 
+ describe('AC-M20-01: the state for each saved profile, with the shipped levels', () => {
+   it('AC-M20-01: fixture check: the shipped packs are the ten main levels and the world levels', () => { // M18c revision
+-    expect(WORLD_IDS).toEqual(['stone-arch', 'covered-truss', 'stone-viaduct', 'tied-arch', 'railway-truss', 'steel-arch']);
++    expect(WORLD_IDS).toEqual(['stone-arch', 'covered-truss', 'stone-viaduct', 'tied-arch', 'railway-truss', 'steel-arch', 'cable-stayed']); // M18d1 revision
+     expect(PACKS.map((p) => p.levels.map((l) => l.id))).toEqual([[...MAIN_IDS], [...WORLD_IDS]]);
+   });
+ 
+diff --git a/tests/acceptance/m21/design.test.ts b/tests/acceptance/m21/design.test.ts
+--- a/tests/acceptance/m21/design.test.ts
++++ b/tests/acceptance/m21/design.test.ts
+@@ -76,8 +76,8 @@
+ };
+ 
+ describe('AC-M21-01: good designs come back exactly as now', () => {
+-  it('AC-M21-01: fixture check: all 16 bundled levels have a reference design', () => {
++  it('AC-M21-01: fixture check: all 17 bundled levels have a reference design', () => { // M18d1 revision
+-    expect(bundled).toHaveLength(16);
++    expect(bundled).toHaveLength(17); // M18d1 revision
+     expect(bundled.every((l) => !!l.reference)).toBe(true);
+   });
+ 
+diff --git a/tests/acceptance/m23/fix-tips.test.ts b/tests/acceptance/m23/fix-tips.test.ts
+--- a/tests/acceptance/m23/fix-tips.test.ts
++++ b/tests/acceptance/m23/fix-tips.test.ts
+@@ -46,8 +46,8 @@
+ const ALL = [...LEVELS.map((l) => ({ name: `${l.id}: the wrong attempt`, id: l.id, design: wrong(l.id) })), ...MEASURED];
+ 
+ describe('AC-M23-43: a tip is always possible here', () => {
+-  it('AC-M23-43: (fixture check) 16 wrong attempts and over 40 plain bridges, on every level; most fall, some pass, some only cost too much', () => {
++  it('AC-M23-43: (fixture check) 17 wrong attempts and over 40 plain bridges, on every level; most fall, some pass, some only cost too much', () => { // M18d1 revision
+-    expect(LEVELS).toHaveLength(16);
++    expect(LEVELS).toHaveLength(17); // M18d1 revision
+     expect(MEASURED.length).toBeGreaterThan(40);
+     const ends = MEASURED.map(({ id, design }) => twice(id, design).result).map((r) => (r.passed ? 'pass' : r.outcome));
+     for (const end of ['pass', 'lose', 'win']) expect(ends, end).toContain(end);
+diff --git a/tests/acceptance/m27/lay-road.test.ts b/tests/acceptance/m27/lay-road.test.ts
+--- a/tests/acceptance/m27/lay-road.test.ts
++++ b/tests/acceptance/m27/lay-road.test.ts
+@@ -5,7 +5,7 @@
+ import { openOn } from '../m23/support/game';
+ 
+ const PIECES: [string, number][] = [
+-  ['stone-arch', 6], ['covered-truss', 8], ['stone-viaduct', 12], ['tied-arch', 10], ['railway-truss', 12], ['steel-arch', 12],
++  ['stone-arch', 6], ['covered-truss', 8], ['stone-viaduct', 12], ['tied-arch', 10], ['railway-truss', 12], ['steel-arch', 12], ['cable-stayed', 16], // M18d1 revision
+ ];
+ 
+ describe('AC-M27-01: Lay road on the real-bridge levels', () => {
+diff --git a/tests/acceptance/s05/engine.test.ts b/tests/acceptance/s05/engine.test.ts
+--- a/tests/acceptance/s05/engine.test.ts
++++ b/tests/acceptance/s05/engine.test.ts
+@@ -33,7 +33,7 @@
+ it('AC-S5-01: ordinary, world and quake checkpoints remain byte-identical', () => {
+   const frozen = {
+     'tests/fixtures/determinism/hashes.json': '2a7d0a52ee640ba3ce0b7c0429a4cb6b310862c2f3b4687a45a41ab1dd5740f4',
+-    'tests/fixtures/determinism/hashes-world.json': '605e68433bffdfa72480dd3f0089bd2ddf45db283e8a89df53f1303633c68387',
++    'tests/fixtures/determinism/hashes-world.json': '8eab9e0959cb9519e888aa0b4dde3f645042efe86828dabd4e7412943b15551c', // M18d1 revision
+     'tests/fixtures/determinism/hashes-events.json': 'f511790fbaa009f967366cb33b2556670530804d34c4c3ca6b9f6804f649ddf0',
+   };
+   for (const [file, hash] of Object.entries(frozen)) expect(createHash('sha256').update(readFileSync(file)).digest('hex')).toBe(hash);
+diff --git a/tests/acceptance/s08/campaign.test.ts b/tests/acceptance/s08/campaign.test.ts
+--- a/tests/acceptance/s08/campaign.test.ts
++++ b/tests/acceptance/s08/campaign.test.ts
+@@ -42,7 +42,7 @@
+ 
+ for (const [pack, file, digest] of [
+   ['main', 'hashes.json', '2a7d0a52ee640ba3ce0b7c0429a4cb6b310862c2f3b4687a45a41ab1dd5740f4'],
+-  ['world', 'hashes-world.json', '605e68433bffdfa72480dd3f0089bd2ddf45db283e8a89df53f1303633c68387'],
++  ['world', 'hashes-world.json', '8eab9e0959cb9519e888aa0b4dde3f645042efe86828dabd4e7412943b15551c'], // M18d1 revision
+ ] as const) {
+   it(`AC-S8-02: ${file} stays byte-identical and all runs match, including every reference win`, { timeout: 30000 }, () => {
+     const raw = readFileSync('tests/fixtures/determinism/' + file, 'utf8');
+diff --git a/tests/acceptance/s09/engine.test.ts b/tests/acceptance/s09/engine.test.ts
+--- a/tests/acceptance/s09/engine.test.ts
++++ b/tests/acceptance/s09/engine.test.ts
+@@ -39,7 +39,7 @@
+   it('AC-S9-01: ordinary, world, quake and monster checkpoint files are not regenerated', () => {
+     const frozen: Record<string, string> = {
+       hashes: '2a7d0a52ee640ba3ce0b7c0429a4cb6b310862c2f3b4687a45a41ab1dd5740f4',
+-      'hashes-world': '605e68433bffdfa72480dd3f0089bd2ddf45db283e8a89df53f1303633c68387',
++      'hashes-world': '8eab9e0959cb9519e888aa0b4dde3f645042efe86828dabd4e7412943b15551c', // M18d1 revision
+       'hashes-events': 'f511790fbaa009f967366cb33b2556670530804d34c4c3ca6b9f6804f649ddf0',
+       'hashes-monster': '54dac3495c583af9f8a4551f6161f29179ada410b8a17a51908b43b6ee4a644b',
+     };
+diff --git a/tests/unit/levels/packs.test.ts b/tests/unit/levels/packs.test.ts
+--- a/tests/unit/levels/packs.test.ts
++++ b/tests/unit/levels/packs.test.ts
+@@ -16,10 +16,10 @@
+ const design = { schemaVersion: 1 as const, joints: [], members: [] };
+ 
+ describe('the registry with the shipped packs', () => {
+-  it('the world pack is registered with its six levels (M18c), so ALL_LEVELS is the ten and then those six', () => {
++  it('the world pack is registered with its seven levels (M18d1), so ALL_LEVELS is the ten and then those seven', () => { // M18d1 revision
+-    expect(PACKS.map((p) => [p.id, p.levels.length])).toEqual([['main', 10], ['world', 6]]);
++    expect(PACKS.map((p) => [p.id, p.levels.length])).toEqual([['main', 10], ['world', 7]]); // M18d1 revision
+-    expect(ALL_LEVELS).toHaveLength(16);
++    expect(ALL_LEVELS).toHaveLength(17); // M18d1 revision
+-    expect(ALL_LEVELS.slice(10).map((l) => l.id)).toEqual(['stone-arch', 'covered-truss', 'stone-viaduct', 'tied-arch', 'railway-truss', 'steel-arch']);
++    expect(ALL_LEVELS.slice(10).map((l) => l.id)).toEqual(['stone-arch', 'covered-truss', 'stone-viaduct', 'tied-arch', 'railway-truss', 'steel-arch', 'cable-stayed']); // M18d1 revision
+   });
+ 
+   it('packLabelOf: null for a main level and an unknown ID', () => {
+@@ -104,8 +104,8 @@
+     expect(packProblems([pack]).some((p) => p.includes('is used in more than one pack (world, world)'))).toBe(true);
+   });
+ 
+-  it('loadEntries({ pack: "world" }) finds the six world levels; an unknown pack is refused', () => {
++  it('loadEntries({ pack: "world" }) finds the seven world levels; an unknown pack is refused', () => { // M18d1 revision
+-    expect(loadEntries({ pack: 'world' }).map((e) => (e.raw as { id: string }).id)).toEqual(['stone-arch', 'covered-truss', 'stone-viaduct', 'tied-arch', 'railway-truss', 'steel-arch']);
++    expect(loadEntries({ pack: 'world' }).map((e) => (e.raw as { id: string }).id)).toEqual(['stone-arch', 'covered-truss', 'stone-viaduct', 'tied-arch', 'railway-truss', 'steel-arch', 'cable-stayed']); // M18d1 revision
+     expect(() => loadEntries({ pack: 'nowhere' })).toThrow('no pack with the id');
+   });
+ 
+diff --git a/tests/fixtures/determinism/hashes-world.json b/tests/fixtures/determinism/hashes-world.json
+--- a/tests/fixtures/determinism/hashes-world.json
++++ b/tests/fixtures/determinism/hashes-world.json
+@@ -132,6 +132,31 @@
+    "checkpoints": [
+     "59da33be0c05addc"
+    ]
++  },
++  "cable-stayed/reference": {
++   "frames": 791,
++   "checkpoints": [
++    "a421a1f31ce2d13d",
++    "7fce32908935079a",
++    "c6dfb57f854ef1c1",
++    "33d9865a6c29a1ae",
++    "273c8dc0a64cc4af",
++    "b44f4850a8fa4998",
++    "5d8b28583068ab99",
++    "8758347db745c26b",
++    "6c467aa785d72da3",
++    "f74b63d62ca331e3",
++    "c8a9b67e2adca7b7",
++    "bff75e8d7e1557d0",
++    "57c86a80cc768e3e",
++    "6ee92e63ea69ea77"
++   ]
++  },
++  "wrong/cable-stayed": {
++   "frames": 20,
++   "checkpoints": [
++    "954e8945c2ac7ba2"
++   ]
+   }
+  }
+ }
+diff --git a/tests/fixtures/m17/engineer-costs.json b/tests/fixtures/m17/engineer-costs.json
+--- a/tests/fixtures/m17/engineer-costs.json
++++ b/tests/fixtures/m17/engineer-costs.json
+@@ -14,5 +14,6 @@
+   "railway-truss": 23860,
+   "covered-truss": 7285,
+   "tied-arch": 11966,
+-  "steel-arch": 17772
++  "steel-arch": 17772,
++  "cable-stayed": 16098
+ }
