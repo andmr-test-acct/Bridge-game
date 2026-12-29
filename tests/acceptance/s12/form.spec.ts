@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 import { byTestId, cost, useTestBuild } from '../../support/game';
 import { runTest, useDesign } from '../../support/loop';
 import { openReplay } from '../../support/replay';
-import { openFreeBuild } from '../../support/free-build';
+import { openFreeBuild, pressBuildIt } from '../../support/free-build'; // Revised 2026-12-29 (S14)
 import { openRow, row, action, confirmDelete } from '../s01/ui';
 import { enter, d, press } from '../s04/room';
 import { money } from '../m20/support/test-run';
@@ -88,7 +88,7 @@ test('AC-S12-02: lowest unused number across sites, selected name and exact expl
   await action(row(page,'s1'), /^delete/i).click();
   await confirmDelete(page).click();
   await expect(row(page,'s1')).toBeHidden();
-  await byTestId(page,'sandbox-free').click();
+  await pressBuildIt(page); // Revised 2026-12-29 (S14)
   await openForm(page);
   await expect(nameField(page)).toHaveValue('Free build copy 1');
 });
@@ -168,7 +168,7 @@ test('AC-S12-01: a failed crossing still permits copying the original editor bri
   await field(page,'save').click();
   expect((await stored(page))[0].design.members).toHaveLength(1);
   await landing(page);
-  await byTestId(page,'sandbox-free').click();
+  await pressBuildIt(page); // Revised 2026-12-29 (S14)
   await expect(button(page)).toBeEnabled();
   // Build it keeps its own place, independent of the saved copy.
   await byTestId(page,'levels-button').click();

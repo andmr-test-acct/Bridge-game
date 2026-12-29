@@ -1,7 +1,7 @@
 // Free Build uses free-save-copy, sharing S7a's destroy-copy-* form IDs.
 import { expect, test } from '@playwright/test';
 import { byTestId, useTestBuild } from '../../support/game';
-import { openFreeBuild } from '../../support/free-build';
+import { openFreeBuild, pressBuildIt } from '../../support/free-build'; // Revised 2026-12-29 (S14)
 import { progress } from '../../support/loop';
 import { action, confirmDelete, list, openRow, reload, row } from '../s01/ui';
 import { choose, d, enter, press, state, step } from '../s04/room';
@@ -72,7 +72,7 @@ test('AC-S12-04: copy stays independent, appears newest first and opens through 
   await reload(page);
   await list(page);
   await expect(byTestId(page,'sandbox-carry-on')).toContainText(/carry on destroying/i);
-  await byTestId(page,'sandbox-free').click();
+  await pressBuildIt(page); // Revised 2026-12-29 (S14)
   expect(await onScreen(page)).toEqual(before.design);
   // Revised 2026-12-27 (build review; the user agreed)
   const {joints,members}=(await stored(page))[2].design;
@@ -106,6 +106,6 @@ test('AC-S12-06: success writes only new record then index, and later free edits
   await action(row(page,'s2'),/^delete/i).click();
   await confirmDelete(page).click();
   await expect(row(page,'s2')).toBeHidden();
-  await byTestId(page,'sandbox-free').click();
+  await pressBuildIt(page); // Revised 2026-12-29 (S14)
   expect(await onScreen(page)).toEqual(edited);
 });

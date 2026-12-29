@@ -34,12 +34,13 @@ it('AC-M22-05: an edit is saved to the same record, and writes no sandbox-save k
   expect([...memory.data.keys()].filter((k) => k.startsWith('bridge-game.sandbox.'))).toEqual([]);
 });
 
-it('AC-M22-05: it keeps its ID, title, four materials and vehicles, starting on the car', () => {
+// Revised 2026-12-29 (S14): the sandbox gains Stone
+it('AC-M22-05: it keeps its ID, title, five materials and vehicles, starting on the car', () => {
   const game = newGame(older());
   game.openSandbox();
   expect(game.level.id).toBe('sandbox');
   expect(levelTitle(game.place, game.level, ALL_LEVELS)).toBe('Sandbox');
-  expect([...game.level.materials].sort()).toEqual(['cable', 'road', 'steel', 'wood']);
+  expect([...game.level.materials].sort()).toEqual(['cable', 'masonry', 'road', 'steel', 'wood']);
   expect([game.canChooseVehicle, game.vehicleChoice]).toEqual([true, 'car']);
 });
 

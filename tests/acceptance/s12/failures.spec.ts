@@ -4,6 +4,7 @@ import { expect, test } from '@playwright/test';
 import { useTestBuild } from '../../support/game';
 import { list, reload, row } from '../s01/ui';
 import { button, field, form, free, index, nameField, onScreen, openForm, piece, saveKey, seeds, snapshot, stored, watch } from './support';
+import { pressBuildIt } from '../../support/free-build'; // Revised 2026-12-29 (S14)
 
 const build = useTestBuild();
 test.use({ deviceScaleFactor: 1 });
@@ -17,7 +18,7 @@ for (const fault of ['newer','unavailable']) {
       // Return through the menu so storage availability is read again.
       await page.getByTestId('levels-button').click();
       await page.getByTestId('menu-sandbox').click();
-      await page.getByTestId('sandbox-free').click();
+      await pressBuildIt(page); // Revised 2026-12-29 (S14)
     }
     const reason = fault==='newer' ? /newer version.*read-only/i : /storage is blocked or full|can.t be used here/i;
     await expect(button(page)).toBeVisible();

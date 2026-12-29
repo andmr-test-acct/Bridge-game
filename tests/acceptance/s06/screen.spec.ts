@@ -10,6 +10,7 @@ import {
   box, bridges, buildDoor, destroyDoor, destroyState, EMPTY, FIRST, heading, levelDesign, remixButton, seedSaves,
   useTestBuild, yourBridges, atSandbox,
 } from './support';
+import { pressBuildIt } from '../../support/free-build'; // Revised 2026-12-29 (S14)
 
 const build = useTestBuild();
 test.use({ viewport: { width: 1024, height: 768 }, hasTouch: true, deviceScaleFactor: 1 });
@@ -132,7 +133,7 @@ test('AC-S6-01: Build it’s line is there before and after you build something'
   await boot(page, build.url(), seedSaves(), PROFILES.fresh);
   await list(page);
   await expect(buildDoor(page)).toContainText('Your free build, Unlimited spending, Experiment!');
-  await buildDoor(page).click();
+  await pressBuildIt(page); // Revised 2026-12-29 (S14): by way of the chooser
   await page.getByTestId('lay-road').click();
   await menu(page);
   await list(page);
@@ -216,12 +217,13 @@ test('AC-S6-01: a read-only warning is announced between the doors and the list'
   expect(note.y + note.height).toBeLessThanOrEqual(listBox.y + 1);
 });
 
-test('AC-S6-01: Build it opens your free build in two taps, with the old bridge, and imports nothing', async ({ page }) => {
+// Revised 2026-12-29 (S14): Build it opens the chooser, so it takes three taps
+test('AC-S6-01: Build it leads to your free build in three taps, with the old bridge, and imports nothing', async ({ page }) => {
   const data = seedSaves(two);
   await boot(page, build.url(), data, built);
   await entry(page).tap();
   await expect(buildDoor(page)).toHaveAccessibleName(/^Build it\b/);
-  await buildDoor(page).tap();
+  await pressBuildIt(page, 'tap'); // Revised 2026-12-29 (S14): by way of the chooser
   await expect.poll(() => screen(page)).toBe('build');
   expect(await levelDesign(page)).toMatchObject({ joints: old.joints, members: old.members });
   const after = await snapshot(page);

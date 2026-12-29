@@ -10,6 +10,7 @@ import path from 'node:path';
 import { REPO_ROOT } from '../../support/repo';
 import { boxOf, openSelect, picturesShown, section, tile } from '../m20/support/selector-page';
 import { FIRST_SIX, shippedOf } from './support/m18c';
+import { pressBuildIt } from '../../support/free-build'; // Revised 2026-12-29 (S14)
 
 const build = useTestBuild();
 // Render AC-M20-13's ordinary scenery in a fresh canvas cache, without any selector progress.
@@ -154,7 +155,7 @@ test('AC-M18-64: the finish flag appears after a pass and disappears on a progre
   await byTestId(page, 'level-select-back').click();
   await byTestId(page, 'menu-sandbox').click();
   await expect.poll(() => screen(page)).toBe('sandbox');
-  await byTestId(page, 'sandbox-free').click();
+  await pressBuildIt(page); // Revised 2026-12-29 (S14): by way of the chooser
   await expect.poll(() => screen(page)).toBe('build');
   await expect(page.locator('[data-testid="level-passed"]:visible')).toHaveCount(0);
 

@@ -12,6 +12,7 @@ import { PROFILES, useProfileOn, profile, starsFor, MAIN_IDS } from '../../suppo
 import { openApp, runTest, screen } from '../../support/loop';
 import { levelJsonById } from '../../support/m18-packs';
 import { scenery, swapProfile } from './support/opening';
+import { pressBuildIt } from '../../support/free-build'; // Revised 2026-12-29 (S14)
 
 const build = useTestBuild();
 const visibleButtons = (page: Page) =>
@@ -83,7 +84,7 @@ test('AC-M20-02: each state has its buttons, in order, with one main button, usa
     await byTestId(page, 'menu-sandbox').click();
     await expect.poll(() => screen(page)).toBe('sandbox');
     await expect(page.getByRole('heading', { name: 'Sandbox', exact: true })).toBeVisible();
-    await byTestId(page, 'sandbox-free').click();
+    await pressBuildIt(page); // Revised 2026-12-29 (S14): by way of the chooser
     await expect.poll(() => screen(page)).toBe('build');
     await expect(byTestId(page, 'levels-button'), 'the sandbox: its way back says Menu').toHaveText('Menu');
     await byTestId(page, 'levels-button').click();
