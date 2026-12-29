@@ -6,7 +6,7 @@
 
 | Card | What | Category | Type | Owner | Size | Notes |
 |---|---|---|---|---|---|---|
-| B-030 | M18d2: the ship channel, Cantilever and Suspension | Build | feature | Campaign | Medium | Two more real-bridge levels, cantilever and suspension, over a channel kept clear for ships. Claude's test writer is writing the tests; Codex will build it. The file size limit is now 650,000 bytes. Waits for B-029. [Link](https://github.com/andmr-test-acct/Bridge-game/blob/main/docs/acceptance/M18-real-bridges.md) |
+| B-030 | M18d2: the ship channel, Cantilever and Suspension | Build | feature | Campaign | Medium | Two more real-bridge levels, cantilever and suspension, over a channel kept clear for ships. The tests are written and your six answers are in (29 December). Next: Codex builds it, then you approve prices, star targets and card text. Waits for B-029. [Link](https://github.com/andmr-test-acct/Bridge-game/blob/main/docs/acceptance/M18-real-bridges.md) |
 | B-031 | Snowstorm (S10) | Survive | feature | Sandbox | Large | A new disaster for Destroy it: a snowstorm for your bridge to stand up to. No design yet. Estimated at 4,000 to 7,000 bytes. Also named in your vision. |
 
 ## Waiting on you (11)

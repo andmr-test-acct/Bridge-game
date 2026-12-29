@@ -17,7 +17,7 @@ The main campaign's coordinator chat reads this first. It settles decisions with
 
 **M18d1 (B-029):** merged 2026-12-29 (PR #179, main 9497bbbf), all 20 checks passed. **The size limit is now 650,000** (the user, 2026-12-29). Only your play of Cable-stayed is owed (AC-M18-37, B-029). Details: `docs/history/M18d1.md`.
 
-**M18d2 (B-030):** the test-writer agent is writing its tests in `/home/user/m18d2-tests` (local branch `m18d2-tests`, not pushed). Next: bring the user its questions, merge the tests into this branch, then give them the Codex build message.
+**M18d2 (B-030):** failing tests merged here; the user approved the writer's six points (2026-12-29: dated notes under AC-M18-38 to 43; older-test patch `tests/m18-updates/m18d2.patch`, for the build to apply). Next: Codex builds on `codex/m18d2-build` (the user has its prompt). Then review it, have the user approve budgets, stars and card text, add AC-M18-38 to 43 to `tests/milestones.json`, and open a PR when they say. Notes: `docs/ideas/m18d2-criteria-check.md`.
 
 **M26, Discover with Sydney (B-064):** merged 2026-12-29 (PR #173, main 6fb4422, about 560,800 bytes), signed off. The opening screen (Discover beside Sandbox, open to everyone against B-078's 8 levels) is left for B-078; more bridges are B-065. The sandbox's S14 (`claude/friendly-gates-f1wa0x`) must merge `main` in: it also revises AC-M25-11 and the opening screen. Next on the board is the user's to pick.
 
