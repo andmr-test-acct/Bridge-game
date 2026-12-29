@@ -42,7 +42,7 @@ export interface Context {
   vehicleName(id: string): string;
   /** The vehicle the banner names: the leading one that didn't finish. */
   lead: { id: string; name: string };
-  /** For a run with events (S3): ' during the earthquake', ' after the earthquake stopped' or ' before the earthquake began', or the same of the monster (S5); '' for an ordinary run. */
+  /** For a run with events (S3): ' during the earthquake', ' after the earthquake stopped' or ' before the earthquake began', or the same of another disaster; '' for an ordinary run. */
   during: string;
   /** The failure position as Force Analysis's slider value; null under self-weight or with no failure. */
   s: number | null;
@@ -67,6 +67,7 @@ function duringEvent({ kind, strength, acting, before }: EventCause): string {
   if (kind === 'rock') return strength === 'extreme'
     ? acting ? ' during the meteor strike' : before ? ' before the meteor came' : ' after the meteor strike'
     : acting ? ' during the rock fall' : before ? ' before the rocks came' : ' after the rock fall ended';
+  if (kind === 'snow') return acting ? ' during the snowstorm' : before ? ' before the snow came' : ' under the snow left on the bridge';
   return acting ? ' during the earthquake' : before ? ' before the earthquake began' : ' after the earthquake stopped';
 }
 
