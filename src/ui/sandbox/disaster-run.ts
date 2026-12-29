@@ -122,7 +122,7 @@ export class DisasterRun {
     const { at, aiming, ring, cut } = this;
     const hit = !aiming && ring === 'hit';
     const falling = this.lastKind === 'rock' && this.visiting;
-    const shown = this.disaster !== 'quake' && (falling || aiming || ring === 'shown' || (hit && cut !== null));
+    const shown = this.disaster !== 'quake' && this.disaster !== 'snow' && (falling || aiming || ring === 'shown' || (hit && cut !== null));
     return { at, moves: !falling && hit && cut === null, shown, seed: aiming ? null : this.seed, aiming };
   }
 
@@ -137,10 +137,10 @@ export class DisasterRun {
     return this.events.commands.findLast((c) => c.frame < frame)?.command.strength ?? this.strength!;
   }
 
-  /** Is the monster, the rock fall or the snowstorm still here? */
+  /** Is the monster, the rock fall or the snowstorm still here? An ended snow run has let it go (S10). */
   get visiting(): boolean {
     const { lastKind } = this;
-    return lastKind !== 'quake' && this.frame - this.pressed < VISIT_FRAMES[lastKind];
+    return lastKind !== 'quake' && !(lastKind === 'snow' && this.ending) && this.frame - this.pressed < VISIT_FRAMES[lastKind];
   }
 
   /** Would a call now be taken? */
@@ -223,7 +223,10 @@ export class DisasterRun {
       }
     }
     if (this.firstBreak && frame - this.firstBreak.frame <= COLLAPSE_FRAMES) this.breakClip.push(shot);
-    if (shot.event!.acting) {
+    // Lying snow still weighs, so a storm's closest call runs to the ending (S10).
+    const { acting } = shot.event!;
+    const snow = this.lastKind === 'snow';
+    if (acting || snow) {
       shot.utilisation.forEach((share, i) => {
         if (share > this.peaks[i].share) this.peaks[i] = { share, frame };
         if (share > this.highest) {
@@ -231,7 +234,8 @@ export class DisasterRun {
           this.closeClip = this.history.frames.slice(-1 - LEAD_FRAMES, -1);
         }
       });
-    } else if (this.stopped === null) {
+    }
+    if (!acting && this.stopped === null) {
       this.stopped = frame;
       this.phase = 'settling';
     }
@@ -243,12 +247,13 @@ export class DisasterRun {
 
     if (this.cut === null && !this.joined()) {
       this.cut = frame;
-      // The ring shows where the monster hit, even if you turned Aim off while it was thumping.
-      if (this.visiting && this.lastKind !== 'snow' && !this.aiming) Object.assign(this, this.struck, { ring: 'hit' });
+      // The ring shows where the monster hit, even if you turned Aim off while it was thumping. Snow hits no spot (S10).
+      if (snow) this.ring = 'surprise';
+      else if (this.visiting && !this.aiming) Object.assign(this, this.struck, { ring: 'hit' });
     }
     if (this.cut !== null) {
-      // Never before the monster has gone, so all three thumps are seen.
-      if (!this.visiting && (frame - Math.max(this.cut, this.broke) > QUIET_FRAMES || frame - this.cut >= FALL_FRAMES)) this.end(this.fell() ? 'fell' : 'cut');
+      // Never before the monster has gone, so all three thumps are seen; a storm doesn't keep a cut run waiting.
+      if ((snow || !this.visiting) && (frame - Math.max(this.cut, this.broke) > QUIET_FRAMES || frame - this.cut >= FALL_FRAMES)) this.end(this.fell() ? 'fell' : 'cut');
     } else if (this.stopped !== null) {
       const since = frame - this.stopped;
       if (this.traffic ? crossed : since >= HELD_FRAMES) {

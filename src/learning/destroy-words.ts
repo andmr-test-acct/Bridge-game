@@ -19,6 +19,7 @@ export const DESTROY_WORDS = {
   disaster: (kind: EventKind) => `Disaster: ${DISASTER_NAMES[kind]}`,
   monsterScene: 'Bridge and the monster',
   rockScene: 'Bridge and the rock fall',
+  snowScene: 'Bridge in the snow',
   aim: 'Aim',
   aimLabel: 'Where the monster thumps',
   rockAimLabel: 'Where the rocks fall',
@@ -30,6 +31,8 @@ export const DESTROY_WORDS = {
   again: 'Shake again',
   drop: 'Drop the rocks!',
   dropAgain: 'More rocks',
+  snow: 'Let it snow!',
+  snowAgain: 'More snow',
   dropShort: 'Drop it!',
   dropName: 'Drop it! Drop the rocks',
   call: 'Call the monster!',
@@ -45,8 +48,8 @@ export const DESTROY_WORDS = {
   nextStill: 'Next still',
   ready: (s: EventStrength, kind: EventKind) => `Ready · ${kind === 'rock' && s === 'extreme' ? 'Extreme rock fall' : what(s, kind)}`,
   shaking: (s: EventStrength, next: EventStrength, kind: EventKind) =>
-    s === next ? `${kind === 'rock' && s === 'extreme' ? 'Extreme rock fall' : what(s, kind)} · ${kind === 'rock' ? 'Look out above' : kind === 'monster' ? 'Thumping' : 'Shaking'}` : `Now: ${STRENGTH_NAMES[s]} · Next: ${STRENGTH_NAMES[next]}`,
-  waiting: (vehicle: string, kind: EventKind) => `${kind === 'rock' ? 'Rock fall over' : kind === 'monster' ? 'Monster gone' : 'Shaking stopped'} · Waiting for the ${vehicle} to cross`,
+    s === next ? `${kind === 'rock' && s === 'extreme' ? 'Extreme rock fall' : what(s, kind)} · ${kind === 'snow' ? 'Snowing' : kind === 'rock' ? 'Look out above' : kind === 'monster' ? 'Thumping' : 'Shaking'}` : `Now: ${STRENGTH_NAMES[s]} · Next: ${STRENGTH_NAMES[next]}`,
+  waiting: (vehicle: string, kind: EventKind) => `${kind === 'snow' ? 'Snow settled' : kind === 'rock' ? 'Rock fall over' : kind === 'monster' ? 'Monster gone' : 'Shaking stopped'} · Waiting for the ${vehicle} to cross`,
   trafficOff: 'Traffic off. A quake does much less to an empty road.',
   /** The monster hits an empty road just as hard. */
   trafficOffMonster: 'Traffic off.',

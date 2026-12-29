@@ -243,8 +243,8 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
     // In Destroy it's Edit (S4): the same button, in the same place. The longer words take its icon's room. With the monster chosen
     // (S5) it calls it.
     const kind = game.destroy?.run.disaster;
-    setLabel(testStart, kind === 'rock' ? W.dropShort : kind === 'monster' ? W.callShort : kind ? W.shake : 'Test');
-    if (kind && kind !== 'quake') testStart.setAttribute('aria-label', kind === 'rock' ? W.dropName : W.callName);
+    setLabel(testStart, kind === 'rock' ? W.dropShort : kind === 'monster' ? W.callShort : kind === 'snow' ? W.snow : kind ? W.shake : 'Test');
+    if (kind === 'rock' || kind === 'monster') testStart.setAttribute('aria-label', kind === 'rock' ? W.dropName : W.callName);
     else testStart.removeAttribute('aria-label');
     testStart.querySelector('svg')!.style.display = game.destroy ? 'none' : '';
     testStart.title = game.destroy ? '' : 'Test (T): drive the vehicles across and see if the bridge holds';
