@@ -34,9 +34,15 @@
     "S9": "in-progress",
     "S11": "in-progress",
     "S12": "in-progress",
-    "S13": "in-progress"
+    "S13": "in-progress",
+    "M25": "in-progress"
   },
   "built": {
+    "M25": [
+      "AC-M25-09",
+      "AC-M25-10",
+      "AC-M25-11"
+    ],
     "M24": [
       "AC-M24-01",
       "AC-M24-02",

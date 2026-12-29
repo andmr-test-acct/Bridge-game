@@ -440,8 +440,12 @@ export function expandReference(raw: unknown): unknown {
 /** Upgrade, validate (throwing LevelError with every problem) and fill in defaults. */
 export function loadLevel(raw: unknown): LoadedLevel {
   const up = migrateLevel(expandReference(raw));
-  const errors = validateLevel(up);
-  if (errors.length) throw new LevelError(`Invalid level: ${errors.join('; ')}`);
+  // Shipped builds hold only bundled levels, which tests and CI check, so they leave the checker out (M25).
+  // If players can ever load level files, check them here again.
+  if (typeof __BRIDGE_TEST_HOOK__ === 'undefined' || __BRIDGE_TEST_HOOK__) {
+    const errors = validateLevel(up);
+    if (errors.length) throw new LevelError(`Invalid level: ${errors.join('; ')}`);
+  }
   const spec = structuredClone(up) as LevelSpec;
   spec.name ??= spec.id;
   for (const a of spec.anchors) {
