@@ -1,6 +1,6 @@
 # M26: Discover, with the Sydney Harbour Bridge
 
-**Status:** 2026-12-29, scope and decisions (planning pass 1); criteria not written, nothing built. Backlog card B-064. You asked for this.
+**Status:** 2026-12-29, scope and decisions (planning pass 1); six of seven decided; criteria not written, nothing built. Backlog card B-064. You asked for this.
 
 ## What you asked for
 1. Choosing Discover shows a splash screen, describing the section, over a bridge selection screen.
@@ -29,14 +29,18 @@ The existing Steel arch level's card (name, place, facts, picture, link), the le
 
 The real bridge differs: it is far bigger, carries rail as well as road, and its stone towers at each end carry none of the arch's load. The text should say it's simplified. Years, type and the "why" text need sources and your approval.
 
-## Decisions (recommended: a in each)
-1. **Who can open Discover?** a: everyone, for this first trial; your rule (a star on 8 of the first 10 levels) comes with the new opening screen (B-078). b: that rule now.
-2. **When does the splash screen show?** a: the first time, with a link to read it again. b: every time.
-3. **Playing with the bridge.** a: every building tool, no budget and no stars; the cost still shows. b: with a budget.
-4. **Your changes when you come back.** a: kept, until you press Restore. b: every visit starts from the original.
-5. **Export.** a: saves a named copy in your Sandbox and opens it, so Destroy it can use it too. b: opens a free build without saving.
-6. **The two "coming soon" cards.** a: no names yet. b: name them, for example Brooklyn Bridge and Tower Bridge (Tower's lifting road needs new physics).
-7. **Splash words.** a: "Discover flips the script. Here are famous bridges, already built and simplified. See how each one works, then change it and find out if you can do better." b: your draft, or your own words.
+## Decisions (the user, 2026-12-29)
+1. **Who can open Discover: everyone,** for this first trial. The unlock rule (a star on 8 of the first 10 levels) comes with the new opening screen (B-078).
+2. **The splash screen shows every time.**
+3. **Playing:** every building tool, no budget and no stars; the cost still shows.
+4. **Your changes are kept** until you press Restore.
+6. **Coming soon:** the Brooklyn Bridge, and the Leonel Viera Bridge (Uruguay, a concrete stressed ribbon bridge, opened 1965; https://en.wikipedia.org/wiki/Leonel_Viera_Bridge).
+7. **Splash words:** "Discover flips the script. Here are famous bridges, already built and simplified. See how each one works, then change it and find out if you can do better."
+
+**Still open:**
+5. **Export to the Sandbox.** a (recommended): a button that saves a named copy of the bridge as you have it and opens it. b: Discover bridges are listed under the Sandbox's "Remix a level", as campaign levels are. c: opens free build without saving. *Today, a campaign level reaches the Sandbox only through "Remix a level" (needs a star on it); the win screen's button (B-019) isn't built.*
+
+*Probed 2026-12-29:* a Leonel Viera ribbon made of plain road pieces doesn't work: with little sag it breaks under its own weight, with more the truck can't climb it. It needs its own design round before it's more than "coming soon". Brooklyn (suspension) hasn't been probed.
 
 ## Planned slices
 - **Slice 1:** the section, splash, selection screen, the Sydney bridge, the About panel, Test and Restore.
