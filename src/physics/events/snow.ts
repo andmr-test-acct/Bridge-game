@@ -21,14 +21,17 @@ export interface Snow {
 }
 
 const share = (seconds: number, of: number) => Math.max(0, Math.min(1, seconds / of));
-/** A deeper load brings the snow up to its own; any other is added in full. */
+/** A deeper load brings the road's snow up to its own; any other is added in full. */
 const added = (was: number, load: number) => (was < load - 1e-9 ? load - was : load);
 
-/** One storm on the snow already there: what lies there at each moment, in seconds since the call. */
-export function storm(strength: EventStrength, was: Snow | null): (since: number) => Snow {
+/** One storm on the snow already there: what lies there at each moment, in seconds since the call. `heaviest` is the
+ *  heaviest storm's load so far. A heavier storm than that brings the pile up to its own load, adding at least a Strong
+ *  storm's; any other adds all of its own. */
+export function storm(strength: EventStrength, was: Snow | null, heaviest = 0): (since: number) => Snow {
   const from = was?.pile ?? 0;
   const laid = was ? was.laid + was.road * was.front : 0;
-  const more = added(from, SNOW[strength]);
+  const load = SNOW[strength];
+  const more = load > heaviest ? Math.max(load - from, SNOW.strong) : load;
   const road = strength === 'extreme' ? added(laid, SNOW.road) : 0;
   return (since) => ({ pile: from + more * share(since, PILE_SECONDS), laid, road, front: road && share(since - SLIDE.at, SLIDE.seconds) });
 }

@@ -6,7 +6,7 @@ import { FRAME_SECONDS } from '../dynamic/simulation';
 import { MONSTER_SECONDS, thumpLoads } from './monster';
 import { launch, ROCK_SECONDS, stepBodies, type Body, type BodyLoad, type TopAt } from './rock';
 import { quake, QUAKE_SECONDS, type Shake } from './quake';
-import { SNOW_SECONDS, storm, type Snow } from './snow';
+import { SNOW, SNOW_SECONDS, storm, type Snow } from './snow';
 
 /** `aim`: the disaster's spot (m along x). */
 export type EventCommand = { type: 'shake' | 'snow'; strength: EventStrength } | { type: 'thump'; strength: EventStrength; aim: number } | { type: 'rocks'; strength: EventStrength; aim: number };
@@ -55,13 +55,16 @@ export function createEvents(plan: EventPlan): SimEvents {
   let snowfall: ReturnType<typeof storm> | null = null;
   let began = 0;
   let halted = Infinity;
-  const snow = (t: number) => snowfall && snowfall(Math.min(t, halted) - began);
+  /** The heaviest storm's load so far. */
+  let heaviest = 0;
+  const snow =(t: number) => snowfall && snowfall(Math.min(t, halted) - began);
 
   /** A shake, a storm or, with a spot, a visit. */
   const begin = (s: EventStrength, frame: number, spot: number | null, disaster: EventPlan['kind']) => {
     const now = frame * FRAME_SECONDS;
     if (disaster === 'snow') {
-      snowfall = storm(s, snow(now));
+      snowfall = storm(s, snow(now), heaviest);
+      heaviest = Math.max(heaviest, SNOW[s]);
       began = now;
       halted = Infinity;
     } else halted = Math.min(halted, now);

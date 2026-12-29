@@ -19,7 +19,7 @@ You choose **Snowstorm** and press **Let it snow!** Snow piles up on the whole b
 5. The strength rule: Strong breaks no starter or level solution; the starter falls at Severe; only the strongest bridges survive Extreme.
 6. The avalanche is the first thing to cut if size is tight.
 7. **Strong is 0.2 kN/m.** At the trial's 0.25, two bridges break: The mantis with the car, and level 6's solution with its own truck. 0.15 was recommended; the user chose 0.2.
-8. **A second storm:** a stronger one brings the snow up to its own depth. The same or a weaker one adds its full load on top.
+8. **A second storm:** a stronger one brings the snow up to its own depth. The same or a weaker one adds its full load on top. *Revised 2026-12-29 (the user: snow already about as deep as the stronger storm, or deeper, still gets a little):* a stronger one always adds at least a Strong storm's load.
 9. **The avalanche comes early,** crossing the road from 1.5 to 4.5 s while the snow is still piling up, so you see it reach a standing bridge.
 10. **The avalanche is a surprise,** like the meteor and Rift: only the card names it.
 11. **The snow stays until Reset,** even under another disaster.
@@ -34,7 +34,7 @@ You choose **Snowstorm** and press **Let it snow!** Snow piles up on the whole b
 - **The engine:** a new `src/physics/events/snow.ts` (DOM-free) exports:
   - `SNOW = { strong: 0.2, severe: 1.5, extreme: 2.5, road: 2 }` (kN/m; `road` is the avalanche's). A plain object, read on each call, so the guard fixtures can change it;
   - `PILE_SECONDS = 6`, `SNOW_SECONDS = 8` (a storm), `SLIDE = { at: 1.5, seconds: 3 }`;
-  - `storm(strength, was)`, which returns the snow at each moment of one storm, starting from the snow already there.
+  - `storm(strength, was, heaviest)`, which returns the snow at each moment of one storm, starting from the snow already there. `heaviest` is the heaviest earlier storm's load, 0 if there's none.
   - `Snow` is `{ pile, laid, road, front }`: the load on every piece; the avalanche snow already on the whole road; what this avalanche adds; and how far along the road it has come (0 to 1).
   - `EventCommand` adds `{ type: 'snow'; strength }`. `SimEvents` adds `snow(t): Snow | null`, null until the first snow call.
 - **The run** (`DisasterRun`): `disaster` may be `'snow'`, and `choose('snow')`. `look` is also `'snow'` (after Strong or Severe) or `'avalanche'` (after Extreme). `atBreak` adds `early` (AC-S10-05).
@@ -92,7 +92,8 @@ Each is a `DisasterRun` from the first press to its ending, with one storm. **Ca
 - **AC-S10-03** `[Logic]` **The snow stays, and more can come.**
   - **After the storm,** the snow keeps its full weight until the bridge is whole again.
   - **A stronger storm brings the pile up to its own load. The same or a weaker one adds its own load on top.** The avalanche's 2 follows the same rule. In both cases it grows from what's there, over the new storm's 6 s, and never dips.
-    - Strong, Strong: 0.2, 0.4. Strong, Severe, Extreme: 0.2, 1.5, then 2.5 and 2 on the road. Extreme, Extreme: 5, and 4 on the road.
+    - *Revised 2026-12-29 (the user):* "stronger" means stronger than every storm since the bridge was whole. Such a storm always adds at least 0.2 (a Strong storm's load), however deep the snow already is.
+    - Strong, Strong: 0.2, 0.4. Strong, Severe, Extreme: 0.2, 1.5, then 2.5 and 2 on the road. Extreme, Extreme: 5, and 4 on the road. Severe, Severe, Extreme: 1.5, 3, then 3.2 and 2 on the road.
     - *Probed 2026-12-29:* the surviving solutions hold Severe then Extreme, and all three in turn, with the car and with traffic off, ending **held-extreme**. A second Extreme brings each down. With the car, Strong storms cut the road on the 3rd press on the starter, the 2nd on The mantis, the 4th on The cricket, and the 6th on Low rider and Two towers. A Strong storm then a Strong quake brings the starter down.
   - **A piece that breaks drops its snow** and carries none afterwards. The others keep theirs.
   - **Another disaster on a snowy bridge** leaves the snow and its weight as they are. In the engine, one called during a storm stops the snowfall, and the avalanche, where they are. A snow call during another disaster takes over at once.

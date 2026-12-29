@@ -40,6 +40,13 @@ describe('AC-S10-03: what each storm adds', () => {
     expect(storms('severe', 'strong')).toEqual([[1.5, 0], [1.7, 0]]);
   });
 
+  // Revised 2026-12-29 (the user): a stronger storm on snow that's already as deep still adds a Strong storm's load.
+  it('AC-S10-03: a stronger storm on snow that is already deeper adds a little', () => {
+    expect(storms('severe', 'severe', 'extreme')).toEqual([[1.5, 0], [3, 0], [3.2, 2]]);
+    // The heaviest storm so far is what counts: after Severe then Strong, another Severe isn't a stronger one.
+    expect(storms('severe', 'strong', 'severe')).toEqual([[1.5, 0], [1.7, 0], [3.2, 0]]);
+  });
+
   it('AC-S10-03: after the storm the snow keeps its full weight', () => {
     const events = quietEvents();
     events.beginFrame(0);
