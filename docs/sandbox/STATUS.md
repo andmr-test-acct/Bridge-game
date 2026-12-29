@@ -10,6 +10,7 @@ For the sandbox coordinator (branch `claude/modest-babbage-mbzc29`). Updated 29 
 3. Read [decisions.md](decisions.md) only for what you need.
 
 ## State
+- **New coordinator chat since 2026-12-29** (`session_017SqYsd1gu4ydpbbEQenC8p`); the campaign coordinator has been told.
 - **S10, the snowstorm, is merged and published** (2026-12-29): [#180](https://github.com/andmr-test-acct/Bridge-game/pull/180) the engine, [#181](https://github.com/andmr-test-acct/Bridge-game/pull/181) the screen, drawing and avalanche (`3b891ae0`). Single file 584,304 bytes of 650,000. Card B-031 done. Its history is in [sandbox-s10.md](../history/sandbox-s10.md).
 - **Now: nothing in progress.** Next by rank on the board: **B-019** ("Try it in the sandbox" from the campaign's win screen, S7b). Not started: ask the user.
 - Waiting on the user (no action): play-tests B-010, B-011, B-012.

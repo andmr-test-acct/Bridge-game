@@ -18,15 +18,15 @@ You coordinate the sandbox lane of the bridge game (`andmr-test-acct/Bridge-game
   3. Mark it ready: `gh api -X POST repos/andmr-test-acct/Bridge-game/pulls/N/ccr/ready_for_review`.
   4. Merge on a full pass with behind_by 0: `gh api -X PUT .../pulls/N/merge -f merge_method=merge -f sha=<head>`.
   - Re-run a failed job at most once. AC-M2-07 (Space and left drag) is a known flake: re-run it once.
-- **Size:** a slice that measures over its share stops and reports the figure; the user decides. The overall limit is 580,000.
-- **The main-lane coordinator** is `session_017SqYsc1etsdeHeRw1LjW1R`. Message it only for:
+- **Size:** a slice that measures over its share stops and reports the figure; the user decides. The overall limit is 650,000.
+- **The main-lane coordinator** is `session_017SqYsbqceiozF2LF8PwkF4`. Message it only for:
   - a decision or review you need from it (shared files: toolbar, renderer, app, screens, game, input, styles);
   - a merge to `main`, in one line with the SHA and size;
-  - a figure that breaks 580,000.
+  - a figure that breaks 650,000.
 - **Build chats' closing checks must include `npm run test:coverage`** (lines ≥ 80%), plus M2 if they touch input or the camera.
 - **Codex** can't use `send_message`. Give the user text to paste, and Codex reports a pushed SHA back through the user.
 - **General:**
-  - Plain English, British spelling, "you" for the player, "stretched" not "pulled".
+  - Plain English, US spelling (`CLAUDE.md`), "you" for the player, "stretched" not "pulled".
   - Never describe the solutions of levels 9 and 10: the repository is public.
   - Use `gh api` only, never `gh pr`. Push only to your branch, unless the user allows another.
   - Keep messages short; put long output in files.
