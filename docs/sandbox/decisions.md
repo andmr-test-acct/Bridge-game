@@ -172,6 +172,8 @@ The project owner's decisions on the expanded sandbox, newest last. Kept by a Cl
 | 2026-12-29 | The user | **"Ok to both fixes":** three S14/S12 test mistakes corrected; AC-M25-11 checks only the overall limit |
 | 2026-12-29 | The user | The first Build it site is renamed **Ravine** (was "Sandbox"); the site pictures are to change (mock-up first) |
 | 2026-12-29 | The user | After the S14 play-test: the mock-up's pictures; a sixth site **High rocks** for cables, steel kept (option 1); S14 allowance 5,000; "Build it" |
+| 2026-12-29 | The user | S14 passed its play-test: "Yes to both, merge" (AC-M24-09 checks only the overall limit) |
+| 2026-12-29 | The user | The cable bridge at High rocks: "stop the cable run for now and put it as a backlog item" (B-088) |
 
 ## Backlog and open questions
 
