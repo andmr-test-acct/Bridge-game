@@ -6,6 +6,7 @@ import {
   remix, row, rows, seed, snapshot, source, submit,
 } from '../s01/ui';
 import { recordWrites } from './storage';
+import { chooseTodaysSite, pressBuildIt } from '../../support/free-build'; // Revised 2026-12-29 (S14)
 
 const build = useTestBuild();
 test.use({ hasTouch: true, viewport: { width: 1024, height: 768 }, deviceScaleFactor: 2 });
@@ -56,9 +57,10 @@ for (const route of ['controls', 'Escape', 'browser Back', 'controls without his
 test('AC-S2-05: Menu works directly from each Build even without history', async ({ page }) => {
   await noHistory(page);
   await boot(page, build.url(), seed([{}]), cleared);
-  for (const button of [free(page), action(row(page, 's1'), /^open/i)]) {
+  for (const [button, isDoor] of [[free(page), true], [action(row(page, 's1'), /^open/i), false]] as const) { // Revised 2026-12-29 (S14)
     await list(page);
     await button.tap();
+    if (isDoor) await chooseTodaysSite(page, 'tap'); // Revised 2026-12-29 (S14): Build it opens the chooser
     await expect.poll(() => screen(page)).toBe('build');
     await page.getByTestId('levels-button').tap();
     await expect(entry(page)).toBeEnabled();
@@ -79,7 +81,8 @@ test('AC-S2-05: browser Back from both builds and submitted Create skips stale f
       await source(page).tap();
       await nameBox(page).fill('New bridge');
       await submit(page).tap();
-    } else await (route === 'free' ? free(page) : open).tap();
+    } else if (route === 'free') await pressBuildIt(page, 'tap'); // Revised 2026-12-29 (S14): by way of the chooser
+    else await open.tap();
     if (route === 'free') {
       await expect.poll(() => screen(page)).toBe('build');
       await clickAt(page, { x: 0, y: 0 });

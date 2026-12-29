@@ -1,0 +1,731 @@
+{
+ "sandbox": {
+  "terrain": {
+   "banks": [
+    {
+     "polygon": [
+      {
+       "x": -8,
+       "y": 0
+      },
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": 0,
+       "y": -3
+      },
+      {
+       "x": 0.6,
+       "y": -5
+      },
+      {
+       "x": 1,
+       "y": -8
+      },
+      {
+       "x": -8,
+       "y": -8
+      }
+     ]
+    },
+    {
+     "polygon": [
+      {
+       "x": 12,
+       "y": 0
+      },
+      {
+       "x": 20,
+       "y": 0
+      },
+      {
+       "x": 20,
+       "y": -8
+      },
+      {
+       "x": 11,
+       "y": -8
+      },
+      {
+       "x": 11.4,
+       "y": -5
+      },
+      {
+       "x": 12,
+       "y": -3
+      }
+     ]
+    }
+   ]
+  },
+  "anchors": [
+   {
+    "id": "A1",
+    "x": 0,
+    "y": 0,
+    "type": "rock",
+    "support": "pin"
+   },
+   {
+    "id": "A2",
+    "x": 12,
+    "y": 0,
+    "type": "rock",
+    "support": "roller"
+   },
+   {
+    "id": "A3",
+    "x": 0,
+    "y": -2,
+    "type": "rock",
+    "support": "pin"
+   },
+   {
+    "id": "A4",
+    "x": 12,
+    "y": -2,
+    "type": "rock",
+    "support": "pin"
+   }
+  ],
+  "buildArea": {
+   "minX": -1,
+   "minY": -5,
+   "maxX": 13,
+   "maxY": 5
+  },
+  "mirrorAxisX": 6
+ },
+ "sandbox:river": {
+  "terrain": {
+   "banks": [
+    {
+     "polygon": [
+      {
+       "x": -6,
+       "y": 0
+      },
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": 0,
+       "y": -6
+      },
+      {
+       "x": -6,
+       "y": -6
+      }
+     ]
+    },
+    {
+     "polygon": [
+      {
+       "x": 16,
+       "y": 0
+      },
+      {
+       "x": 22,
+       "y": 0
+      },
+      {
+       "x": 22,
+       "y": -6
+      },
+      {
+       "x": 16,
+       "y": -6
+      }
+     ]
+    }
+   ]
+  },
+  "anchors": [
+   {
+    "id": "A1",
+    "x": 0,
+    "y": 0,
+    "type": "rock",
+    "support": "pin"
+   },
+   {
+    "id": "A2",
+    "x": 16,
+    "y": 0,
+    "type": "rock",
+    "support": "roller"
+   }
+  ],
+  "buildArea": {
+   "minX": -1,
+   "minY": -4,
+   "maxX": 17,
+   "maxY": 4
+  },
+  "mirrorAxisX": 8,
+  "pierSlots": [
+   {
+    "id": "P1",
+    "x": 8,
+    "y": 0,
+    "bottomY": -8.4,
+    "water": 4,
+    "cost": 3400,
+    "priced": "depth"
+   },
+   {
+    "id": "P2",
+    "x": 4,
+    "y": 0,
+    "bottomY": -5.9,
+    "water": 1.5,
+    "cost": 2150,
+    "priced": "depth"
+   },
+   {
+    "id": "P3",
+    "x": 12,
+    "y": 0,
+    "bottomY": -5.9,
+    "water": 1.5,
+    "cost": 2150,
+    "priced": "depth"
+   }
+  ],
+  "riverbed": {
+   "points": [
+    {
+     "x": 0,
+     "y": -5.4
+    },
+    {
+     "x": 4,
+     "y": -5.9
+    },
+    {
+     "x": 6,
+     "y": -8.4
+    },
+    {
+     "x": 10,
+     "y": -8.4
+    },
+    {
+     "x": 12,
+     "y": -5.9
+    },
+    {
+     "x": 16,
+     "y": -5.4
+    }
+   ]
+  },
+  "road": {
+   "start": {
+    "x": 0,
+    "y": 0
+   },
+   "end": {
+    "x": 16,
+    "y": 0
+   }
+  },
+  "goal": {
+   "x": 17
+  },
+  "mood": "river-morning"
+ },
+ "sandbox:soft": {
+  "terrain": {
+   "banks": [
+    {
+     "polygon": [
+      {
+       "x": -6,
+       "y": 0
+      },
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": 0,
+       "y": -6
+      },
+      {
+       "x": -6,
+       "y": -6
+      }
+     ]
+    },
+    {
+     "polygon": [
+      {
+       "x": 8,
+       "y": 0
+      },
+      {
+       "x": 14,
+       "y": 0
+      },
+      {
+       "x": 14,
+       "y": -6
+      },
+      {
+       "x": 8,
+       "y": -6
+      }
+     ]
+    }
+   ]
+  },
+  "anchors": [
+   {
+    "id": "A1",
+    "x": 0,
+    "y": 0,
+    "type": "soil",
+    "capacity": 32,
+    "support": "pin"
+   },
+   {
+    "id": "A2",
+    "x": 8,
+    "y": 0,
+    "type": "soil",
+    "capacity": 32,
+    "support": "roller"
+   },
+   {
+    "id": "A3",
+    "x": 0,
+    "y": -2,
+    "type": "soil",
+    "capacity": 32,
+    "support": "pin"
+   },
+   {
+    "id": "A4",
+    "x": 8,
+    "y": -2,
+    "type": "soil",
+    "capacity": 32,
+    "support": "pin"
+   }
+  ],
+  "buildArea": {
+   "minX": -1,
+   "minY": -4,
+   "maxX": 9,
+   "maxY": 4
+  },
+  "mirrorAxisX": 4,
+  "road": {
+   "start": {
+    "x": 0,
+    "y": 0
+   },
+   "end": {
+    "x": 8,
+    "y": 0
+   }
+  },
+  "goal": {
+   "x": 9
+  },
+  "mood": "farmland-afternoon"
+ },
+ "sandbox:gorge": {
+  "terrain": {
+   "banks": [
+    {
+     "polygon": [
+      {
+       "x": -8,
+       "y": 0
+      },
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": 0,
+       "y": -12
+      },
+      {
+       "x": -8,
+       "y": -12
+      }
+     ]
+    },
+    {
+     "polygon": [
+      {
+       "x": 24,
+       "y": 0
+      },
+      {
+       "x": 32,
+       "y": 0
+      },
+      {
+       "x": 32,
+       "y": -12
+      },
+      {
+       "x": 24,
+       "y": -12
+      }
+     ]
+    }
+   ]
+  },
+  "anchors": [
+   {
+    "id": "A1",
+    "x": 0,
+    "y": 0,
+    "type": "rock",
+    "support": "pin"
+   },
+   {
+    "id": "A2",
+    "x": 24,
+    "y": 0,
+    "type": "rock",
+    "support": "roller"
+   },
+   {
+    "id": "A3",
+    "x": 0,
+    "y": -5,
+    "type": "rock",
+    "support": "pin"
+   },
+   {
+    "id": "A4",
+    "x": 24,
+    "y": -5,
+    "type": "rock",
+    "support": "pin"
+   }
+  ],
+  "buildArea": {
+   "minX": -1,
+   "minY": -7,
+   "maxX": 25,
+   "maxY": 6
+  },
+  "mirrorAxisX": 12,
+  "road": {
+   "start": {
+    "x": 0,
+    "y": 0
+   },
+   "end": {
+    "x": 24,
+    "y": 0
+   }
+  },
+  "goal": {
+   "x": 25
+  },
+  "mood": "canyon-sunset"
+ },
+ "sandbox:wide": {
+  "terrain": {
+   "banks": [
+    {
+     "polygon": [
+      {
+       "x": -6,
+       "y": 0
+      },
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": 0,
+       "y": -6
+      },
+      {
+       "x": -6,
+       "y": -6
+      }
+     ]
+    },
+    {
+     "polygon": [
+      {
+       "x": 24,
+       "y": 0
+      },
+      {
+       "x": 30,
+       "y": 0
+      },
+      {
+       "x": 30,
+       "y": -6
+      },
+      {
+       "x": 24,
+       "y": -6
+      }
+     ]
+    }
+   ]
+  },
+  "anchors": [
+   {
+    "id": "A1",
+    "x": 0,
+    "y": 0,
+    "type": "rock",
+    "support": "pin"
+   },
+   {
+    "id": "A2",
+    "x": 24,
+    "y": 0,
+    "type": "rock",
+    "support": "roller"
+   },
+   {
+    "id": "A3",
+    "x": 0,
+    "y": -1.5,
+    "type": "rock",
+    "support": "pin"
+   },
+   {
+    "id": "A4",
+    "x": 24,
+    "y": -1.5,
+    "type": "rock",
+    "support": "pin"
+   }
+  ],
+  "buildArea": {
+   "minX": -1,
+   "minY": -4,
+   "maxX": 25,
+   "maxY": 6
+  },
+  "mirrorAxisX": 12,
+  "pierSlots": [
+   {
+    "id": "P1",
+    "x": 8,
+    "y": -1.5,
+    "bottomY": -5,
+    "water": 0.6,
+    "cost": 1700,
+    "priced": "depth"
+   },
+   {
+    "id": "P2",
+    "x": 16,
+    "y": -1.5,
+    "bottomY": -5,
+    "water": 0.6,
+    "cost": 1700,
+    "priced": "depth"
+   },
+   {
+    "id": "P3",
+    "x": 6,
+    "y": -1.5,
+    "bottomY": -5,
+    "water": 0.6,
+    "cost": 1700,
+    "priced": "depth"
+   },
+   {
+    "id": "P4",
+    "x": 18,
+    "y": -1.5,
+    "bottomY": -5,
+    "water": 0.6,
+    "cost": 1700,
+    "priced": "depth"
+   }
+  ],
+  "riverbed": {
+   "points": [
+    {
+     "x": 0,
+     "y": -4.5
+    },
+    {
+     "x": 2,
+     "y": -5
+    },
+    {
+     "x": 22,
+     "y": -5
+    },
+    {
+     "x": 24,
+     "y": -4.5
+    }
+   ]
+  },
+  "road": {
+   "start": {
+    "x": 0,
+    "y": 0
+   },
+   "end": {
+    "x": 24,
+    "y": 0
+   }
+  },
+  "goal": {
+   "x": 25
+  },
+  "mood": "river-dusk"
+ },
+ "sandbox:high": {
+  "terrain": {
+   "banks": [
+    {
+     "polygon": [
+      {
+       "x": -8,
+       "y": 0
+      },
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": 0,
+       "y": -12
+      },
+      {
+       "x": -8,
+       "y": -12
+      }
+     ]
+    },
+    {
+     "polygon": [
+      {
+       "x": 22,
+       "y": 0
+      },
+      {
+       "x": 30,
+       "y": 0
+      },
+      {
+       "x": 30,
+       "y": -12
+      },
+      {
+       "x": 22,
+       "y": -12
+      }
+     ]
+    },
+    {
+     "polygon": [
+      {
+       "x": -2,
+       "y": 9
+      },
+      {
+       "x": 0,
+       "y": 9
+      },
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": -2,
+       "y": 0
+      }
+     ]
+    },
+    {
+     "polygon": [
+      {
+       "x": 22,
+       "y": 9
+      },
+      {
+       "x": 24,
+       "y": 9
+      },
+      {
+       "x": 24,
+       "y": 0
+      },
+      {
+       "x": 22,
+       "y": 0
+      }
+     ]
+    }
+   ]
+  },
+  "anchors": [
+   {
+    "id": "A1",
+    "x": 0,
+    "y": 0,
+    "type": "rock",
+    "support": "pin"
+   },
+   {
+    "id": "A2",
+    "x": 22,
+    "y": 0,
+    "type": "rock",
+    "support": "pin"
+   },
+   {
+    "id": "A3",
+    "x": 0,
+    "y": 9,
+    "type": "rock",
+    "support": "pin"
+   },
+   {
+    "id": "A4",
+    "x": 22,
+    "y": 9,
+    "type": "rock",
+    "support": "pin"
+   }
+  ],
+  "buildArea": {
+   "minX": -1,
+   "minY": -4,
+   "maxX": 23,
+   "maxY": 10
+  },
+  "mirrorAxisX": 11,
+  "road": {
+   "start": {
+    "x": 0,
+    "y": 0
+   },
+   "end": {
+    "x": 22,
+    "y": 0
+   }
+  },
+  "goal": {
+   "x": 23
+  },
+  "mood": "quarry-midday"
+ }
+}

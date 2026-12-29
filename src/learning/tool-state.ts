@@ -16,8 +16,8 @@ const MAIN_BUTTONS: readonly MaterialId[] = ['road', 'wood', 'steel', 'cable'];
  * the level's own, and always Road, since wheels roll only on Road.
  */
 export function toolbarMaterials(level: Pick<LevelSpec, 'id' | 'materials'>): MaterialId[] {
-  // A sandbox save: the four, and its level's own, such as Stone (M22, AC-M22-09).
-  if (level.id.startsWith('sandbox:')) return MATERIAL_IDS.filter((id) => level.materials.includes(id));
+  // A free-build site or a sandbox save: its own, Stone included (M22, AC-M22-09; S14).
+  if (level.id.startsWith('sandbox')) return MATERIAL_IDS.filter((id) => level.materials.includes(id));
   if (packOf(level.id)?.toolbar !== 'own-materials') return [...MAIN_BUTTONS];
   return MATERIAL_IDS.filter((id) => id === 'road' || level.materials.includes(id));
 }
@@ -126,7 +126,9 @@ export class ToolState {
       this.done.add('piece');
       this.changeNumber++;
       const left = level.budget - e.cost();
-      this.saidChange = `Changed to ${MATERIALS[p.material].name.toLowerCase()}. ${left < 0 ? `Over by ${money(-left)}` : `${money(left)} left`}.`;
+      // Spending is unlimited in free build and your saved bridges: the cost alone (AC-S14-05).
+      const spent = this.game.place.kind.startsWith('sandbox') ? `Cost ${money(e.cost())}` : left < 0 ? `Over by ${money(-left)}` : `${money(left)} left`;
+      this.saidChange = `Changed to ${MATERIALS[p.material].name.toLowerCase()}. ${spent}.`;
     }
     const gone = b.tool !== 'select' || this.undoing || this.game.analysis.open || !!this.game.test;
     if (this.fixing === 'on') {

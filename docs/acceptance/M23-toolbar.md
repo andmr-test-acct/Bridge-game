@@ -29,6 +29,7 @@ All eight as recommended. The criteria below say the final version.
   - **The sandbox:** Menu first; no Help or Hint, as today; the vehicle picker before Speed. A named save shows its cost alone.
   - Every action takes one press, as today. No shortcut changes. What's greyed out in a test, the replay, the compare view and Force Analysis stays as it is.
   - The guide, the demos and the cards outline the right button in its new place (AC-M20-25, AC-M23-37).
+  - *Revised 2026-12-29 ([S14-more-sites.md](S14-more-sites.md); the user agreed; applies from the S14 build):* free build has a fifth material, Stone. Compared with the campaign levels, only the top row and row 2 up to Erase stay in the same places; the material buttons and what follows them may differ. Everything still fits, at the same height.
 
 - **AC-M23-78** `[Browser]` (revises AC-M20-18). **The light look.**
   - The rows have a pale background, with no dark outline or lip on their buttons. Groups are set apart by space and a thin line.

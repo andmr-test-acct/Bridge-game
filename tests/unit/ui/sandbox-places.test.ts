@@ -27,6 +27,7 @@ describe('each kind of place (M22)', () => {
   it('a sandbox save shows the materials its copy has, in table order; other places are unchanged', () => {
     const materials = ['masonry', 'road', 'wood', 'steel', 'cable'] as const;
     expect(toolbarMaterials({ id: 'sandbox:s1', materials: [...materials] })).toEqual(['road', 'wood', 'steel', 'cable', 'masonry']);
-    expect(toolbarMaterials({ id: 'sandbox', materials: [...materials] })).toEqual(['road', 'wood', 'steel', 'cable']);
+    // Revised 2026-12-29 (S14): the free build's own materials now include Stone (tests/acceptance/s14), so this only pins the four it lists
+    expect(toolbarMaterials({ id: 'sandbox', materials: materials.slice(1) })).toEqual(['road', 'wood', 'steel', 'cable']);
   });
 });

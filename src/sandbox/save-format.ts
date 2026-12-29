@@ -76,11 +76,15 @@ export function readSave(id: string, raw: string): RecordResult {
     if (typeof packId !== 'string' || typeof levelId !== 'string' ||
         typeof levelHash !== 'string' || !/^[0-9a-f]{8}$/.test(levelHash)) return bad();
     if (!timestamp(s.createdAt) || !timestamp(s.updatedAt) || !['empty', 'road', 'best', 'last', 'copy'].includes(s.start)) return bad();
-    const { spending, vehicles, vehicle, materials } = s.rules;
+    const { spending, vehicles, vehicle } = s.rules;
+    // Free build and the starter offer every material, older saves of theirs included (S14); the next edit writes it.
+    const materials = packId === 'sandbox' ? [...MATERIAL_IDS] : s.rules.materials;
     if (spending !== 'unlimited' || vehicles !== 'choice') return bad();
     if (vehicle !== undefined && !isVehicleChoice(vehicle)) return bad('Unknown vehicle choice.');
     const scenario = scenarioOf(s.scenario);
     const level = parseLevelSpec({ ...scenario, id: 'sandbox:' + id, materials });
+    // The first site's older saves list under its new name (S14); the record keeps what it has.
+    if (levelId === 'sandbox') level.name = 'Ravine';
     if (level.pierSlots !== undefined && (!Array.isArray(level.pierSlots) || !level.pierSlots.every(
       p => typeof p?.id === 'string' && Number.isFinite(p.x) && Number.isFinite(p.y),
     ))) return bad();
