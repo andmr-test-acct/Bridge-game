@@ -13,7 +13,7 @@ The main campaign's coordinator chat reads this first. It settles decisions with
 **What's to be done, and in what order, is on the backlog board** ("The backlog" in `CLAUDE.md`). Don't list it here.
 
 ## In progress: how to resume
-**M26, Discover with Sydney (B-064), your request 2026-12-29:** criteria AC-M26-01..21 drafted in `docs/acceptance/M26-discover-sydney.md`, **waiting for your approval and five answers** (top of the file). Nothing built. The Wikipedia photo still needs attaching (slice C). Probed design: `docs/ideas/m26-sydney-probe/`.
+**M26, Discover with Sydney (B-064), your request 2026-12-29:** criteria AC-M26-01..21 drafted in `docs/acceptance/M26-discover-sydney.md`, **waiting for your approval**; answered: panel b, vehicles a, result b, Continue a; open: how export works (question 1). Nothing built. The Wikipedia photo still needs attaching (slice C). Probed design: `docs/ideas/m26-sydney-probe/`.
 
 **M25, a smaller game file (B-023):** merged 2026-12-29 (PR #171, main 06c8faa, 547,498 bytes). Shipped builds no longer run the level checker. Only your quick check is owed (B-085, AC-M25-12). Next on the board is yours to pick.
 

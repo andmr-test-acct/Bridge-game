@@ -39,12 +39,13 @@ Not probed: trains, Brooklyn (suspension). A Leonel Viera ribbon made of plain r
 
 *Probed 2026-12-29:* a Leonel Viera ribbon made of plain road pieces doesn't work: with little sag it breaks under its own weight, with more the truck can't climb it. It needs its own design round before it's more than "coming soon". Brooklyn (suspension) hasn't been probed.
 
-## Questions for you (a is recommended in each)
-1. **Export.** You chose "Remix a level". It means a new player's "Remix a level" button is no longer greyed out with "Earn a star first", which changes approved sandbox criteria (AC-S1-09, AC-S1-14) and tests (S2, S6). **a:** switch to an "Export to Sandbox" button on the bridge, which changes no approved test and replaces AC-M26-18 to 20. b: keep "Remix a level" and agree those changes.
-2. **The panel.** **a:** the view fits the whole bridge beside the open panel. b: the panel covers part of the bridge until you close it.
-3. **Vehicles.** **a:** you choose car, truck or heavy truck; heavy truck first. b: heavy truck only.
-4. **"Can you do better?"** (my addition). **a:** after a crossing, your cost and highest stress show beside the original's. b: only yours.
-5. **Continue** on the opening screen. **a:** Discover doesn't count as your last bridge in this trial. b: it does.
+## Your answers on these rules (2026-12-29)
+- **Panel: b.** It covers part of the bridge until you close it.
+- **Vehicles: a.** Car, truck or heavy truck; heavy truck first.
+- **After a crossing: b.** Only your cost and highest stress.
+- **Continue: a.** Discover doesn't count as your last bridge in this trial.
+
+**Still open: export (question 1).** **a** (recommended): an "Export to Sandbox" button on the bridge saves a copy and opens it; no approved test changes; it replaces AC-M26-18 to 20. **b** (chosen earlier): no button; you go to the Sandbox and use "Remix a level". Then a new player's "Remix a level" is no longer greyed out with "Earn a star first", which changes approved sandbox criteria (AC-S1-09, AC-S1-14) and tests (S2, S6).
 
 ## The "About the bridge" words (please check)
 > **Sydney Harbour Bridge**
@@ -71,18 +72,18 @@ The dates and the "why" are from [the Wikipedia article](https://en.wikipedia.or
 ### Slice B: on the bridge
 - **AC-M26-08** `[Browser]`. The About panel opens on the right each time the bridge opens, with the words above. It sits below the toolbar and covers neither it nor Test. It is at most **340 px** wide. *(Mock-up, DejaVu Sans, 1024×768: about 338 px wide and 320 px tall, before the "How it works" line.)*
 - **AC-M26-09** `[Browser]`. "Close" hides it. An **About the bridge** button, there while it's closed, brings it back. Neither changes the bridge.
-- **AC-M26-10** `[Browser]`. With the panel open as the bridge opens, the whole bridge is visible beside it, at 1366×768 and 1024×768. *(Question 2.)*
-- **AC-M26-11** `[Logic]` + `[Browser]`. Test uses the game's physics. The original bridge carries the car, truck and heavy truck, at 37%, 46% and 60% highest stress. You pick the vehicle; it starts as the heavy truck. *(Question 3.)*
-- **AC-M26-12** `[Browser]`. After a crossing, the result shows your cost and highest stress beside the original's with the same vehicle. No stars and no "Next level". A failure reports what broke, as on a level. *(Question 4.)*
+- **AC-M26-10** `[Browser]`. The panel may cover part of the bridge until you close it. It doesn't move or zoom the view, and you can build beside it while it's open.
+- **AC-M26-11** `[Logic]` + `[Browser]`. Test uses the game's physics. The original bridge carries the car, truck and heavy truck, at 37%, 46% and 60% highest stress. You pick the vehicle; it starts as the heavy truck.
+- **AC-M26-12** `[Browser]`. After a crossing, the result shows your cost and highest stress. No stars and no "Next level". A failure reports what broke, as on a level.
 - **AC-M26-13** `[Logic]` + `[Browser]`. Your changes are kept after you leave and after a reload. **Restore original** brings back the bridge exactly. It is one step, so Undo brings your changes back.
-- **AC-M26-14** `[Logic]`. Nothing you do in Discover changes level progress, stars, badges, best bridges, unlocks or Continue. *(Question 5.)*
+- **AC-M26-14** `[Logic]`. Nothing you do in Discover changes level progress, stars, badges, best bridges, unlocks or Continue.
 
 ### Slice C: the Sydney scenery
 - **AC-M26-15** `[Browser]`. Sydney has its own dusk backdrop in the game's style, following the Wikipedia photo, with the Opera House. Open harbour fills the gap between the banks, with no rock behind the bridge.
 - **AC-M26-16** `[Browser]`. The scenery never covers a piece, joint, vehicle or force color, can't be pressed, and changes nothing in the physics.
 - **AC-M26-17** `[Logic]`. All of M26 adds at most **16,000 bytes** to the single file (an estimate; 32,502 are free), which stays within 580,000.
 
-### Slice D: to the Sandbox *(with the sandbox chat; see question 1)*
+### Slice D: to the Sandbox *(with the sandbox chat; see question 1, still open)*
 - **AC-M26-18** `[Browser]`. Under "Remix a level", a "Discover" heading lists Sydney Harbour Bridge, with no star needed.
 - **AC-M26-19** `[Logic]` + `[Browser]`. You start from: empty, just the road, the original, or yours (only if you've changed it). The copy is a saved Sandbox bridge like any other, Destroy it included.
 - **AC-M26-20** `[Logic]`. Making or changing a copy changes neither your Discover bridge nor level progress.
