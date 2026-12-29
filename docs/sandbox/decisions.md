@@ -184,6 +184,7 @@ The project owner's decisions on the expanded sandbox, newest last. Kept by a Cl
 | 2026-12-29 | The user | Snowstorm (B-031), all as recommended: snow piles up; whole bridge, no aim; avalanche at Extreme; a short trial before criteria |
 | 2026-12-29 | The user | Avalanche look changed: snow piles deep on the road (vehicle and structures may be hidden) and heaps by the flag (the flag may be hidden) |
 | 2026-12-29 | The user | "Yes": the redrawn snowstorm look is right, the snow left on the road keeps its weight; write the criteria |
+| 2026-12-29 | The user | S10 snowstorm criteria, questions 4, 5, 6 and 7 accepted as recommended (avalanche a surprise; snow stays until Reset; the run may end while snowing; two PRs, 6,500-byte share). 1, 2, 3 and 8 still open |
 
 ## Backlog and open questions
 
