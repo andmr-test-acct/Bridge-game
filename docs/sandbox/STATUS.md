@@ -12,6 +12,7 @@ For the sandbox coordinator (branch `claude/modest-babbage-mbzc29`). Updated 28 
 ## State
 - **S13 merged** as PR #169 (`cdf1eddf`, single file 560,105 bytes); cards B-072, B-073, B-016 done.
 - **Now: B-083 (S14, more sites in Create), then B-071 (S15, ready-made bridges to destroy).** Criteria drafted (`docs/acceptance/S14-more-sites.md`, `S15-ready-bridges.md` on `claude/friendly-gates-f1wa0x`), **approved 2026-12-29** (every recommendation). The test writer is on S14 (S15's tests after). Then a Sonnet build chat, a Sonnet build chat, play-test (as S13). Settled 2026-12-28: S14 first; five sites open to everyone (today's, River crossing, Soft ground, Steel arch valley, Stone viaduct); every material incl. stone on every site; one ready-made bridge per new site. Every build that adds bytes runs the size tests.
+- **From the campaign (B-023, 2026-12-29):** shipped builds will stop running the level checker (`validateLevel` in `loadLevel`), so S14 and S15 mustn't rely on it at run time (tell the build chat). Its build frees about 15,000 bytes. Merges take turns: tell the campaign coordinator when you open a PR.
 - S1 to S3 are done. S4 to S9, S11 and S12 are merged and published; their play-tests are cards B-007 to B-014.
 - Single file: 558,109 bytes at `5840e511` (M18c); the limit is 580,000.
 - **Every merge to `main` publishes the game** to the user's friends.
