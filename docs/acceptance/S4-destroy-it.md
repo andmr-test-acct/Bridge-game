@@ -140,6 +140,7 @@ You open Destroy it from today's Sandbox screen, the starter bridge stands ready
   - No card or confetti shows on a campaign level, and the campaign's own cards and celebrations are unchanged.
   - *Revised 2026-12-27 (play-test; [S11-destroy-buttons.md](S11-destroy-buttons.md); the user agreed; applies from the S11 build):* the cards' "Put it back" button reads "Reset"; it does the same.
   - *Revised 2026-12-29 ([S15-ready-bridges.md](S15-ready-bridges.md); the user agreed; applies from the S15 build):* "if this is the starter" becomes "if this is a ready-made bridge".
+  - *Revised 2026-12-29 ([S16-heavier-vehicle.md](S16-heavier-vehicle.md); the user agreed; applies from the S16 build):* the held and held-extreme cards also offer the next heavier vehicle, after the main button.
 
 ### Looking closer
 

@@ -8,7 +8,7 @@ import type { Game } from '../../game';
 import { diagnose, type Focus } from '../../learning/diagnosis';
 import { DESTROY_WORDS as W } from '../../learning/destroy-words';
 import type { Moment } from '../../learning/forces';
-import { vehicleWord, type VehicleChoice } from '../../core/vehicles';
+import { VEHICLE_CHOICES, vehicleWord, type VehicleChoice } from '../../core/vehicles';
 import { ReplayPlayer, REPLAY_SLOW_MOTION } from '../../replay/player';
 import type { ReplayFrame } from '../../replay/frame';
 import { TestSession } from '../test-session';
@@ -162,6 +162,23 @@ export class DestroyRoom {
   again(strength: EventStrength): void {
     this.run.choose(this.run.lastKind);
     this.shake(strength, true);
+  }
+
+  /** The next vehicle after the one on the bridge, in the picker's order; none after the train (S16). */
+  get nextVehicle(): VehicleChoice | undefined {
+    return VEHICLE_CHOICES[VEHICLE_CHOICES.indexOf(this.game.vehicleChoice) + 1];
+  }
+
+  /** A held card's vehicle button: the next vehicle, Traffic on, and the same disaster again on the bridge put back whole (S16). */
+  heavier(): void {
+    const { game, run, nextVehicle } = this;
+    if (!nextVehicle) return;
+    run.traffic = true;
+    run.choose(run.lastKind);
+    game.test = null; // the vehicle can't change while a test is set
+    game.setVehicleChoice(nextVehicle);
+    this.fresh();
+    this.shake(run.strength!, true);
   }
 
   putBack(): void {

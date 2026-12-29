@@ -295,10 +295,12 @@ export function mountDestroy(root: HTMLElement, game: Game, camera: Camera) {
         : ending === 'held' ? [stronger ?? restore, watch, edit]
         : ending === 'damaged' ? [restore, stronger, watch, why]
         : [restore, watch, edit, why];
+    const held = ending === 'held' || ending === 'held-extreme';
+    const vehicle = room.nextVehicle;
+    if (held && vehicle) buttons.splice(1, 0, act('heavier', W.heavier(vehicle), (r) => r.heavier()));
     const actions = el('div', { class: 'destroy-actions' });
     actions.append(...buttons.filter((b) => !!b));
     actions.children[0].classList.add('primary');
-    const held = ending === 'held' || ending === 'held-extreme';
     const line = [held ? W.held(strength!, kind) : W.tally(run.tally), run.traffic ? '' : W.wasOff].join(' ').trim();
     const heading = el('h2', held ? { class: 'destroy-stamp' } : {}, W.endings[ending!]);
     // The face of the monster that came: this is where Rift's surprise lands.
