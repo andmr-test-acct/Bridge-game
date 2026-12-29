@@ -144,6 +144,7 @@ AC-M20-17, 18, 22, 23, 24 and 25 say what that changes. Where older text says "t
   - **Screen readers:** the arrow is "Grid 0.25 m", with `aria-expanded` true or false. The panel is a group named "Grid spacing", and each size says whether it's on (`aria-pressed`).
 
 - **AC-M20-24** `[Logic]` + `[Browser]` (agreed 3). **The grid is introduced once, where it matters.**
+  - *Revised 2026-12-29 (M27; the user agreed):* the Stone arch shows no note: its walkthrough introduces the finer grid, and later levels get the short reminder (AC-M27-06).
   - *Revised 2026-12-24 (the View button; the user agreed, after the iPad checks):* the message now ends "You can change it under **View**."
   - **At the first level that opens on 0.25 m** (the Stone arch, for a player going in order), under the level's description: "This level starts with a finer **0.25 m grid**. You can change it with the arrow beside **Fit view**."
   - **At each other level that opens on 0.25 m** (the Stone viaduct), the first time only: "This level starts on the **0.25 m grid** too." *(exact words: check in play-test)*
