@@ -13,7 +13,7 @@ The main campaign's coordinator chat reads this first. It settles decisions with
 **What's to be done, and in what order, is on the backlog board** ("The backlog" in `CLAUDE.md`). Don't list it here.
 
 ## In progress: how to resume
-**M26, Discover with Sydney (B-064), your request 2026-12-29:** done and signed off; **PR #173**, which the user said to merge once all checks pass (check `behind_by` is 0 first). The opening screen (side by side, open to everyone against B-078's 8 levels) is left for B-078. The sandbox's S14 (`claude/friendly-gates-f1wa0x`) also revises AC-M25-11 and the opening screen: whichever merges second resolves. After the merge: card B-064 to done.
+**M26, Discover with Sydney (B-064):** merged 2026-12-29 (PR #173, main 6fb4422, about 560,800 bytes), signed off. The opening screen (Discover beside Sandbox, open to everyone against B-078's 8 levels) is left for B-078; more bridges are B-065. The sandbox's S14 (`claude/friendly-gates-f1wa0x`) must merge `main` in: it also revises AC-M25-11 and the opening screen. Next on the board is the user's to pick.
 
 **M25, a smaller game file (B-023):** merged 2026-12-29 (PR #171, main 06c8faa, 547,498 bytes). Shipped builds no longer run the level checker. Only your quick check is owed (B-085, AC-M25-12). Next on the board is yours to pick.
 

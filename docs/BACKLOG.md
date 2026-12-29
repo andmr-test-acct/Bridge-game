@@ -8,7 +8,7 @@
 |---|---|---|---|---|---|---|
 | B-071 | A set of ready-made bridges to destroy | Destroy | feature | Sandbox | Medium | Several different bridges ready to use in Destroy it, so players can start the fun without building first. From your vision. There is one starter bridge today. |
 
-## Waiting on you (11)
+## Waiting on you (10)
 
 | Card | What | Category | Type | Owner | Size | Notes |
 |---|---|---|---|---|---|---|
@@ -16,7 +16,6 @@
 | B-012 | Play-test saving a free build (S12) | Create | check | Sandbox |  | Build something in free build, save a named copy, then find it in Destroy it. Check that it's clear which bridge changes if you carry on building. Best tried with a new player. AC-S12-09. Laptop and real iPad. |
 | B-011 | Play-test Save a copy (S7a) | Destroy | check | Sandbox |  | Check that you can keep your own named copy of a bridge from Destroy it, and that later changes save to that copy. AC-S7-08. Laptop and real iPad. |
 | B-026 | Building rules aren't checked the same way everywhere | Architecture & engineering | fault | Campaign | Medium | A saved bridge that breaks a building rule can load unchecked. You put it off on 29 December: a player can't get there today, but it matters once bridges move between sections or a rule gets stricter. Draft criteria are ready. Suggestion: Back to Next, to do before bridges move between sections. [Link](https://github.com/andmr-test-acct/Bridge-game/blob/claude/modest-pasteur-46ep1k/docs/acceptance/M25-rules-and-size.md) |
-| B-064 | Try one Discover bridge, such as Sydney Harbour | Discover | feature | Campaign | Large | Built with Sydney. You said on 29 December that Discover goes ahead. Waiting for your yes to open the pull request and merge. The opening screen is left for B-078. [Link](https://github.com/andmr-test-acct/Bridge-game/blob/claude/modest-pasteur-46ep1k/docs/acceptance/M26-discover-sydney.md) |
 | B-010 | Play-test Destroy it's new buttons (S11) | Destroy | check | Sandbox |  | Check the row of buttons for picking a disaster and its strength: can you tell what's chosen at a glance, and does the row read well? AC-S11-07. Laptop and real iPad. |
 | B-006 | Real iPad checks for twelve campaign milestones | UI/UX | check | Campaign | Large | Play the levels on a real iPad. So far, touch has mostly been tested on a simulated one. M6, M7, M8, M9, M12, M13, M14, M18b3, M20a, M20b, M20c and M21. The list is in docs/BUILD-SESSION.md. One session on today's game may cover most of it. |
 | B-005 | Play levels 9 and 10 yourself | Build | check | Campaign | Small | Play The canyon and Last crossing, the two hardest of the first ten levels, to check they're fair and fun. The checks still open from M11 and M14. |
@@ -91,7 +90,7 @@
 |---|---|---|---|---|---|---|
 | B-082 | Check how long the game takes to open on a real iPad | Architecture & engineering | check | Sandbox | Small | Time how long the game takes to open on a real iPad, inside the Claude app. You agreed this check on 25 December, for the first Sandbox play-test. |
 
-## Done (22)
+## Done (23)
 
 | Card | What | Category | Type | Owner | Size | Notes |
 |---|---|---|---|---|---|---|
@@ -112,6 +111,7 @@
 | B-014 | Play-test the Sandbox landing (S6) | UI/UX | check | Sandbox |  | Check the first Sandbox screen, with its two doors (Build it and Destroy it) and your saved bridges below. Is it clear where to go? AC-S6-08. Laptop and real iPad. |
 | B-015 | iPad with Reduce Motion: scenery may stay stale after zooming in Destroy it | Destroy | check | Sandbox |  | With the iPad's Reduce Motion setting on, the background may not redraw after you zoom in Destroy it. This is a check on a real iPad to see whether it happens. |
 | B-023 | Make the game file smaller, Destroy it first | Architecture & engineering | task | Campaign | Medium | The game file is 15,079 bytes smaller, with no change players notice. The level checker is no longer shipped, so it has to come back if players can ever load level files. About 8,000 more could go with a second tool when space is short. Merged 29 December 2026; your quick check is still owed. [Link](https://github.com/andmr-test-acct/Bridge-game/pull/171) |
+| B-064 | Try one Discover bridge, such as Sydney Harbour | Discover | feature | Campaign | Large | Merged on 29 December 2026: Discover is in the game with the Sydney Harbour Bridge. The opening screen is left for B-078, and more bridges are B-065. [Link](https://github.com/andmr-test-acct/Bridge-game/pull/173) |
 | B-016 | "Back to Destroy it" partly under "Hide" on Heavy river | Destroy | fault | Sandbox | Small | On the Heavy river level, two buttons overlap, so one is partly hidden and harder to press. Seen at 1024 px on 26 December; not checked since. [Link](https://github.com/andmr-test-acct/Bridge-game/pull/169) |
 | B-009 | Play-test rock fall and the meteor (S9) | Destroy | check | Sandbox |  | Drop rocks and a meteor on a bridge. Check that aiming is easy and that the damage looks believable. AC-S9-14. Laptop and real iPad. |
 | B-008 | Play-test the monsters, redrawn ones included (S5) | Destroy | check | Sandbox |  | Send the two monsters, Rumble and Rift, to hit a bridge. Check that they look right and that the result makes sense. AC-S5-14. Laptop and real iPad. |
