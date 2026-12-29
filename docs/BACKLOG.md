@@ -2,11 +2,13 @@
 
 **A copy, not the live list.** The live backlog is the board (link in `CLAUDE.md`, "The backlog"). Don't edit this page: change the board, then run `npm run backlog:copy`. Within a stage, the top row comes first.
 
-## Now (1)
+## Now (3)
 
 | Card | What | Category | Type | Owner | Size | Notes |
 |---|---|---|---|---|---|---|
 | B-071 | A set of ready-made bridges to destroy | Destroy | feature | Sandbox | Medium | Several different bridges ready to use in Destroy it, so players can start the fun without building first. From your vision. There is one starter bridge today. |
+| B-020 | Lay road on the real-bridge levels, with a note about road joins | UI/UX | feature | Campaign |  | Off hold: you asked for it next, 29 December. Rules drafted (M27, slice A), waiting for your yes. It turns Lay road on for the real-bridge levels, with a note about road joins. [Link](https://github.com/andmr-test-acct/Bridge-game/blob/claude/modest-pasteur-46ep1k/docs/acceptance/M27-opening-and-lay-road.md) |
+| B-078 | Redesign the opening screen: four sections and Continue | UI/UX | feature | Campaign |  | Replace today's big Play button and smaller Sandbox button with Continue plus four sections (Build, Discover, Create, Destroy), so a new player starts simply and has more to look forward to. Decided by you: Discover, Create and Destroy all open once levels 1 and 2 are passed with at least one star (29 December; this replaces the 28 December rule of 8 levels for Discover, and M26's open-to-everyone). Locked sections are shown, with what opens them. No special handling for people already playing. Today's "Build it" door (free build) is renamed to Create. A design agent is mocking up layouts. Open: what Create and Destroy open. To be built after the sandbox's S14, which also changes the opening screen. [Link](https://github.com/andmr-test-acct/Bridge-game/blob/claude/modest-pasteur-46ep1k/docs/acceptance/M27-opening-and-lay-road.md) |
 
 ## Waiting on you (10)
 
@@ -23,14 +25,12 @@
 | B-084 | Play-test the four small fixes (M24) | UI/UX | check | Campaign | Small | Merged without your play-test. Try Continue after changing a Sandbox bridge, the Moving around line in Help, and on the iPad the win panel on River crossing. AC-M24-10. Laptop and real iPad. [Link](https://github.com/andmr-test-acct/Bridge-game/pull/170) |
 | B-085 | Quick check of the smaller game file (M25) | Architecture & engineering | check | Campaign | Small | Play a few levels and open a Sandbox bridge: nothing should look or behave differently. AC-M25-12. [Link](https://github.com/andmr-test-acct/Bridge-game/pull/171) |
 
-## Next (5)
+## Next (3)
 
 | Card | What | Category | Type | Owner | Size | Notes |
 |---|---|---|---|---|---|---|
 | B-019 | "Try it in the sandbox" from the campaign's win screen (S7b) | Create | feature | Sandbox | Medium | A button on the win screen that takes the bridge you've just passed with into the Sandbox, to play with freely. It's the first direct link between two of your sections. Planned after the play-test; no criteria yet. |
-| B-020 | Lay road on the real-bridge levels, with a note about road joins | UI/UX | feature | Campaign |  | Lay road puts the whole road down in one go, but it's switched off on the real-bridge levels. This turns it on there, and warns that the structure may not line up with the road's joins. Held for the broader UX review. |
 | B-031 | Snowstorm (S10) | Destroy | feature | Sandbox | Large | A new disaster for Destroy it: a snowstorm for your bridge to stand up to. No design yet. Estimated at 4,000 to 7,000 bytes. Also named in your vision. |
-| B-078 | Redesign the opening screen: four sections and Continue | UI/UX | feature | Campaign |  | Replace today's big Play button and smaller Sandbox button with the four sections (Build, Discover, Create, Destroy) plus Continue, so a new player starts simply and has more to look forward to. Decided by you, 28 December 2026: (1) Create and Destroy open after 2 campaign levels are passed. (2) Locked sections are shown, with what opens them. (3) Discover opens with a star on 8 of the first 10 levels, the same rule as Bridges of the world. (4) No special handling for people already playing. (5) Discover shows as "Coming soon" until its first bridge is ready (B-064), so this doesn't wait for it. No criteria yet; they should cover renaming today's "Build it" door (free build) to Create, so it isn't confused with the Build section. Today the Sandbox is open from the start. 29 December: you said Discover goes ahead (B-064). Its button sits beside Sandbox for now and is open to everyone, which differs from point (3). Settle both when this card is worked on. |
 | B-028 | Bring the acceptance status page up to date | Architecture & engineering | task | Campaign | Small | The page that lists what's built and signed off has fallen behind. This corrects it, so chats don't work from old facts. docs/acceptance/README.md is behind on M18c and the new toolbar. |
 
 ## Later (46)
@@ -84,11 +84,12 @@
 | B-062 | Labels toggle for pieces and joints | UI/UX | idea |  |  | A switch that shows the name of every piece and joint on the bridge, so you can match them to what the panels say. |
 | B-068 | Pick a background | Create | feature |  |  | Let players choose the scenery behind their free build. From your vision. |
 
-## Inbox (not agreed yet) (1)
+## Inbox (not agreed yet) (2)
 
 | Card | What | Category | Type | Owner | Size | Notes |
 |---|---|---|---|---|---|---|
 | B-082 | Check how long the game takes to open on a real iPad | Architecture & engineering | check | Sandbox | Small | Time how long the game takes to open on a real iPad, inside the Claude app. You agreed this check on 25 December, for the first Sandbox play-test. |
+| B-087 | Opening screen buttons cover the front bridge once every level is passed | UI/UX | fault | Campaign | Small | With every level passed and a bridge in progress, the screen shows the message, Continue and the other buttons, and the lowest ones sit on the front bridge on laptop screens (seen at 1366 by 650). Nothing stops working. All three new opening-screen mock-ups (B-078) fix it. |
 
 ## Done (23)
 

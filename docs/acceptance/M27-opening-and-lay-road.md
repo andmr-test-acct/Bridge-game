@@ -12,7 +12,7 @@
 No level, save, price or physics change. Older tests that expect the button off on real-bridge levels change with your agreement.
 
 ## Slice B: the opening screen
-Rules to follow, with pictures of the layout, once these are answered.
+Rules to follow once a layout is chosen: three mock-ups are in [the design write-up](../design/opening-screen/options.md) (A two by two, B signs on the bridge, C a list).
 
 **Already decided (B-078):** Continue plus four sections, Build, Discover, Create and Destroy. **Discover, Create and Destroy all open once levels 1 and 2 are passed with at least one star** (you, 29 December; this replaces the 8-level rule for Discover, and AC-M26-01's open to everyone). Locked sections are shown, with what opens them. No special handling for people already playing. The free build door "Build it" is renamed, so it isn't confused with Build.
 
