@@ -28,6 +28,7 @@ import { startLevelById } from '../../support/level-by-id';
 import { expectFramed, expectFreeAtLeast, expectLayoutClean, openAt, region } from '../../support/m13-browser';
 import { frozenBundledJson, useFrozenRivers } from '../../support/m16-frozen-browser';
 import { fitView } from '../../support/grid'; // Revised 2026-12-24 (the View button; the user agreed)
+import { cutOff } from '../m20/support/toolbar'; // Revised 2026-12-29 (S14)
 
 const build = useTestBuild();
 useFrozenRivers();
@@ -280,6 +281,7 @@ for (const [name, size, dims] of VIEWPORTS) {
       };
       await openAt(page, build.url(), size, 'river-crossing');
       const idle = (await boxes()) as Record<string, Rect>;
+      const levelBar = (await page.locator('.top-bar').boundingBox())!.height; // Revised 2026-12-29 (S14)
       expect(Object.keys(idle).length, 'fixture check: toolbar controls').toBeGreaterThan(8);
       const cancelSlot = await page.evaluate(() => {
         const c = document.querySelector('[data-testid="cancel-placement"]')!;
@@ -335,7 +337,13 @@ for (const [name, size, dims] of VIEWPORTS) {
       await byTestId(page, 'level-select-back').click();
       await openFreeBuild(page);
       delete idle['analysis-toggle']; // M23 revision (AC-M23-77): with no Help or Hint, and the picker after it, it's elsewhere
+      // Revised 2026-12-29 (S14): free build has Stone, so its material buttons and what follows them may differ; the top row and row 2 up to Erase
+      // stay, and everything still fits at the same height.
+      for (const id of Object.keys(idle)) if (/^(material-|lay-road$|mirror-toggle$|cancel-placement$)/.test(id)) delete idle[id];
+      expect(Object.keys(idle), 'fixture check: still compared').toEqual(expect.arrayContaining(['levels-button', 'test-start', 'undo', 'tool-erase']));
       await expectSame(idle, 'the sandbox');
+      expect((await page.locator('.top-bar').boundingBox())!.height, 'the sandbox: the same height').toBeCloseTo(levelBar, 0);
+      expect(await cutOff(page), 'the sandbox').toEqual([]);
 
       // M20a revision: each separator has a control on both sides, in its own row.
       const between = await page.locator('.toolbar').evaluate((bar) => {
