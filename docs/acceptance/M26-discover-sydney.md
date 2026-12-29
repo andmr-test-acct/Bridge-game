@@ -1,6 +1,6 @@
 # M26: Discover, with the Sydney Harbour Bridge
 
-**Status:** 2026-12-29, **criteria drafted, waiting for your approval.** No tests or game code yet. Backlog card B-064. You asked for this.
+**Status:** **approved 2026-12-29** (the user: the rules, with the About panel wording). Tests and build next, in this order: A, B, C, D. Backlog card B-064. You asked for this.
 
 ## What you asked for
 1. Choosing Discover shows a splash screen, describing the section, over a bridge selection screen.
