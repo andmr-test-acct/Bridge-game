@@ -1,6 +1,6 @@
 # S15 build prompt (Codex): ready-made bridges to destroy
 
-Paste into a **fresh** Codex session, **once the user has approved the tests**.
+Paste into a **fresh** Codex session, now that the user has approved the tests.
 
 You're building **S15: ready-made bridges to destroy**, in repository `andmr-test-acct/Bridge-game`. Claude, the sandbox coordinator, reviews your work, opens the PR and merges with the user's yes. **Every merge to `main` publishes the game to the user's friends.**
 
