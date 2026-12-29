@@ -169,9 +169,9 @@ function drawDesignLayers(ctx: CanvasRenderingContext2D, still: Camera, game: Ga
   const underwater = !!level.riverbed;
   // Destroy it's monster (S5): its body and resting arm stand behind the whole bridge.
   if (game.destroy) {
+    drawSnowSky(ctx, camera, game);
     ctx.save();
     clip();
-    drawSnowSky(ctx, camera, game);
     drawMonster(ctx, camera, game, !!fx?.reducedMotion, false);
     ctx.restore();
   }
