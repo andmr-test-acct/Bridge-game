@@ -126,6 +126,7 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
   - *Revised 2026-12-23 (M20a; the user agreed), from the build of M20a ([M20a-toolbar.md](M20a-toolbar.md)):* in the top bar, "Level 4" sits above "Soft ground"; read as text it's still "Level 4 · Soft ground". A world level names its collection (AC-M20-20). The result panel's title doesn't change.
   - `level-title` in the top bar reads "Level {n} · {name}", where n is the level's position in its pack (1 to 10 for `main`) and the separator is a middle dot with spaces. For example: "Level 4 · Soft ground".
   - In the sandbox it reads "Sandbox", and on a custom level, just its name.
+  - *Revised 2026-12-29 (S14: the first site is renamed Ravine; the user asked)*: on a free-build site it reads the site's name, "Ravine" for the first.
   - The result panel's title (`result-title`) holds two parts: `result-level`, the same text, and `result-status`. The status is "Passed!", "Not passed", or "Not passed — over budget by $X", the wording M6 had for the whole title.
 - **AC-M13-05** `[Browser]` (audit #2). **The hint panel fits its rail and never hides its content.**
   - *Revised 2026-12-23 (M20b; the user agreed), from the build of M20b ([M20b-test-and-results.md](M20b-test-and-results.md)):* the hint panel is only as tall as its text, up to the rail's full height; then it scrolls as before (AC-M20-35).

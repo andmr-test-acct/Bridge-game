@@ -39,7 +39,8 @@ it('AC-M22-05: it keeps its ID, title, five materials and vehicles, starting on 
   const game = newGame(older());
   game.openSandbox();
   expect(game.level.id).toBe('sandbox');
-  expect(levelTitle(game.place, game.level, ALL_LEVELS)).toBe('Sandbox');
+  // Revised 2026-12-29 (the user renamed the first site "Ravine").
+  expect(levelTitle(game.place, game.level, ALL_LEVELS)).toBe('Ravine');
   expect([...game.level.materials].sort()).toEqual(['cable', 'masonry', 'road', 'steel', 'wood']);
   expect([game.canChooseVehicle, game.vehicleChoice]).toEqual([true, 'car']);
 });

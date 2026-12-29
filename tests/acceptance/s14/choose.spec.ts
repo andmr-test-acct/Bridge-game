@@ -27,7 +27,7 @@ async function picture(page: Page, row: SiteRow) {
   return drawn.screenshot();
 }
 
-test('AC-S14-01: a first visit with no stars: the heading, five open sites with picture, name, line and "Empty"; nothing written; Build it’s line', async ({ page }) => {
+test('AC-S14-01: a first visit with no stars: the heading, six open sites with picture, name, line and "Empty"; nothing written; Build it’s line', async ({ page }) => {
   await boot(page, build.url());
   await list(page);
   await expect(door(page)).toContainText('Your free build, Unlimited spending, Experiment!');
@@ -184,7 +184,7 @@ for (const { touch, sizes } of [
   test.describe(touch ? 'touch' : 'laptop', () => {
     test.use({ viewport: sizes[0], hasTouch: touch, deviceScaleFactor: touch ? 2 : 1 });
     test(`AC-S14-02: ${touch ? 'iPad sizes' : 'laptop sizes'}: the panel fits without scrolling, and all five materials fit on every site`, async ({ page }) => {
-      test.setTimeout(60_000);
+      test.setTimeout(90_000);
       await start(page);
       for (const size of sizes) {
         await page.setViewportSize(size);

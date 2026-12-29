@@ -31,7 +31,7 @@ function fiveBuilt() {
 }
 
 describe('your free builds', () => {
-  it('AC-S14-06: today’s free build opens on Sandbox as you left it, by every way in', () => {
+  it('AC-S14-06: today’s free build opens on Ravine as you left it, by every way in', () => {
     const memory = new Memory();
     memory.json(PROGRESS_KEY, { version: 1, levels: { sandbox: CURRENT } });
     const game = newGame(memory);
@@ -68,7 +68,7 @@ describe('your free builds', () => {
   });
 
   for (const [i, row] of SITE_ROWS.entries()) {
-    it(`AC-S14-06: an edit on ${row.name} leaves the other four records byte for byte the same`, () => {
+    it(`AC-S14-06: an edit on ${row.name} leaves the other five records byte for byte the same`, () => {
       const memory = fiveBuilt();
       const others = () => SITE_ROWS.filter((r) => r !== row).map((r) => JSON.stringify(levelsIn(memory)[r.id]));
       const before = others();
@@ -148,6 +148,18 @@ describe('your saved bridges', () => {
     expect(memory.data.get(key)).toBe(before);
     expect(game.editor.addMember({ x: 0, y: 0 }, { x: 1, y: 0 }, 'masonry').ok).toBe(true);
     expect(JSON.parse(memory.data.get(key)!).rules.materials).toEqual(ALL_MATERIALS);
+  });
+
+  // Added 2026-12-29 (the user renamed the first site).
+  it('AC-S14-06: an older bridge from the first site is listed as "Ravine", and its record is untouched', () => {
+    const memory = new Memory();
+    const made = new SandboxStore(memory, () => new Date('2026-12-28T00:00:00Z')).create({
+      level: { ...DEFAULT_LEVEL, name: 'Sandbox' }, packId: 'sandbox', name: 'Older copy', start: 'copy', design: OLD,
+    });
+    expect(made.ok).toBe(true);
+    const before = sandboxKeys(memory);
+    expect(newGame(memory).sandboxStore!.load().saves).toMatchObject([{ name: 'Older copy', levelName: 'Ravine' }]);
+    expect(sandboxKeys(memory)).toEqual(before);
   });
 
   it('AC-S14-06: a remix of a campaign level keeps the materials it was saved with', () => {

@@ -25,36 +25,48 @@ Press **Build it** and choose where to build: today's site, a river, soft ground
 6. **Stone and the toolbar** (found by the tests). Free build's toolbar no longer matches the campaign's from the materials on. Settled: change the five older layout rules (AC-M13-03, AC-M20-17, AC-M20-19, AC-M23-77, AC-S12-01).
 7. **Continue** (M24, added after this draft). Settled: it remembers the site (AC-S14-10).
 
+**Changed after your play-test (2026-12-29).** The criteria below are revised to match.
+
+8. The first site is **Ravine**, not "Sandbox". Its ID stays `sandbox`, so nothing saved moves. The menu's Sandbox button keeps its name.
+9. **New pictures:** all sites at one scale, larger, above the words, with supports, pier places and the soft ground drawn (AC-S14-11).
+10. **A sixth site, High rocks,** for cables: rock anchors 9 m up, no low supports, no piers. Every material, steel included.
+11. The size allowance is **5,000 bytes** (was 2,600).
+
 ## Conventions
 
 - **`src/sandbox/sites.ts`** (DOM-free) exports `SITES`, in this order, and `siteOf(id?)`, which gives today's site for a missing or unknown ID. Each entry is `{ line, level }`, where `level` is a `LevelSpec`.
 
   | Name | Level ID | Ground from | Line | Build area |
   |---|---|---|---|---|
-  | Sandbox | `sandbox` | `DEFAULT_LEVEL` | 12 m wide. Supports 2 m down each side. | Unchanged |
+  | Ravine | `sandbox` | `DEFAULT_LEVEL` | 12 m wide. Supports 2 m down each side. | Unchanged |
   | River | `sandbox:river` | `river-crossing` | 16 m wide. Buy piers to stand in the water. | Unchanged |
   | Soft ground | `sandbox:soft` | `soft-ground` | 8 m wide. Supports pull out if they carry too much. | Unchanged |
   | Deep gorge | `sandbox:gorge` | `steel-arch` | 24 m wide. Supports 5 m down the walls. | Up to 6 m above the road |
   | Wide river | `sandbox:wide` | `stone-viaduct` | 24 m wide. Buy piers for a long bridge. | Up to 6 m above the road |
+  | High rocks | `sandbox:high` | Its own (below) | 22 m wide. Rocks 9 m up on each side for cables. | `minX` -1, `maxX` 23, `minY` -4, `maxY` 10 |
+
+  - *Revised 2026-12-29 (the user, after the play-test)*: the first row was "Sandbox", and High rocks is new.
+  - **High rocks' ground** matches no campaign level. Road from (0, 0) to (22, 0), goal x 23, mirror axis x 11. Four rock pins: the two road ends, and (0, 9) and (22, 9). Banks: the two walls down to y -12, and a rock 2 m wide and 9 m high behind each top support. No piers, no riverbed. Scenery `quarry-midday`. `sites.json` holds it exactly.
+  - *Probed 2026-12-29 (`npm run probe` with a level file):* a simple bridge hung on cables from the two top supports carries the car, truck, heavy truck and monster truck there.
 
   - **"Ground"** is the banks, supports, pier places and prices, riverbed, road, goal and scenery. `scenarioOf` already copies these. The level's solution, hints, stars, card, description, vehicles and pack are never copied.
   - Every site has all five materials, `vehicleChoice: true`, the car to start with, and `gridSpacing: 1` (so it opens on 0.5 m, as today's does).
   - **`DEFAULT_LEVEL` itself doesn't change.** `SITES[0].level` is `DEFAULT_LEVEL` with Stone added. `STARTER.level` becomes `SITES[0].level`. Remixes of campaign levels keep AC-S1-03's materials.
 - **Place:** `{ kind: 'sandbox'; site?: string }`. No `site` means today's site, so old browser history and `openSandbox()` work as before. `openSandbox(site?)` takes a level ID.
 - **Where a free build is saved:** `bridge-game.progress`, `levels[<level ID>].last`. Today's stays at `levels.sandbox.last`. No version change.
-- **Test IDs:** `sandbox-sites` (the chooser's list) and `sandbox-site-river`, `-soft`, `-gorge`, `-wide` and `sandbox-site-sandbox` (one button each). `sandbox-free` stays on the door.
-- **Fixture:** `tests/fixtures/sandbox/sites.json` holds the five sites' ground, written out.
+- **Test IDs:** `sandbox-sites` (the chooser's list) and `sandbox-site-river`, `-soft`, `-gorge`, `-wide`, `-high` and `sandbox-site-sandbox` (one button each). `sandbox-free` stays on the door.
+- **Fixture:** `tests/fixtures/sandbox/sites.json` holds the six sites' ground, written out.
 
 ## Criteria
 
 ### Choosing a site
 
-- **AC-S14-01** `[Browser]` **Choose where to build.** Sandbox, then Build it, opens a panel headed **"Where do you want to build?"** with five buttons, in the order above *(layout, names and lines: check in play-test)*.
+- **AC-S14-01** `[Browser]` **Choose where to build.** Sandbox, then Build it, opens a panel headed **"Where do you want to build?"** with six buttons, in the order above, in three columns with the picture above the words *(layout, names and lines: check in play-test)*. *Revised 2026-12-29 (the user, after the play-test)*: was five.
   - Each has a small picture, the name, the line, and **"Your bridge is here"** or **"Empty"**. The picture shows your free build there, or the empty site.
   - It's the same on a first visit with no stars. Nothing is locked, and opening the panel writes nothing.
   - Pressing one opens Build on that site. The top bar's title is the site's name.
   - Back, Escape and the browser's Back close the panel and return focus to Build it, with and without browser history (AC-S2-05). From Build, Menu goes where it goes today.
-  - Focus starts on the site you built on last since the page loaded, otherwise on Sandbox. Tab follows the order you see.
+  - Focus starts on the site you built on last since the page loaded, otherwise on Ravine. Tab follows the order you see.
   - Build it's line stays "Your free build, Unlimited spending, Experiment!".
 
 - **AC-S14-02** `[Browser]` **It fits.** At 1024 × 768 and 1180 × 820 (touch), and 1280 × 720, 1280 × 800 and 1366 × 768, with the tests' wide font:
@@ -69,7 +81,7 @@ Press **Build it** and choose where to build: today's site, a river, soft ground
   - The banks, supports (with their 32 kN limits on Soft ground), pier places, pier prices, riverbed, road, goal and scenery equal the source level's.
   - The build area is the source's, except the height above the road on Deep gorge and Wide river.
   - No solution, partial solution, hint, star, badge, card or description is on it. No ID in `SITES` is a campaign level's ID.
-  - All five equal `sites.json`. **If a campaign level's ground changes later, this test fails, and the sandbox site keeps its old ground.** Otherwise a player's free build could stop fitting.
+  - All six equal `sites.json`. High rocks has its own ground (Conventions), with no source level. **If a campaign level's ground changes later, this test fails, and the sandbox site keeps its old ground.** Otherwise a player's free build could stop fitting.
   - *Probed 2026-12-28:* raising the height to 6 m doesn't make the scene smaller. At 1024 × 768, Wide river is drawn at 24.9 px a meter at 0, 2, 3, 4 and 6 m, and Deep gorge at 33.5.
 
 - **AC-S14-04** `[Logic]` **You can build and test on every site.** On each one:
@@ -87,9 +99,10 @@ Press **Build it** and choose where to build: today's site, a river, soft ground
 ### Your bridges are safe
 
 - **AC-S14-06** `[Logic]` **Nothing you've built is lost or moved.**
-  - **Today's free build** opens on Sandbox exactly as you left it, from a progress record saved by the current version.
-  - **Each site keeps its own free build.** Edit on all five, reload, and each has its own bridge. An edit on one leaves the other four records byte for byte the same.
+  - **Today's free build** opens on Ravine exactly as you left it, from a progress record saved by the current version.
+  - **Each site keeps its own free build.** Edit on all six, reload, and each has its own bridge. An edit on one leaves the other five records byte for byte the same.
   - **Your saved bridges** open on the ground they were saved with, whatever site or level that was. Listing and opening them writes nothing to them.
+  - **Older bridges from the first site** read "Ravine" in your lists too. Nothing in the saved record changes. *Revised 2026-12-29 (the user, after the play-test)*.
   - **Stone in older bridges:** a saved bridge with `source.packId` `'sandbox'` offers all five materials when you open it. The record is written only by your next edit. Remixes of campaign levels keep the materials they were saved with.
   - **A free build that can't be read,** or doesn't fit its site, empties that site only. The unreadable text is copied first, as M21 does.
   - **Going back to an older version of the game** loses nothing: it keeps the new sites' records and opens today's free build.
@@ -105,19 +118,26 @@ Press **Build it** and choose where to build: today's site, a river, soft ground
 
 - **AC-S14-10** `[Logic]` + `[Browser]` **Continue remembers your site.** *(Added 2026-12-29; the user agreed.)*
   - When the last bridge you changed is a free build, Continue on the opening screen opens that site, with its bridge.
-  - Under "Continue": "Sandbox · Free build" for the Sandbox site, as today, and "Sandbox · " and the site's name for the others, such as "Sandbox · River".
-  - A record made by today's game, which names no site, opens the Sandbox site. So does one naming a site that isn't there.
+  - Under "Continue": "Sandbox · " and the site's name, such as "Sandbox · Ravine" or "Sandbox · River". *Revised 2026-12-29 (the user, after the play-test)*: the first site read "Sandbox · Free build".
+  - A record made by today's game, which names no site, opens Ravine. So does one naming a site that isn't there.
   - The save's format doesn't change, and an older version of the game still reads the record and opens today's free build.
   - AC-M24-07's fit still holds with the longest name.
 
+### The pictures
+
+- **AC-S14-11** `[Browser]` **They tell the sites apart.** *(Added 2026-12-29 after the play-test.)*
+  - All six are drawn at one scale. Each has water along its whole bottom edge between the banks, and that gap is in proportion to the site's width (within 5%).
+  - The six pictures differ from each other.
+  - Each shows its supports and pier places, and Soft ground its weak supports and ground *(check in play-test)*.
+
 ### Size and play-test
 
-- **AC-S14-08** `[Build]` **Size.** At most **2,600 bytes** over the merge base with `main`, measured with a script like `tests/acceptance/s13/compare-size.sh` (same tools, both byte counts recorded), and within the overall 580,000. Once S14 has merged, only the overall limit applies.
+- **AC-S14-08** `[Build]` **Size.** At most **5,000 bytes** (*Revised 2026-12-29 (the user, after the play-test)*: was 2,600) over the merge base with `main`, measured with a script like `tests/acceptance/s13/compare-size.sh` (same tools, both byte counts recorded), and within the overall 580,000. Once S14 has merged, only the overall limit applies.
   - *Measured 2026-12-28:* a working prototype with the chooser, sites, Stone and per-site saves came to 562,120 bytes, **+2,015**.
 
 - **AC-S14-09** `[Manual]` **Your play-test,** on an iPad in landscape and a laptop:
   - Open Build it. Is it clear what each site is for? Is the extra tap a nuisance?
-  - Is your old free build where you left it, under Sandbox?
+  - Is your old free build where you left it, under Ravine? Do the pictures tell the sites apart? Is High rocks good for cables?
   - Build something with piers, something with cables and a tower, and something from the low supports in the gorge. Does each site have enough room?
   - Is Wide river too small to build on comfortably on the iPad?
   - Try Stone. Then save a copy from two sites, and break both in Destroy it.

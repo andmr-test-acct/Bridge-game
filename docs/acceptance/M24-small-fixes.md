@@ -41,6 +41,7 @@ Today Continue opens the first level without a star.
   - *Revised 2026-12-29 ([S14-more-sites.md](S14-more-sites.md); the user agreed; applies from the S14 build):* a free build is remembered with its site (AC-S14-10).
 - **AC-M24-06** `[Logic]` + `[Browser]` (revises AC-M20-01, 02, 03). Continue opens the last bridge, as it was saved. With none, or if it can't be opened, the opening screen is as today. With one, Continue shows and is the main button in every state, also for a player who has only used the Sandbox, or has passed every level (the message stays).
 - **AC-M24-07** `[Browser]` (revises AC-M20-02, 05). Under "Continue": the level as today, "Sandbox · Free build", or "Sandbox · " and the saved bridge's name. At most two lines, a longer name ends with "…", and AC-M20-05's fit holds at all six sizes.
+  - *Revised 2026-12-29 (S14: the first site is renamed Ravine; the user asked)*: "Sandbox · Free build" now reads "Sandbox · " and the site's name (AC-S14-10).
   - *Revised 2026-12-29 ([S14-more-sites.md](S14-more-sites.md); the user agreed; applies from the S14 build):* on a site other than Sandbox the words are "Sandbox · " and the site's name (AC-S14-10).
 - **AC-M24-08** `[Browser]` (revises AC-M20-10). On the level selection, the mark is on Continue's level. When Continue is a Sandbox bridge, it's on the first level without a star, as today.
 

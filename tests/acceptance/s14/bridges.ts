@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { STARTER } from '../../../src/sandbox/starter';
 import { REPO_ROOT } from '../../support/repo';
+import { highBridge } from './high-bridge';
 import type { SiteRow } from './table';
 
 const FILES: Record<string, string> = {
@@ -14,6 +15,7 @@ const FILES: Record<string, string> = {
 };
 
 export function holdingJson(row: SiteRow): string {
+  if (row.id === 'sandbox:high') return JSON.stringify(highBridge());
   if (!row.source) return JSON.stringify(STARTER.design);
   return JSON.stringify(JSON.parse(fs.readFileSync(path.join(REPO_ROOT, FILES[row.source]), 'utf8')).reference);
 }

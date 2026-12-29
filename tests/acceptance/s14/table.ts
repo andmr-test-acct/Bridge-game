@@ -1,7 +1,8 @@
+// Revised 2026-12-29 (the user, after the play-test): Ravine (was "Sandbox"), and a sixth site, High rocks.
 // S14's table of sites, from the criteria's Conventions (docs/acceptance/S14-more-sites.md). No imports, so the logic tests and
 // the browser specs both use it, and it loads before src/sandbox/sites.ts exists.
 export const SITE_ROWS = [
-  { id: 'sandbox', testId: 'sandbox-site-sandbox', name: 'Sandbox', source: null, width: 12, road: 6,
+  { id: 'sandbox', testId: 'sandbox-site-sandbox', name: 'Ravine', source: null, width: 12, road: 6,
     line: '12 m wide. Supports 2 m down each side.' },
   { id: 'sandbox:river', testId: 'sandbox-site-river', name: 'River', source: 'river-crossing', width: 16, road: 8,
     line: '16 m wide. Buy piers to stand in the water.' },
@@ -11,6 +12,8 @@ export const SITE_ROWS = [
     line: '24 m wide. Supports 5 m down the walls.' },
   { id: 'sandbox:wide', testId: 'sandbox-site-wide', name: 'Wide river', source: 'stone-viaduct', width: 24, road: 12,
     line: '24 m wide. Buy piers for a long bridge.' },
+  { id: 'sandbox:high', testId: 'sandbox-site-high', name: 'High rocks', source: null, width: 22, road: 11,
+    line: '22 m wide. Rocks 9 m up on each side for cables.' },
 ] as const;
 
 /** `road` above is the number of pieces Lay road places (probed 2026-12-28). */

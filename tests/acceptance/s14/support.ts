@@ -9,6 +9,7 @@ import type { LevelSpec } from '../../../src/core/level';
 import { ALL_LEVELS } from '../../../src/levels/packs';
 import { STARTER } from '../../../src/sandbox/starter';
 import type { M22Game } from '../m22/support/game';
+import { highBridge } from './high-bridge';
 import type { SiteRow } from './table';
 
 export interface Site { line: string; level: LevelSpec }
@@ -25,6 +26,7 @@ export const sourceOf = (row: SiteRow): LevelSpec => {
 
 /** A bridge that carries a car on the site: the starter, or the source level's own bridge, read from its file when the test runs. */
 export function holding(row: SiteRow): Design {
+  if (row.id === 'sandbox:high') return parseDesign(JSON.stringify(highBridge()), { anchorIds: ['A1', 'A2', 'A3', 'A4'] });
   if (!row.source) return structuredClone(STARTER.design);
   const source = sourceOf(row);
   const anchorIds = [...source.anchors, ...(source.pierSlots ?? [])].map((a) => a.id);

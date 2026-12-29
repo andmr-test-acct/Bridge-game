@@ -39,7 +39,7 @@ async function buildAndReload(page: Page, row: (typeof SITE_ROWS)[number]) {
   await page.reload();
 }
 
-test('AC-S14-10: after building on River, Continue reads "Sandbox · River" and opens it; then the Sandbox reads "Free build"', async ({ page }) => {
+test('AC-S14-10: after building on River, Continue reads "Sandbox · River" and opens it; then Ravine reads "Ravine"', async ({ page }) => {
   await openApp(page, build.url());
   await buildAndReload(page, river);
   await expect(words(page)).toHaveText('Sandbox · River');
@@ -49,7 +49,7 @@ test('AC-S14-10: after building on River, Continue reads "Sandbox · River" and 
   await expect(words(page), 'without a reload too').toHaveText('Sandbox · River');
   await page.reload();
   await buildAndReload(page, sandbox);
-  await expect(words(page)).toHaveText('Sandbox · Free build');
+  await expect(words(page)).toHaveText('Sandbox · Ravine');
   await goOn(page, 'sandbox');
 });
 
@@ -57,10 +57,10 @@ for (const [what, entries] of [
   ['today’s record, which names no site', { 'bridge-game.continue': '1|free' }],
   ['a record naming a site that isn’t there', record('sandbox:nowhere')],
 ] as const) {
-  test(`AC-S14-10: ${what}, opens the Sandbox`, async ({ page }) => {
+  test(`AC-S14-10: ${what}, opens Ravine`, async ({ page }) => {
     await seed(page, entries);
     await openApp(page, build.url());
-    await expect(words(page)).toHaveText('Sandbox · Free build');
+    await expect(words(page)).toHaveText('Sandbox · Ravine');
     await goOn(page, 'sandbox');
   });
 }

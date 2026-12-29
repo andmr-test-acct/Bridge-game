@@ -1,4 +1,4 @@
-// S14 logic: the five sites' ground (AC-S14-03). Contract: ./support.ts. Fixture: tests/fixtures/sandbox/sites.json, keyed by level
+// S14 logic: the six sites' ground (AC-S14-03). Contract: ./support.ts. Fixture: tests/fixtures/sandbox/sites.json, keyed by level
 // ID. If a campaign level's ground changes later, the source check fails: the site keeps its old ground (sites.json stays).
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_LEVEL } from '../../../src/core/level';
@@ -12,7 +12,7 @@ import { ALL_MATERIALS, NEW_SITES, SITE_ROWS, TALL } from './table';
 const NEVER = ['reference', 'solution', 'partial', 'hints', 'stars', 'card', 'badge', 'description', 'why', 'calibration', 'engineerCost', 'difficulty', 'tags', 'pack', 'vehicles'];
 
 describe('the sites', () => {
-  it('AC-S14-03: SITES has the five sites in order, with their IDs, names and lines; none takes a campaign level’s ID', async () => {
+  it('AC-S14-03: SITES has the six sites in order, with their IDs, names and lines; none takes a campaign level’s ID', async () => {
     const { SITES } = await sitesModule();
     expect(SITES.map((s) => [s.level.id, s.level.name, s.line])).toEqual(SITE_ROWS.map((r) => [r.id, r.name, r.line]));
     const campaign = ALL_LEVELS.map((l) => l.id);
@@ -41,14 +41,22 @@ describe('the sites', () => {
   it('AC-S14-03: DEFAULT_LEVEL is unchanged; the first site and the starter are it with Stone', async () => {
     const { SITES } = await sitesModule();
     expect([...DEFAULT_LEVEL.materials].sort()).toEqual(['cable', 'road', 'steel', 'wood']);
-    const { materials, ...rest } = SITES[0].level;
-    const { materials: today, ...base } = DEFAULT_LEVEL;
+    // Revised 2026-12-29 (the user): the first site is named Ravine.
+    const { materials, name, ...rest } = SITES[0].level;
+    const { materials: today, name: _, ...base } = DEFAULT_LEVEL;
+    expect(name).toBe('Ravine');
     expect(rest).toEqual(base);
     expect([...materials].sort()).toEqual([...today, 'masonry'].sort());
     expect(STARTER.level).toEqual(SITES[0].level);
   });
 
-  for (const row of NEW_SITES) {
+  // Revised 2026-12-29 (the user): High rocks has its own ground.
+  it('AC-S14-03: High rocks’ ground is the one written in the fixture', async () => {
+    const { siteOf } = await sitesModule();
+    expect(ground(siteOf('sandbox:high').level)).toEqual(fixtureGround()['sandbox:high']);
+  });
+
+  for (const row of NEW_SITES.filter((r) => r.source)) {
     it(`AC-S14-03: ${row.name}’s ground is ${row.source}’s${TALL.includes(row.id) ? ', with 6 m of height above the road' : ''}`, async () => {
       const { siteOf } = await sitesModule();
       const source = ground(sourceOf(row));
@@ -60,7 +68,7 @@ describe('the sites', () => {
     });
   }
 
-  it('AC-S14-03: all five equal sites.json', async () => {
+  it('AC-S14-03: all six equal sites.json', async () => {
     const { SITES } = await sitesModule();
     const fixture = fixtureGround();
     expect(Object.keys(fixture)).toEqual(SITE_ROWS.map((r) => r.id));

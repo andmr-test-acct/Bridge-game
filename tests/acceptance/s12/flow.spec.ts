@@ -34,7 +34,8 @@ test('AC-S12-04: copy stays independent, appears newest first and opens through 
   await expect(byTestId(page,'sandbox-carry-on')).toBeHidden();
   const mine = row(page,'s2');
   await expect(mine).toContainText('My copy');
-  await expect(mine).toContainText('Sandbox');
+  // Revised 2026-12-29 (the user renamed the first site "Ravine").
+  await expect(mine).toContainText('Ravine');
   await expect(mine.getByTestId('sandbox-row-picture')).toHaveCount(1);
   expect(await page.getByRole('group',{name:/\bs\d+\b/}).evaluateAll(rs => rs.map(r=>r.getAttribute('data-save-id')))).toEqual(['s3','s2','s1']);
   await enter(page).click();
