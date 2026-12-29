@@ -121,6 +121,7 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
   - **No row of the toolbar starts or ends with a separator.**
   - In Test mode and the replay, the build tools stay in place, disabled, as today (decision 8).
   - *Revised 2026-12-22 (M19a Editing, approved by the user; [M19-usability.md](M19-usability.md)):* Erase (`tool-erase`) and Lay road (`lay-road`) take Delete's slot; the "Delete's label" case is dropped and "Erase on" is added to the states (AC-M19-08).
+  - *Revised 2026-12-29 ([S14-more-sites.md](S14-more-sites.md); the user agreed; applies from the S14 build):* free build has a fifth material, Stone. Compared with the campaign levels, only the top row and row 2 up to Erase stay in the same places; the material buttons and what follows them may differ. Everything still fits, at the same height.
 - **AC-M13-04** `[Browser]` (decision 16). **The level's number and name are shown.**
   - *Revised 2026-12-23 (M20a; the user agreed), from the build of M20a ([M20a-toolbar.md](M20a-toolbar.md)):* in the top bar, "Level 4" sits above "Soft ground"; read as text it's still "Level 4 · Soft ground". A world level names its collection (AC-M20-20). The result panel's title doesn't change.
   - `level-title` in the top bar reads "Level {n} · {name}", where n is the level's position in its pack (1 to 10 for `main`) and the separator is a middle dot with spaces. For example: "Level 4 · Soft ground".

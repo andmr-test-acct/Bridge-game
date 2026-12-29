@@ -22,6 +22,8 @@ Press **Build it** and choose where to build: today's site, a river, soft ground
 3. **May you build higher on the two 24 m sites?** *Yes, up to 6 m above the road.* The campaign's levels stop at 2 m (Steel arch) and at the road itself (Stone viaduct). Without this there's no room for towers and cables, which you asked for. The ground, supports and piers stay the same.
 4. **Do bridges you've already saved from free build or the starter get Stone too?** *Agreed.* Otherwise the same site offers four materials in an old bridge and five in a new one. Nothing in the bridge changes.
 5. **Approve the changes to earlier criteria** listed at the end, and an allowance of **2,600 bytes**? *Agreed.*
+6. **Stone and the toolbar** (found by the tests). Free build's toolbar no longer matches the campaign's from the materials on. Settled: change the five older layout rules (AC-M13-03, AC-M20-17, AC-M20-19, AC-M23-77, AC-S12-01).
+7. **Continue** (M24, added after this draft). Settled: it remembers the site (AC-S14-10).
 
 ## Conventions
 
@@ -99,6 +101,15 @@ Press **Build it** and choose where to build: today's site, a river, soft ground
   - On River and Wide river, the pier note in Destroy it's Edit stays clear of the Back buttons (AC-S13-06).
   - Remix a level is unchanged. A remix of River crossing and a copy from River are separate bridges and may share a name after the warning.
 
+### Continue
+
+- **AC-S14-10** `[Logic]` + `[Browser]` **Continue remembers your site.** *(Added 2026-12-29; the user agreed.)*
+  - When the last bridge you changed is a free build, Continue on the opening screen opens that site, with its bridge.
+  - Under "Continue": "Sandbox · Free build" for the Sandbox site, as today, and "Sandbox · " and the site's name for the others, such as "Sandbox · River".
+  - A record made by today's game, which names no site, opens the Sandbox site. So does one naming a site that isn't there.
+  - The save's format doesn't change, and an older version of the game still reads the record and opens today's free build.
+  - AC-M24-07's fit still holds with the longest name.
+
 ### Size and play-test
 
 - **AC-S14-08** `[Build]` **Size.** At most **2,600 bytes** over the merge base with `main`, measured with a script like `tests/acceptance/s13/compare-size.sh` (same tools, both byte counts recorded), and within the overall 580,000. Once S14 has merged, only the overall limit applies.
@@ -119,7 +130,7 @@ Press **Build it** and choose where to build: today's site, a river, soft ground
 
 ## Implementation tests expected
 
-- **Logic:** AC-S14-03, 04 and 06, on `SITES`, `Game`, `Progress` and `SandboxStore` with an in-memory storage.
+- **Logic:** AC-S14-03, 04, 06 and 10, on `SITES`, `Game`, `Progress` and `SandboxStore` with an in-memory storage.
 - **Browser:** AC-S14-01, 02, 05 and 07. Loop over sizes and sites inside a test, as the page needs no reload.
 - **Build:** AC-S14-08.
 
@@ -132,6 +143,7 @@ Press **Build it** and choose where to build: today's site, a river, soft ground
 | `src/game.ts` | `Place` gains `site`; `openSandbox(site?)`; the free build is saved under its site's ID |
 | `src/ui/level-title.ts` | The title is the site's name |
 | `src/learning/tool-state.ts` | Stone's button in free build; the spoken cost (AC-S14-05) |
+| `src/storage/progress.ts`, `src/ui/opening.ts`, `src/ui/start-state.ts` | Continue's site (AC-S14-10), as far as needed |
 
 - `src/ui/toolbar.ts`, `src/ui/styles.css`, `src/app.ts`, `src/ui/screens.ts`, `src/ui/input.ts` and `src/render/` need no change in the prototype.
 - **Sandbox files:** the new `sites.ts`, and `save-format.ts`, `starter.ts`, `free-copy.ts`, `copy-form.ts`, `remixes.ts` and `remixes.css`.
@@ -152,6 +164,8 @@ Agreed 2026-12-29, with a dated "Revised" note on each. IDs don't change.
 | AC-M22-05 | `M22-sandbox-integration.md:85` | Four materials become five. The ID, title, record and car stay |
 | AC-M22-09 | `M22-sandbox-integration.md:95` | A bridge from free build or the starter shows five materials |
 | AC-M18-06, 09 and 11 | `M18-real-bridges.md:151`, `240`, `272` | The sandbox has Stone, so its toolbar button and Force Analysis note show there too |
+| AC-M13-03, AC-M20-17, AC-M20-19, AC-M23-77 and AC-S12-01 | `M13-usability.md`, `M20a-toolbar.md`, `M23-toolbar.md`, `S12-save-free-build.md` | Free build matches the levels only in the top row and up to Erase |
+| AC-M24-05 and 07 | the M24 criteria | A free build is remembered with its site |
 
 - **Checked, with no change needed:** S5, S8, S9, S11 and S13. The disasters, vehicles and Edit already work on any saved bridge's ground. AC-S6-03 keeps its records: every site's free build writes today's `free` record, and Carry on stays hidden.
 - **Tests that must change:**

@@ -65,6 +65,7 @@ AC-M20-17, 18, 22, 23, 24 and 25 say what that changes. Where older text says "t
   - **Materials:** as today. A main level shows all four, with the ones it doesn't allow greyed out ("Locked on this level"). A world level shows only its own, so its later buttons sit further left. Lay road stays greyed out on world levels.
   - **Unchanged:** what each control does, its shortcut, its tooltip, and when it's greyed out. That includes Test mode, the replay, the compare view and Force Analysis. Fit view still works in Test mode; the grid arrow doesn't, as today.
   - *Revised 2026-12-23 (S1 UI, AC-S1-14 to 22; the user agreed): In a named sandbox save, show cost alone in the budget's place under Test.*
+  - *Revised 2026-12-29 ([S14-more-sites.md](S14-more-sites.md); the user agreed; applies from the S14 build):* free build has a fifth material, Stone. Compared with the campaign levels, only the top row and row 2 up to Erase stay in the same places; the material buttons and what follows them may differ. Everything still fits, at the same height.
 
 - **AC-M20-18** `[Browser]` (agreed 1, 4; revises AC-M14-31, 33, 43). **How it looks.**
   - *Revised 2026-12-25 (M23, the toolbar H+ Light; the user agreed), [M23-toolbar.md](M23-toolbar.md), from the build of that slice:* the light look (AC-M23-78): no dark outline or lip on the buttons, one dark block for the tool in use, a purple tick and outline for the material in use, more icons, and Hint's pale yellow while a hint is offered.
@@ -89,6 +90,7 @@ AC-M20-17, 18, 22, 23, 24 and 25 say what that changes. Where older text says "t
   - **Under 1000 px wide** (not a target): the rows wrap, the bar grows, and nothing is cut off.
   - Resizing the window puts everything in place at once, with no mouse move needed.
   - *Revised 2026-12-23 (S1 UI, AC-S1-14 to 22; the user agreed): For a named sandbox save, check the two rows, spacing and stable controls with only the cost visible in the budget area. Keep the full budget example elsewhere.*
+  - *Revised 2026-12-29 ([S14-more-sites.md](S14-more-sites.md); the user agreed; applies from the S14 build):* free build has a fifth material, Stone. Compared with the campaign levels, only the top row and row 2 up to Erase stay in the same places; the material buttons and what follows them may differ. Everything still fits, at the same height.
 
 - **AC-M20-20** `[Browser]` (agreed 2; revises AC-M13-04, AC-M18-05 and 14). **The level's title has room.** *Revised 2026-12-28 (the long name made the win panel scroll on iPad)*
   - Two parts, one above the other: "Level 4" in small text, then **Soft ground**. On a world level: "Bridges of the world 2", then **Stone viaduct**. These are the words Continue uses (AC-M20-02).
