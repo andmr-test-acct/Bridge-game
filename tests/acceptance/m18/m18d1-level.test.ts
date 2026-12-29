@@ -16,6 +16,8 @@ import { designIn } from './support/m18-stone';
 import { FIRST_SIX, without, type DesignJson } from './support/m18c';
 import draft from '../../fixtures/m18/cable-stayed-draft.json';
 import wrong from '../../fixtures/levels-wrong/cable-stayed.json';
+import { evaluateLevel } from '../../../src/scoring/objectives';
+import comparisons from '../../fixtures/m18/cable-stayed-comparisons.json';
 import known from '../../fixtures/known-designs/cable-stayed.json';
 
 const l = loadLevel(draft);
@@ -56,13 +58,15 @@ it('AC-M18-35: the engineer has a legal checked design, and the difficulty sets 
   expect(known.designs.some(k => k.cost === s.engineerCost)).toBe(true);
 });
 
-it('AC-M18-35: removing cable makes the best known crossing 150% dearer', slow, () => {
+it('AC-M18-35: no cable-free design fits the budget, so the lesson passes without a percentage', slow, () => {
   expect(runsFor(id)).toEqual(['no-cable']);
   expect(lessonsFor(id)).toEqual([{ lesson, kind: 'matters', with: 'level', without: 'no-cable', dearer: 'without' }]);
   const s = shipped();
-  expect(s.calibration?.restricted?.['no-cable']?.bestCost).toBe(40237);
+  expect(s.budget).toBe(22400);
+  expect(s.calibration?.bestCost).toBe(16098);
+  expect(s.calibration?.restricted ?? {}).not.toHaveProperty('no-cable');
   expect(lessonRows(7, s, known.designs.map(k => designIn(s, k.design)))).toMatchObject([
-    { lesson, with: 16098, without: 40237, verdict: { verdict: 'passes', difference: 150 } },
+    { lesson, with: 16098, without: null, verdict: { verdict: 'passes', difference: null } },
   ]);
 });
 
@@ -123,20 +127,25 @@ it('AC-M18-35: the $13,820 fan without the strip crosses but fails the heavier t
   expect(runDesign(l, d, heavierVehicles(l)).result.failure).toMatchObject({ material: 'road', mode: 'buckling' });
 });
 
-for (const [cost, percent] of [[25637, 71], [40237, 88]]) {
-  it(`AC-M18-35: $${cost} comparison crosses with margin when budget is set aside, at ${percent}%`, slow, () => {
-    const k = known.designs.find(k => k.cost === cost)!;
-    const raw = { ...draft, budget: 50000, reference: k.design };
-    expect(validateLevel(raw)).toEqual([]);
-    const site = loadLevel(raw);
-    const d = designIn(site, k.design);
-    expect(costOf(site, d)).toBe(cost);
+// Revised 2026-12-29: comparisons only. Score the actual run against the campaign budget.
+for (const [kind, percent] of [['fan', 71], ['steel', 88]] as const) {
+  it(`AC-M18-35: ${kind} comparison crosses but earns no stars and stays out of known designs`, slow, () => {
+    const k = comparisons[kind];
+    expect(known.designs.some(entry => entry.cost === k.cost)).toBe(false);
+    expect(validateLevel({ ...draft, reference: k.design })).toEqual([]);
+    const d = designIn(l, k.design);
+    const cost = costOf(l, d);
+    if (kind === 'fan') expect(cost).toBe(25637);
     expect(cost).toBeGreaterThan(l.budget);
-    expect(d.members.some(m => m.material === 'cable')).toBe(cost === 25637);
-    const a = analyseDesign(site, d, { loadCase: 'envelope' });
+    expect(d.members.some(m => m.material === 'cable')).toBe(kind === 'fan');
+    const a = analyseDesign(l, d, { loadCase: 'envelope' });
     expect(a.stable).toBe(true);
     expect(Math.round(a.critical!.utilisation*100)).toBe(percent);
-    expect(checkReference(site, d)).toMatchObject({ passes: true, robust: true });
+    const { result } = runDesign(l, d);
+    expect(result.outcome).toBe('win');
+    expect(evaluateLevel({ level: l, design: d, result, cost, hintsUsed: 0, assisted: false }))
+      .toMatchObject({ passed: false, stars: 0, overBudgetBy: cost - l.budget });
+    expect(checkReference({ ...l, budget: 50000 }, d)).toMatchObject({ passes: true, robust: true });
   });
 }
 

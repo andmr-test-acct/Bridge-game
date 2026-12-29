@@ -4,6 +4,8 @@ import fs from 'node:fs';
 import { expect, it, vi } from 'vitest';
 import * as core from '../../../src/core/level';
 import { loadLevel, validateLevel } from '../../../src/core/level-schema';
+import { SandboxStore } from '../../../src/sandbox/store';
+import { Memory } from '../s01/fixtures';
 import { Editor } from '../../../src/core/editor';
 import { ALL_LEVELS } from '../../../src/levels/packs';
 import * as statics from '../../../src/physics/static/analyse';
@@ -152,16 +154,46 @@ it('AC-M18-33: all designs checked during 50 optimiser steps keep the towers cle
 }, 100000);
 
 it('AC-M18-33: validate-levels reports an illegal joint in the external known-design file', () => {
-  // U4 of the no-cable bridge is at (4, 2.5). The reference at x=4 is below this extra column.
-  const site = structuredClone(draft);
-  site.towers.push({ id: 'extra', x: 4, width: 0.5, bottomY: 1, topY: 7.5 });
+  // The known fan has R4 at (4, 0). Omit the reference so only the external file can report it.
+  const { reference: _r, hints: _h, why: _w, ...site } = structuredClone(draft);
+  site.towers.push({ id: 'extra', x: 4, width: 0.5, bottomY: -10, topY: 7.5 });
   site.anchors.push({ ...site.anchors[2], id: 'T3', x: 4 });
   expect(validateLevel(site)).toEqual([]);
   const dir = tempDir();
   try {
     writeLevels(dir, { 'cable-stayed.json': site });
     const r = npmScript('validate-levels', ['--dir', dir], 45000);
-    expect(r.stdout + r.stderr).toMatch(/known[^\n]*joints\[16\]: inside tower extra/i);
+    expect(r.stdout + r.stderr).toMatch(/known[^\n]*joints\[1\]: inside tower extra/i);
     expect(r.status).toBe(1);
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 }, 50000);
+
+// Revised 2026-12-29: exercise scenarioOf through the real Remix a level store.
+it('AC-M18-33: Remix a level keeps Cable-stayed towers and joint restrictions across an edit and reload', () => {
+  const memory = new Memory();
+  const store = () => new SandboxStore(memory, () => new Date('2026-12-29T00:00:00Z'));
+  const first = store();
+  const copy = first.create({
+    level, packId: 'world', start: 'empty', name: 'Tower copy',
+    design: { schemaVersion: 1, joints: [], members: [] },
+  });
+  if (!copy.ok) throw new Error(copy.reason);
+  function reopen(session: SandboxStore, id: string) {
+    const saved = session.open(id);
+    if (!saved.ok) throw new Error(saved.reason);
+    expect(saved.source.levelId).toBe(draft.id);
+    expect(saved.level).toMatchObject({ towers: draft.towers });
+    const e = new Editor(saved.level);
+    e.restore(saved.design);
+    for (const { x } of draft.towers) {
+      expect(e.addMember({ x: x - 1, y: 2 }, { x, y: 2 }, 'steel')).toMatchObject({ ok: false, reason });
+    }
+    expect(e.design).toEqual(saved.design);
+    return e;
+  }
+  const e = reopen(first, copy.id);
+  expect(e.addMember(draft.anchors[2], left, 'cable').ok).toBe(true);
+  expect(e.addMember(left, right, 'road').ok).toBe(true);
+  expect(first.edit(copy.id, e.design).ok).toBe(true);
+  expect(reopen(store(), copy.id).design).toEqual(e.design);
+});
