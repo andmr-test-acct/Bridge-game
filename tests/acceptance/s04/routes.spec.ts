@@ -86,7 +86,7 @@ test('AC-S4-02: the empty shelf omits campaign and free build and explains how t
   await press(page, 'bridge');
   const shelf = d(page, 'shelf');
   await expect(shelf).toContainText('Bridges you save in the Sandbox appear here.');
-  await expect(shelf.getByRole('button').filter({ hasNotText: /Cancel|Back|Close/ })).toHaveText([/Starter bridge/, /Two humps/, /Low rider/, /Long legs/, /Two towers/]);
+  await expect(shelf.getByRole('button').filter({ hasNotText: /Cancel|Back|Close/ })).toHaveText([/Starter bridge/, /The mantis/, /Low rider/, /The cricket/, /Two towers/]);
 });
 
 // Revised 2026-12-29 (S15: five ready-made shelf choices; the user agreed)
@@ -99,7 +99,7 @@ test('AC-S4-02: newest first, unreadable and newer omitted with counts, Cancel a
   await press(page, 'bridge');
   const shelf = d(page, 'shelf');
   // Revised 2026-12-26 (these saves have the same time, so they come in AC-S2-04's order, by ID; the user agreed)
-  await expect(shelf.getByRole('button').filter({ hasNotText: /Cancel|Back|Close/ })).toHaveText([/Starter bridge/, /Two humps/, /Low rider/, /Long legs/, /Two towers/, /Arch/, /Little bridge/]);
+  await expect(shelf.getByRole('button').filter({ hasNotText: /Cancel|Back|Close/ })).toHaveText([/Starter bridge/, /The mantis/, /Low rider/, /The cricket/, /Two towers/, /Arch/, /Little bridge/]);
   await expect(shelf).toContainText(/can.t be read/i);
   await expect(shelf).toContainText(/newer version/i);
   await expect(shelf).toContainText(/\b2\b|\b1\b.*\b1\b/);
