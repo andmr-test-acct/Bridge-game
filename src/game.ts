@@ -40,7 +40,7 @@ import { ResultScene } from './ui/result-scene';
 import { outcomeText, TestSession } from './ui/test-session';
 import { formatMoney } from './ui/hud';
 import { DestroyRoom } from './ui/sandbox/destroy-room';
-import { STARTER } from './sandbox/starter';
+import { readyOf } from './sandbox/starter';
 import { siteOf } from './sandbox/sites';
 import { MATERIALS } from './core/materials';
 import { ToolState, offersPick } from './learning/tool-state';
@@ -51,7 +51,7 @@ export type Screen = 'menu' | 'levels' | 'sandbox' | 'discover' | 'destroy' | 'b
  * What is open in Build: a bundled level, the sandbox, one of its saves (M22), Destroy it's starter bridge (S4: a copy that's never saved),
  * or a level loaded some other way (tests, later the editor).
  */
-export type Place = { kind: 'level'; index: number } | { kind: 'sandbox'; site?: string } | { kind: 'sandbox-save'; saveId: string } | { kind: 'sandbox-copy' } | { kind: 'discover'; id: string } | { kind: 'custom' };
+export type Place = { kind: 'level'; index: number } | { kind: 'sandbox'; site?: string } | { kind: 'sandbox-save'; saveId: string } | { kind: 'sandbox-copy'; ready?: string } | { kind: 'discover'; id: string } | { kind: 'custom' };
 
 /** The default sandbox or one of its saves: no scoring, no help, no Next. */
 export function inSandbox(place: Place): boolean {
@@ -601,7 +601,8 @@ export class Game {
         this.enter(place, bridge.level, this.famous.saved(bridge) ?? bridge.design);
       } else if (place.kind === 'sandbox-copy') {
         this.place = { kind: 'custom' }; // always as it was built
-        this.enter(place, { ...STARTER.level, name: STARTER.name }, STARTER.design, STARTER.vehicle);
+        const ready = readyOf(place.ready);
+        this.enter(place, { ...ready.level, name: ready.name }, ready.design, ready.vehicle);
       } else if (save) {
         // The copy keeps its level's own name; the game shows the save's.
         this.enter(place, { ...save.level, name: save.name }, save.design, save.vehicle);

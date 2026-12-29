@@ -111,3 +111,6 @@
 .site-list canvas { width: 100%; border-radius: 4px; }
 .remixes .site-list strong { flex: none; }
 .site-list span { font-size: 14px; font-weight: 400; }
+/* S15: a ready-made row's title stays on one line, so five rows fit; its second line wraps instead. */
+.remix-list [role=group]:not([data-save-id]) > strong { flex: none; }
+.remix-list [role=group]:not([data-save-id]) > span { flex: 1 1 200px; }

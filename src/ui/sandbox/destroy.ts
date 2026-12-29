@@ -7,6 +7,7 @@ import { roadLevel } from '../../core/ground';
 import { vehicleWord } from '../../core/vehicles';
 import { copyEntries, copyDialog, showCopyForm, copyTitle } from './copy-form';
 import type { Game } from '../../game';
+import { READY, STARTER } from '../../sandbox/starter';
 import { DESTROY_WORDS as W, DISASTER_NAMES, STRENGTH_NAMES, STRENGTHS } from '../../learning/destroy-words';
 import type { Camera } from '../../render/camera';
 import { monsterFace } from '../../render/monster';
@@ -132,20 +133,23 @@ export function mountDestroy(root: HTMLElement, game: Game, camera: Camera) {
     const room = game.destroy!;
     if (dialog.dataset.testid === 'destroy-copy-form' && room.leaveTo) return askLeave(room);
     dialog.close();
-    const target = room.leaveTo === 'menu' ? (room.view === 'edit' ? root.querySelector<HTMLElement>('[data-testid=levels-button]') : menu) : room.leaveTo ? backButton : save;
+    const target = room.leaveTo === 'menu' ? (room.view === 'edit' ? root.querySelector<HTMLElement>('[data-testid=levels-button]') : menu) : room.leaveTo === 'sandbox' ? backButton : room.leaveTo ? name : save;
     room.leaveTo = null;
     target?.focus();
   }
 
   function leave(room: DestroyRoom) {
     dialog.close();
-    game.navigate(room.leaveTo!);
+    const to = room.leaveTo!;
+    if (to === 'menu' || to === 'sandbox') game.navigate(to);
+    else room.choose(null, to, true);
+    update();
   }
 
   function askLeave(room: DestroyRoom) {
     const stay = btn('leave-stay', 'Stay', cancelDialog);
     display('leave', 'Leave your changes?', 'alertdialog',
-      el('p', {}, "You changed the starter bridge and haven't saved it."), stay,
+      el('p', {}, W.leave(room.copyName)), stay,
       btn('leave-go', 'Leave', () => leave(room)),
       btn('leave-save', copyTitle, openCopy, 'primary'));
     stay.focus();
@@ -159,7 +163,7 @@ export function mountDestroy(root: HTMLElement, game: Game, camera: Camera) {
       dialog.close();
       update();
       name.focus();
-    });
+    }, false, undefined, undefined, room.copyName);
   }
 
   const celebrate = mountCelebration(root);
@@ -204,13 +208,13 @@ export function mountDestroy(root: HTMLElement, game: Game, camera: Camera) {
     const store = game.sandboxStore;
     const { saves, reason } = store?.load(false) ?? { saves: [], reason: "Sandbox saves can't be used here." };
     const at = (s: (typeof saves)[number]) => (s.name === undefined ? 0 : Date.parse(s.updatedAt));
-    const pick = (label: string, id: string | null) =>
+    const pick = (label: string, id: string | null, ready?: string) =>
       button('', label, () => {
         closeShelf();
-        game.destroy?.choose(id);
+        game.destroy?.choose(id, ready);
         update();
       });
-    shelf.append(el('h2', {}, W.shelf), pick('Starter bridge', null));
+    shelf.append(el('h2', {}, W.shelf), ...READY.map(b => pick(b.id === STARTER.id ? b.name : b.name + ' · ' + b.level.name, null, b.id)));
     // In the Sandbox screen's order (AC-S2-04).
     const good = saves.filter((s) => s.name !== undefined).sort((a, b) => at(b) - at(a) || (a.id < b.id ? -1 : 1));
     for (const s of good) shelf.append(pick(`${s.name} · ${s.levelName}`, s.id));

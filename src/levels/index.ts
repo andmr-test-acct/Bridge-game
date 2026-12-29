@@ -4,8 +4,8 @@
 import { loadLevel } from '../core/level-schema';
 import type { LoadedLevel } from '../core/level';
 import l01 from './l01.json';
-import l02 from './l02.json';
-import l03 from './l03.json';
+import l02 from './l02.json' with { type: 'json' };
+import l03 from './l03.json' with { type: 'json' };
 import widerGap from './wider-gap.json';
 import strongerStuff from './stronger-stuff.json';
 import cableStays from './cable-stays.json';
