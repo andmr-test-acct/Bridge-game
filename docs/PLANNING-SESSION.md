@@ -13,7 +13,9 @@ The main campaign's coordinator chat reads this first. It settles decisions with
 **What's to be done, and in what order, is on the backlog board** ("The backlog" in `CLAUDE.md`). Don't list it here.
 
 ## In progress: how to resume
-**M25 (B-026 building rules, B-023 smaller file):** draft criteria in `docs/acceptance/M25-rules-and-size.md`, waiting for your answers to its four decisions. Next: failing tests in `tests/acceptance/m25/`, then the build, one PR. Notes in `docs/architecture/`. The sandbox's S14 and S15 will likely touch `src/sandbox/`, `src/ui/sandbox/`, `core/level.ts` and `game.ts`.
+**M25, a smaller game file (B-023):** approved and built 2026-12-29 (547,498 bytes, 15,079 less; tests in `tests/acceptance/m25/`). Waiting on your check (AC-M25-12) and a yes to open the PR. Merges take turns with the sandbox (S14, S15); shipped builds no longer run the level checker.
+
+**B-026, building rules on load:** you put it off (2026-12-29); unreachable in play today. Note: `docs/architecture/2026-12-building-rules.md`; its criteria are AC-M25-01 to 08, not approved.
 
 **M24, four small fixes:** merged 2026-12-28 (PR #170, main 771f2a0, 562,577 bytes). Only your play-test is owed (B-084, AC-M24-10).
 
