@@ -4,6 +4,7 @@ import { DEFAULT_LEVEL, type LevelSpec } from '../core/level';
 import { MATERIAL_IDS } from '../core/materials';
 import { ALL_LEVELS } from '../levels/packs';
 import { scenarioOf } from './save-format';
+import { STARTER } from './starter';
 
 const materials = [...MATERIAL_IDS];
 
@@ -16,7 +17,7 @@ function site(id: string, name: string, source: string, line: string, maxY?: num
 }
 
 export const SITES: readonly { line: string; level: LevelSpec }[] = [
-  { line: '12 m wide. Supports 2 m down each side.', level: { ...DEFAULT_LEVEL, materials } },
+  { line: '12 m wide. Supports 2 m down each side.', level: STARTER.level },
   site('river', 'River', 'river-crossing', '16 m wide. Buy piers to stand in the water.'),
   site('soft', 'Soft ground', 'soft-ground', '8 m wide. Supports pull out if they carry too much.'),
   site('gorge', 'Deep gorge', 'steel-arch', '24 m wide. Supports 5 m down the walls.', 6),
