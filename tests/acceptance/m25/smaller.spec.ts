@@ -28,7 +28,7 @@ test('AC-M25-10: the test build still has both', () => {
   expect(LEFT_OUT.filter((s) => !built.includes(s))).toEqual([]);
 });
 
-// Revised 2026-12-29 (the user agreed): M25 has merged, so only the overall limit applies. It met its 13,000 bytes when it was built.
+// Revised 2026-12-29 (M25 has merged, so only the overall limit is checked; the user agreed)
 test('AC-M25-11: the single file is within the overall limit', () => {
   expectWithinSizeLimit();
 });

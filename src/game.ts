@@ -1,6 +1,7 @@
 // The current level with its editor, builder state and Force Analysis view, and the
 // game loop around it (M6): screens, levels and the sandbox, progress, and results.
 // DOM-free; the app wires it to the canvas, input, menus and toolbar.
+import { Discover } from './game/discover';
 import { designKey, type Design } from './core/design';
 import { roadLevel } from './core/ground';
 import { Editor } from './core/editor';
@@ -44,17 +45,22 @@ import { siteOf } from './sandbox/sites';
 import { MATERIALS } from './core/materials';
 import { ToolState, offersPick } from './learning/tool-state';
 
-export type Screen = 'menu' | 'levels' | 'sandbox' | 'destroy' | 'build';
+export type Screen = 'menu' | 'levels' | 'sandbox' | 'discover' | 'destroy' | 'build';
 
 /**
  * What is open in Build: a bundled level, the sandbox, one of its saves (M22), Destroy it's starter bridge (S4: a copy that's never saved),
  * or a level loaded some other way (tests, later the editor).
  */
-export type Place = { kind: 'level'; index: number } | { kind: 'sandbox'; site?: string } | { kind: 'sandbox-save'; saveId: string } | { kind: 'sandbox-copy' } | { kind: 'custom' };
+export type Place = { kind: 'level'; index: number } | { kind: 'sandbox'; site?: string } | { kind: 'sandbox-save'; saveId: string } | { kind: 'sandbox-copy' } | { kind: 'discover'; id: string } | { kind: 'custom' };
 
 /** The default sandbox or one of its saves: no scoring, no help, no Next. */
 export function inSandbox(place: Place): boolean {
   return place.kind.startsWith('sandbox');
+}
+
+/** No budget, stars or help: the sandbox, and a Discover bridge (M26). */
+export function unscored(place: Place): boolean {
+  return inSandbox(place) || place.kind === 'discover';
 }
 
 /** Where a design is saved; null where nothing is (M22). A new kind of place doesn't compile until it's routed. */
@@ -62,6 +68,7 @@ export type SaveDestination =
   | { store: 'campaign'; levelId: string }
   | { store: 'legacy-sandbox' }
   | { store: 'sandbox'; saveId: string }
+  | { store: 'discover'; id: string }
   | null;
 
 export function destinationOf(place: Place, levelId: string): SaveDestination {
@@ -72,6 +79,8 @@ export function destinationOf(place: Place, levelId: string): SaveDestination {
       return { store: 'legacy-sandbox' };
     case 'sandbox-save':
       return { store: 'sandbox', saveId: place.saveId };
+    case 'discover':
+      return { store: 'discover', id: place.id };
     case 'sandbox-copy':
     case 'custom':
       return null;
@@ -154,6 +163,8 @@ export class Game {
   readonly sandboxStore: SandboxStore | null;
   /** What the sandbox may read of your campaign (M22). */
   readonly campaignView: CampaignView;
+  /** Discover's part of the game (M26): the famous bridges. */
+  readonly famous: Discover;
   /** Why a sandbox save couldn't be opened or written (M22), or ''. */
   sandboxMessage = '';
   /** Why the open save's last write failed, or ''. */
@@ -269,6 +280,7 @@ export class Game {
     this.progress = progress;
     this.sandboxStore = storage ? new SandboxStore(storage, () => new Date()) : null;
     this.campaignView = campaignView(progress);
+    this.famous = new Discover(this, storage, () => this.emit('change'));
     this.level = level;
     this.editor = new Editor(level);
     this.builder = new Builder(this.editor);
@@ -391,7 +403,7 @@ export class Game {
     const cost = this.editor.cost();
     const level = this.vehicleLevel;
     const vehicles = sim.vehicles;
-    const sandbox = inSandbox(this.place);
+    const sandbox = unscored(this.place);
     const hintsUsed = sandbox ? 0 : this.hintsRevealed();
     const assisted = !sandbox && (this.visitAssisted || design.origin === 'solution');
     const evaluation = sandbox ? null : evaluateLevel({ level, design, result: r, cost, hintsUsed, assisted });
@@ -404,7 +416,7 @@ export class Game {
     const bestCost = () => this.progress.best(this.level.id)?.cost ?? null;
     const bestBefore = bestCost(); // before this pass is saved
     if (this.place.kind === 'level' && evaluation) this.progress.recordResult(this.level.id, { stars, cost, design, assisted });
-    this.bestLine = passed && this.place.kind === 'level' ? bestText(cost, assisted, bestBefore, bestCost()) : '';
+    this.bestLine = passed && this.place.kind === 'level' ? bestText(cost, assisted, bestBefore, bestCost()) : passed && this.place.kind === 'discover' ? this.famous.stressLine() : '';
     this.engineerLine = passed && this.place.kind === 'level' ? engineerText(this.level.engineerCost, stars, assisted, bestBefore, bestCost(), cost) : '';
     this.goalLine = passed && !sandbox ? goalText(cost, stars, assisted, this.place.kind === 'level' ? this.progress.ownStars(this.level.id) : 0, this.level.stars) : '';
     this.badge = this.engineerLine !== BADGE_EARNED ? '' : hadBadge ? WORDS.badge.text : WORDS.badge.first;
@@ -549,7 +561,7 @@ export class Game {
     const canGoNext = this.result?.canGoNext ?? false;
     this.resetTest();
     if (action === 'next' && canGoNext && this.place.kind === 'level') this.openLevel(this.place.index + 1);
-    else if (action === 'levels') this.navigate(inSandbox(this.place) ? 'sandbox' : 'levels');
+    else if (action === 'levels') this.navigate(this.place.kind === 'discover' ? 'discover' : inSandbox(this.place) ? 'sandbox' : 'levels');
   }
 
   // ---- screens and places (AC-M6-06) ----
@@ -582,6 +594,11 @@ export class Game {
       } else if (place.kind === 'sandbox') {
         const { level } = siteOf(place.site);
         this.enter(place, level, this.progress.last(level.id));
+      } else if (place.kind === 'discover') {
+        const bridge = this.famous.find(place.id);
+        if (!bridge) return;
+        this.famous.aboutOpen = true;
+        this.enter(place, bridge.level, this.famous.saved(bridge) ?? bridge.design);
       } else if (place.kind === 'sandbox-copy') {
         this.place = { kind: 'custom' }; // always as it was built
         this.enter(place, { ...STARTER.level, name: STARTER.name }, STARTER.design, STARTER.vehicle);
@@ -657,8 +674,8 @@ export class Game {
       this.emit('change');
       return;
     }
-    if (this.screen === 'levels' || this.screen === 'sandbox') this.navigate('menu');
-    else if (this.screen === 'build') this.navigate(inSandbox(this.place) ? 'menu' : 'levels');
+    if (this.screen === 'levels' || this.screen === 'sandbox' || this.screen === 'discover') this.navigate('menu');
+    else if (this.screen === 'build') this.navigate(this.place.kind === 'discover' ? 'discover' : inSandbox(this.place) ? 'menu' : 'levels');
   }
 
   /** Every pack's levels with their progress, main first (level select); `number` counts within the pack, from 1 (M18). */
@@ -700,7 +717,7 @@ export class Game {
     if (!t?.sim.outcome) return '';
     const { vehicles } = t.sim;
     const v = vehicles[t.off] ?? vehicles.find((q) => !q.finished) ?? vehicles[0];
-    return outcomeText(t.sim.outcome, vehicleWord(v?.id ?? 'car'), v?.state === 'hanging', !inSandbox(this.place) && this.editor.cost() > this.level.budget);
+    return outcomeText(t.sim.outcome, vehicleWord(v?.id ?? 'car'), v?.state === 'hanging', !unscored(this.place) && this.editor.cost() > this.level.budget);
   }
 
   /** The label of the piece you're placing (AC-M23-56): by its end, or by its start after a tap. */
@@ -716,8 +733,8 @@ export class Game {
     const { budget } = this.level;
     const price = formatMoney(Math.round(quote.cost) - Math.round(this.editor.cost()));
     const lines = [`${length.toFixed(2)} m · ${m.name} · ${price}${quote.other ? ' for both' : ''}`];
-    const over = !inSandbox(this.place) && quote.cost > budget;
-    if (!inSandbox(this.place)) lines.push(over ? `${formatMoney(quote.cost - budget)} over budget` : `Leaves ${formatMoney(budget - quote.cost)}`);
+    const over = !unscored(this.place) && quote.cost > budget;
+    if (!unscored(this.place)) lines.push(over ? `${formatMoney(quote.cost - budget)} over budget` : `Leaves ${formatMoney(budget - quote.cost)}`);
     return { lines, by: 'end', at: preview.to, ok: true, over };
   }
 
@@ -725,7 +742,7 @@ export class Game {
 
   /** The level has hints: not the sandbox, and the level lists them. */
   get hintsAvailable(): boolean {
-    return !inSandbox(this.place) && !!this.level.hints;
+    return !unscored(this.place) && !!this.level.hints;
   }
 
   /** Hints revealed on the current level (from progress on a bundled level, from memory on a custom one). */
@@ -796,7 +813,7 @@ export class Game {
 
   /** "Show me the guide" (true), or Skip and "I'll work it out" (false). */
   askTour(asked: boolean): void {
-    if (inSandbox(this.place)) return; // its flag is the campaign's (M22)
+    if (unscored(this.place)) return; // its flag is the campaign's (M22)
     this.progress.guideDone = !asked;
     this.tour.asked = asked;
     this.tour.won = false;
@@ -884,7 +901,7 @@ export class Game {
 
   /** Open or close Help. Opening it closes a card or an offer for good. */
   setHelp(open: boolean): void {
-    if (open === this.helpOpen || (open && (this.screen !== 'build' || this.test || inSandbox(this.place) || this.modalOpen))) return;
+    if (open === this.helpOpen || (open && (this.screen !== 'build' || this.test || unscored(this.place) || this.modalOpen))) return;
     if (this.introShown) this.dropIntro();
     this.offered = false;
     this.demoAsked = null;
@@ -1012,7 +1029,7 @@ export class Game {
   /** The words for the support or bought pier that Select has selected; none in the sandbox. */
   private get supportWords(): { id: string; title: string; text: string } | null {
     const { tool, selection, pointerType } = this.builder;
-    if (tool !== 'select' || !selection || inSandbox(this.place)) return null;
+    if (tool !== 'select' || !selection || unscored(this.place)) return null;
     const { id } = selection;
     const anchor = this.level.anchors.find((a) => a.id === id);
     if (!anchor && !this.editor.isPierBought(id)) return null;
@@ -1411,7 +1428,7 @@ export class Game {
   private saveDesign(dest: NonNullable<SaveDestination>): void {
     this.empty = false;
     // What Continue goes back to (M24): a change you make, but none in Destroy it. A sandbox save's is noted once it's written.
-    if (!this.destroy && dest.store !== 'sandbox') this.progress.lastBridge = dest.store === 'campaign' ? { kind: 'level', id: dest.levelId } : { kind: 'free', site: this.level.id === SANDBOX_ID ? undefined : this.level.id };
+    if (!this.destroy && dest.store !== 'sandbox' && dest.store !== 'discover') this.progress.lastBridge = dest.store === 'campaign' ? { kind: 'level', id: dest.levelId } : { kind: 'free', site: this.level.id === SANDBOX_ID ? undefined : this.level.id };
     switch (dest.store) {
       case 'campaign':
         this.progress.saveLast(dest.levelId, this.editor.design);
@@ -1421,6 +1438,9 @@ export class Game {
         break;
       case 'sandbox':
         this.writeSave(dest.saveId);
+        break;
+      case 'discover':
+        this.famous.save(dest.id, this.editor.design);
         break;
       default:
         dest satisfies never;

@@ -82,9 +82,11 @@
 
     | State | Buttons | Main button (`primary`) |
     |---|---|---|
-    | `new` | Play, Sandbox | Play |
-    | `continue` | Continue, Choose a level, Sandbox | Continue |
-    | `complete` | Choose a level, Sandbox | Choose a level |
+    | `new` | Play, Discover, Sandbox | Play |
+    | `continue` | Continue, Choose a level, Discover, Sandbox | Continue |
+    | `complete` | Choose a level, Discover, Sandbox | Choose a level |
+
+    *Revised 2026-12-29 (M26 adds Discover before Sandbox; the user agreed)*
   - **Continue** (`menu-continue`) also shows its level: "Level 5 · River crossing". For a world level: "Bridges of the world 1 · Stone arch". It opens that level in Build, with its saved bridge, as its card would. Its accessible name holds both parts.
   - **Play and Choose a level** (`menu-play`) open the level selection. **Sandbox** opens the sandbox.
   - After Continue, the browser's Back returns to the opening, and the level's **Levels** button opens the level selection, as today.

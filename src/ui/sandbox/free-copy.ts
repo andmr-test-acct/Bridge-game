@@ -35,7 +35,7 @@ export function mountFreeCopy(root: HTMLElement, game: Game) {
     }), () => {
       close();
       tell('Copy saved. Choose it by name in Destroy it.');
-    }, game.level.id);
+    }, true, undefined, game.level.id);
   });
   save.onkeydown = e => { if (e.key === 'Enter' && e.repeat) e.preventDefault(); };
   save.onfocus = () => {

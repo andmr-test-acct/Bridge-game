@@ -19,6 +19,7 @@ const yours = (p: Page) => sandbox(p).getByRole('heading', { name: 'Your bridges
 const explanation = /Your free build, Unlimited spending, Experiment!/;
 
 for (const state of ['fresh', 'main4', 'all31Helped2'] as const) {
+  // Revised 2026-12-29 (M26 adds Discover before Sandbox; the user agreed)
   test(`AC-S2-01: ${state} has one Sandbox destination on entry, return and reload`, async ({ page }) => {
     await boot(page, build.url(), seed(), PROFILES[state]);
     const opening = page.getByTestId('main-menu');
@@ -26,7 +27,7 @@ for (const state of ['fresh', 'main4', 'all31Helped2'] as const) {
     for (const visit of ['first', 'return', 'reload']) {
       if (visit === 'reload') await reload(page);
       await expect(buttons).toHaveText([...(state === 'main4' ? [/Continue/] : []),
-        state === 'fresh' ? 'Play' : 'Choose a level', 'Sandbox']);
+        state === 'fresh' ? 'Play' : 'Choose a level', 'Discover', 'Sandbox']);
       await expect(buttons.first()).toHaveClass(/\bprimary\b/);
       await expect(opening.locator('button.primary:visible')).toHaveCount(1);
       await expect(opening.locator('button:visible')).toHaveCount(await buttons.count());

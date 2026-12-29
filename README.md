@@ -9,6 +9,7 @@ A 2D bridge-building puzzle game that runs in your browser. Build a bridge from 
 ## What's in it
 - **First bridges:** levels that teach you to build, one idea at a time. Cheaper bridges earn more stars.
 - **Bridges of the world:** levels based on real bridges. They open once you've earned enough stars.
+- **Discover:** famous bridges, already built. See how one works, change it, and find out if you can do better. It starts with the Sydney Harbour Bridge.
 - **Build it:** free building in the Sandbox, with unlimited spending. You can also remix a level you've passed.
 - **Destroy it:** set an earthquake, a monster, a rock fall or a meteor on a bridge, and see whether it stands.
 

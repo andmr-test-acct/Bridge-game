@@ -12,6 +12,7 @@ test.describe.configure({ timeout: 20_000 });
 
 for (const state of ['fresh', 'main4', 'all31Helped2'] as const) {
   // Revised 2026-12-24 (S2: Sandbox opens the Sandbox screen; the user agreed)
+  // Revised 2026-12-29 (M26 adds Discover before Sandbox; the user agreed)
   test(`AC-S1-14: ${state} keeps its primary action and destinations, with Sandbox last`, async ({ page }) => {
     await boot(page, build.url(), seed([{}]), PROFILES[state]);
     await list(page);
@@ -28,7 +29,7 @@ for (const state of ['fresh', 'main4', 'all31Helped2'] as const) {
     await expect(entry(page)).toBeFocused();
     const buttons = byTestId(page, 'main-menu').getByRole('button');
     const returning = state === 'main4';
-    await expect(buttons).toHaveText([...(returning ? [/Continue/] : []), state === 'fresh' ? 'Play' : 'Choose a level', 'Sandbox']);
+    await expect(buttons).toHaveText([...(returning ? [/Continue/] : []), state === 'fresh' ? 'Play' : 'Choose a level', 'Discover', 'Sandbox']);
     await expect(buttons.first()).toHaveClass(/\bprimary\b/);
     await list(page);
     await pressBuildIt(page); // Revised 2026-12-29 (S14): by way of the chooser
