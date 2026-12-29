@@ -75,6 +75,7 @@ export const DESTROY_WORDS = {
   before: { monster: 'It broke before the monster thumped it.', rock: 'It broke before the first rock landed.', meteor: 'It broke before the meteor landed.' },
   instantCalled: "It broke at once, so there's no disaster moment to show. See it shows the estimate.",
   stronger: (s: EventStrength) => `Try ${STRENGTH_NAMES[s]}`,
+  heavier: (vehicle: string) => `Try a ${vehicle.replace('-', ' ')}`,
   smash: 'Now try to smash the starter bridge',
   change: 'Change bridge',
   shelf: 'Choose a bridge',
