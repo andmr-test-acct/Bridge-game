@@ -4,7 +4,7 @@
 // road) are made of the strongest allowed material, and the optimiser's fully stressed pass then gives each the cheapest
 // material that does. DOM-free.
 import type { Design, Joint, Member } from '../core/design';
-import { anchorsWithPiers, type LevelSpec } from '../core/level';
+import { insideTower, anchorsWithPiers, type LevelSpec } from '../core/level';
 import { MATERIALS, type MaterialId } from '../core/materials';
 import { strongestMaterial } from './mesh';
 import { hypot } from '../core/trig';
@@ -62,6 +62,7 @@ export function templateStarts(level: LevelSpec, allowed: readonly MaterialId[],
         }
         for (let i = 0; i < n - 1; i++) add(row[i], row[i + 1], strong);
       }
+      if (joints.some(j => insideTower(level, j))) continue;
       out.push({ schemaVersion: 1, joints, members, ...(piers.length ? { piers: [...piers] } : {}) });
     }
   }

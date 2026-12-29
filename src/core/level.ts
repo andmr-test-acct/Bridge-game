@@ -1,5 +1,8 @@
 // Level data. M3 needs anchors, build area, materials and budget; the full
 // level schema (validation messages, migrations) arrives in M6.
+import { checkTowers } from './tower-schema';
+import type { Tower } from './towers';
+export { insideTower, TOWER_REFUSAL, type Tower } from './towers';
 import type { Bounds, Vec2 } from './geometry';
 import { isMaterialId, type MaterialId } from './materials';
 import { isVehicleId, type VehicleId } from './vehicles';
@@ -115,6 +118,7 @@ export interface LevelSpec {
   stars?: { two: number; three: number };
   /** The engineer's cost (M17a, AC-M17-34): your best at or below it has the badge. Fixed; calibration doesn't change it. */
   engineerCost?: number;
+  towers?: Tower[];
   pierSlots?: PierSlot[];
   /** The river's bed, a line of points from bank to bank (M16, decision 10). Each slot stands on it. */
   riverbed?: { points: Vec2[] };
@@ -234,6 +238,7 @@ export function parseLevelSpec(input: unknown): LevelSpec {
     const v = l![key];
     if (v !== undefined && !(finite(v) && v > 0)) fail(`${key} must be a number of seconds > 0`);
   }
+  checkTowers(l!.towers, l!.anchors, l!.road, (p, msg) => fail(p + ': ' + msg));
   const spec = structuredClone(l) as LevelSpec;
   spec.name ??= spec.id;
   for (const a of spec.anchors) {

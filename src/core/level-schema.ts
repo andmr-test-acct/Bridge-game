@@ -3,6 +3,8 @@
 //
 // Errors are "<path>: <message>", e.g. "anchors[1].type: unknown value 'clay'", so
 // a level author can find the field at fault.
+import { checkTowers } from './tower-schema';
+import { insideTower, type Tower } from './towers';
 import type { Vec2 } from './geometry';
 import { LevelError, RESTRICTED_RUN_IDS, pierPrice, riverbedYAt, type LevelSpec, type LoadedLevel } from './level';
 import { floorOf } from './ground';
@@ -154,6 +156,7 @@ export function validateLevel(raw: unknown): string[] {
         if (!isObjectiveType(o.type)) err(`objectives[${i}].type`, `unknown objective '${o.type}'`);
       });
   }
+  checkTowers(l.towers, l.anchors, l.road, err);
   let reference: Design | null = null;
   if (l.reference !== undefined) {
     try {
@@ -344,6 +347,8 @@ function checkReference(ref: Design, l: Json, err: Err, at: string): void {
 
   ref.joints.forEach((j, i) => {
     const p = `${at}.joints[${i}]`;
+    const tower = insideTower({ towers: Array.isArray(l.towers) ? l.towers.filter(isObj) as unknown as Tower[] : undefined }, j);
+    if (tower) err(p, `inside tower ${tower}`);
     if (ba && [ba.minX, ba.minY, ba.maxX, ba.maxY].every(finite)) {
       const b = ba as { minX: number; minY: number; maxX: number; maxY: number };
       if (j.x < b.minX - EPS || j.x > b.maxX + EPS || j.y < b.minY - EPS || j.y > b.maxY + EPS) err(p, 'Outside the build area');

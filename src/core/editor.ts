@@ -14,7 +14,7 @@ import {
   type Member,
 } from './design';
 import type { Vec2 } from './geometry';
-import { anchorsWithPiers, mirrorAxisOf, pierCost, type Anchor, type LevelSpec } from './level';
+import { insideTower, TOWER_REFUSAL, anchorsWithPiers, mirrorAxisOf, pierCost, type Anchor, type LevelSpec } from './level';
 import { MATERIALS, type MaterialId, type MaterialTable } from './materials';
 import { clean, type SnapTarget } from './snap';
 import { hypot } from './trig';
@@ -413,7 +413,8 @@ export class Editor {
   validateMember(a: Vec2, b: Vec2, material: MaterialId, design: Design = this.current): EditResult {
     const mat = this.materials[material];
     if (!this.level.materials.includes(material)) return fail(`${mat.name} is locked on this level`);
-    if (!this.inBuildArea(a) || !this.inBuildArea(b)) return fail('Outside the build area');
+    const reason = this.pointRefusal(a) ?? this.pointRefusal(b);
+    if (reason) return fail(reason);
     const len = hypot(b.x - a.x, b.y - a.y);
     if (len < EPS) return fail('Member has zero length');
     if (len > mat.maxLength + EPS) return fail(`Max length ${mat.maxLength.toFixed(1)} m`);
@@ -430,7 +431,8 @@ export class Editor {
     const joint = this.current.joints.find((j) => j.id === id);
     if (!joint) return fail(`Unknown joint ${id}`);
     if (same(joint, to)) return UNCHANGED;
-    if (!this.inBuildArea(to)) return fail('Outside the build area');
+    const reason = this.pointRefusal(to);
+    if (reason) return fail(reason);
     const occupant = this.idAt(to, this.current);
     if (occupant && occupant !== id) return fail('There is already a joint there');
     const pos = this.positions();
@@ -495,6 +497,12 @@ export class Editor {
     return p.x >= b.minX - EPS && p.x <= b.maxX + EPS && p.y >= b.minY - EPS && p.y <= b.maxY + EPS;
   }
 
+  pointRefusal(p: Vec2): string | null {
+    if (this.anchors().some(a => same(a, p))) return null;
+    if (insideTower(this.level, p)) return TOWER_REFUSAL;
+    return this.inBuildArea(p) ? null : 'Outside the build area';
+  }
+
   private idAt(p: Vec2, design: Design): string | null {
     const anchor = this.anchors(design).find((a) => same(a, p));
     if (anchor) return anchor.id;
@@ -516,7 +524,8 @@ export class Editor {
   private withSplit(design: Design, id: string, at: Vec2): Design | string {
     const m = design.members.find((q) => q.id === id);
     if (!m) return `Unknown member ${id}`;
-    if (!this.inBuildArea(at)) return 'Outside the build area';
+    const reason = this.pointRefusal(at);
+    if (reason) return reason;
     const pos = positionsOf(design, this.anchors(design));
     const a = pos.get(m.a)!;
     const b = pos.get(m.b)!;
