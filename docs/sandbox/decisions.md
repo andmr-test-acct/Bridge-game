@@ -191,6 +191,8 @@ The project owner's decisions on the expanded sandbox, newest last. Kept by a Cl
 | 2026-12-29 | The user | S10 PR A: merge once full checks pass. A stronger storm on snow that is already as deep still adds a little (a Strong storm's 0.2); criteria revised |
 | 2026-12-29 | The user | S10 PR B tests approved; no monster ring after a snow cut; Claude builds PR B |
 | 2026-12-29 | The user | S10 play-test: keep the left bank's snow; caps wait for the flakes; share raised to 6,700; no heap by the flag, the right bank is snowed like the left; clearer snowflake icon |
+| 2026-12-29 | The user | **B-074 is the tornado** (it was listed as Typhoon, the word in the vision). Start on it now with the requirements writer (slice S17). No card for fire |
+| 2026-12-29 | The user | Mark S6, S8, S10, S13, S14, S15 and S16 `done` in `tests/milestones.json`, **in the next sandbox pull request** |
 
 ## Backlog and open questions
 
