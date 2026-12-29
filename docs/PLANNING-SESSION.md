@@ -13,7 +13,9 @@ The main campaign's coordinator chat reads this first. It settles decisions with
 **What's to be done, and in what order, is on the backlog board** ("The backlog" in `CLAUDE.md`). Don't list it here.
 
 ## In progress: how to resume
-**Nothing is being built.** **M25, a smaller game file (B-023):** merged 2026-12-29 (PR #171, main 06c8faa, 547,498 bytes). Shipped builds no longer run the level checker. Only your quick check is owed (B-085, AC-M25-12). Next on the board is yours to pick.
+**M26, Discover with Sydney (B-064), your request 2026-12-29:** `docs/acceptance/M26-discover-sydney.md` has the scope, probe results and seven decisions; waiting for your answers, then criteria (and screen mock-ups) before any build. The probed design is in `docs/ideas/m26-sydney-probe/`.
+
+**M25, a smaller game file (B-023):** merged 2026-12-29 (PR #171, main 06c8faa, 547,498 bytes). Shipped builds no longer run the level checker. Only your quick check is owed (B-085, AC-M25-12). Next on the board is yours to pick.
 
 **B-086, `game.ts`:** decided 2026-12-29: no split, no line limit; new features go in their own file (rule in CLAUDE.md). Design kept in `docs/architecture/2026-12-game-split.md`.
 
