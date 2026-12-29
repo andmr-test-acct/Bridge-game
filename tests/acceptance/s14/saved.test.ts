@@ -17,9 +17,9 @@ const CORRUPT = PROGRESS_KEY + '.corrupt';
 const CURRENT = { stars: 0, hints: 0, best: null, last: OLD };
 const levelsIn = (memory: Memory) => JSON.parse(memory.data.get(PROGRESS_KEY)!).levels as Record<string, { last: unknown }>;
 const sandboxKeys = (memory: Memory) => Object.fromEntries([...memory.data].filter(([k]) => k.startsWith('bridge-game.sandbox.')));
-/** A different small bridge for each site. */
+/** A different small bridge for each site. Revised 2026-12-29 (the user agreed): the wood piece stays within its 2 m. */
 const build = (game: M22Game, i: number) =>
-  expect(game.editor.addMember({ x: 0, y: 0 }, { x: 1, y: 0.25 * (i + 1) }, 'wood').ok, 'fixture check').toBe(true);
+  expect(game.editor.addMember({ x: 0, y: 0 }, { x: 1, y: 0.15 * (i + 1) }, 'wood').ok, 'fixture check').toBe(true);
 function fiveBuilt() {
   const memory = new Memory();
   const game = newGame(memory);

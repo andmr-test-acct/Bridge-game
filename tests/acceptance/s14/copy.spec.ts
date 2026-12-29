@@ -34,7 +34,8 @@ async function toEndCard(page: Page, kind: 'quake' | 'monster' | 'rock', strengt
     await card(page, strength);
     expect((await run(page)).phase, what).toBe('ended');
     await page.clock.runFor(550); // the card's buttons ignore a press as it appears
-    await press(page, 'restore');
+    // A bridge that held has no Put it back on its card (AC-S4-07): Back closes that card.
+    await press(page, (await d(page, 'restore').filter({ visible: true }).count()) ? 'restore' : 'back');
     await page.clock.runFor(500);
     await expect(d(page, 'card')).toBeHidden();
   });

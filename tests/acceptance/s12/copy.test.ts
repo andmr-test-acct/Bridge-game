@@ -34,7 +34,8 @@ for (const vehicle of ['car', 'truck', 'heavy-truck', 'monster-truck', 'truck-co
     });
     expect(given).toEqual(before);
     const opened = success(reload().open(id));
-    expect(opened.level).toMatchObject({ anchors: DEFAULT_LEVEL.anchors, buildArea: DEFAULT_LEVEL.buildArea, materials: DEFAULT_LEVEL.materials, vehicleChoice: true });
+    // Revised 2026-12-29 (S14, the user agreed): a free-build copy offers Stone when opened (AC-S14-06).
+    expect(opened.level).toMatchObject({ anchors: DEFAULT_LEVEL.anchors, buildArea: DEFAULT_LEVEL.buildArea, materials: [...DEFAULT_LEVEL.materials, 'masonry'], vehicleChoice: true });
     expect(opened.vehicle).toBe(vehicle);
     expect(opened.design).toEqual(before.design);
     given.design.members.pop();
