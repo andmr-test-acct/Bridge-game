@@ -323,7 +323,8 @@ export function mountCompareView(root: HTMLElement, game: Game, mainCanvas: HTML
   return {
     update,
     draw,
-    info,
+    // Only the test hook calls it, so shipped builds leave it out (M25).
+    info: typeof __BRIDGE_TEST_HOOK__ === 'undefined' || __BRIDGE_TEST_HOOK__ ? info : () => null,
     drawnVehicles: () => view.hidden ? null : mineVehicles,
     dispose() {
       off();

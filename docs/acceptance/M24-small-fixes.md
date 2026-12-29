@@ -1,6 +1,6 @@
 # M24: four small fixes
 
-**Status:** approved 2026-12-28 (the user: a to all four decisions); built the same day, waiting for play-test. Backlog cards B-018, B-017, B-021 and B-076, built and merged together.
+**Status:** approved 2026-12-28 (the user: a to all four decisions); built and merged the same day (PR #170); the play-test (AC-M24-10) is still owed. Backlog cards B-018, B-017, B-021 and B-076, built and merged together.
 
 ## Decisions (the user, 2026-12-28: a to all four)
 1. **The new words (B-018).** *Recommended: a.*
@@ -37,7 +37,7 @@
 Today Continue opens the first level without a star.
 
 - **AC-M24-05** `[Logic]`. The **last bridge** is the last level or Sandbox bridge (free build or a saved one) whose pieces or piers you changed. Opening, testing, demos and Destroy it don't count. Passing a level forgets it, until you change a bridge again. It's kept under a new key of its own; the save's format doesn't change.
-  - *Revision to confirm (2026-12-28, from the build):* two keys, not one. A saved Sandbox bridge is recorded with the Sandbox's own data, because AC-M22-03 lets editing one write nothing else. The later change wins. What you see is the same.
+  - *Revised 2026-12-28 (from the build; the user was told and said to merge):* two keys, not one. A saved Sandbox bridge is recorded with the Sandbox's own data, because AC-M22-03 lets editing one write nothing else. The later change wins. What you see is the same.
 - **AC-M24-06** `[Logic]` + `[Browser]` (revises AC-M20-01, 02, 03). Continue opens the last bridge, as it was saved. With none, or if it can't be opened, the opening screen is as today. With one, Continue shows and is the main button in every state, also for a player who has only used the Sandbox, or has passed every level (the message stays).
 - **AC-M24-07** `[Browser]` (revises AC-M20-02, 05). Under "Continue": the level as today, "Sandbox · Free build", or "Sandbox · " and the saved bridge's name. At most two lines, a longer name ends with "…", and AC-M20-05's fit holds at all six sizes.
 - **AC-M24-08** `[Browser]` (revises AC-M20-10). On the level selection, the mark is on Continue's level. When Continue is a Sandbox bridge, it's on the first level without a star, as today.

@@ -99,8 +99,8 @@ describe('ci.yml', () => {
     expect(groups.find(g => g.group === 'g')?.milestones).toEqual(['S4', 'S6']);
     // S12 joined S5 and S7's group (2026-12-27).
     expect(groups.find(g => g.group === 'h')?.milestones).toEqual(['S5', 'S7', 'S12']);
-    // S11 joined S8's group, the shortest (2026-12-27). S13 and M24 joined them (2026-12-28).
-    expect(groups.find(g => g.group === 'i')?.milestones).toEqual(['S8', 'S11', 'S13', 'M24']);
+    // S11 joined S8's group, the shortest (2026-12-27). S13 and M24 joined them (2026-12-28), and M25, a few seconds of checks (2026-12-29).
+    expect(groups.find(g => g.group === 'i')?.milestones).toEqual(['S8', 'S11', 'S13', 'M24', 'M25']);
     // S9 has its own group: the others are full (2026-12-27).
     // Revised 2026-12-29 (S14): S14 joined it, the shortest job in the full runs of 2026-12-28.
     expect(groups.find(g => g.group === 'j')?.milestones).toEqual(['S9', 'S14']);
