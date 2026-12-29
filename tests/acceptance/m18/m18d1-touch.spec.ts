@@ -110,7 +110,7 @@ test('AC-M18-36: all three materials fit one row, Hint 4 loads the reference and
   const d = await design(page);
   expect(d.joints).toEqual(draft.reference.joints);
   expect(d.members.map(({ id, a, b, material }) => ({ id, a, b, material }))).toEqual(draft.reference.members);
-  expect(await runTest(page)).toMatchObject({ passed: true, vehicle: 'heavy truck', stars: 2, cost: 19239 });
+  expect(await runTest(page)).toMatchObject({ passed: true, vehicle: 'heavy truck', cost: 19239 });
   await expect(byTestId(page, 'result-status')).toHaveText('Passed!');
   await expect(byTestId(page, 'bridge-card-name')).toHaveText('Millau Viaduct');
 });

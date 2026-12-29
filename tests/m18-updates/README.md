@@ -131,13 +131,13 @@ Run the focused commands in the change log and the earlier suites touched by the
 
 Apply m18d1.patch only after approval at build time. Check with git apply --check first. Regenerated in a detached worktree at 0d484cf4 and verified with git apply --check.
 
-- AC-M18-35 and AC-M17-34 add the provisional engineer target in fixtures/m17/engineer-costs.json.
+- AC-M18-35 and AC-M17-34: not in the patch. Once the search is re-run with the tower rule and you have approved the figures, the build adds "cable-stayed" to fixtures/m17/engineer-costs.json (its kept bridge is the calibration design).
 - AC-M18-16, 61 and AC-M20-01 update card-schema.test, coming-soon.test and .spec, start-state.test and unit/levels/packs.test for seven world levels and three placeholders.
 - AC-M18-13, 19, 25 and 28 update world validator counts in stone-arch-level, stone-viaduct-level, railway-truss-level and m18c-levels.
 - AC-M21-01 and AC-M23-43 update design.test and fix-tips.test for 17 levels. AC-M27-01 adds the new Lay road case in lay-road.test.
 - AC-M18-33 and 35 append the two new runs to fixtures/determinism/hashes-world.json. AC-S5-01, AC-S8-02 and S9 update the file digest in s05/engine, s08/campaign and s09/engine. Preserve every earlier run.
 
-- AC-M18-35 extends the existing lessons --pack world check in m18c-levels with the budgeted Cable-stayed row ($16,098, no design, no percentage, passes). Neither comparison is an optimizer start.
+- AC-M18-35 extends the existing lessons --pack world check in m18c-levels with the budgeted Cable-stayed row (any best cost, no design, no percentage, passes). Neither comparison is an optimizer start.
 - AC-S5-03 adds the three Cable-stayed strike positions to s05/fixtures.ts. Seeds 1–3 produced no breaks over 900 frames each.
 
-Still needed at build time after approval and final data: S8 scenario and full level digests in s08/baseline.json, M23 clear-results.json for Cable-stayed and review any previous last-level changes. Do not blanket-record earlier entries.
+Still needed at build time after approval and final data: budget, stars, engineerCost and calibration in the level (the draft's money figures are placeholders); the optimiser's best in fixtures/known-designs/cable-stayed.json; S8 scenario and full level digests in s08/baseline.json, M23 clear-results.json for Cable-stayed and review any previous last-level changes. Do not blanket-record earlier entries.
