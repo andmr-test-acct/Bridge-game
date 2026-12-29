@@ -13,9 +13,10 @@ export const door = (p: Page) => byTestId(p, 'sandbox-free');
 export const panel = (p: Page) => byTestId(p, 'sandbox-sites');
 export const siteButton = (p: Page, row: SiteRow) => byTestId(p, row.testId);
 
+// Revised 2026-12-29 (M27 slice B): the site buttons are on the Create screen itself, so there may be nothing to press first.
 export async function openChooser(p: Page) {
-  await door(p).click();
-  await expect(panel(p), 'Build it opens the site chooser').toBeVisible();
+  if (await door(p).count()) await door(p).click();
+  await expect(panel(p), 'the six sites show').toBeVisible();
 }
 export async function chooseSite(p: Page, row: SiteRow) {
   await siteButton(p, row).click();

@@ -292,7 +292,7 @@ test('AC-S5-04: closing a held card advances the next call, Edit preserves the l
 test('AC-S5-11: leaving Destroy it resets the choice and the quake card has no face', async ({ page }) => {
   await start(page, build.url());
   await press(page, 'back');
-  await page.getByTestId('sandbox-destroy').click();
+  await page.getByTestId('sandbox-starter').click(); // Revised 2026-12-29 (M27 slice B)
   await expect(d(page, 'disaster')).toHaveAccessibleName('Disaster: Earthquake');
   await card(page, 'strong');
   await expect(d(page, 'card-face')).toHaveCount(0);

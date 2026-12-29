@@ -1,6 +1,6 @@
 import type { Game, Place, Screen } from '../../game';
 
-type State = { screen?: Screen; place?: Place; layer?: number; fromSandbox?: boolean };
+type State = { screen?: Screen; place?: Place; layer?: number; fromSandbox?: boolean; fromMenu?: boolean };
 
 export function sandboxHistory(game: Game, depth: () => number, dismiss: () => void, closeLayer: () => boolean) {
   let pending = false;
@@ -14,8 +14,10 @@ export function sandboxHistory(game: Game, depth: () => number, dismiss: () => v
     let retreat = 0;
     if (state.screen === 'destroy') {
       if (current?.screen === 'destroy') return true;
+      state.fromMenu = current?.screen === 'menu';
     } else if (current?.screen === 'destroy') {
-      retreat = state.screen === 'menu' ? 2 : 1;
+      // From the opening there is no Create entry underneath.
+      retreat = state.screen === 'menu' && !current.fromMenu ? 2 : 1;
     } else if (state.screen === 'sandbox') {
       if (current?.screen === 'sandbox') retreat = layer - depth();
       if (!retreat && current?.screen === 'sandbox') return true;
@@ -26,6 +28,8 @@ export function sandboxHistory(game: Game, depth: () => number, dismiss: () => v
         retreat = layer;
         state.fromSandbox = true;
       }
+    } else if (state.screen === 'menu' && current?.screen === 'menu') {
+      return true;
     } else if (state.screen === 'menu' && current?.fromSandbox) {
       retreat = 2;
     } else return false;

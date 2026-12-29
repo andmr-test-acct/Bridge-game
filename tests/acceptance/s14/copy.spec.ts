@@ -73,7 +73,7 @@ for (const site of NEW_SITES as readonly SiteRow[]) {
     await toSandbox(page);
     const title = `Free build copy 1 · ${site.name}`;
     await expect(savedRow(page, 's1')).toContainText(title);
-    await byTestId(page, 'sandbox-destroy').click();
+    await byTestId(page, 'sandbox-starter').click(); // Revised 2026-12-29 (M27 slice B)
     await press(page, 'bridge');
     await d(page, 'shelf').getByRole('button', { name: title }).click();
     expect((await run(page)).bridge.saveId).toBe('s1');

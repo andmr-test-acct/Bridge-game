@@ -1,4 +1,4 @@
-// "Where do you want to build?" (S14): the six sites, each with a picture of your free build there, or of the empty site.
+// "Where do you want to build?" (S14; on Create's screen since M27): the six sites, each with a picture of your free build there, or of the empty site.
 import { positionsOf, type Design } from '../../core/design';
 import { anchorsWithPiers, designFits, type LevelSpec } from '../../core/level';
 import { MATERIALS } from '../../core/materials';
@@ -83,11 +83,8 @@ function picture(level: LevelSpec, design: Design) {
   return canvas;
 }
 
-/** What the panel shows below `back`, and the button to focus: the site `last`. */
-export function siteChooser(game: Game, back: HTMLElement, last: string | undefined, pick: (id: string) => void) {
-  const content = el('div');
-  const head = el('div', { class: 'sandbox-heading' });
-  head.append(back, el('h2', {}, 'Where do you want to build?'));
+/** The six places, and the button to focus: the site `last`. */
+export function siteChooser(game: Game, last: string | undefined, pick: (id: string) => void) {
   const list = el('div', { class: 'site-list', 'data-testid': 'sandbox-sites' });
   let focus: HTMLElement | undefined;
   for (const { line, level } of SITES) {
@@ -100,6 +97,5 @@ export function siteChooser(game: Game, back: HTMLElement, last: string | undefi
     if (level === siteOf(last).level) focus = button;
     list.append(button);
   }
-  content.append(head, list);
-  return { content, focus };
+  return { list, focus: focus! };
 }

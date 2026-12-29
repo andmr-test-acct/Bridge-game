@@ -261,7 +261,7 @@ test('AC-S1-22: Tab follows actions within each dialogue and the opening cannot 
   await back(page).click();
   await action(rows(page).first(), /^delete/i).click();
   await tabCycle(page);
-  for (const id of ['menu-play', 'sandbox-free']) {
+  for (const id of ['menu-play', 'sandbox-site-sandbox']) { // Revised 2026-12-29 (M27 slice B)
     const underlying = byTestId(page, id);
     if (!await underlying.count()) continue;
     await underlying.evaluate(e => (e as HTMLElement).focus());

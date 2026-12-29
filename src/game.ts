@@ -616,8 +616,9 @@ export class Game {
       const note = this.progress.seeGrid(this.level.id);
       this.gridNote = this.introHere?.walkthrough ? '' : note;
     }
+    const home = this.screen === 'menu' ? 'menu' : 'sandbox';
     this.screen = screen;
-    if (screen === 'destroy') this.destroy = new DestroyRoom(this);
+    if (screen === 'destroy') this.destroy = new DestroyRoom(this, home);
     this.emit('screen');
     this.emit('change');
   }
