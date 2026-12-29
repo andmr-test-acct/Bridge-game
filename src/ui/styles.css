@@ -773,13 +773,17 @@
   -webkit-text-stroke: 0.18em var(--ink);
   paint-order: stroke fill;
 }
+#ui .signs button:not(.primary, [aria-disabled]) small {
+  -webkit-text-stroke-width: 0.15em;
+}
 #ui .signs button[aria-disabled] {
   background: #eaedf5;
   color: #4a4866;
   cursor: default;
 }
+/* The title's rounded heavy font. */
 #ui .signs b {
-  font-size: 21px;
+  font: 900 21px ui-rounded, 'SF Pro Rounded', 'Arial Rounded MT Bold', 'Segoe UI Black', system-ui, sans-serif;
 }
 #ui .signs small {
   font-size: 14px;
