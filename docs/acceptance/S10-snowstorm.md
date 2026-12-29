@@ -136,6 +136,7 @@ Each is a `DisasterRun` from the first press to its ending, with one storm. **Ca
   - **The strip:** "Ready · Severe snowstorm"; "Severe snowstorm · Snowing"; "Snow settled · Waiting for the car to cross"; "Traffic off." At Extreme it says "Extreme snowstorm": **before the card, nothing mentions an avalanche.**
   - **Fit:** S11's fit check (AC-S11-05) holds with Snowstorm chosen, and the chooser fits with four entries.
     - *Probed 2026-12-29 (DejaVu Sans, Chromium):* with "Let it snow!" the row's buttons span 634 px at 1024 × 768 and 1180 × 820, and 703 px at 1280 × 720, 1280 × 800 and 1366 × 768. It's one row, 60 px tall, as with the earthquake. The four-entry chooser is 460 × 148 px and doesn't scroll.
+    - *Revised 2026-12-29 (build: at 460 px wide, "Earthquake" (81 px) and "Snowstorm" (80 px) were clipped in their 76 px buttons, and AC-S5-12 failed; DejaVu Sans, 1024 × 768): the chooser is now 500 px wide.*
 
 - **AC-S10-09** `[Logic]` + `[Browser]` **The snow is drawn.**
   - **Caps** lie along the top of every unbroken piece except cables, thinner the steeper the piece is, and none on a nearly upright one. They follow the piece as it bends or falls. The piece's stress color stays visible below its cap.
