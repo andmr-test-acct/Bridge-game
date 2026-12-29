@@ -47,4 +47,5 @@ Today Continue opens the first level without a star.
 
 ## All four
 - **AC-M24-09** `[Logic]`. The single file grows by at most **2,500 bytes** (an estimate) and stays within 580,000. *Built: 562,577, up 2,472 on `main` at cdf1edd (560,105). Revised 2026-12-28 (S13 merged; the user agreed): the starting figure moved from 559,208.*
+  - *Revised 2026-12-29 (S14 build; the user agreed):* M24 has merged, so only the overall limit is checked.
 - **AC-M24-10** `[Manual]`. You play it, on a laptop and on the iPad.
