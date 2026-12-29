@@ -1,6 +1,6 @@
 # M25: a smaller game file
 
-**Status:** approved 2026-12-29 (the user: only the smaller file for now, with choice a of decision 4). Backlog card B-023. Design note: `docs/architecture/2026-12-size-cuts.md`, where the figures were measured. The building-rules part (B-026) is put off.
+**Status:** approved 2026-12-29 (the user: only the smaller file for now, with choice a of decision 4), merged the same day (PR #171). Backlog card B-023. Design note: `docs/architecture/2026-12-size-cuts.md`, where the figures were measured. The building-rules part (B-026) is put off.
 
 ## Decisions (the user, 2026-12-29)
 4. **Making the file smaller: a.** Leave the level checker and the test-only functions out of the shipped builds. No approved test changes. If players can ever load level files, the checker (13,771 bytes) has to come back.
