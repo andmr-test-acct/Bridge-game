@@ -34,7 +34,8 @@ describe('getting in and out', () => {
   it('opens the starter waiting, drawn as a replay of its first frame, and leaves nothing behind', () => {
     const { game, room } = open();
     expect(game).toMatchObject({ screen: 'destroy', place: { kind: 'sandbox-copy' } });
-    expect(room().bridge).toEqual({ kind: 'starter', saveId: null, name: 'Starter bridge' });
+    // Revised 2026-12-29 (S15: the ready-made bridge ID; the user agreed).
+    expect(room().bridge).toEqual({ kind: 'starter', saveId: null, name: 'Starter bridge', ready: 'starter' });
     expect(room()).toMatchObject({ view: 'live', chosen: 'severe', mark: null });
     room().advance(1);
     expect(room().frame.index, 'nothing moves before the first press').toBe(0);

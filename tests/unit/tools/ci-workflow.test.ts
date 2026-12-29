@@ -96,7 +96,7 @@ describe('ci.yml', () => {
     expect(sharded.map((g) => g.shard).sort()).toEqual(['1/3', '2/3', '3/3']);
     for (const g of sharded) expect(g.milestones).toEqual(['M23']);
     // S6 joined S4's group, then the shortest (2026-12-26).
-    expect(groups.find(g => g.group === 'g')?.milestones).toEqual(['S4', 'S6']);
+    expect(groups.find(g => g.group === 'g')?.milestones).toEqual(['S4', 'S6', 'S15']);
     // S12 joined S5 and S7's group (2026-12-27).
     expect(groups.find(g => g.group === 'h')?.milestones).toEqual(['S5', 'S7', 'S12']);
     // S11 joined S8's group, the shortest (2026-12-27). S13 and M24 joined them (2026-12-28), and M25, a few seconds of checks (2026-12-29).

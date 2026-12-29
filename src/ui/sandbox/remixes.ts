@@ -8,7 +8,7 @@ import { button, el } from '../dom';
 import { setText } from '../set-text';
 import { DESTROY_WORDS } from '../../learning/destroy-words';
 import { recordFor, readCarryOn, writeCarryOn, type CarryOn } from '../../sandbox/carry-on';
-import { STARTER } from '../../sandbox/starter';
+import { READY, STARTER } from '../../sandbox/starter';
 import { bridgePictures, doorPicture } from './bridge-picture';
 import { siteChooser } from './site-chooser';
 import { sandboxHistory } from './history';
@@ -50,7 +50,11 @@ export function mountRemixes(root: HTMLElement, game: Game, closeLayer: () => bo
   const starterOpen = () => game.navigate('destroy', { kind: 'sandbox-copy' });
   const destroy = button('sandbox-destroy', 'Destroy it', () => { returnTo = destroy; starterOpen(); });
   destroy.append(el('span', {}, DESTROY_WORDS.entry), doorPicture(true));
-  const starter = button('sandbox-starter', 'Open a copy', () => { returnTo = starter; starterOpen(); }, 'primary');
+  const readyButtons = READY.map((b, i) => button(b.id === STARTER.id ? 'sandbox-starter' : 'sandbox-ready-' + b.id, 'Open a copy', () => {
+    returnTo = readyButtons[i];
+    game.navigate('destroy', { kind: 'sandbox-copy', ready: b.id });
+  }, 'primary'));
+  const starter = readyButtons[0];
   let last: CarryOn | null = null;
   const carry = button('sandbox-carry-on', '', () => {
     if (!last) return;
@@ -250,7 +254,7 @@ export function mountRemixes(root: HTMLElement, game: Game, closeLayer: () => bo
         el('span', {}, last.name + ' · ' + last.levelName));
       header.append(carry);
     }
-    if (!reason && !saves.length) list.append(el('p', {}, 'Your own saved bridges will appear above this one.'));
+    if (!reason && !saves.length) list.append(el('p', {}, 'Your own saved bridges will appear above these.'));
     saves.sort((a, b) => changedAt(b) - changedAt(a) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
     order.hidden = !saves.length;
     for (const save of saves) {
@@ -269,11 +273,14 @@ export function mountRemixes(root: HTMLElement, game: Game, closeLayer: () => bo
       if (!locked) addEdit('Delete', () => store!.remove(id));
       list.append(row);
     }
-    const example = el('div', { role: 'group', 'aria-label': STARTER.name });
-    example.append(pictures.get(STARTER.id, STARTER.level, STARTER.design),
-      el('strong', {}, 'Starter bridge · Ready-made example'), el('span', {}, "A bridge to shake. Save a copy to keep your changes."), starter);
-    list.append(example);
-    pictures.start([...saves.map(s => s.id), STARTER.id]);
+    READY.forEach((b, i) => {
+      const example = el('div', { role: 'group', 'aria-label': b.name });
+      example.append(pictures.get(b.id, b.level, b.design),
+        el('strong', {}, b.name + ' · ' + b.level.name + ' · Ready-made'),
+        el('span', {}, "A bridge to shake. Save a copy to keep your changes."), readyButtons[i]);
+      list.append(example);
+    });
+    pictures.start([...saves.map(s => s.id), ...READY.map(b => b.id)]);
   }
 
   function close() {
