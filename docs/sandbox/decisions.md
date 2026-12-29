@@ -169,6 +169,7 @@ The project owner's decisions on the expanded sandbox, newest last. Kept by a Cl
 | 2026-12-28 | The user | **B-083 and B-071 scope ("All as recommended"):** sites first; five sites open from the start (today's, River crossing, Soft ground, Steel arch valley, Stone viaduct); all materials on every site; one ready-made bridge per new site |
 | 2026-12-29 | The user | **S14 and S15 criteria approved ("Yes to all"),** including the changes to earlier criteria and allowances of 2,600 and 2,900 bytes |
 | 2026-12-29 | The user | **S14 ("Yes to both"):** free build's toolbar need match the campaign's only in the top row and up to Erase (M13-03, M20-17, M20-19, M23-77, S12-01); Continue remembers the site (AC-S14-10) |
+| 2026-12-29 | The user | **"Ok to both fixes":** three S14/S12 test mistakes corrected; AC-M25-11 checks only the overall limit |
 
 ## Backlog and open questions
 
