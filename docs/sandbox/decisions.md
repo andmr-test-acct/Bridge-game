@@ -207,6 +207,7 @@ The project owner's decisions on the expanded sandbox, newest last. Kept by a Cl
 | 2026-12-30 | The user | **Codex builds S17 PR A.** It pushes and gives the link and SHA as soon as it has a working version, and carries on with the full regression |
 | 2026-12-30 | The user | **S17: update three tests to Codex's figures:** starter road cut 4.12 s (was 4.08); Low rider first break 6.08 s (was 6.62); the test-only free piece's top speed, now 13.8 m/s (bound was 12.5). The game's rules don't change |
 | 2026-12-30 | The user | **Codex is unavailable: a separate Claude chat finishes S17 PR A now**, on `claude/bridge-s17-build`, started from Codex's `ef77ee7` |
+| 2026-12-30 | The user | **S17: the Low rider replay bound becomes more than 6.1 s** (was 6.6), and the two old times in the criteria are updated (4.08 → 4.12, 6.62 → 6.08), marked revised |
 
 ## Backlog and open questions
 
