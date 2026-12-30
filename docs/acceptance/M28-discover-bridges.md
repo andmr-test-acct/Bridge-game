@@ -12,7 +12,7 @@
 
 **So the approved M26 rules change:** AC-M26-03 (the three cards) and AC-M26-04 (two say "Coming soon"). No card says "Coming soon" until B-090.
 
-**Decision 1: a** (the user, 2026-12-30): the Sea Link gets the 1 m steel truss under the road. Decisions 2 to 6 are still open. A concrete deck with stiff joints is B-091.
+**Decision 1: a** (the user, 2026-12-30): the Sea Link gets the 1 m steel truss under the road. **Decision 2: a**: the tuned Brooklyn. Decisions 3 to 6 are still open. A concrete deck with stiff joints is B-091.
 
 ## Draft outline (not approved)
 
