@@ -2,12 +2,11 @@
 
 **A copy, not the live list.** The live backlog is the board (link in `CLAUDE.md`, "The backlog"). Don't edit this page: change the board, then run `npm run backlog:copy`. Within a stage, the top row comes first.
 
-## Now (2)
+## Now (1)
 
 | Card | What | Category | Type | Owner | Size | Notes |
 |---|---|---|---|---|---|---|
-| B-074 | Tornado | Survive | feature | Sandbox |  | A new disaster for Survive: a tornado for your bridge to stand up to. Your vision calls it Typhoon; you meant a tornado. Slice S17: criteria approved and tests written on 30 December. Codex is building the first part, how the tornado behaves. [Link](https://github.com/andmr-test-acct/Bridge-game/blob/claude/modest-babbage-mbzc29/docs/acceptance/S17-tornado.md) |
-| B-090 | More bridges for Discover: Leonel Viera, Golden Gate and others | Discover | feature | Campaign | Large | Started 30 December (you asked), as M29: Golden Gate in Discover, and Akashi Kaikyo takes over the Suspension level's card and drawing. Golden Gate: equal spans, one tower near shore and one out in the water; the fort arch under the San Francisco end; a different length and design from the level. Later ideas: Leonel Viera (thin steel version, car and truck only), Mumbai Coastal Road bow arch, Bay Bridge, Howrah, Chenab; Tower Bridge needs a road that lifts. Waits for B-065. [Link](https://github.com/andmr-test-acct/Bridge-game/blob/claude/modest-pasteur-46ep1k/docs/ideas/b065-discover-bridges/notes.md) |
+| B-074 | Tornado | Survive | feature | Sandbox |  | A new disaster for Survive: a tornado for your bridge to stand up to. Your vision calls it Typhoon; you meant a tornado. Slice S17: criteria approved and tests written on 30 December. Codex built most of the first part (how the tornado behaves); a Claude chat is finishing it. [Link](https://github.com/andmr-test-acct/Bridge-game/blob/claude/modest-babbage-mbzc29/docs/acceptance/S17-tornado.md) |
 
 ## Waiting on you (13)
 
@@ -21,11 +20,11 @@
 | B-030 | M18d2: the ship channel, Cantilever and Suspension | Build | feature | Campaign | Medium | Merged on 29 December (pull request #182). Left: play Cantilever and Suspension on your laptop and iPad (AC-M18-44). Waits for B-029. [Link](https://github.com/andmr-test-acct/Bridge-game/pull/182) |
 | B-010 | Play-test Destroy it's new buttons (S11) | Survive | check | Sandbox |  | Check the row of buttons for picking a disaster and its strength: can you tell what's chosen at a glance, and does the row read well? AC-S11-07. Laptop and real iPad. |
 | B-006 | Real iPad checks for twelve campaign milestones | UI/UX | check | Campaign | Large | Play the levels on a real iPad. So far, touch has mostly been tested on a simulated one. M6, M7, M8, M9, M12, M13, M14, M18b3, M20a, M20b, M20c and M21. The list is in docs/BUILD-SESSION.md. One session on today's game may cover most of it. |
-| B-065 | Add the Sea Link and the Brooklyn Bridge to Discover | Discover | feature | Campaign | Large | You signed it off on 30 December. Pull request #183 is open. Left: your yes to merge, once every check has passed. The Sandbox copy's piers are B-093; other bridges are B-090. Waits for B-064. [Link](https://github.com/andmr-test-acct/Bridge-game/pull/183) |
 | B-005 | Play levels 9 and 10 yourself | Build | check | Campaign | Small | Play The canyon and Last crossing, the two hardest of the first ten levels, to check they're fair and fun. The checks still open from M11 and M14. |
 | B-078 | Redesign the opening screen: four sections and Continue | UI/UX | feature | Campaign |  | Merged and live on 29 December (pull request #178). Left: play it on your laptop and iPad (M27, AC-M27-13). [Link](https://github.com/andmr-test-acct/Bridge-game/pull/178) |
 | B-084 | Play-test the four small fixes (M24) | UI/UX | check | Campaign | Small | Merged without your play-test. Try Continue after changing a Sandbox bridge, the Moving around line in Help, and on the iPad the win panel on River crossing. AC-M24-10. Laptop and real iPad. [Link](https://github.com/andmr-test-acct/Bridge-game/pull/170) |
 | B-085 | Quick check of the smaller game file (M25) | Architecture & engineering | check | Campaign | Small | Play a few levels and open a Sandbox bridge: nothing should look or behave differently. AC-M25-12. [Link](https://github.com/andmr-test-acct/Bridge-game/pull/171) |
+| B-090 | More bridges for Discover: Leonel Viera, Golden Gate and others | Discover | feature | Campaign | Large | M29: Golden Gate in Discover, and Akashi Kaikyo takes over the Suspension level's card and drawing, merged together. Built and checked on 30 December (branch claude/bridge-m29-build). Waiting for you to play it; then the pull request, with your yes. Later ideas: Leonel Viera, Mumbai Coastal Road bow arch, Bay Bridge, Howrah, Chenab, Tower Bridge. Waits for B-065. [Link](https://github.com/andmr-test-acct/Bridge-game/blob/claude/modest-pasteur-46ep1k/docs/ideas/b065-discover-bridges/notes.md) |
 
 ## Next (1)
 
@@ -71,7 +70,7 @@
 | B-054 | Richer piers | Build | idea |  | Large | More freedom with piers. Today you buy them at set places in the river; this could let you build them anywhere on the riverbed. |
 | B-055 | Procedural levels and a daily challenge | Build | idea |  | Large | Levels made by the game itself, with a fresh one to try each day. |
 | B-056 | Save export and import | Architecture & engineering | idea |  |  | Save your progress to a file and load it again, so you can move it to another device or browser. |
-| B-080 | Player profiles | Architecture & engineering | idea |  |  | Probably separate progress for each person sharing a device; the original note only gives the name. From the "Later" row of the planning handoff. |
+| B-080 | Player profiles | Architecture & engineering | idea |  | Medium | Separate progress for each person sharing a device, saved only in the browser. FINDINGS (2026-12-30, from reading the code; nothing built or tested) Verdict: fairly easy, one medium slice. No changes to physics, levels or save format. How: wrap the storage object made at start-up (src/app.ts, about line 99) so each profile's keys get a prefix. The wrapper must also list only that profile's keys (Create scans them). First profile keeps today's keys, so no migration. Switching reloads the page. Work: the wrapper; src/ui/sandbox/remixes.ts (lines 246, 310) uses localStorage directly; screens to pick, add, rename and delete (most of the work, check fit on laptop and iPad); blocked or full storage; deleting; two tabs. Limits: no sync between devices; clearing browser data removes all; anyone can pick any profile; storage allowance is shared. Size: rough guess 5,000 to 8,000 bytes. The game was about 615,000 of 650,000, and M29 expects about 10,000 more. OPEN DECISIONS (recommended, not yet agreed) 1. Separate per player: everything, Create saves too. 2. Up to 4 players. 3. A small name button on the opening screen, no prompt at every launch. 4. No passwords or PINs. Next step: acceptance criteria from a planning chat. |
 | B-057 | Watch the last test from Build | UI/UX | idea |  |  | Today you can only replay a test from its result panel. This adds a button to watch it again after you've gone back to building. |
 | B-058 | Scrub back during a live test | UI/UX | idea |  |  | Drag back in time while a test is still running, like rewinding live TV. Today you can only do that once it has finished. |
 | B-059 | More designs for each vehicle type | UI/UX | idea |  |  | Several looks and colours for each car and truck, just for variety. They'd weigh and drive the same. |
@@ -80,7 +79,7 @@
 | B-062 | Labels toggle for pieces and joints | UI/UX | idea |  |  | A switch that shows the name of every piece and joint on the bridge, so you can match them to what the panels say. |
 | B-068 | Pick a background | Create | feature |  |  | Let players choose the scenery behind their free build. From your vision. |
 
-## Inbox (not agreed yet) (6)
+## Inbox (not agreed yet) (7)
 
 | Card | What | Category | Type | Owner | Size | Notes |
 |---|---|---|---|---|---|---|
@@ -88,10 +87,11 @@
 | B-082 | Check how long the game takes to open on a real iPad | Architecture & engineering | check | Sandbox | Small | Time how long the game takes to open on a real iPad, inside the Claude app. You agreed this check on 25 December, for the first Sandbox play-test. |
 | B-091 | A concrete deck that resists bending | Architecture & engineering | idea | Campaign | Large | Every joint in the game is a free hinge, so box girder and beam bridges can't be built. A deck piece with stiff joints would add them, and give the Sea Link its real deck. Core physics: Force Analysis, replay and the Sandbox would need checking. The architect should study it first. The Sea Link uses a steel truss as a stand-in until then. [Link](https://github.com/andmr-test-acct/Bridge-game/blob/claude/modest-pasteur-46ep1k/docs/ideas/b091-concrete-deck.md) |
 | B-092 | The stress calculation can squeeze a cable and report Infinity% | Architecture & engineering | fault | Campaign | Medium | A cable only pulls, but the calculation can leave it squeezed and divide by zero. Seen on the tuned Brooklyn with one main-cable piece out. The real fix is in physics that Force Analysis, the levels and the Sandbox share. Discover shows a plain message meanwhile. [Link](https://github.com/andmr-test-acct/Bridge-game/blob/claude/modest-pasteur-46ep1k/docs/ideas/b092-cable-squeeze.md) |
-| B-093 | Draw the Sea Link's piers in its Sandbox copy | UI/UX | fault | Campaign | Small | Export the Sea Link from Discover and open the copy in the Sandbox: its two piers have no columns under them, so they seem to float. It holds the same; only the picture is wrong. Draw the columns there too. The sandbox coordinator reviews it (shared drawing). Waits for B-065. |
+| B-093 | Draw the Sea Link's piers in its Sandbox copy | UI/UX | fault | Campaign | Small | Export the Sea Link from Discover and open the copy in the Sandbox: its two piers have no columns under them, so they seem to float. It holds the same; only the picture is wrong. Draw the columns there too. The same for the Golden Gate's pylon (M29). The sandbox coordinator reviews it (shared drawing). Waits for B-065. |
 | B-094 | Space doesn't open a Discover card | UI/UX | fault | Campaign | Small | On Discover's choice screen, move to a bridge card with the keyboard: Enter opens it, but Space does nothing. Found while writing the M28 tests. |
+| B-095 | Discover: Clear stays grayed out after canceling Export to Sandbox | Build | fault | Campaign | Small | In Discover, press Export to Sandbox and then Cancel: the Clear button stays disabled. Seen once, on Sydney, in a test build while the M29 tests were written. Not yet checked on the live game. |
 
-## Done (30)
+## Done (31)
 
 | Card | What | Category | Type | Owner | Size | Notes |
 |---|---|---|---|---|---|---|
@@ -119,6 +119,7 @@
 | B-007 | Play-test Destroy it (S4) | Survive | check | Sandbox |  | Set earthquakes of different strengths on a bridge, and check that it's fun and clear what happened. This was the first version of Destroy it. AC-S4-11. Laptop and real iPad. |
 | B-071 | A set of ready-made bridges to destroy | Survive | feature | Sandbox | Medium | Several different bridges ready to use in Destroy it, so players can start the fun without building first. From your vision. There is one starter bridge today. [Link](https://github.com/andmr-test-acct/Bridge-game/pull/176) |
 | B-020 | Lay road and a Stone arch introduction for the real bridges | UI/UX | feature | Campaign |  | Done 29 December (M27, slice A, merged): Lay road on the six real bridges, and the three-step introduction on Stone arch. You tried Stone arch and Covered truss and both work. [Link](https://github.com/andmr-test-acct/Bridge-game/pull/175) |
+| B-065 | Add the Sea Link and the Brooklyn Bridge to Discover | Discover | feature | Campaign | Large | Merged on 30 December (pull request #183). Brooklyn and the Sea Link are live in Discover. The Sandbox copy's piers are B-093; more bridges are B-090. Waits for B-064. [Link](https://github.com/andmr-test-acct/Bridge-game/pull/183) |
 | B-031 | Snowstorm (S10) | Survive | feature | Sandbox | Large | Done and published: the snowstorm in Survive, with an avalanche at Extreme (PRs 180 and 181). Your manual play-test of the published game is still worth doing. [Link](https://github.com/andmr-test-acct/Bridge-game/pull/181) |
 | B-083 | Multiple scenarios in create | Create | idea | Sandbox | Medium | Let the player pick from a few different scenarios to build their bridge. This could just be one of the existing scenarios from the campaign. But we should have enough diversity to account for being able to use piers, cables, low anchors and long bridges. The current sandbox is relatively limited in what materials can be used [Link](https://github.com/andmr-test-acct/Bridge-game/pull/174) |
 | B-028 | Bring the acceptance status page up to date | Architecture & engineering | task | Campaign | Small | Done 29 December: the status page now shows M18c and the new toolbar as built and merged. It reaches main with the next campaign pull request. [Link](https://github.com/andmr-test-acct/Bridge-game/blob/claude/modest-pasteur-46ep1k/docs/acceptance/README.md) |

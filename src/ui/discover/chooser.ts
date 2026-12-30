@@ -1,10 +1,14 @@
 // Discover's cards, with the splash over them (M26). Built like the level selection.
 import { BRIDGES, COMING_SOON, SPLASH } from '../../discover/bridges';
+import goldenGate from '../../discover/golden-gate-card.svg?raw';
 import type { Game } from '../../game';
 import { iconise } from '../chrome';
 import { button, el } from '../dom';
 import { selectorScene } from '../opening-scene';
 import { newPicture } from './pictures';
+
+/** The Golden Gate's drawing (Suspension's card had it before M29), filling its frame as on a level's tile. */
+const goldenGatePicture = goldenGate.replace('<svg', '<svg class="discover-picture" preserveAspectRatio="xMidYMid slice" aria-hidden="true"');
 
 /** The arch, its hangers and the water, for Sydney's card. */
 function picture(): string {
@@ -26,7 +30,7 @@ export function mountChooser(game: Game) {
   const cards: HTMLElement[] = [];
   BRIDGES.forEach((b, i) => {
     const tile = el('button', { type: 'button', class: 'level-tile', 'data-testid': 'discover-card' });
-    tile.innerHTML = b.id === 'sydney' ? picture() : newPicture(b.id);
+    tile.innerHTML = b.id === 'sydney' ? picture() : b.id === 'golden-gate' ? goldenGatePicture : newPicture(b.id);
     const body = el('span', { class: 'level-body' });
     body.append(el('span', { class: 'level-name' }, b.name), el('span', { class: 'level-stars level-unplayed' }, b.place));
     tile.append(el('span', { class: 'level-number' }, String(i + 1)), body);

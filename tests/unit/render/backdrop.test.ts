@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { backdropRect, drawBrooklynTowers, drawCity, onBackdropReady } from '../../../src/render/backdrop';
+import { backdropRect, drawCityTowers, drawCity, onBackdropReady } from '../../../src/render/backdrop';
 import { Camera } from '../../../src/render/camera';
 import { BRIDGES } from '../../../src/discover/bridges';
 import { sceneryOf } from '../../../src/render/scenery';
@@ -11,6 +11,8 @@ describe('Discover backdrop', () => {
     expect(backdropRect(camera, 'brooklyn')).toEqual([-700, -1100, 4000, 2100]);
     expect(backdropRect(camera, 'sea-link')).toEqual([-750, -1000, 3800, 2100]);
     expect(backdropRect(camera, 'stone')).toEqual([800, -30, 1000, 615]);
+    expect(backdropRect(camera, 'golden-gate')).toEqual([-680, -1000, 4160, 2100]);
+    backdropRect(camera, 'red-towers').forEach((v, i) => expect(v).toBeCloseTo([740, -85, 1760, 795][i]));
     const moved = new Camera({ zoom: 25, center: { x: 16, y: -4 }, viewport: camera.viewport });
     expect(backdropRect(moved, 'brooklyn')).toEqual([-500, -450, 2000, 1050]);
     expect(backdropRect(moved, 'sea-link')).toEqual([-525, -400, 1900, 1050]);
@@ -34,7 +36,7 @@ describe('Discover backdrop', () => {
     drawCity(c, wide, 'brooklyn');
     expect(ctx.fillRect).toHaveBeenCalledWith(0, 0, 1000, 800);
     expect(ctx.drawImage).not.toHaveBeenCalled();
-    expect(drawBrooklynTowers(c, wide)).toBe(false);
+    expect(drawCityTowers(c, wide, 'brooklyn')).toBe(false);
     const made: FakeImage[] = [];
     class FakeImage {
       complete = false;
@@ -62,5 +64,20 @@ describe('Discover backdrop', () => {
       off();
       vi.unstubAllGlobals();
     }
+  });
+});
+
+describe('the water of the Sea Link and the Golden Gate', () => {
+  const floorOn = (id: string, look: 'build' | 'test' | 'replay') =>
+    sceneryOf(BRIDGES.find((b) => b.id === id)!.level, camera, { look, clock: 0, reducedMotion: false, gridSize: 0.5, coarsePointer: false }).floor;
+
+  it.each(['sea-link', 'golden-gate'])('%s: in a test or replay, falling things are hidden, and splash, at the drawn waterline, 5.6 m below the road', (id) => {
+    for (const look of ['test', 'replay'] as const) {
+      const floor = floorOn(id, look);
+      expect(floor.lineY).toBe(-5.6);
+      expect(floor.clipY).toBe(camera.worldToScreen({ x: 0, y: -5.6 }).y);
+      expect(floor.y + floor.depth).toBeCloseTo(-5.6);
+    }
+    expect(floorOn(id, 'build').lineY).toBe(-4.4);
   });
 });

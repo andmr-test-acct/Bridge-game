@@ -4,7 +4,7 @@ import { drawShipChannel } from './ship-channel';
 import { drawGivenTowers } from './given-towers';
 import { drawSeaLinkPiers } from './sea-link-piers';
 import { drawHarbour, drawTowers } from './harbour';
-import { drawCity, drawBrooklynTowers } from './backdrop';
+import { drawCity, drawCityTowers } from './backdrop';
 import type { Vec2 } from '../core/geometry';
 import type { LevelSpec } from '../core/level';
 import type { Camera } from './camera';
@@ -72,7 +72,7 @@ export function drawFrontLayer(ctx: CanvasRenderingContext2D, camera: Camera, le
   drawnBanks(level).forEach((bank, i) => drawBank(ctx, camera, bank.polygon, s.banks[i], mood));
   if (s.shipChannel) drawShipChannel(ctx, camera, s.shipChannel, s.floor);
   if (s.backdrop === 'sydney') drawTowers(ctx, camera);
-  if (s.towers && !(s.backdrop === 'brooklyn' && drawBrooklynTowers(ctx, camera))) drawGivenTowers(ctx, camera, s.towers, s.floor);
+  if (s.towers && !drawCityTowers(ctx, camera, s.backdrop)) drawGivenTowers(ctx, camera, s.towers, s.floor);
   if (level.id === 'discover-sea-link') drawSeaLinkPiers(ctx, camera, s.floor);
   for (const p of s.props) drawProp(ctx, camera, p);
   if (s.haze) {

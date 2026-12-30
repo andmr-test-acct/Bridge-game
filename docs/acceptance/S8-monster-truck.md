@@ -54,6 +54,7 @@ You can pick a **Monster truck** wherever the sandbox lets you pick a vehicle. I
   - A save with `rules.vehicle: 'monster-truck'` round-trips (S1's `scenario.test.ts` loops over `VEHICLE_CHOICES`, so it covers this with no change).
   - **An older game** (*Revised 2026-12-26 (main lane review)*) refuses such a save: it says "Unknown vehicle choice." (`src/sandbox/save-format.ts` line 81) and shows the row as unreadable, offering Delete. It matters only if someone runs an old cached build. Accepted, as S7a accepts it for `copy`. Nothing to test.
   - *Checked 2026-12-26:* `vehicleChoice: true` is set only on `DEFAULT_LEVEL` (`src/core/level.ts`) and by `SandboxStore.open` for saves (`src/sandbox/store.ts` line 132, S4 build); the campaign's progress storage doesn't store a vehicle (`src/storage/`).
+  - *Revised 2026-12-30 (M29):* Suspension's second value changes, because its real-bridge card becomes the Akashi Kaikyo Bridge (AC-M29-01). Nothing else moves. Agreed by you and the sandbox coordinator.
 
 - **AC-S8-03** `[Logic]` **How it loads a bridge** (determinism kept). *Revised 2026-12-26 (main lane review)*: the fixtures are two small bridges of our own on the Sandbox site, not campaign references, so a later change to a level can't break a sandbox test. On the Sandbox site (`DEFAULT_LEVEL`, 12 m gap), with the given vehicle:
   - **"Just enough"** (`tests/fixtures/sandbox/monster-just-enough.json`): the **heavy truck crosses** (`reached_goal`) and the **monster truck falls** (`vehicle_fell`).

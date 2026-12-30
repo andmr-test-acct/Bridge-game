@@ -78,11 +78,12 @@ const pieces = (game: Game) => serializeDesign(game.editor.design);
 const KEY = (id: Id) => `bridge-game.discover.${id}`;
 
 describe('M28 slice A', () => {
-  it('AC-M28-01: the bridges are Sydney, Brooklyn and the Sea Link, and nothing is "coming soon"', () => {
+  it('AC-M28-01: the bridges are Sydney, Brooklyn, the Sea Link and the Golden Gate, and nothing is "coming soon"', () => { // M29 revision
     expect(BRIDGES.map((b) => [b.id, b.name, b.place])).toEqual([
       ['sydney', 'Sydney Harbour Bridge', 'Sydney, Australia'],
       ['brooklyn', 'Brooklyn Bridge', 'New York, USA'],
       ['sea-link', 'Bandra-Worli Sea Link', 'Mumbai, India'],
+      ['golden-gate', 'Golden Gate Bridge', 'San Francisco, USA'], // M29 revision
     ]);
     expect(COMING_SOON).toEqual([]);
   });
