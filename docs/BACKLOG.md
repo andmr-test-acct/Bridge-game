@@ -6,7 +6,7 @@
 
 | Card | What | Category | Type | Owner | Size | Notes |
 |---|---|---|---|---|---|---|
-| B-098 | Rework Help, with a Force Analysis section | UI/UX | feature | Campaign | Large | The new Help is merged and live (30 December, #191). Criteria for the next two parts (support record, then result lines and links) are drafted and wait for your yes, with 3 questions. Later: plain words in All the forces, then Help in Create, Discover and Survive. [Link](https://github.com/andmr-test-acct/Bridge-game/pull/191) |
+| B-098 | Rework Help, with a Force Analysis section | UI/UX | feature | Campaign | Large | The new Help is live. You approved the next two parts: the support record (M31) is being built in its own chat, then the result lines and links (M32). Later: plain words in All the forces, then Help in Create, Discover and Survive. [Link](https://github.com/andmr-test-acct/Bridge-game/pull/191) |
 
 ## Waiting on you (13)
 
