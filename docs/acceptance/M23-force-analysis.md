@@ -61,6 +61,7 @@ Sizes as in M23: 1366 × 768 and 1280 × 720 with a mouse, 1024 × 768 with touc
   - When nothing broke, there's nothing from the test to show: it opens on Estimate with nothing picked.
   - *Revised 2026-12-25 (gaps found while writing the tests; the user agreed):* when it breaks the instant the test starts, the test has no forces from before the break. Open Force Analysis then opens on Estimate, with the piece that broke picked. If a support gave way, nothing is picked (AC-M23-68).
   - All the forces is always worked out, so there it always says Estimate, with today's line about what it models.
+  - *Revised 2026-12-30 ([S18-keep-disaster.md](S18-keep-disaster.md); the user agreed; applies from the S18 build)*: in Destroy it, after See it, closing and opening Force Analysis gives the disaster moment again, not Estimate, until the bridge changes; where it says Estimate there, the label reads "Without the disaster".
 
 - **AC-M23-68** `[Browser]`. **After a change, it stays on your piece.** Change the picked piece's material or move its joint: it stays picked, and its colour, title and scale follow within 200 ms (AC-M4-15). If you erase it, nothing is picked. **It never moves to another piece by itself.**
   - *Revised 2026-12-25 (gaps found while writing the tests; the user agreed):* a support that's picked is let go at the first change, so nothing is picked. It keeps today's label.

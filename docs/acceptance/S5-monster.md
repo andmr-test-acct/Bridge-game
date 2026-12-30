@@ -102,6 +102,7 @@ In Destroy it you open the **Disaster** chooser, pick the monster, and call it. 
   - `monsterSpot` picks a half metre in the middle 60% of the road, rounded inwards (2.5 to 9.5 m on the starter's 12 m). For seeds 1 to 1,000, every spot is in range, and the same road and seed always give the same spot.
   - **The same first spot:** on the starter, seed 1 hits 7 m (seeds 2 and 3: 8 and 7.5 m). On First crossing, seed 1 hits 4.5 m.
   - **The rules.** `at` is the last hit, until a call or a button moves it. `moves` says whether the next call moves it first. The ring shows `at` when `shown` is true.
+  - *Revised 2026-12-30 ([S18-keep-disaster.md](S18-keep-disaster.md); the user agreed; applies from the S18 build)*: "come back from Edit" in the table means after a change, or with an unfinished run. Otherwise the run is as the card left it.
 
     | You | `at` | `moves` | Ring |
     |---|---|---|---|
@@ -143,6 +144,7 @@ In Destroy it you open the **Disaster** chooser, pick the monster, and call it. 
   - *Not probed:* **damaged.** Round 2 marked some Marsh spots "damaged", but the road was cut later (s5-probe: a support came loose at 1.7 to 3.7 s, and the road was cut at 4.9 to 8.4 s, after round 2's 8 s window ended or close to it). The test writer finds a fixture; if none exists, that sub-check is a risk to raise, as in AC-S4-04.
   - *Revised 2026-12-30 (S10, the snowstorm; agreed by the user)*: no disaster can be called during a storm's 8 s, unless the run has ended. Held-extreme counts with traffic off for snow too ([AC-S10-07](S10-snowstorm.md)).
   - *Revised 2026-12-30 (S17, the tornado; agreed by the user)*: from the S17 build, no disaster can be called during a tornado's 8 s either, and held-extreme counts with traffic off for a tornado too ([AC-S17-05](S17-tornado.md)). Edit's button still always takes a call.
+  - *Revised 2026-12-30 ([S18-keep-disaster.md](S18-keep-disaster.md); the user agreed; applies from the S18 build)*: coming back from Edit starts a new run only for an unfinished or changed one.
 
 - **AC-S5-08** `[Browser]` **The chooser and the dock.**
   - **The dock:** S4's label "Earthquake" becomes the **Disaster** button (`destroy-disaster`): the chosen disaster's icon and name, with the accessible name "Disaster: Earthquake" or "Disaster: Monster". Then, for the monster only, **Aim** and either the slider or **New spot** (AC-S5-09). Then Strong, Severe and Extreme, the big button, Traffic, Edit and Put it back.
