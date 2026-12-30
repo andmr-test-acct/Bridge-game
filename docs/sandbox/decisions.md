@@ -227,6 +227,7 @@ The project owner's decisions on the expanded sandbox, newest last. Kept by a Cl
 | 2026-12-30 | The user | **Start stacked disasters and their card wording now (B-097, S19)**, criteria first, not waiting for the result lines; Help in Create, Discover and Survive after it |
 | 2026-12-30 | The user | **S19's rules approved** (stronger tries start fresh; the cards say what came before), with "in a severe rock fall" when there was more than one |
 | 2026-12-30 | The user | **Merge #193 (S19)**, then hand off to a new sandbox coordinator chat |
+| 2026-12-30 | The user | **S20 (Help in Create, Discover and Survive), seven questions:** "Use the answers provided by the help chat for these 7 questions. I agree with them". Keep Help me fix it in Create and Discover; building Help in Destroy it's Edit; rows for Vehicle and Save a copy; links and Why's count sentence in Create and Discover if there's room (measured: there is); the new Traffic line; measure a throwaway rough version first. The rules as a whole still need the user's yes |
 
 ## Backlog and open questions
 

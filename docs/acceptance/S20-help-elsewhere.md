@@ -1,22 +1,38 @@
 # S20: Help in Create, Discover and Survive
 
-**Status: draft, not approved.** Written 2026-12-30, checked the same day by the Help redesign chat and the campaign chat; their changes are in. Backlog card B-099. No tests or code until you say yes. Build only after the campaign's M32 is merged.
+**Status: the seven questions are answered; the rules as a whole are not yet approved.** Written 2026-12-30, checked the same day by the Help redesign chat and the campaign chat; their changes are in. Backlog card B-099. No tests or code until you say yes. Build only after the campaign's M32 is merged.
 
 **Words:** section 6 of `docs/design/2026-12-help-and-forces-wording.md` on `claude/bold-archimedes-f3ne9j` (approved 2026-12-30). Words marked **New** or **Changed** below differ from it and need your yes.
 
 **In:** a Help button and sheet in Create, Discover and Destroy it (Survive). **Out:** any change to Help in the levels; All the forces in plain words (campaign); result lines.
 
-## Questions (your answers change the criteria below, which assume each recommendation)
+## Decided by you, 2026-12-30
+You agreed with the Help redesign chat's answers to the seven questions.
 
-Checked in the game on `main` (`ed7b5c9`), 2026-12-30.
+1. Create and Discover explain **Help me fix it** and "From your test": Help me fix it is offered there after a failed test (checked in the game on `main` `ed7b5c9`; section 6 had assumed it wasn't).
+2. **Edit inside Destroy it** gets the building Help, without what isn't true there.
+3. **The vehicle picker and Save a copy** each get a row.
+4. **"What does this mean?" links** also in Create and Discover, if there's room. None in Destroy it.
+5. Traffic reads **"Once a disaster starts, press Reset to change it"**.
+6. **Why's count sentence** also in Create and Discover, if there's room. (This answer came from the Help chat after your message; question 6 was added after its first check.)
+7. **A throwaway rough version** was measured first (below).
 
-1. **Help me fix it is offered in Create after a failed test** (and in Discover, by the code). Section 6 assumed it wasn't, so it left out two things. **Recommended: keep both** the Help me fix it entry and "From your test". Other: leave them out, as written.
-2. **Edit, inside Destroy it, shows the building toolbar and no Help.** Which Help there? **Recommended: the building Help,** as in Create, because you're building. Others: none, as today; or the page about disasters.
-3. **Create has two buttons the levels don't:** the vehicle picker and Save a copy. **Recommended: a row for each** (words in AC-S20-05). Other: no rows.
-4. **"What does this mean?" links** (from M32, levels only). **Recommended: also in Create and Discover,** which now have the entries they open. None in Destroy it. Other: levels only.
-5. **"Press Reset to change it"** (Traffic) is only true once a disaster has started. Before that, the Traffic button works. **Recommended: "Without it, an earthquake does much less. Once a disaster starts, press Reset to change it".** Other: the approved words.
-6. **M32 also adds a sentence to Why,** in the levels only: "By our estimate, 5 of your 23 pieces go over their limit during the crossing." **Recommended: show it in Create and Discover too** (the campaign chat suggested it). Other: levels only.
-7. **Size.** 3,000 bytes (AC-S20-12) is a guess. **Recommended: first build a throwaway rough version to measure it,** never pushed. Other: approve the guess; the build stops and reports if it runs over.
+**There is room.** See AC-S20-12.
+
+## Measured on a rough version, 2026-12-30
+`main` `ed7b5c9` with the M32 build (`claude/bridge-m32-build` `d6b4dd9`, not yet merged), in DejaVu Sans. Never pushed.
+
+| Build | Bytes | Over M32 |
+|---|---|---|
+| `main` today | 640,988 | |
+| With M32 | 644,963 | |
+| All of S20 | 647,673 | 2,710 |
+| Without the links (4) | 647,687 | 2,724 |
+| Without Edit's Help | 647,197 | 2,234 |
+
+- The links and the count sentence (4 and 6) are free: M32 already has them, and this only stops hiding them.
+- Left after all of S20: **2,327 bytes**, for the campaign's All the forces (the campaign expects about 2,000; not measured).
+- No tab and no page scrolls at the three sizes. The sheet is 522 px at 1024 × 768 and 508 px at the other two in Create, Discover and Edit, and 496 px in Destroy it.
 
 ## Criteria
 
@@ -34,10 +50,10 @@ Sizes: 1366 × 768 and 1280 × 720 with a mouse, 1024 × 768 with touch, in the 
 - **AC-S20-05** `[Browser]`. **What the buttons do:** as in the levels (AC-M30-05, keys for a mouse only), with these differences.
   - No Hint row.
   - **Changed** (the Levels row takes the button's name): in Create, "Menu: Goes back to the menu. Your bridge is kept"; in Discover, "Bridges: Goes back to the bridges. Your bridge is kept".
-  - **New**, where the toolbar has the button: "Vehicle: Chooses what crosses the bridge"; "Save a copy: Keeps this bridge under a name of its own" (question 3).
-- **AC-S20-06** `[Logic]`. **Reading the forces:** the levels' seven entries, same words (question 1).
-- **AC-S20-07** `[Browser]`. **"What does this mean?" links** work in Create and Discover as in the levels, in Force Analysis and in Why (AC-M32-06 and 07) (question 4).
-- **AC-S20-14** `[Browser]`. **Why's count sentence** shows in Create and Discover as in the levels (AC-M32-03) (question 6).
+  - **New**, where the toolbar has the button: "Vehicle: Chooses what crosses the bridge"; "Save a copy: Keeps this bridge under a name of its own".
+- **AC-S20-06** `[Logic]`. **Reading the forces:** the levels' seven entries, same words.
+- **AC-S20-07** `[Browser]`. **"What does this mean?" links** work in Create and Discover as in the levels, in Force Analysis and in Why (AC-M32-06 and 07).
+- **AC-S20-14** `[Browser]`. **Why's count sentence** shows in Create and Discover as in the levels (AC-M32-03).
 
 - **AC-S20-15** `[Browser]`. **It fits:** at the three sizes no tab scrolls, and the sheet keeps one size from tab to tab.
   - *Measured 2026-12-30 (DejaVu Sans, mouse's words),* by changing today's sheet in the browser: What the buttons do, without Hint and with the Vehicle, Save a copy and "Bridges" rows, is 522 px at 1024 × 768 and 508 px at the other two sizes. No scroll.
@@ -52,16 +68,16 @@ Sizes: 1366 × 768 and 1280 × 720 with a mouse, 1024 × 768 with touch, in the 
   |---|---|
   | Pick a disaster | Choose one, then how hard it hits: Strong, Severe or Extreme. Then press the big button |
   | Aim or Random | Aim picks the spot for the monster and the rocks. Random surprises you |
-  | Traffic | **Changed:** Without it, an earthquake does much less. Once a disaster starts, press Reset to change it (question 5) |
+  | Traffic | **Changed:** Without it, an earthquake does much less. Once a disaster starts, press Reset to change it |
   | Disasters add up | Damage and snow stay. Reset gives you a whole bridge |
   | Stronger, same disaster | It starts fresh, unless something broke, you mixed disasters, or it's snow |
   | Why did it break? | What broke first, and why. See it shows the forces |
 
   "Stronger, same disaster" matches the rule you approved for S19 (AC-S19-01).
-  - *Tried 2026-12-30* with these six entries in today's sheet: no scroll at the three sizes. The page itself isn't built yet.
+  - *Tried 2026-12-30* with these six entries in today's sheet: no scroll at the three sizes. No scroll in the rough version too.
 - **AC-S20-10** `[Browser]`. **Closing** Help (Close, Esc or a press outside) closes only Help. You're still in Destroy it, with the same bridge, run and card.
 
-### Edit, inside Destroy it (question 2)
+### Edit, inside Destroy it
 
 - **AC-S20-11** `[Browser]`. Edit's toolbar has the same Help button as Create, and its building Help, without what isn't true there. There is no traffic test in Edit.
   - **Reading the forces:** four entries: Stretched or squeezed?, How hard?, Long pieces bend, This bridge can move. No Help me fix it, Pause and replay, or Estimate or test?.
@@ -71,7 +87,7 @@ Sizes: 1366 × 768 and 1280 × 720 with a mouse, 1024 × 768 with touch, in the 
 
 ### Size and play
 
-- **AC-S20-12** `[Logic]`. **Size.** At most **3,000 bytes** over `main` when the build starts, and at most 650,000 in all. *A guess, not measured (question 7).* If a build goes over, it stops and reports. I'd drop the links (AC-S20-07, 14) and Edit's Help (AC-S20-11) first, and keep Survive's page. `main` is 640,988 before M32, which may add up to 4,000. The campaign says about 5,000 bytes will be left after M32 (2026-12-30), shared with All the forces.
+- **AC-S20-12** `[Logic]`. **Size.** At most **3,000 bytes** over `main` when the build starts, and at most 650,000 in all. *The rough version added 2,710.* If a build goes over, it stops and reports. `main` is 640,988 before M32, which may add up to 4,000. About 5,000 bytes are left after M32, shared with All the forces.
 - **AC-S20-13** `[Manual]`. **You play it,** on the laptop and the iPad: open Help in a Create site, on a famous bridge, in Destroy it and in its Edit.
 
 ## Approved criteria this changes (each needs your yes)
@@ -79,10 +95,10 @@ Sizes: 1366 × 768 and 1280 × 720 with a mouse, 1024 × 768 with touch, in the 
 | Criterion | Today | Becomes |
 |---|---|---|
 | AC-M23-33, AC-M23-77 | No Help in the sandbox | Help in Create and in Destroy it's Edit |
-| AC-S4-08 | Edit shows no Help | It shows Help (question 2) |
+| AC-S4-08 | Edit shows no Help | It shows Help |
 | AC-M26-05 | A famous bridge has no help | It has Help; still no hints |
 | AC-S4-05 | Destroy it's top bar | Gains Help before Menu |
-| AC-M32-06, AC-M32-07 | Links in the levels | Also in Create and Discover (question 4) |
-| AC-M32-03 | Why's count sentence in the levels | Also in Create and Discover (question 6) |
+| AC-M32-06, AC-M32-07 | Links in the levels | Also in Create and Discover |
+| AC-M32-03 | Why's count sentence in the levels | Also in Create and Discover |
 
 The test-writer lists any other old test that expects no Help (known: the M26, M28 and M29 Discover tests).
