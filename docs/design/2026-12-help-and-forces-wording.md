@@ -61,14 +61,14 @@ Not included: arrows, + and −, and Space with a drag. Moving around already gi
 | Entry | Words |
 |---|---|
 | Stretched or squeezed? | Blue is stretched, red is squeezed. Neither is bad |
-| How hard? | Green has strength to spare. Yellow is working hard. Striped red is near its limit |
+| How hard? | Striped red is near its limit. Yellow is working hard. Green is far from reaching the limit |
 | Long pieces bend | Squeeze a long piece and it bends. The longer it is, the less it holds |
 | Estimate or test? | Estimate is a normal crossing. From your test is the moment it broke |
 | This bridge can move | Ringed joints are free to swing. Triangles hold them still |
 | Help me fix it | If you don't pass: what to try, where it went wrong, why, and a slow Rewatch |
 | Pause and replay | Pause a test any time. Then replay it slowly, or step by step |
 
-*Changed 2026-12-30 (the user: "green is easy" doesn't make sense).* The key in Force Analysis's How hard? view says "Easy" too. Proposed there: **Strength to spare** (`hardKey` in `src/learning/forces.ts`; needs a dated revision, and its width measured). The pictures were taken before this change.
+*Changed 2026-12-30 (the user): red first, then yellow, then green, and the words for green. It fits at all three sizes.* The key in Force Analysis's How hard? view says "Easy" for green. Proposed there, to match: **Far from its limit**, with red first (`hardKey` in `src/learning/forces.ts`; needs a dated revision, and its width measured).
 
 **Measured** in a rough version on `main` 4627307 (`help-and-forces/rough-help.patch`), in the tests' font (DejaVu Sans), everything unlocked, on Suspension:
 
@@ -220,11 +220,11 @@ Each needs a dated revision and the user's yes.
 
 **Sandbox, 2026-12-30:** all its changes are in, and "Fresh start" is dropped.
 
-*The rough patch and pictures are from before the review.*
+*The rough patch has the reviewed words for Reading the forces only, and so does picture 2. The rest is from before the review.*
 
 ## For the user to decide
 1. The failed-result line uses the whole-crossing estimate (section 2).
-2. Force Analysis's key: "Strength to spare" for "Easy".
+2. Force Analysis's key: "Far from its limit" for "Easy", with red first.
 3. The game's own Why card: drop "twice as long holds only a quarter as much".
 4. A stronger earthquake pressed while it's still shaking starts fresh.
 5. The rest of the wording here.
