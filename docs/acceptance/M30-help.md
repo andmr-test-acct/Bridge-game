@@ -1,6 +1,6 @@
 # M30: the new Help, in the levels (B-098, first slice)
 
-**Status: Approved 2026-12-30 (decisions recorded).** Before the tests are written, the Help redesign chat checks it (you asked). No tests or code yet.
+**Status: built and signed off 2026-12-30** (you played it, AC-M30-10). Criteria approved the same day.
 
 Words: approved 2026-12-30 in the Help redesign chat, section 1 of `docs/design/2026-12-help-and-forces-wording.md` on `claude/bold-archimedes-f3ne9j` (read at 5e46c20). Findings: [2026-12-help-review.md](../design/2026-12-help-review.md). Built after the sandbox's B-077.
 
