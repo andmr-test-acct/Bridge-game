@@ -44,7 +44,9 @@ Sizes: 1366 × 768 and 1280 × 720 with a mouse, 1024 × 768 with touch, in the 
 
 - **AC-S20-01** `[Browser]`. **The Help button** is in the toolbar's top row, in the same place as in the levels (before Force Analysis), and in that place in Tab order. It goes away during a test, on a result and in the replay. The toolbar stays as tall as today, and nothing in it overlaps.
   - *Measured 2026-12-30 (DejaVu Sans):* with Help added, the bar is 102 px by touch and 82 px by mouse. The button is 59 × 44 px by touch, 67 × 32 px by mouse. No overlap in Create, with long saved names too.
-  - *Corrected 2026-12-30, found by the tests (an earlier check missed it):* at 1280 × 720, on Sydney Harbour Bridge, the Sea Link and Golden Gate, Help narrows the title to 143 px. The name wraps and runs 12 px into the second row. With Help as its "?" icon alone, the title is 180 px and all four names fit. **The fix is your choice (asked).**
+  - *Revised 2026-12-30 (the tests found that an earlier check missed a clash; you chose this fix):* **on a laptop window 1200 to 1365 px wide, the small word "Discover" isn't shown above a famous bridge's name.** A screen reader still reads it. The name takes up to two lines.
+    - *Why:* with Help, the title there is 143 px. With "Discover" above it, a long name ran 12 px into the second row, at widths from 1200 to about 1300 px.
+    - *Measured 2026-12-30 (DejaVu Sans)* without the word, all four bridges, every 8 px from 1024 to 1400 px: no clash.
 - **AC-S20-02** `[Browser]`. **Opening and closing** work as in the levels: it opens on How to build; Close, Esc or a press outside closes it. Your bridge and Undo are untouched, opening and closing it isn't a change to the bridge, and nothing is saved by it. There is no Demos entry.
 - **AC-S20-03** `[Logic]`. **How to build:** Road first, Triangles, Build taller, Mirror, Change a piece, Building below, Piers, Moving around, with today's words. All eight are there whatever your campaign progress. No The goal, Stars and the badge, Bridges of the world, Demos or "Still to come".
 - **AC-S20-04** `[Logic]`. **Materials:** one entry for each material the toolbar offers, with the levels' words. No "Unlocked" label and no "Still to come".
@@ -97,7 +99,7 @@ Sizes: 1366 × 768 and 1280 × 720 with a mouse, 1024 × 768 with touch, in the 
 |---|---|---|
 | AC-M23-33, AC-M23-77 | No Help in the sandbox | Help in Create and in Destroy it's Edit |
 | AC-S4-08 | Edit shows no Help | It shows Help |
-| AC-M26-05 | A famous bridge has no help | It has Help; still no hints |
+| AC-M26-05 | A famous bridge has no help; the top bar says "Discover" | It has Help; still no hints. At 1200 to 1365 px wide, "Discover" is read out but not shown |
 | AC-S4-05 | Destroy it's top bar | Gains Help before Menu |
 | AC-M32-06, AC-M32-07 | Links in the levels | Also in Create and Discover |
 | AC-M32-03 | Why's count sentence in the levels | Also in Create and Discover |

@@ -229,6 +229,7 @@ The project owner's decisions on the expanded sandbox, newest last. Kept by a Cl
 | 2026-12-30 | The user | **Merge #193 (S19)**, then hand off to a new sandbox coordinator chat |
 | 2026-12-30 | The user | **S20 (Help in Create, Discover and Survive), seven questions:** "Use the answers provided by the help chat for these 7 questions. I agree with them". Keep Help me fix it in Create and Discover; building Help in Destroy it's Edit; rows for Vehicle and Save a copy; links and Why's count sentence in Create and Discover if there's room (measured: there is); the new Traffic line; measure a throwaway rough version first. The rules as a whole still need the user's yes |
 | 2026-12-30 | The user | **S20 criteria approved** (`docs/acceptance/S20-help-elsewhere.md`): "Yes, I approve the rules", with its new wording and its changes to earlier criteria. Tests next; build after the campaign's M32 merges |
+| 2026-12-30 | The user | **S20 title clash on famous bridges:** "I prefer option 3": on a laptop window 1200 to 1365 px wide, don't show the small word "Discover" above the name (AC-S20-01, AC-M26-05) |
 
 ## Backlog and open questions
 
