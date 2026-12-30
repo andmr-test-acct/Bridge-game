@@ -1,8 +1,8 @@
 diff --git a/src/render/tornado.ts b/src/render/tornado.ts
-index 90fa5d6..fc171f0 100644
+index 90fa5d6..1065bc2 100644
 --- a/src/render/tornado.ts
 +++ b/src/render/tornado.ts
-@@ -54,11 +54,16 @@ export function drawTornado(ctx: CanvasRenderingContext2D, camera: Camera, game:
+@@ -54,11 +54,13 @@ export function drawTornado(ctx: CanvasRenderingContext2D, camera: Camera, game:
    const bottom = Number.isFinite(floor) ? floor! : deck.y + 3 * z;
    const height = Math.max(z, bottom);
    const depth = Math.max(z, bottom - deck.y);
@@ -11,17 +11,14 @@ index 90fa5d6..fc171f0 100644
      const u = (bottom - y) / depth;
 -    return z * (u < 1 ? 0.55 + 2.45 * u : 3 + Math.min(3.5, (u - 1) * 1.2));
 +    return z * (u < 1 ? 0.35 + 2.65 * u ** 1.7 : 3 + 2.2 * (1 - Math.exp(-(u - 1) * 2)));
-+  };
-+  // It bends like a rope, above and below the road, but not at it.
-+  const centre = (y: number) => {
-+    const u = (bottom - y) / depth;
-+    return deck.x + (turn ? (Math.sin(turn * 2.6 + u * 2.6) - Math.sin(turn * 2.6 + 2.6)) * 0.45 * z : 0);
    };
 -  const centre = (y: number) => deck.x + (turn ? Math.sin(turn * 2.6 + (bottom - y) / height * 5) * 0.25 * z : 0);
++  // It leans from side to side about the road: a straight lean, so both edges keep their curve.
++  const centre = (y: number) => deck.x + Math.sin(turn * 2.6) * 0.25 * z * ((bottom - y) / depth - 1);
    ctx.save();
    ctx.globalAlpha = shown;
    if (!front) {
-@@ -67,15 +72,20 @@ export function drawTornado(ctx: CanvasRenderingContext2D, camera: Camera, game:
+@@ -67,15 +69,20 @@ export function drawTornado(ctx: CanvasRenderingContext2D, camera: Camera, game:
      ctx.fillRect(0, 0, camera.viewport.width, camera.viewport.height);
      ctx.globalAlpha = shown * 0.85;
      ctx.beginPath();
