@@ -5,13 +5,15 @@
 Words and look: approved 2026-12-30, sections 2 and 3 of `docs/design/2026-12-help-and-forces-wording.md` on `claude/bold-archimedes-f3ne9j`, with the mock-up `help-and-forces/rough-result-lines.patch`.
 
 ## Decisions (you, 2026-12-30, all three as recommended)
-1. With one piece over, "Why" reads "By our estimate, 1 of your 23 pieces goes over its limit during the crossing."
+1. With one piece over, "Why" reads "Estimate: 1 of your 23 pieces goes over its limit during the crossing."
 2. The support line shows only when the support's figure is higher than every piece's, as rounded. On a tie, it's the piece.
 3. The pass line shows also after you used hints or help.
 
 *Revised 2026-12-30, after the redesign chat's check (the user agreed to all): AC-M32-01, 04 (Marsh), 05, 06 and 08.*
 
 *Revised 2026-12-30, from writing the tests (the user agreed): "Hints used" stays left with the note about help (05); AC-M13-19 and AC-M23-58 noted below; the size limit is 4,000, was 3,500 (09: a trial build was 3,503).*
+
+*Revised 2026-12-30, after the coordinator's check of the build (the user agreed): "Estimate:" replaces "By our estimate," (03); the support line may take two rows (05); by the label "Estimate" or "From your test", the link is a small "?" (06).*
 
 ## Not in this slice
 Lines or links in Create, Discover or Survive; plain words in All the forces.
@@ -32,16 +34,16 @@ Levels only. Sizes as before: 1366 × 768 and 1280 × 720 with a mouse, 1024 × 
 
   The line never says which piece, and nothing is marked on the bridge for it.
 - **AC-M32-02** `[Browser]`. **See which in Force Analysis** goes to Build with Force Analysis open on **How hard?**, on the **Estimate**, not the moment it broke. Its touch area is at least 44 px high and covers no other button.
-- **AC-M32-03** `[Logic]` + `[Browser]`. **Why,** in Help me fix it, adds "By our estimate, 5 of your 23 pieces go over their limit during the crossing." (the numbers are your bridge's). It counts every piece over, the broken one included. With one over, it reads "1 of your 23 pieces goes over its limit". With none over, or a bridge that can move, there's no sentence.
+- **AC-M32-03** `[Logic]` + `[Browser]`. **Why,** in Help me fix it, adds "Estimate: 5 of your 23 pieces go over their limit during the crossing." (the numbers are your bridge's). It counts every piece over, the broken one included. With one over, it reads "1 of your 23 pieces goes over its limit". With none over, or a bridge that can move, there's no sentence.
 - **AC-M32-04** `[Logic]` + `[Browser]`. **After a pass,** one line:
   - "Hardest-working piece: 74% of its limit", from the test's own peaks, as they stood at the result.
   - "Hardest-working support: 88% of what it can hold", when a soft-ground support's figure (M31) is higher than every piece's.
   - On the reference bridges that's the support on Soft ground (89%) and Marsh (86%), and the piece on Last crossing (89%) and Tied arch (87%).
   - It shows also after a pass with hints or help.
   - No line after "it cost too much": nothing broke.
-- **AC-M32-05** `[Browser]`. **It fits.** At the three sizes, nothing on the result scrolls, and the line takes one row. After a failure the panel is wider so it can, except while level 1's guide shows a card beside it; after a failure it may be up to 830 px wide, and after a pass it stays at most 680. On River crossing, at all three sizes, a bought pier stays clear with 0 or 4 hints (AC-M24-03: at most 1 px covered) and the price tags stay clear. "Hints used" moves under the result's buttons to make room, except when the note about help is there: then it stays on the left.
+- **AC-M32-05** `[Browser]`. **It fits.** At the three sizes, nothing on the result scrolls, and the line takes one row, except the support line, which may take two. After a failure the panel is wider so it can, except while level 1's guide shows a card beside it; after a failure it may be up to 830 px wide, and after a pass it stays at most 680. On River crossing, at all three sizes, a bought pier stays clear with 0 or 4 hints (AC-M24-03: at most 1 px covered) and the price tags stay clear. "Hints used" moves under the result's buttons to make room, except when the note about help is there: then it stays on the left.
   - *Measured 2026-12-30 on the mock-up:* failed, 100 → 105 px by mouse and 115 → 121 by touch; passed, up to 128 px. The support line's width isn't measured yet.
-- **AC-M32-06** `[Browser]`. **"What does this mean?"** is a small link, with a touch area at least 44 px high. It opens Help on Reading the forces with that entry outlined (the Help button still opens How to build). Close puts you back where you were.
+- **AC-M32-06** `[Browser]`. **"What does this mean?"** is a small link, with a touch area at least 44 px high. Next to Force Analysis's label it shows as **"?"** (read out as "What does this mean?"), 44 px by touch. It opens Help on Reading the forces with that entry outlined (the Help button still opens How to build). Close puts you back where you were.
 
   | Where | Opens |
   |---|---|
