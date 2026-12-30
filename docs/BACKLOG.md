@@ -2,11 +2,12 @@
 
 **A copy, not the live list.** The live backlog is the board (link in `CLAUDE.md`, "The backlog"). Don't edit this page: change the board, then run `npm run backlog:copy`. Within a stage, the top row comes first.
 
-## Now (1)
+## Now (2)
 
 | Card | What | Category | Type | Owner | Size | Notes |
 |---|---|---|---|---|---|---|
 | B-074 | Tornado | Survive | feature | Sandbox |  | A new disaster for Survive: a tornado for your bridge to stand up to. Your vision calls it Typhoon; you meant a tornado. Slice S17: criteria approved and tests written on 30 December. Codex is building the first part, how the tornado behaves. [Link](https://github.com/andmr-test-acct/Bridge-game/blob/claude/modest-babbage-mbzc29/docs/acceptance/S17-tornado.md) |
+| B-090 | More bridges for Discover: Leonel Viera, Golden Gate and others | Discover | feature | Campaign | Large | Started 30 December (you asked), as M29: Golden Gate in Discover, and Akashi Kaikyo takes over the Suspension level's card and drawing. Golden Gate: equal spans, one tower near shore and one out in the water; the fort arch under the San Francisco end; a different length and design from the level. Later ideas: Leonel Viera (thin steel version, car and truck only), Mumbai Coastal Road bow arch, Bay Bridge, Howrah, Chenab; Tower Bridge needs a road that lifts. Waits for B-065. [Link](https://github.com/andmr-test-acct/Bridge-game/blob/claude/modest-pasteur-46ep1k/docs/ideas/b065-discover-bridges/notes.md) |
 
 ## Waiting on you (13)
 
@@ -20,7 +21,7 @@
 | B-030 | M18d2: the ship channel, Cantilever and Suspension | Build | feature | Campaign | Medium | Merged on 29 December (pull request #182). Left: play Cantilever and Suspension on your laptop and iPad (AC-M18-44). Waits for B-029. [Link](https://github.com/andmr-test-acct/Bridge-game/pull/182) |
 | B-010 | Play-test Destroy it's new buttons (S11) | Survive | check | Sandbox |  | Check the row of buttons for picking a disaster and its strength: can you tell what's chosen at a glance, and does the row read well? AC-S11-07. Laptop and real iPad. |
 | B-006 | Real iPad checks for twelve campaign milestones | UI/UX | check | Campaign | Large | Play the levels on a real iPad. So far, touch has mostly been tested on a simulated one. M6, M7, M8, M9, M12, M13, M14, M18b3, M20a, M20b, M20c and M21. The list is in docs/BUILD-SESSION.md. One session on today's game may cover most of it. |
-| B-065 | Add the Sea Link and the Brooklyn Bridge to Discover | Discover | feature | Campaign | Large | Codex built your play-test changes and the checks pass (30 December). Left: play it again, then say if the pull request can open. The Sandbox copy's piers are B-093; other bridges are B-090. Waits for B-064. [Link](https://github.com/andmr-test-acct/Bridge-game/tree/codex/m28-build) |
+| B-065 | Add the Sea Link and the Brooklyn Bridge to Discover | Discover | feature | Campaign | Large | You signed it off on 30 December. Pull request #183 is open. Left: your yes to merge, once every check has passed. The Sandbox copy's piers are B-093; other bridges are B-090. Waits for B-064. [Link](https://github.com/andmr-test-acct/Bridge-game/pull/183) |
 | B-005 | Play levels 9 and 10 yourself | Build | check | Campaign | Small | Play The canyon and Last crossing, the two hardest of the first ten levels, to check they're fair and fun. The checks still open from M11 and M14. |
 | B-078 | Redesign the opening screen: four sections and Continue | UI/UX | feature | Campaign |  | Merged and live on 29 December (pull request #178). Left: play it on your laptop and iPad (M27, AC-M27-13). [Link](https://github.com/andmr-test-acct/Bridge-game/pull/178) |
 | B-084 | Play-test the four small fixes (M24) | UI/UX | check | Campaign | Small | Merged without your play-test. Try Continue after changing a Sandbox bridge, the Moving around line in Help, and on the iPad the win panel on River crossing. AC-M24-10. Laptop and real iPad. [Link](https://github.com/andmr-test-acct/Bridge-game/pull/170) |
@@ -32,7 +33,7 @@
 |---|---|---|---|---|---|---|
 | B-019 | "Try it in the sandbox" from the campaign's win screen (S7b) | Create | feature | Sandbox | Medium | A button on the win screen that takes the bridge you've just passed with into the Sandbox, to play with freely. It's the first direct link between two of your sections. Planned after the play-test; no criteria yet. |
 
-## Later (43)
+## Later (42)
 
 | Card | What | Category | Type | Owner | Size | Notes |
 |---|---|---|---|---|---|---|
@@ -78,7 +79,6 @@
 | B-061 | Extra visual effects | UI/UX | idea |  |  | Small touches of polish, such as dust behind the wheels, birds, and a slight shake when a bridge collapses. |
 | B-062 | Labels toggle for pieces and joints | UI/UX | idea |  |  | A switch that shows the name of every piece and joint on the bridge, so you can match them to what the panels say. |
 | B-068 | Pick a background | Create | feature |  |  | Let players choose the scenery behind their free build. From your vision. |
-| B-090 | More bridges for Discover: Leonel Viera, Golden Gate and others | Discover | feature | Campaign | Large | Golden Gate first, after B-065 (you liked these on 30 December): equal spans, with one tower near shore and one out in the water; the fort arch under the San Francisco end; a different length and design from the level. Give the Suspension level's card and drawing to Akashi Kaikyo. Other ideas: Leonel Viera (thin steel version, car and truck only), Mumbai Coastal Road bow arch, Bay Bridge, Howrah, Chenab; Tower Bridge needs a road that lifts. Waits for B-065. Suggestion: Move to Next, to follow B-065. [Link](https://github.com/andmr-test-acct/Bridge-game/blob/claude/modest-pasteur-46ep1k/docs/ideas/b065-discover-bridges/notes.md) |
 
 ## Inbox (not agreed yet) (6)
 
