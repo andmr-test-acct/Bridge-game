@@ -126,15 +126,15 @@ The rest: `npx tsx docs/ideas/b090-golden-gate/variants.ts a` (or `b`), with the
 | Akashi: opened 5 April 1998; central span 1,991 m, then the world's longest; links Kobe and Awaji Island | [Wikipedia](https://en.wikipedia.org/wiki/Akashi_Kaikyo_Bridge) |
 | The central span "was required to be greater than 1,500 m to accommodate maritime traffic"; the strait is "known for its gales, heavy rain, storms" | the same article. It also mentions a 1955 ferry disaster, but not that it happened in this strait, so the card leaves it out |
 
-### Decisions for you
-1. **Two slices?** (a) **Recommended:** Akashi first, on its own; then the Golden Gate. (b) Both together. With (a), the Golden Gate is out of the game, apart from a mention on the Akashi card, until slice B merges.
-2. **Which bridge?** (a) **Recommended:** A, 40 m. It fits the drawing and has the real proportions. (b) B, 42 m, a longer middle.
-3. **Move the drawing 2 m right,** so the towers miss the boats and the skyscraper? (a) **Recommended:** yes. (b) Leave it as drawn.
-4. **The towers and the fort,** which the drawing doesn't have: (a) **Recommended:** one more small drawing in the same style, as Brooklyn had: orange towers, the pylon and the fort under the arch, from whoever drew the backdrop. (b) The game's plain columns, painted orange, and no fort. (c) Plain gray columns, no fort.
-5. **The Akashi card's drawing:** (a) **Recommended:** ordered with number 4. (b) The build draws it and you approve it, as for the other cards. (c) You supply it.
-6. **The Golden Gate's Discover card picture:** (a) **Recommended:** reuse the approved Golden Gate drawing that Akashi replaces. (b) A new small one.
-7. **The words above:** approve or change them, both bridges.
-8. **A Sandbox copy** shows no city, and nothing under the pylon's anchors, like the Sea Link's piers. (a) **Recommended:** leave it and add it to B-093. (b) Fix it here.
+### Decided (the user, 2026-12-30)
+1. **b.** Akashi and the Golden Gate merge together.
+2. **a.** Bridge A, 40 m.
+3. Move the drawing 2 m right, and lower it about 2 m (exact figure to be checked in a mock-up).
+4. **Open:** the towers and fort (a second drawing, or plain orange columns and no fort). Recommended: the drawing.
+5. **a.** The Akashi card drawing is ordered with number 4.
+6. **a.** The Golden Gate's Discover card reuses the drawing that Akashi replaces.
+7. The draft words are approved, both bridges.
+8. **a.** The Sandbox copy is left as it is; add it to B-093.
 
 ### Risks
 - **iPad speed:** 143 pieces, against Brooklyn's 98. Not tried on a real iPad.
