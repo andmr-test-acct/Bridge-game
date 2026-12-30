@@ -1,0 +1,450 @@
+diff --git a/tests/acceptance/m09/cards.test.ts b/tests/acceptance/m09/cards.test.ts
+index 3075f25..984023f 100644
+--- a/tests/acceptance/m09/cards.test.ts
++++ b/tests/acceptance/m09/cards.test.ts
+@@ -89,7 +89,8 @@ const MEMBER_FAILURES: FixtureName[] = ['long-wood-strut', 'self-weight-buckle',
+ 
+ describe('AC-M9-10: every card has the same parts', () => {
+   const KEY: Partial<Record<RuleId, string[]>> = {
+-    buckling: ['∝ 1/L²'],
++    // M30 revision (AC-M30-08): the formula is gone.
++    buckling: ['The longer a strut is'],
+     'bottom-chord-tension': ['÷ depth'],
+     'deck-overload': ['÷ depth', 'span'],
+     mechanism: ['triangle'],
+diff --git a/tests/acceptance/m13/cards.test.ts b/tests/acceptance/m13/cards.test.ts
+index 9e3da05..1bd51ef 100644
+--- a/tests/acceptance/m13/cards.test.ts
++++ b/tests/acceptance/m13/cards.test.ts
+@@ -62,7 +62,8 @@ describe('AC-M13-19: cards lead with plain words', () => {
+ 
+   it('AC-M13-19: AC-M9-10’s key phrases are in The physics now', () => {
+     const want: [CardRow, string][] = [
+-      ['buckling', '∝ 1/L²'],
++      // M30 revision (AC-M30-08): the formula is gone.
++      ['buckling', 'The longer a strut is'],
+       ['bottom-chord-tension', '÷ depth'],
+       ['deck-overload', '÷ depth'],
+       ['deck-overload', 'span'],
+diff --git a/tests/acceptance/m23/clear-help.spec.ts b/tests/acceptance/m23/clear-help.spec.ts
+index 409e317..e0b3317 100644
+--- a/tests/acceptance/m23/clear-help.spec.ts
++++ b/tests/acceptance/m23/clear-help.spec.ts
+@@ -10,7 +10,8 @@ import { box, inside, openLevelAs } from './support/page';
+ import { say, WORDS } from './support/words';
+ 
+ const build = useTestBuild();
+-const TABS = ['build', 'materials', 'buttons', 'demos'] as const;
++// M30 revision (AC-M30-01): Reading the forces takes Demos' place.
++const TABS = ['build', 'materials', 'buttons', 'forces'] as const;
+ const items = (page: Page) => byTestId(page, 'help-item').evaluateAll((all) => all.map((e) => (e as HTMLElement).innerText.replace(/\s+/g, ' ').trim()));
+ const { change, piers, steel, select } = CLEAR.help;
+ 
+@@ -51,7 +52,8 @@ for (const view of [LAPTOP, LAPTOP_SMALL, IPAD_VIEW] as readonly View[])
+       expect(texts.build).toContain(`${change[1]} ${as(change[2])}`);
+       expect(texts.build).toContain(`Piers ${as(piers)}`);
+       expect(texts.materials).toContain(`Steel ${WORDS.unlocked} ${steel}`);
+-      expect(texts.buttons).toContain(`Select: ${as(select)}`);
++      // M30 revision (AC-M30-05): with a mouse the key follows the name.
++      expect(texts.buttons).toContain(`Select${view.touch ? '' : ' (V)'}: ${as(select)}`);
+       for (const text of Object.values(texts).flat()) expect(text).not.toMatch(view.touch ? /\bclicks?\b/i : /\btaps?\b/i);
+       expect(texts.build.join(' '), '"Unlocked" is for materials only').not.toContain(WORDS.unlocked);
+     });
+@@ -67,7 +69,7 @@ test.describe('laptop', () => {
+       const list = await items(page);
+       for (const title of [change[1], 'Piers']) expect(list.some((t) => t.startsWith(title)), `${id}: ${title}`).toBe((has as readonly string[]).includes(title));
+       await press(page, LAPTOP, 'help-buttons');
+-      expect(await items(page), id).toContain(`Select: ${say(select, false)}`);
++      expect(await items(page), id).toContain(`Select (V): ${say(select, false)}`); // M30 revision (AC-M30-05)
+       await press(page, LAPTOP, 'help-close');
+     }
+   });
+diff --git a/tests/acceptance/m23/clear-help.test.ts b/tests/acceptance/m23/clear-help.test.ts
+index 9605c21..242e104 100644
+--- a/tests/acceptance/m23/clear-help.test.ts
++++ b/tests/acceptance/m23/clear-help.test.ts
+@@ -27,7 +27,8 @@ describe('AC-M23-57: Help that says how', () => {
+       const at = list.map((t) => order.indexOf(t.level));
+       expect(at).toEqual([...at].sort((a, b) => a - b));
+     }
+-    expect(BUILD_TIPS, 'one more than today').toHaveLength(7);
++    // M30 revision (AC-M30-02): The goal, Stars and the badge and Bridges of the world.
++    expect(BUILD_TIPS).toHaveLength(10);
+   });
+ 
+   it('AC-M23-57: what they say about steel is true in the materials table', () => {
+@@ -42,7 +43,8 @@ describe('AC-M23-57: Help that says how', () => {
+     const words = [tip(BUILD_TIPS, change[1]), tip(BUILD_TIPS, 'Piers'), tip(MATERIAL_TIPS, 'Steel')].map((t) => t?.text);
+     for (const text of words) {
+       expect(text).toBeTruthy();
+-      expect(text).not.toMatch(/\b(middle|centre|top|bottom|ends?|sides?|under|above|below|deep|shallow|bank|first|second|both|two|\d)\b/i);
++      // M30 revision (AC-M30-04): Steel's maximum length is a number, and says nothing about where.
++      expect(text!.replace(/ Up to \d+ m a piece$/, '')).not.toMatch(/\b(middle|centre|top|bottom|ends?|sides?|under|above|below|deep|shallow|bank|first|second|both|two|\d)\b/i);
+     }
+   });
+ });
+diff --git a/tests/acceptance/m23/s2-finding.test.ts b/tests/acceptance/m23/s2-finding.test.ts
+index c62f600..b6149bd 100644
+--- a/tests/acceptance/m23/s2-finding.test.ts
++++ b/tests/acceptance/m23/s2-finding.test.ts
+@@ -34,8 +34,14 @@ describe('AC-M23-12: the words of the demo, Level 2’s card, the offer and Help
+ 
+   // Revised 2026-12-25 (Help; the user agreed): four tabs, with building advice and materials apart.
+   it('AC-M23-15: Help’s tabs, and what the buttons do', () => {
+-    expect(WORDS.help).toEqual(SLICE_2.help);
+-    expect(Object.fromEntries(BUTTONS.map((c) => [c.title, Object.fromEntries(c.rows)]))).toEqual(SLICE_2.buttons);
++    // M30 revision (AC-M30-01): Demos is no longer a tab, so its old words aren't pinned.
++    const { demos: _demos, play: _play, ...help } = SLICE_2.help;
++    expect(WORDS.help).toMatchObject(help);
++    // M30 revision (AC-M30-05): the same three columns; which column a new button is in isn't fixed, and "Other keys" and View's "(G)" are
++    // for a mouse only (m30/help.spec.ts).
++    expect(BUTTONS.map((c) => c.title)).toEqual(Object.keys(SLICE_2.buttons));
++    const rows = BUTTONS.flatMap((c) => c.rows).filter(([name]) => name !== 'Other keys').map(([name, does]) => [name, does.replace(/ \(G\)$/, '').replace(/’/g, "'")]);
++    expect(Object.fromEntries(rows)).toEqual(Object.assign({}, ...Object.values(SLICE_2.buttons)));
+   });
+ });
+ 
+diff --git a/tests/acceptance/m23/s2-help.spec.ts b/tests/acceptance/m23/s2-help.spec.ts
+index 315a707..88f783e 100644
+--- a/tests/acceptance/m23/s2-help.spec.ts
++++ b/tests/acceptance/m23/s2-help.spec.ts
+@@ -21,7 +21,8 @@ import { FIXES, say, SLICE_2, WORDS } from './support/words';
+ const build = useTestBuild();
+ const HELP = SLICE_2.help;
+ const items = (page: Page) => byTestId(page, 'help-item').evaluateAll((all) => all.map((e) => (e as HTMLElement).innerText.replace(/\s+/g, ' ').trim()));
+-const TABS = ['build', 'materials', 'buttons', 'demos'] as const;
++// M30 revision (AC-M30-01): Reading the forces takes Demos' place; Demos is an entry in How to build (AC-M30-03).
++const TABS = ['build', 'materials', 'buttons', 'forces'] as const;
+ const openTab = async (page: Page) => Promise.all(TABS.map((t) => byTestId(page, `help-${t}`).getAttribute('aria-pressed')));
+ 
+ for (const view of [LAPTOP, LAPTOP_SMALL, IPAD_VIEW] as readonly View[]) {
+@@ -56,7 +57,7 @@ for (const view of [LAPTOP, LAPTOP_SMALL, IPAD_VIEW] as readonly View[]) {
+       await openLevelAs(page, build.url(), view, 'stone-arch', { levels: all, seen: 'stone-arch' });
+       await press(page, view, 'help-button');
+       const sheet = byTestId(page, 'help');
+-      for (const id of [...TABS, 'close'] as const) await expect(byTestId(page, `help-${id}`)).toHaveText(HELP[id]);
++      for (const id of [...TABS, 'close'] as const) await expect(byTestId(page, `help-${id}`)).toHaveText((HELP as Record<string, string>)[id]);
+       expect((await sheet.locator('button').evaluateAll((all) => all.map((e) => e.getAttribute('data-testid')))).slice(0, 4), 'in this order').toEqual(TABS.map((t) => `help-${t}`));
+       const first = await box(page, 'help');
+       for (const [i, tab] of TABS.entries()) {
+@@ -117,8 +118,7 @@ test.describe('laptop', () => {
+     await byTestId(page, 'guide-start').click();
+     await byTestId(page, 'help-button').click();
+     for (const g of guides) await expect(g).toBeHidden();
+-    await byTestId(page, 'help-demos').click();
+-    await byTestId(page, 'help-play-first').click();
++    await byTestId(page, 'help-play-first').click(); // M30 revision (AC-M30-03): on How to build
+     await expect(byTestId(page, 'demo')).toBeVisible();
+     for (const g of guides) await expect(g).toBeHidden();
+     await byTestId(page, 'demo-skip').click();
+@@ -127,11 +127,12 @@ test.describe('laptop', () => {
+ 
+   test('AC-M23-35: How to build and Materials grow level by level, each ending in one "Still to come" while there’s more', async ({ page }) => {
+     for (const [id, tips, stuff] of [
+-      ['first-crossing', 2, 2],
+-      ['wider-gap', 4, 2],
+-      ['stronger-stuff', 5, 3],
+-      [RIVER, 7, 3],
+-      ['stone-arch', 7, 5],
++      // M30 revision (AC-M30-02): The goal and Stars and the badge from the start; Bridges of the world is still to come here.
++      ['first-crossing', 4, 2],
++      ['wider-gap', 6, 2],
++      ['stronger-stuff', 7, 3],
++      [RIVER, 9, 3],
++      ['stone-arch', 9, 5],
+     ] as const) {
+       await openLevelAs(page, build.url(), LAPTOP, id, { seen: `demo,${id}` });
+       await byTestId(page, 'help-button').click();
+@@ -140,8 +141,12 @@ test.describe('laptop', () => {
+         const list = await items(page);
+         const more = met < all.length;
+         // Revised 2026-12-28 (M24, AC-M24-04; the user agreed): How to build ends with "Moving around", before "Still to come".
+-        const extra = tab === 'build' ? 1 : 0;
+-        if (extra) expect(list[met], `${id}: ${tab}`).toBe(`Moving around ${MOVING_TIP.mouse}`);
++        // M30 revision (AC-M30-02): the Demos entry comes before Moving around.
++        const extra = tab === 'build' ? 2 : 0;
++        if (extra) {
++          expect(list[met], `${id}: ${tab}`).toMatch(/^Demos /);
++          expect(list[met + 1], `${id}: ${tab}`).toBe(`Moving around ${MOVING_TIP.mouse}`);
++        }
+         expect(list, `${id}: ${tab}`).toHaveLength(met + extra + (more ? 1 : 0));
+         list.slice(0, met).forEach((text, i) => {
+           const [, title, line] = all[i];
+@@ -149,7 +154,9 @@ test.describe('laptop', () => {
+           expect(text.includes(WORDS.unlocked), `${title}: only steel, cable and stone say "Unlocked"`).toBe(['Steel', 'Cable', 'Stone'].includes(title));
+         });
+         if (more) expect(list[met + extra], `${id}: the next one`).toBe(HELP.later);
+-        expect(await byTestId(page, 'help-item').locator('svg').count(), `${id}: each with its picture`).toBe(met + extra);
++        // M30 revision: whether the Demos entry has a picture isn't fixed.
++        const others = byTestId(page, 'help-item').filter({ hasNot: byTestId(page, 'help-play-first') });
++        expect(await others.locator('svg').count(), `${id}: each with its picture`).toBe(met + extra - (tab === 'build' ? 1 : 0));
+         const text = await words(page, 'help');
+         for (const [, , line] of all.slice(met)) expect(text, `${id}: nothing is given away`).not.toContain(say(line, false));
+       }
+@@ -157,17 +164,17 @@ test.describe('laptop', () => {
+     }
+   });
+ 
++  // M30 revision (AC-M30-03): Demos is one entry in How to build, with a button named for each.
+   test('AC-M23-36: Demos lists both, on every level; Play closes Help and plays that one, and you’re back where you were', async ({ page }) => {
+     for (const id of ['first-crossing', 'stone-arch']) {
+       await openLevelAs(page, build.url(), LAPTOP, id, { seen: id });
+-      for (const [kind, title, line] of SLICE_2.demos) {
++      for (const [kind, title] of SLICE_2.demos) {
+         await byTestId(page, 'help-button').click();
+-        await byTestId(page, 'help-demos').click();
+-        expect(await items(page), id).toEqual(SLICE_2.demos.map(([, t, l]) => `${t} ${l} ${HELP.play}`));
++        for (const [k, t] of SLICE_2.demos) await expect(byTestId(page, `help-play-${k}`), id).toHaveText(t);
+         await byTestId(page, `help-play-${kind}`).click();
+         await expect(byTestId(page, 'help')).toBeHidden();
+         await expect(byTestId(page, 'demo')).toBeVisible();
+-        expect(await words(page, 'demo'), `${id}: ${line}`).toContain(title);
++        expect(await words(page, 'demo'), id).toContain(title);
+         await byTestId(page, 'demo-skip').click();
+         await expect(byTestId(page, 'demo')).toBeHidden();
+         expect(await page.evaluate(() => window.__bridgeTest!.getLevel().id)).toBe(id);
+@@ -177,8 +184,7 @@ test.describe('laptop', () => {
+ 
+   const playFirst = async (page: Page, view: View) => {
+     await press(page, view, 'help-button');
+-    await press(page, view, 'help-demos');
+-    await press(page, view, 'help-play-first');
++    await press(page, view, 'help-play-first'); // M30 revision (AC-M30-03)
+     await expect(byTestId(page, 'demo')).toBeVisible();
+   };
+   const picture = (page: Page) => byTestId(page, 'demo').locator('canvas').evaluate((c) => (c as HTMLCanvasElement).toDataURL());
+@@ -265,8 +271,7 @@ test.describe('laptop', () => {
+     await expect(byTestId(page, 'sim-bar'), 'no test was started').toBeHidden();
+ 
+     await byTestId(page, 'help-button').click();
+-    await byTestId(page, 'help-demos').click();
+-    await byTestId(page, 'help-play-faster').click();
++    await byTestId(page, 'help-play-faster').click(); // M30 revision (AC-M30-03)
+     await expect(byTestId(page, 'demo')).toBeVisible();
+     await expect(sheet).toBeHidden();
+     await page.clock.runFor(3_000);
+@@ -276,23 +281,26 @@ test.describe('laptop', () => {
+     expect(await page.evaluate(() => window.__bridgeTest!.getLevel().id)).toBe(RIVER);
+   });
+ 
+-  test('AC-M23-15: Help explains every button in the toolbar except the materials, Levels, Cancel and Help itself', async ({ page }) => {
++  // M30 revision (AC-M30-05): Levels and Cancel are explained too, and "Speed" is "Normal or Slow-mo".
++  test('AC-M23-15: Help explains every button in the toolbar except the materials and Help itself', async ({ page }) => {
+     const names = Object.values(SLICE_2.buttons).flatMap((c) => Object.keys(c));
+     const met = new Set<string>();
+     for (const id of ['first-crossing', RIVER, 'stone-arch']) {
+       await openLevelAs(page, build.url(), LAPTOP, id, { seen: id });
+       const buttons = await page.locator('.toolbar button').evaluateAll((all) => all.map((e) => [e.getAttribute('data-testid') ?? '', (e.getAttribute('aria-label') ?? e.textContent!).trim().replace(/(Hint)(?=\d)/, '$1 ')]));
+-      const others = buttons.filter(([test]) => !/^material-|^(levels-button|cancel-placement|help-button)$/.test(test));
++      const others = buttons.filter(([test]) => !/^material-|^help-button$/.test(test));
+       expect(others.length, 'fixture check').toBeGreaterThan(10);
+       for (const [test, label] of others) {
+         // M23 revision (AC-M23-78): the dial's name is "Speed: Normal", for a screen reader. "Hint 4 left" and "View grid 0.5 m" start with their names.
+-        const name = names.find((n) => new RegExp(`^${n}(?![A-Za-z])`).test(label));
++        const said = label.replace(/^Speed:.*/, 'Normal or Slow-mo');
++        const name = names.find((n) => new RegExp(`^${n}(?![A-Za-z])`).test(said));
+         expect(name, `${id}: Help says nothing about ${test}, "${label}"`).toBeDefined();
+         met.add(name!);
+       }
+       await byTestId(page, 'help-button').click();
+       await byTestId(page, 'help-buttons').click();
+-      expect((await items(page)).map((t) => t.split(':')[0]).sort()).toEqual([...names].sort());
++      // M30 revision: with a mouse a key follows the name, and there's a row for the other keys.
++      expect((await items(page)).map((t) => t.split(':')[0].replace(/ \(.*\)$/, '')).filter((n) => n !== 'Other keys').sort()).toEqual([...names].sort());
+     }
+     expect([...met].sort(), 'and it explains nothing that isn’t there').toEqual([...names].sort());
+   });
+@@ -304,8 +312,7 @@ test.describe(IPAD_VIEW.name, () => {
+   test('AC-M23-37: by touch the first demo says "Tap"', async ({ page }) => {
+     await openLevelAs(page, build.url(), IPAD_VIEW, RIVER, { seen: RIVER });
+     await press(page, IPAD_VIEW, 'help-button');
+-    await press(page, IPAD_VIEW, 'help-demos');
+-    await press(page, IPAD_VIEW, 'help-play-first');
++    await press(page, IPAD_VIEW, 'help-play-first'); // M30 revision (AC-M30-03)
+     for (const [i, text] of SLICE_2.firstByTouch.entries()) {
+       if (i) await press(page, IPAD_VIEW, 'demo-next');
+       await wait(page, 300);
+diff --git a/tests/acceptance/m23/support/page.ts b/tests/acceptance/m23/support/page.ts
+index 1a23d39..e969510 100644
+--- a/tests/acceptance/m23/support/page.ts
++++ b/tests/acceptance/m23/support/page.ts
+@@ -215,7 +215,7 @@ export async function untilShown(page: Page, id: string, maxMs = 3_000): Promise
+ //
+ // CONTRACT (slice 2): "demo" (its title and words, a canvas, "demo-skip"; at the end "demo-again" and "demo-done"; with Reduce Motion
+ //   "demo-next"), "help-button" (in the toolbar), "help" (the sheet, with its tabs "help-build", "help-materials", "help-buttons" and
+-//   "help-demos", "help-close", and on Demos "help-play-first" and "help-play-faster"),
++//   "help-forces" (M30 revision: was "help-demos"), "help-close", and on How to build "help-play-first" and "help-play-faster"),
+ //   ADDED "help-item": one for each tip, material and demo, each "Still to come" and each button explained. "hint-offer" and "hint-offer-close".
+ //   A control that's pointed out has a CSS outline (`outline`) of at least 2 px that doesn't move.
+ //   The app counts time from its frame loop (requestAnimationFrame), and not while the page is hidden.
+diff --git a/tests/fixtures/m13/m9-cards.json b/tests/fixtures/m13/m9-cards.json
+index f8b23e6..6510107 100644
+--- a/tests/fixtures/m13/m9-cards.json
++++ b/tests/fixtures/m13/m9-cards.json
+@@ -3,7 +3,7 @@
+     "rule": "buckling",
+     "variant": null,
+     "what": "Wood member M14 failed in buckling at 100% of its capacity (61.7 kN against 61.7 kN) when the truck's front wheels were 66% across. Force Analysis, with the truck in the same place, shows 101%.",
+-    "why": "A long, slender member under compression bends sideways before it crushes. The compression it can carry falls with the square of its length (capacity ∝ 1/L²), so a strut twice as long carries only a quarter as much. Wood is weaker and more flexible than steel, which makes long wooden struts especially prone to it.",
++    "why": "A long, slender member under compression bends sideways before it crushes. The longer a strut is, the less compression it can carry before it bends. Wood is weaker and more flexible than steel, which makes long wooden struts especially prone to it.",
+     "seeIt": {
+       "kind": "analysis",
+       "loadCase": "vehicle",
+diff --git a/tests/fixtures/m18/diagnosis-baseline.json b/tests/fixtures/m18/diagnosis-baseline.json
+index 446a6a4..0ff82ee 100644
+--- a/tests/fixtures/m18/diagnosis-baseline.json
++++ b/tests/fixtures/m18/diagnosis-baseline.json
+@@ -4,8 +4,8 @@
+   "variant": null,
+   "title": "A long member buckled",
+   "what": "Wood member M14 failed in buckling at 100% of its capacity (61.7 kN against 61.7 kN) when the truck's front wheels were 66% across. Force Analysis, with the truck in the same place, shows 101%.",
+-  "why": "A long piece that's being squeezed bends sideways and gives way, like a ruler pressed from both ends. The longer the piece, the less it can take: twice as long holds only a quarter as much.",
+-  "physics": "A long, slender member under compression bends sideways before it crushes. The compression it can carry falls with the square of its length (capacity ∝ 1/L²), so a strut twice as long carries only a quarter as much. Wood is weaker and more flexible than steel, which makes long wooden struts especially prone to it.",
++  "why": "A long piece that's being squeezed bends sideways and gives way, like a ruler pressed from both ends. The longer the piece, the less it can take.",
++  "physics": "A long, slender member under compression bends sideways before it crushes. The longer a strut is, the less compression it can carry before it bends. Wood is weaker and more flexible than steel, which makes long wooden struts especially prone to it.",
+   "fixes": [
+    "You could shorten it by adding a joint and bracing the middle, so each piece is half as long and carries about four times the load.",
+    "Use a stiffer material (steel is stronger, but heavier and dearer)."
+@@ -162,8 +162,8 @@
+   "variant": null,
+   "title": "A long member buckled",
+   "what": "Wood member M20 failed in buckling at 154% of its capacity (94.9 kN against 61.7 kN) under the bridge's own weight, before the car reached the bridge.",
+-  "why": "A long piece that's being squeezed bends sideways and gives way, like a ruler pressed from both ends. The longer the piece, the less it can take: twice as long holds only a quarter as much.",
+-  "physics": "A long, slender member under compression bends sideways before it crushes. The compression it can carry falls with the square of its length (capacity ∝ 1/L²), so a strut twice as long carries only a quarter as much. Wood is weaker and more flexible than steel, which makes long wooden struts especially prone to it.",
++  "why": "A long piece that's being squeezed bends sideways and gives way, like a ruler pressed from both ends. The longer the piece, the less it can take.",
++  "physics": "A long, slender member under compression bends sideways before it crushes. The longer a strut is, the less compression it can carry before it bends. Wood is weaker and more flexible than steel, which makes long wooden struts especially prone to it.",
+   "fixes": [
+    "You could shorten it by adding a joint and bracing the middle, so each piece is half as long and carries about four times the load.",
+    "Use a stiffer material (steel is stronger, but heavier and dearer)."
+@@ -215,8 +215,8 @@
+   "variant": null,
+   "title": "A long member buckled",
+   "what": "Wood member M21 failed in buckling at 109% of its capacity (67.5 kN against 61.7 kN) under the bridge's own weight, before the car reached the bridge.",
+-  "why": "A long piece that's being squeezed bends sideways and gives way, like a ruler pressed from both ends. The longer the piece, the less it can take: twice as long holds only a quarter as much.",
+-  "physics": "A long, slender member under compression bends sideways before it crushes. The compression it can carry falls with the square of its length (capacity ∝ 1/L²), so a strut twice as long carries only a quarter as much. Wood is weaker and more flexible than steel, which makes long wooden struts especially prone to it.",
++  "why": "A long piece that's being squeezed bends sideways and gives way, like a ruler pressed from both ends. The longer the piece, the less it can take.",
++  "physics": "A long, slender member under compression bends sideways before it crushes. The longer a strut is, the less compression it can carry before it bends. Wood is weaker and more flexible than steel, which makes long wooden struts especially prone to it.",
+   "fixes": [
+    "You could shorten it by adding a joint and bracing the middle, so each piece is half as long and carries about four times the load.",
+    "Use a stiffer material (steel is stronger, but heavier and dearer)."
+@@ -228,8 +228,8 @@
+   "variant": null,
+   "title": "A long member buckled",
+   "what": "Wood member M24 failed in buckling at 100% of its capacity (61.7 kN against 61.7 kN) when the car's front wheels were 24% across. Force Analysis, with the car in the same place, shows 100%.",
+-  "why": "A long piece that's being squeezed bends sideways and gives way, like a ruler pressed from both ends. The longer the piece, the less it can take: twice as long holds only a quarter as much.",
+-  "physics": "A long, slender member under compression bends sideways before it crushes. The compression it can carry falls with the square of its length (capacity ∝ 1/L²), so a strut twice as long carries only a quarter as much. Wood is weaker and more flexible than steel, which makes long wooden struts especially prone to it.",
++  "why": "A long piece that's being squeezed bends sideways and gives way, like a ruler pressed from both ends. The longer the piece, the less it can take.",
++  "physics": "A long, slender member under compression bends sideways before it crushes. The longer a strut is, the less compression it can carry before it bends. Wood is weaker and more flexible than steel, which makes long wooden struts especially prone to it.",
+   "fixes": [
+    "You could shorten it by adding a joint and bracing the middle, so each piece is half as long and carries about four times the load.",
+    "Use a stiffer material (steel is stronger, but heavier and dearer)."
+@@ -255,8 +255,8 @@
+   "variant": null,
+   "title": "A long member buckled",
+   "what": "Wood member M15 failed in buckling at 100% of its capacity (61.7 kN against 61.7 kN) when the truck's front wheels were 26% across. Force Analysis, with the truck in the same place, shows 101%.",
+-  "why": "A long piece that's being squeezed bends sideways and gives way, like a ruler pressed from both ends. The longer the piece, the less it can take: twice as long holds only a quarter as much.",
+-  "physics": "A long, slender member under compression bends sideways before it crushes. The compression it can carry falls with the square of its length (capacity ∝ 1/L²), so a strut twice as long carries only a quarter as much. Wood is weaker and more flexible than steel, which makes long wooden struts especially prone to it.",
++  "why": "A long piece that's being squeezed bends sideways and gives way, like a ruler pressed from both ends. The longer the piece, the less it can take.",
++  "physics": "A long, slender member under compression bends sideways before it crushes. The longer a strut is, the less compression it can carry before it bends. Wood is weaker and more flexible than steel, which makes long wooden struts especially prone to it.",
+   "fixes": [
+    "You could shorten it by adding a joint and bracing the middle, so each piece is half as long and carries about four times the load.",
+    "Use a stiffer material (steel is stronger, but heavier and dearer)."
+diff --git a/tests/fixtures/m23/clear-words.json b/tests/fixtures/m23/clear-words.json
+index 81a56a9..07de0ae 100644
+--- a/tests/fixtures/m23/clear-words.json
++++ b/tests/fixtures/m23/clear-words.json
+@@ -27,7 +27,7 @@
+   "help": {
+     "change": ["stronger-stuff", "Change a piece", "Press Select, tap a piece, then a material. Undo puts it back"],
+     "piers": "If you want one, tap its price tag. Build up from it. Erase sells it back",
+-    "steel": "Much stronger than wood, at three times the price and weight. You can mix them",
++    "steel": "Much stronger than wood, at three times the price and weight. Up to 4 m a piece",
+     "select": "Tap a piece to change its material, or drag a joint to move it"
+   },
+   "goal": { "two": "★★ at {money} or less", "three": "★★★ at {money} or less", "save": ": {money} to save" },
+diff --git a/tests/fixtures/m23/forces-words.json b/tests/fixtures/m23/forces-words.json
+index 76a66f1..a63d71e 100644
+--- a/tests/fixtures/m23/forces-words.json
++++ b/tests/fixtures/m23/forces-words.json
+@@ -2,7 +2,7 @@
+   "strip": { "name": "Force Analysis", "views": { "hard": "How hard?", "pull": "Stretched or squeezed?", "all": "All the forces" }, "close": "Close" },
+   "source": { "test": "From your test", "estimate": "Estimate" },
+   "hard": {
+-    "key": { "ok": "Easy", "warn": "Working hard", "near": "Near its limit" },
++    "key": { "near": "Near its limit", "warn": "Working hard", "ok": "Far from its limit" },
+     "none": { "title": "How hard is each piece working?", "mouse": "Point at a piece to see.", "touch": "Tap a piece to see." },
+     "piece": "This piece: {n}% of its limit",
+     "estimate": "It's {how}. That's the most it has to take as the {vehicle} drives across.",
+diff --git a/tests/fixtures/m23/words.json b/tests/fixtures/m23/words.json
+index b699011..d0fcbf3 100644
+--- a/tests/fixtures/m23/words.json
++++ b/tests/fixtures/m23/words.json
+@@ -40,22 +40,25 @@
+     ],
+     "demoButtons": {"skip": "Skip", "back": "Back", "again": "Play again", "done": "Start building", "next": "Next"},
+     "offer": {"title": "Want a nudge?", "text": "Press Hint. There are four, and the first two never affect your stars.", "close": "Not now"},
+-    "help": {"button": "Help", "build": "How to build", "materials": "Materials", "buttons": "What the buttons do", "demos": "Demos", "play": "Play", "close": "Close", "later": "Still to come"},
++    "help": {"button": "Help", "build": "How to build", "materials": "Materials", "buttons": "What the buttons do", "forces": "Reading the forces", "demos": "Demos", "play": "Play", "close": "Close", "later": "Still to come"},
+     "build": [
++      ["first-crossing", "The goal", "Get all the traffic across without going over budget"],
++      ["first-crossing", "Stars and the badge", "Spend less to earn more stars. Match our engineer's cost for the badge"],
+       ["first-crossing", "Road first", "Lay it from bank to bank, then hold it up"],
+       ["first-crossing", "Triangles", "They can't fold. Join their tops too"],
+       ["wider-gap", "Build taller", "Over a longer gap, a taller bridge is stronger"],
+       ["wider-gap", "Mirror", "Builds both sides at once"],
+       ["stronger-stuff", "Change a piece", "Press Select, tap a piece, then a material. Undo puts it back"],
+       ["soft-ground", "Building below", "Prop the road from lower supports"],
+-      ["river-crossing", "Piers", "If you want one, tap its price tag. Build up from it. Erase sells it back"]
++      ["river-crossing", "Piers", "If you want one, tap its price tag. Build up from it. Erase sells it back"],
++      ["cable-stayed", "Bridges of the world", "Some start with towers in place. Keep the ship channel clear"]
+     ],
+     "materials": [
+-      ["first-crossing", "Road", "The only one wheels can roll on"],
+-      ["first-crossing", "Wood", "Light and cheap"],
+-      ["stronger-stuff", "Steel", "Much stronger than wood, at three times the price and weight. You can mix them"],
+-      ["cable-stays", "Cable", "Pulls, but never pushes"],
+-      ["stone-arch", "Stone", "Strong when it's squeezed"]
++      ["first-crossing", "Road", "The only one wheels can roll on. Up to 2 m a piece"],
++      ["first-crossing", "Wood", "Light and cheap. Up to 2 m a piece"],
++      ["stronger-stuff", "Steel", "Much stronger than wood, at three times the price and weight. Up to 4 m a piece"],
++      ["cable-stays", "Cable", "Pulls, but never pushes. Up to 10 m a piece"],
++      ["stone-arch", "Stone", "Strong when it's squeezed, weak when it's stretched. Up to 2 m a piece"]
+     ],
+     "demos": [
+       ["first", "Your first bridge", "Road, triangles, and join their tops"],
+@@ -76,15 +79,17 @@
+         "Build": "Choose where a piece starts, then where it ends",
+         "Lay road": "Lays the whole road in one go",
+         "Mirror": "Builds both sides at once",
+-        "Select": "Tap a piece to change its material, or drag a joint to move it"
++        "Select": "Tap a piece to change its material, or drag a joint to move it",
++        "Cancel": "Stops the piece you are placing"
+       },
+       "Put things right": {"Undo": "Takes back the last thing you did", "Redo": "Brings it back again", "Erase": "Removes the piece you choose", "Clear": "Starts the bridge again. Undo brings it back"},
+       "Check, and get help": {
+         "Test": "Sends the traffic across",
+-        "Force Analysis": "Shows which pieces work hardest, before you test",
++        "Force Analysis": "Shows which pieces work hardest, before or after a test",
+         "Hint": "Four hints. The first two never affect your stars",
+-        "Speed": "Runs the test in slow motion",
+-        "View": "Shows the whole scene, or changes the grid"
++        "Normal or Slow-mo": "The test's speed. Tap it to change",
++        "View": "Shows the whole scene, or changes the grid",
++        "Levels": "Goes back to the levels. Your bridge is kept"
+       }
+     }
+   },
+diff --git a/tests/support/cards-m13.ts b/tests/support/cards-m13.ts
+index 397dc1d..a22faa6 100644
+--- a/tests/support/cards-m13.ts
++++ b/tests/support/cards-m13.ts
+@@ -49,7 +49,8 @@ export type CardRow =
+ 
+ /** Each row: the rule and variant it must get, and its plain lead, word for word (AC-M13-19). */
+ export const PLAIN: Record<CardRow, { rule: string; variant: string | null; why: string }> = {
+-  buckling: { rule: 'buckling', variant: null, why: "A long piece that's being squeezed bends sideways and gives way, like a ruler pressed from both ends. The longer the piece, the less it can take: twice as long holds only a quarter as much." },
++  // M30 revision (AC-M30-08).
++  buckling: { rule: 'buckling', variant: null, why: "A long piece that's being squeezed bends sideways and gives way, like a ruler pressed from both ends. The longer the piece, the less it can take." },
+   'bottom-chord-tension': { rule: 'bottom-chord-tension', variant: null, why: "The bottom of your bridge was stretched until it snapped. A bridge sags most in the middle, so that's where its bottom edge is stretched hardest. A taller bridge is stretched much less, because its top and bottom are further apart." },
+   'deck-overload': { rule: 'deck-overload', variant: null, why: 'The road was helping to hold the bridge up, and it was stretched or squeezed harder than it can take. The longer the stretch between supports, and the flatter the bridge beside it, the harder the road has to work.' },
+   mechanism: { rule: 'mechanism', variant: null, why: "Part of your bridge can fold, like a square picture frame that can be pushed into a diamond. Triangles can't fold, so a bridge needs triangles everywhere it has to keep its shape." },
