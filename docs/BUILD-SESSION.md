@@ -1,5 +1,18 @@
 # Build sessions: how the work is split
 
+## Next build (2026-12-30): M32, a line about forces on the result, and "What does this mean?" (B-098), on `claude/bridge-m32-build`
+- **What:** AC-M32-01 to 09 ([M32-result-lines.md](acceptance/M32-result-lines.md)). The criteria win over the older mock-up (`docs/design/help-and-forces/rough-result-lines.patch` on `claude/bold-archimedes-f3ne9j`).
+- **Start:** `git apply --3way tests/m32-updates/slice1.patch` (see its README for the tests that guard limits). The contract is in the headers of `tests/acceptance/m32/lines.test.ts` and `support/page.ts`.
+- **Also:** M32 to CI group i in `.github/workflows/ci.yml` (and `tests/unit/tools/ci-workflow.test.ts`, dated); `tests/milestones.json` M32 to `in-progress` with what's built.
+- **Size:** at most 4,000 bytes over `main` (639,563). A trial build was 3,503.
+- **Traps the tests' author found:**
+  - The guide card's test id is `guide-panel`, not the mock-up's `guide-card`.
+  - The result link's touch area must grow upward: downward it covers Level select on the iPad.
+  - Force Analysis: each link's own box is 44 px by touch without growing the strip, outside the `forces-title`/`forces-text` container. Help me fix it's link is outside the `aria-live` words.
+  - With Help open over a result, Esc closes Help only (`screens.ts`'s handler would close the result). `setHelp` refuses during a result today.
+  - All the forces has no link; none in Create, Discover or Survive.
+- **Start from** `claude/modest-pasteur-46ep1k`. No PR and no merge: the user plays it first.
+
 ## M18d2 review fixes (2026-12-29), on `claude/bridge-m18d2-build`, no PR
 - Outlined Forth and Golden Gate card drawings, the two approved wording fixes, both new levels' S8 digests.
 - Faster drawing for AC-M18-43 (no design copy per frame, crossings searched only in new frames, fewer canvas calls). `drawMember` expects no line dash and restores only alpha and line cap. The local 8 ms mean is not reliably met: figures are in the report to the campaign coordinator.

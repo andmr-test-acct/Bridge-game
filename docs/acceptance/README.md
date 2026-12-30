@@ -37,7 +37,7 @@ There is one file per milestone. Each criterion traces back to a section of [REQ
 | M29 The Golden Gate in Discover and Akashi for Suspension (B-090) | [M29-golden-gate.md](M29-golden-gate.md) | **Merged 2026-12-30** (PR #184, 81172e4; signed off by you; AC-M29-01 to 12) |
 | M30 The new Help, in the levels (B-098, first slice) | [M30-help.md](M30-help.md) | **Merged 2026-12-30** (PR #191, 65d916d; signed off by you; AC-M30-01 to 10) |
 | M31 How close soft-ground supports came (B-098) | [M31-support-peaks.md](M31-support-peaks.md) | **Merged 2026-12-30** (PR #192, dca1f1f) |
-| M32 A line about forces on the result, and "What does this mean?" (B-098) | [M32-result-lines.md](M32-result-lines.md) | **Approved 2026-12-30** |
+| M32 A line about forces on the result, and "What does this mean?" (B-098) | [M32-result-lines.md](M32-result-lines.md) | **Approved 2026-12-30**; tests written; being built |
 | M27+ Post-MVP | Criteria will be written when each feature is planned | — |
 
 Milestone numbers are IDs, not build order. The build order is in REQUIREMENTS §16.
