@@ -15,6 +15,8 @@ The main campaign's coordinator chat reads this first. It settles decisions with
 ## In progress: how to resume
 **B-065, Sea Link and Brooklyn for Discover (M28; card in Waiting).** Signed off by you (2026-12-30: "This works"). `codex/m28-build` is merged into this branch and M28 is `done`. The PR is open: **merge only with your yes**, when every check has passed and `behind_by` is 0; then tell the sandbox coordinator and move B-065 to done. Cards from this milestone: B-093, B-094.
 
+**M29, the Golden Gate and Akashi (B-090; card in Now).** Pass 1 is in `docs/acceptance/M29-golden-gate.md` (not approved), probes in `docs/ideas/b090-golden-gate/`. **Waiting for your 8 decisions.** Also suggested to you: lower the drawing about 2 m, as for Mumbai (the road hides the city). The art is `golden-gate.svg` and `.png` only, from `origin/codex/b065-backdrops` (don't copy its `sea-link.svg`). Slice A may need the sandbox coordinator's yes (S8 baseline).
+
 **M27 (B-020, B-078):** both slices merged; slice B is PR #178 (main 9ccc86c7), about 571,700 bytes (limit 580,000), coverage 80.3% (floor 80%). Only your play of the new opening screen is owed (AC-M27-13, B-078). Details: `docs/history/M27-opening.md`. The build chat (session_017SqYseHUTd92fGcrf2oEHn) is finished. The room inside Survive keeps the name "Destroy it".
 
 **M18d1 (B-029):** merged 2026-12-29 (PR #179, main 9497bbbf), all 20 checks passed. **The size limit is now 650,000** (the user, 2026-12-29). Only your play of Cable-stayed is owed (AC-M18-37, B-029). Details: `docs/history/M18d1.md`.
