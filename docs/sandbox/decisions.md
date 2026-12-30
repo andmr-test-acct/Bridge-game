@@ -194,6 +194,7 @@ The project owner's decisions on the expanded sandbox, newest last. Kept by a Cl
 | 2026-12-29 | The user | **B-074 is the tornado** (it was listed as Typhoon, the word in the vision). Start on it now with the requirements writer (slice S17). No card for fire |
 | 2026-12-29 | The user | Mark S6, S8, S10, S13, S14, S15 and S16 `done` in `tests/milestones.json`, **in the next sandbox pull request** |
 | 2026-12-30 | The user | **S17 question 3: option b.** From Severe up the tornado grabs a vehicle it passes over, even on a sound road, as in the trial. Open: which vehicles can fly, and whether the bridge still counts as held |
+| 2026-12-30 | The user | **S17, which vehicles the tornado picks up (option 2):** at Severe the car and the truck (each convoy truck too); at Extreme also the heavy truck and the monster truck; the train never. Strong picks up none from a sound road |
 
 ## Backlog and open questions
 
