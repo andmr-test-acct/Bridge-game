@@ -1,13 +1,13 @@
 # S19: stronger tries start fresh, and the cards say what came before
 
-**Draft, not approved.** Written 2026-12-30. Backlog card B-097. The user approved the wording and the rule in the Help and Force Analysis redesign chat (section 5 of `docs/design/2026-12-help-and-forces-wording.md`, branch `claude/bold-archimedes-f3ne9j`), and asked for these criteria here on 2026-12-30.
+**Draft, not approved.** Written 2026-12-30; checked by the Help redesign chat, and its changes are in. Backlog card B-097. The user approved the wording and the rule in the Help and Force Analysis redesign chat (section 5 of `docs/design/2026-12-help-and-forces-wording.md`, branch `claude/bold-archimedes-f3ne9j`), and asked for these criteria here on 2026-12-30.
 
 **In:** when a stronger try starts fresh; the end card's line; two changes to Why did it break?
 **Out:** Help in Create, Discover and Survive (next slice); the result lines and All the forces (campaign).
 
 ## Words
 
-- **A press:** one disaster you start (the main button or a card's Try button). The run counts its presses **since the bridge was whole**. Reset, an Edit that changes the bridge, another bridge and a heavier vehicle (S16) start the count again.
+- **A press:** one disaster you start (the main button or a card's Try button). The run counts its presses **since the bridge was whole**. Reset, a fresh start (AC-S19-01), a press after a collapse, an Edit that changes the bridge, another bridge and a heavier vehicle (S16) start the count again.
 - **Something broke:** a piece broke or a support came loose.
 - **A disaster's name:** its strength and kind, such as "severe earthquake". An Extreme rock fall is "extreme meteor" and an Extreme snowstorm "extreme avalanche".
 
@@ -20,11 +20,11 @@
   - the disaster isn't snow.
   - Otherwise it adds to the bridge as it stands, as today.
   - This includes an earthquake pressed again while the ground is still shaking.
-  - A fresh Extreme is the same, frame for frame, as pressing Extreme first: same ending, same tally. *Tried 2026-12-30 on a rough version:* 24 bridges, earthquake and monster at 5 spots. In all 106 cases where Severe held, Severe then Extreme matched Extreme alone. That includes the 7 that differ today.
+  - A fresh Extreme is the same, frame for frame, as pressing Extreme first: same ending, same tally. *Tried 2026-12-30 on a rough version, `main` `dca1f1f`:* 24 bridges, car and truck, all four disasters (monster and rocks at 5 spots). In all 296 cases where Severe held and Extreme started fresh, it matched Extreme alone. Under today's rule, 7 of the car's earthquake and monster cases differ.
 
 - **AC-S19-02** `[Browser]` **What you see when it starts fresh.**
   - Only the car jumps back to the start. There are no new words.
-  - The monster or the rocks hit the **same spot**, from the main button too, even when the next spot would have been a surprise.
+  - The monster or the rocks hit the **same spot**, from the main button too, unless you moved it, with Aim or New spot. A surprise doesn't move it.
   - A car or truck the tornado took is back.
   - The earlier Disaster moment goes, as for any new disaster (AC-S18-02).
 
@@ -49,6 +49,7 @@
     |---|---|
     | All presses alike | That was in the first of 3 severe earthquakes. |
     | It reads differently from the last | That was in the severe rock fall, before the severe earthquake. |
+    | The same, but that name was pressed more than once | That was in a severe rock fall, before the severe earthquake. |
     | It reads like the last, but not all are alike | That was in an earlier severe earthquake. |
 
     "first" is "second", "third" and so on when the break came later.
@@ -72,6 +73,7 @@
 2. "That was in an earlier …", when two presses read the same.
 3. "then 2 more disasters", so the figures line can't grow without end.
 4. A tornado that takes a car breaks nothing, so a stronger tornado then starts fresh and the car is back.
+5. "in a severe rock fall", not "the", when there was more than one (from the Help redesign chat).
 
 ## Approved criteria this revises (on your yes, dated, applied from the S19 build)
 
@@ -83,7 +85,6 @@
 | AC-S13-01, AC-S13-02 | The figures are that sentence, word for word. | S19's figures line, and the earlier-press line. |
 | AC-S5-04 | A new spot after a hit on a standing bridge; Try keeps the bridge as it is. | A stronger press keeps the spot and starts fresh, if nothing broke. |
 | AC-S17-10 | Try Severe and Try Extreme call the tornado "on the bridge as it stands". | Fresh when nothing broke. |
-| AC-S17-10 | A held card after Try reads "Severe tornado · Road open." | It names what came before (AC-S19-03). |
 | AC-S10-11 | After Extreme the held line is "Extreme avalanche · Road open." | It names what came before: "Extreme avalanche, after a severe snowstorm · Road open." |
 | AC-S5-11, AC-S10-11, AC-S17-10 and S9's card bullet | Why did it break? shows the sentence with "during the monster's visit" (snowstorm, rock fall, tornado). | It shows S19's figures line. The sentence itself (AC-S5-06, S9-05, S10-05, S17-04) is still built, but Destroy it no longer shows it. |
 
