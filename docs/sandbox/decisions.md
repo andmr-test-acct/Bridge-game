@@ -209,6 +209,7 @@ The project owner's decisions on the expanded sandbox, newest last. Kept by a Cl
 | 2026-12-30 | The user | **Codex is unavailable: a separate Claude chat finishes S17 PR A now**, on `claude/bridge-s17-build`, started from Codex's `ef77ee7` |
 | 2026-12-30 | The user | **S17: the Low rider replay bound becomes more than 6.1 s** (was 6.6), and the two old times in the criteria are updated (4.08 → 4.12, 6.62 → 6.08), marked revised |
 | 2026-12-30 | The user | **S17: correct the two replay figures (23 s for the second-longest, up to 25 s) and open PR A** |
+| 2026-12-30 | The user | **Codex builds S17 PR B now**, on `codex/sb-s17b-build`, on top of PR A before it merges |
 
 ## Backlog and open questions
 
