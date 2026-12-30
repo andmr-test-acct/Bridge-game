@@ -13,8 +13,9 @@ const build = useTestBuild();
 test.use({ deviceScaleFactor: 1 });
 const estimate = async (page: Page) => {
   const tag = page.getByTestId('forces-source');
-  await expect(tag).toHaveText('Estimate · leaves out disasters');
-  await expect(tag).toHaveAccessibleName('Estimate. The estimate leaves disasters out.');
+// Revised 2026-12-30 (S18: the label; the user agreed)
+  await expect(tag).toHaveText('Without the disaster');
+  await expect(tag).toHaveAccessibleName('Estimate, without the disaster.');
 };
 const moment = async (page: Page) => {
   const tag = page.getByTestId('forces-source');

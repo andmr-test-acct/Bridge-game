@@ -1,0 +1,95 @@
+diff --git a/tests/acceptance/s04/edit.spec.ts b/tests/acceptance/s04/edit.spec.ts
+index 91d6d91..db9e4bb 100644
+--- a/tests/acceptance/s04/edit.spec.ts
++++ b/tests/acceptance/s04/edit.spec.ts
+@@ -13,8 +13,9 @@ const build = useTestBuild();
+ test.use({ deviceScaleFactor: 1 });
+ const estimate = async (page: Page) => {
+   const tag = page.getByTestId('forces-source');
+-  await expect(tag).toHaveText('Estimate · leaves out disasters');
+-  await expect(tag).toHaveAccessibleName('Estimate. The estimate leaves disasters out.');
++// Revised 2026-12-30 (S18: the label; the user agreed)
++  await expect(tag).toHaveText('Without the disaster');
++  await expect(tag).toHaveAccessibleName('Estimate, without the disaster.');
+ };
+ const moment = async (page: Page) => {
+   const tag = page.getByTestId('forces-source');
+diff --git a/tests/acceptance/s10/destroy-drawn.spec.ts b/tests/acceptance/s10/destroy-drawn.spec.ts
+index a03582d..baa1f18 100644
+--- a/tests/acceptance/s10/destroy-drawn.spec.ts
++++ b/tests/acceptance/s10/destroy-drawn.spec.ts
+@@ -171,6 +171,8 @@ test('AC-S10-09: no snow is drawn in Edit, in Force Analysis or in See it', asyn
+   expect(await order(page)).not.toContain('snow');
+   await press(page, 'done-edit');
+   await expect(d(page, 'room')).toBeVisible();
++  // Revised 2026-12-30 (S18: the end card is back, past its guard; the user agreed)
++  await page.clock.runFor(550);
+   await press(page, 'edit');
+   expect((await read(page)).snow).toBeNull();
+ });
+diff --git a/tests/acceptance/s14/copy.spec.ts b/tests/acceptance/s14/copy.spec.ts
+index 684782a..d217114 100644
+--- a/tests/acceptance/s14/copy.spec.ts
++++ b/tests/acceptance/s14/copy.spec.ts
+@@ -106,7 +106,8 @@ for (const site of NEW_SITES as readonly SiteRow[]) {
+       }
+     }
+     await press(page, 'done-edit');
+-    await expect(d(page, 'dock')).toBeVisible();
++    // Revised 2026-12-30 (S18: nothing changed in Edit, so a bridge that held shows its end card again; the user agreed)
++    await expect(d(page, 'card').or(d(page, 'dock'))).toBeVisible();
+   });
+ }
+ 
+diff --git a/tests/acceptance/s16/fit.spec.ts b/tests/acceptance/s16/fit.spec.ts
+index b576e05..255845a 100644
+--- a/tests/acceptance/s16/fit.spec.ts
++++ b/tests/acceptance/s16/fit.spec.ts
+@@ -49,13 +49,14 @@ for (const [width, height] of [[1024, 768], [1180, 820], [1280, 720], [1280, 800
+         await press(page, 'extreme');
+         await toCard(page);
+         await fits(page, ['Now try to smash the starter bridge', label, WATCH, 'Edit', 'Change bridge']);
+-        await press(page, 'edit');
+-        await press(page, 'done-edit');
++        // Revised 2026-12-30 (S18: Edit and back no longer gives a whole bridge; close the card and Reset; the user agreed)
++        await press(page, 'back');
++        await press(page, 'restore');
+         await press(page, 'strong');
+         await toCard(page);
+         await fits(page, ['Try Severe', label, WATCH, 'Edit']);
+-        await press(page, 'edit');
+-        await press(page, 'done-edit');
++        await press(page, 'back');
++        await press(page, 'restore');
+         await page.clock.resume();
+       }
+     });
+diff --git a/tests/acceptance/s17/cards.spec.ts b/tests/acceptance/s17/cards.spec.ts
+index 7e80955..d052e88 100644
+--- a/tests/acceptance/s17/cards.spec.ts
++++ b/tests/acceptance/s17/cards.spec.ts
+@@ -77,10 +77,8 @@ test('AC-S17-10: the heading names what was taken, and the longest is on one lin
+     await expect(heading(page)).toHaveText(`It held at Extreme, but ${name} didn't!`);
+     expect(await lines(page), name).toBe(1);
+     await expect(buttons(page).filter({ hasText: 'Watch it fly' })).toHaveCount(1);
+-    // Edit and back: the bridge is whole again for the next vehicle.
++    // Revised 2026-12-30 (S18: the next vehicle change makes the bridge whole; the card's Edit needs its guard; the user agreed)
+     await page.clock.runFor(550);
+-    await press(page, 'edit');
+-    await press(page, 'done-edit');
+   }
+ });
+ 
+diff --git a/tests/acceptance/s17/drawn.spec.ts b/tests/acceptance/s17/drawn.spec.ts
+index a3f9e0a..9e2ad0c 100644
+--- a/tests/acceptance/s17/drawn.spec.ts
++++ b/tests/acceptance/s17/drawn.spec.ts
+@@ -140,6 +140,8 @@ test('AC-S17-08: no tornado is drawn in Edit, in Force Analysis or in See it', a
+   expect(await order(page)).not.toContain('tornado');
+   await press(page, 'done-edit');
+   await expect(d(page, 'room')).toBeVisible();
++  // Revised 2026-12-30 (S18: close the end card that came back; the user agreed)
++  await press(page, 'back');
+   await press(page, 'shake');
+   await step(page, 120);
+   expect((await read(page)).tornado, 'fixture check: it is back').not.toBeNull();

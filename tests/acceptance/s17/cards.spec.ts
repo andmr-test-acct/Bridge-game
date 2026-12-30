@@ -77,10 +77,8 @@ test('AC-S17-10: the heading names what was taken, and the longest is on one lin
     await expect(heading(page)).toHaveText(`It held at Extreme, but ${name} didn't!`);
     expect(await lines(page), name).toBe(1);
     await expect(buttons(page).filter({ hasText: 'Watch it fly' })).toHaveCount(1);
-    // Edit and back: the bridge is whole again for the next vehicle.
+    // Revised 2026-12-30 (S18: the next vehicle change makes the bridge whole; the card's Edit needs its guard; the user agreed)
     await page.clock.runFor(550);
-    await press(page, 'edit');
-    await press(page, 'done-edit');
   }
 });
 

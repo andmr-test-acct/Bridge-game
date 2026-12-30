@@ -53,6 +53,11 @@ export class DestroyRoom {
   private held: { ready: string; design: Design; vehicle: VehicleChoice } | null = null;
   private pending = 0;
   leaveTo: string | null = null;
+  /** In Edit: whether Back to Destroy it still has a finished run to show (S18). A change to the bridge drops it. */
+  private kept = false;
+  /** What See it showed, kept until the bridge changes or the run goes (S18). */
+  private seen: { moment: Moment; piece: string | null; anchor: string | null } | null = null;
+  private stopWatching = () => {};
 
   get copy() {
     const { place, editor, vehicleChoice } = this.game;
@@ -129,6 +134,7 @@ export class DestroyRoom {
   /** The bridge as it's drawn in the editor now, whole and waiting. */
   private fresh(): void {
     const { game, run: old } = this;
+    this.seen = null;
     this.run = new DisasterRun(game.level, game.editor.design, { traffic: old?.traffic ?? true, vehicle: game.vehicleChoice });
     if (old) this.run.carry(old);
     this.show('live');
@@ -156,6 +162,7 @@ export class DestroyRoom {
     this.chosen = strength;
     if (run.ending === 'fell' || run.ending === 'cut') this.putBack();
     else this.show('live');
+    if (run.ready) this.seen = null; // another disaster: the earlier moment goes with its card
     run.call(strength, keep);
   }
 
@@ -183,6 +190,7 @@ export class DestroyRoom {
   }
 
   putBack(): void {
+    this.seen = null;
     this.run.putBack();
     this.show('live');
     this.attach();
@@ -267,7 +275,7 @@ export class DestroyRoom {
 
   /** Force Analysis, in Edit, on the frame of the first break. What broke shows as it was just before. */
   seeIt(): void {
-    const { run, game } = this;
+    const { run } = this;
     const { frame, piece, anchor } = run.firstBreak!;
     const [before, at] = run.clip(frame - 1, frame);
     const states = ['compression', 'slack', 'tension'] as const;
@@ -282,19 +290,59 @@ export class DestroyRoom {
       vehicle: vehicleWord(vehicles[0]?.id ?? 'car'),
       disaster: true,
     };
+    this.seen = null;
     this.edit();
-    game.analysis.simpleOnce();
-    game.openMoment(moment, piece, anchor);
+    this.showMoment(moment, piece, anchor);
+    if (moment) this.seen = { moment, piece, anchor };
+  }
+
+  private showMoment(moment: Moment | null, piece: string | null, anchor: string | null): void {
+    this.game.analysis.simpleOnce();
+    this.game.openMoment(moment, piece, anchor);
   }
 
   edit(): void {
+    this.kept = !!this.run.ending;
     this.show('edit');
     this.game.editDestroy(true);
+    this.watchEdit();
   }
 
-  /** Back from Edit with your changes: whole, waiting, and called at once if asked. A visit left behind ends with its run. */
+  /** While you're in Edit: a change drops the finished run and its moment, and opening Force Analysis shows the moment again (S18). */
+  private watchEdit(): void {
+    const { game } = this;
+    const { editor, analysis } = game;
+    const vehicle = game.vehicleChoice;
+    let open = analysis.open;
+    const drop = () => {
+      this.kept = false;
+      this.seen = null;
+    };
+    const offs = [
+      editor.subscribe(drop),
+      game.subscribe(() => {
+        if (game.vehicleChoice !== vehicle) drop();
+      }),
+      analysis.subscribe(() => {
+        const opened = analysis.open && !open;
+        open = analysis.open;
+        if (game.destroy !== this) this.stopWatching(); // you left from Edit
+        else if (opened && this.seen) this.showMoment(this.seen.moment, this.seen.piece, this.seen.anchor);
+      }),
+    ];
+    this.stopWatching = () => offs.forEach((off) => off());
+  }
+
+  /**
+   * Back from Edit. With nothing changed, a finished run shows its end card again (S18). Otherwise, and for Edit's Shake it!,
+   * the bridge is whole and waiting, called at once if asked. A visit left unfinished ends with its run.
+   */
   leaveEdit(call = false): void {
-    this.fresh();
+    this.stopWatching();
+    if (!call && this.kept) {
+      this.show('card');
+      this.attach();
+    } else this.fresh();
     if (call) this.shake();
     this.game.editDestroy(false);
   }

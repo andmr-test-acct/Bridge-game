@@ -106,7 +106,8 @@ for (const site of NEW_SITES as readonly SiteRow[]) {
       }
     }
     await press(page, 'done-edit');
-    await expect(d(page, 'dock')).toBeVisible();
+    // Revised 2026-12-30 (S18: nothing changed in Edit, so a bridge that held shows its end card again; the user agreed)
+    await expect(d(page, 'card').or(d(page, 'dock'))).toBeVisible();
   });
 }
 
