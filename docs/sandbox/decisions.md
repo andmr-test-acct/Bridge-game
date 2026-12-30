@@ -222,6 +222,7 @@ The project owner's decisions on the expanded sandbox, newest last. Kept by a Cl
 | 2026-12-30 | The user | **Write the rules for keeping the disaster's picture and result card until the bridge changes (B-077, S18).** Wording and direction approved in the Help and Force Analysis redesign chat; criteria, tests and code still need their yes |
 | 2026-12-30 | The user | **S18 criteria approved** (`docs/acceptance/S18-keep-disaster.md`), with its revisions to AC-S4-08, M23-67, S5-04, S5-05 and S10-03: the disaster moment only after See it; Reset clears it; Edit mid-disaster comes back to a whole bridge. **The Help redesign chat checks them before the tests** |
 | 2026-12-30 | The user | **S18, one addition:** another disaster, on the same run too, ends the earlier end card and disaster moment (AC-S18-02). The Help redesign chat checks it again before the tests |
+| 2026-12-30 | The user | **Build S18 (B-077)**, on the session branch; show it before a pull request |
 
 ## Backlog and open questions
 
