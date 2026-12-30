@@ -1,0 +1,103 @@
+{
+  "note": "Recorded 2026-12-30 from 641c33d692e1fbf83ff61df5a566d10814fc7984, approved candidate engine; do not regenerate.",
+  "runs": {
+    "starter/strong": {
+      "frames": 600,
+      "checkpoints": [
+        "e9ddaac7f8a477e6",
+        "07666174ec934998",
+        "8fd6ed6b3b170041",
+        "d95b14adcccf8fb6",
+        "966a177788ae1d84",
+        "600d49ed80e7419b",
+        "78f96ae5f280f646",
+        "b2151da219f677c7",
+        "ba160ec828ff1cc9",
+        "a92712518854b1bf"
+      ]
+    },
+    "starter/severe": {
+      "frames": 600,
+      "checkpoints": [
+        "e9ddaac7f8a477e6",
+        "980dca18ab7e22c3",
+        "c770aaf1d44afd7a",
+        "21f26d4da7a3f329",
+        "1747e7fc9e818204",
+        "cfe18db674a5d866",
+        "c530d0e665b4b9d7",
+        "a1eaaeb145988d86",
+        "ca599bed24d08d9e",
+        "2f34f1043408b046"
+      ]
+    },
+    "two-towers/severe/traffic-off": {
+      "frames": 600,
+      "checkpoints": [
+        "5cf44973029c8e2e",
+        "1bc000c7247875e8",
+        "5206dc81771c3c8f",
+        "bd29fc8296370f0c",
+        "c8d83b56f291838b",
+        "3e4db4751c6c4e19",
+        "47472822fd98d5e6",
+        "2291b13b0b29beda",
+        "fe8c1d2e6f519b91",
+        "6de491afddadf235"
+      ]
+    },
+    "heavy-river/extreme": {
+      "frames": 600,
+      "checkpoints": [
+        "1ad12786386f8d8a",
+        "b8584104836e597c",
+        "f94c278f016d98e9",
+        "2a90ff41b198ecaa",
+        "b2db660f0397ebf7",
+        "d423b9713ad5f178",
+        "28434d90764dbad7",
+        "fdb9ff1643074dba",
+        "19e6010a1eaac577",
+        "6c5b13233ebe2127"
+      ]
+    },
+    "railway-truss/severe/truck-convoy": {
+      "frames": 600,
+      "checkpoints": [
+        "62472dd213fae069",
+        "b245b1d0550ef4aa",
+        "45bac1f90f8766b4",
+        "ae20927056c97400",
+        "9f19a74df7e4652a",
+        "8663058eee3d906a",
+        "20d7769fa096889e",
+        "e4b32d849a307504",
+        "04fb45a711354932",
+        "6bdae76f9b1f2dd3"
+      ]
+    },
+    "starter/strong-snow-then-severe": {
+      "frames": 1080,
+      "checkpoints": [
+        "ef40aae3a9884ddb",
+        "7797296f42ec5c35",
+        "8c8c47cc1811cc01",
+        "12eb0484a8d2ae5a",
+        "7e57db0e504f93fb",
+        "01be52fda95b9922",
+        "57907eb8ff809368",
+        "d71c9cc14cf0c4b2",
+        "2f06ef5c159439b4",
+        "999ceceeb32f2ec3",
+        "932eefb330bd63bd",
+        "3626623e63c47165",
+        "f36d15d7f9454f99",
+        "179195553bad7bc6",
+        "2309355743a649ff",
+        "85a2d43f8d5c0c7c",
+        "5f72fb954f25686d",
+        "c3c309e0f423dfbe"
+      ]
+    }
+  }
+}

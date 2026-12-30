@@ -6,10 +6,12 @@ import { FRAME_SECONDS } from '../dynamic/simulation';
 import { MONSTER_SECONDS, thumpLoads } from './monster';
 import { launch, ROCK_SECONDS, stepBodies, type Body, type BodyLoad, type TopAt } from './rock';
 import { quake, QUAKE_SECONDS, type Shake } from './quake';
+import { TAKES, TORNADO, TORNADO_SECONDS } from './tornado';
+import type { VehicleId } from '../../core/vehicles';
 import { SNOW, SNOW_SECONDS, storm, type Snow } from './snow';
 
 /** `aim`: the disaster's spot (m along x). */
-export type EventCommand = { type: 'shake' | 'snow'; strength: EventStrength } | { type: 'thump'; strength: EventStrength; aim: number } | { type: 'rocks'; strength: EventStrength; aim: number };
+export type EventCommand = { type: 'shake' | 'snow' | 'tornado'; strength: EventStrength } | { type: 'thump'; strength: EventStrength; aim: number } | { type: 'rocks'; strength: EventStrength; aim: number };
 
 export interface SimEvents {
   /** The simulation is about to step this frame: start what is due. */
@@ -23,6 +25,7 @@ export interface SimEvents {
   contact(t: number, h: number, top: TopAt): BodyLoad[];
   /** The snow on the bridge at time t (s); null until the first snow call (S10). */
   snow(t: number): Snow | null;
+  wind(t: number): { since: number; lift: number; takes: readonly VehicleId[] } | null;
   /** What a replay's frame records of the ground, and of the monster, at time t. */
   moment(t: number): EventMoment;
   /** What to record on a failure or a result at time t. */
@@ -39,7 +42,7 @@ const STILL = { ax: 0, ay: 0 };
 /** So that a visit ends on its own frame, whatever the rounding of its start. */
 const EPS = 1e-9;
 /** What each call sets off. */
-const KINDS = { shake: 'quake', thump: 'monster', rocks: 'rock', snow: 'snow' } as const;
+const KINDS = { shake: 'quake', thump: 'monster', rocks: 'rock', snow: 'snow', tornado: 'tornado' } as const;
 
 export function createEvents(plan: EventPlan): SimEvents {
   const queue: EventCommand[] = [];
@@ -51,6 +54,7 @@ export function createEvents(plan: EventPlan): SimEvents {
   let calls = 0;
   let bodies: Body[] = [];
   let start = 0;
+  let started = false;
   // The latest storm, when it began and, once another disaster has stopped it, when that was.
   let snowfall: ReturnType<typeof storm> | null = null;
   let began = 0;
@@ -75,12 +79,14 @@ export function createEvents(plan: EventPlan): SimEvents {
     shake = kind === 'quake' ? quake(s, plan.seed + calls++) : null;
     bodies = kind === 'rock' ? launch(s, spot!, plan.seed + calls++) : [];
     start = now;
+    started = true;
   };
   const shaking = (t: number) => shake !== null && t >= start && t - start < QUAKE_SECONDS;
   const visiting = (t: number) => kind === 'monster' && aim !== null && t >= start && t - start < MONSTER_SECONDS - EPS;
   const falling = (t: number) => bodies.length > 0 && t >= start && t - start < ROCK_SECONDS - EPS;
   const snowing = (t: number) => kind === 'snow' && snowfall !== null && t >= began && t - began < SNOW_SECONDS - EPS;
-  const acting = (t: number) => shaking(t) || visiting(t) || falling(t) || snowing(t);
+  const blowing = (t: number) => started && kind === 'tornado' && t >= start && t - start < TORNADO_SECONDS - EPS;
+  const acting = (t: number) => shaking(t) || visiting(t) || falling(t) || snowing(t) || blowing(t);
 
   const ground = (t: number) => (shaking(t) ? shake!.ground(t - start) : STILL);
 
@@ -96,6 +102,7 @@ export function createEvents(plan: EventPlan): SimEvents {
     get bodies() { return bodies; },
     contact: (t, h, top) => falling(t) ? stepBodies(bodies, t - start, h, top) : [],
     snow,
+    wind: (t) => blowing(t) ? { since: t - start, lift: TORNADO[strength], takes: TAKES[strength] } : null,
     push: (t) => (visiting(t) ? thumpLoads(strength, aim!, t - start) : []),
     moment: (t) => {
       const { ax, ay } = ground(t);
@@ -108,7 +115,7 @@ export function createEvents(plan: EventPlan): SimEvents {
         ...(snowfall ? { snow: { since: snowing(t) ? t - began : null, ...snow(t)! } } : {}),
       };
     },
-    cause: (t) => ({ kind, strength, acting: acting(t), ...(shake || aim !== null || snowfall ? {} : { before: true as const }) }),
+    cause: (t) => ({ kind, strength, acting: acting(t), ...(shake || aim !== null || snowfall || (kind === 'tornado' && started) ? {} : { before: true as const }) }),
     command: (command) => void queue.push(command),
     commands,
     traffic: { repeat: false },
