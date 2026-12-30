@@ -139,7 +139,7 @@ Each is a `DisasterRun` from the first press to its ending, with one tornado. **
   - **Traffic:** once a tornado has taken a vehicle, no new vehicles set off until the next call of any disaster. They then start at the left again, on the bridge as it stands.
   - A run with no tornado is unchanged, whatever its vehicles do.
   - *Probed 2026-12-30:* Heavy river, Railway truss and Steel arch hold Strong, Severe, Severe, Extreme, Extreme in a row, each with the car, the convoy and the heavy truck. The car is taken once and both convoy trucks are taken at each Severe and Extreme. The heavy truck is taken only at Extreme.
-  - *Probed 2026-12-30:* on the starter at Severe, the car is picked up at 3.18 s, before the road comes off its bank at 4.08 s.
+  - *Probed 2026-12-30:* on the starter at Severe, the car is picked up at 3.18 s, before the road comes off its bank at 4.12 s. *Revised 2026-12-30 (the built engine cuts the road at 4.12 s, not the throwaway's 4.08 s).*
 
 - **AC-S17-04** `[Logic]` **The words say it was the tornado.** For a failure whose cause has `kind: 'tornado'` *(all check in play-test)*:
   - the figures sentence says "…during the tornado, …", "…after the tornado had passed, …" or "…before the tornado came, …". The rest of it is as today;
@@ -170,7 +170,7 @@ Each is a `DisasterRun` from the first press to its ending, with one tornado. **
   - Each frame while the tornado is there carries `event.tornado`. Replay runs no simulation, so the funnel, sky, arrows and rubbish come only from it. The flight comes from `taken` and the frame's number.
   - The first break's frame keeps its cause and its tornado, whatever its age (AC-S3-08).
   - **After a fall, the replay** starts 0.8 s before the first of these: a vehicle was picked up, the road was cut, or the first piece broke. It runs to 2 s after the first break or the end of the last flight, whichever is later. As a safety limit it's never longer than 7 s of the run. Every other disaster keeps S4's window exactly.
-    - *Probed 2026-12-30, with the car:* the ready-made bridges need 4.0 to 6.7 s of the run, which is 16 to 27 s to watch at the replay's quarter speed. Low rider at Severe is the longest: the car is picked up at 2.68 s and nothing breaks until 6.62 s. No other ready-made bridge needs more than 5.6 s (22 s to watch). Skip works as today.
+    - *Probed 2026-12-30, with the car:* the ready-made bridges need 4.0 to 6.2 s of the run, which is 16 to 25 s to watch at the replay's quarter speed. Low rider at Severe is the longest: the car is picked up at 2.68 s and nothing breaks until 6.08 s. No other ready-made bridge needs more than 5.6 s (22 s to watch). Skip works as today. *Revised 2026-12-30 (the built engine first breaks Low rider at 6.08 s, not 6.62 s; the range is measured on the build at Severe and Extreme).*
   - **After a held run in which a vehicle was taken,** "Watch it fly" plays from 0.8 s before the first was picked up to the end of the last flight.
   - In a run with no tornado, frames have no `tornado` key and are the same as before this slice.
 

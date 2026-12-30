@@ -109,7 +109,8 @@ describe('AC-S17-06: the replay window', () => {
     const end = Math.max(run.firstBreak!.frame + 120, run.taken[0].frame + 180);
     const clip = run.clip(run.taken[0].frame - 48, end);
     expect(clip.length, 'every frame of it is kept').toBe(end - run.taken[0].frame + 48 + 1);
-    expect(seconds(clip.length)).toBeGreaterThan(6.6);
+    // Revised 2026-12-30 (the user): with the first break at 6.08 s this clip is 6.22 s, so the old 6.6 s bound no longer fits.
+    expect(seconds(clip.length)).toBeGreaterThan(6.1);
     expect(seconds(clip.length)).toBeLessThanOrEqual(7);
   }, 30000);
 
