@@ -78,7 +78,7 @@ export function mountHelpPanel(root: HTMLElement, game: Game): HelpPanel {
       show(0); // from the Help button, always How to build
       if (!linked) root.querySelector<HTMLElement>('[data-testid=help-button]')?.focus();
       sheet.showModal();
-      if (linked) show(TABS.indexOf('forces')); // open, so the entry can be scrolled to
+      if (linked) show(3); // Reading the forces, once open, so the entry can be scrolled to
     },
     dispose: () => sheet.remove(),
   };

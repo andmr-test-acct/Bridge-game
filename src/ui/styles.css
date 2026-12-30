@@ -1435,7 +1435,7 @@
 #ui .forces-panel p b { font-size: inherit; }
 #ui .forces-body > :first-child { flex: 1; align-self: flex-start; }
 #ui .forces-source { padding: 1px 9px; border: 2px solid; border-radius: 9px; }
-#ui .forces-scale { position: relative; width: 200px; height: 16px; border: 2px solid; background: linear-gradient(90deg, #43a047 54.5%, #fbc02d 0 81.8%, #0000 0), var(--near) #e53935; }
+#ui .forces-scale { margin-bottom: 8px; position: relative; width: 200px; height: 16px; border: 2px solid; background: linear-gradient(90deg, #43a047 54.5%, #fbc02d 0 81.8%, #0000 0), var(--near) #e53935; }
 #ui .forces-scale > * { position: absolute; top: -8px; left: 90.9%; height: 32px; border-left: 3px solid; margin-left: -1.5px; }
 #ui .forces-scale > b { top: -13px; height: 0; margin-left: -7px; border: 7px solid #0000; border-top: 11px solid; }
 #ui .forces-key { width: 262px; line-height: 27px; }
@@ -2390,10 +2390,9 @@
 /* "What does this mean?" and the result's line about forces (M32). */
 #ui .help-link,
 #ui .result-panel .result-forces button { border: 0; background: none; box-shadow: none; color: var(--grape); font-size: 13px; font-weight: 700; text-decoration: underline; }
-#ui .help-link { min-height: 44px; margin: -6px 0; padding: 0 4px; white-space: nowrap; }
+#ui .help-link { min-height: 44px; min-width: 44px; margin: -6px 0; padding: 0 4px; white-space: nowrap; }
 #ui .forces-col { display: flex; flex-direction: column; align-items: center; }
-#ui .forces-col .forces-scale { margin-bottom: 8px; }
-#ui .help [data-marked] { outline: 3px solid var(--grape); outline-offset: -3px; }
+#ui .help [data-marked] { outline: 3px solid var(--grape); outline-offset: 5px; scroll-margin: 9px; }
 #ui .result-forces { margin: 2px 0; font-size: 13px; }
 /* The link's touch area grows upwards: downwards it would cover the buttons. */
 #ui .result-panel .result-forces button { position: relative; min-height: 0; margin: 0; padding: 0; }

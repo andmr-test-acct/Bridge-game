@@ -94,7 +94,7 @@ function budgetFix({ level, design }: FixInput): Fix {
 /** How many of your pieces the estimate has over their limit, as a sentence after the card's Why (M32). */
 function counted({ level, design }: FixInput): string {
   const n = overLimit(level, design)?.pieces;
-  return n ? ` By our estimate, ${n} of your ${design.members.length} pieces ${n === 1 ? 'goes over its' : 'go over their'} limit during the crossing.` : '';
+  return n ? ` Estimate: ${n} of your ${design.members.length} pieces ${n === 1 ? 'goes over its' : 'go over their'} limit during the crossing.` : '';
 }
 
 /** Where Help explains what Why says, if it does (M32). */

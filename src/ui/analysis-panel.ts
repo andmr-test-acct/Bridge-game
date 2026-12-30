@@ -119,7 +119,8 @@ export function mountAnalysisPanel(root: HTMLElement, game: Game, camera: Camera
   // "What does this mean?" for the view, and for the label; in levels only (M32).
   let viewEntry = '';
   const viewHelp = button('forces-help', HELP_LINK, () => game.helpLink.open(viewEntry), 'help-link');
-  const sourceHelp = button('forces-source-help', HELP_LINK, () => game.helpLink.open('Estimate or test?'), 'help-link');
+  const sourceHelp = button('forces-source-help', '?', () => game.helpLink.open('Estimate or test?'), 'help-link');
+  sourceHelp.ariaLabel = HELP_LINK;
   head.append(el('b', {}, W.name), ...tabs, el('i'), source, sourceHelp, close);
   const said = el('div', { class: 'sr', 'aria-live': 'polite' });
   const title = el('h2', { 'data-testid': 'forces-title' });
