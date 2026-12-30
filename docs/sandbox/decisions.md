@@ -216,6 +216,7 @@ The project owner's decisions on the expanded sandbox, newest last. Kept by a Cl
 | 2026-12-30 | The user | **S17 funnel shape:** curved on both edges, slightly narrower at the top, soft edge instead of a hard outline, a gentle side-to-side lean (`docs/sandbox/reviews/s17-curved-funnel.patch`) |
 | 2026-12-30 | The user | **Open S17 PR B (#187)** while they try a copy of the game. Merging still needs their yes |
 | 2026-12-30 | The user | **Merge #187 (S17 PR B)** once its checks pass |
+| 2026-12-30 | The user | **After the tornado: tune the disaster strengths (B-034); then this chat does B-036 (Rift's leg) and B-077 (say why Force Analysis switches to an estimate) together** |
 
 ## Backlog and open questions
 
