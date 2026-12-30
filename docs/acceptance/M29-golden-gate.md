@@ -1,6 +1,6 @@
 # M29: The Golden Gate in Discover, and the Akashi Kaikyo Bridge for Suspension
 
-**Status:** **Draft for your approval** (pass 2, 2026-12-30). Backlog card B-090. Builds on M28, which is merged (pull request #183).
+**Status:** **Approved 2026-12-30** (decisions recorded). Backlog card B-090. Builds on M28, which is merged (pull request #183).
 
 **Goal:** Discover gets a fourth bridge, the Golden Gate, in front of its own bay. The Suspension level's real bridge becomes the Akashi Kaikyo Bridge in Japan, so the two don't repeat each other.
 
