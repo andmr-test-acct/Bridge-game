@@ -21,3 +21,8 @@ The level file is a probe copy of Cable-stayed, not a finished Discover bridge (
 Tower at x = 8, cables on the left and middle, a pier at x = 16 with three steel struts holding the right end.
 
 *Probed 2026-12-30:* `npm run probe -- --level-file docs/ideas/b065-discover-bridges/sea-link-lopsided-level.json --design docs/ideas/b065-discover-bridges/sea-link-lopsided-design.json` → cost $5,638; static stable; heavy truck crosses, highest static use 64%.
+
+## Two piers, cables in the middle (you asked, 2026-12-30)
+28 m: tower in the middle, three cables each side, a three-prop pier near each end.
+
+*Probed 2026-12-30:* `npm run probe -- --level-file docs/ideas/b065-discover-bridges/sea-link-two-piers-level.json --design docs/ideas/b065-discover-bridges/sea-link-two-piers-design.json` → cost $8,595; static stable; heavy truck crosses, highest static use 79%.
