@@ -6,7 +6,7 @@
 //   "fix-help"             "What does this mean?" in Help me fix it; shown on Why only, and only where Help has an entry
 //   "forces-help"          "What does this mean?" for the open view (How hard?, Stretched or squeezed?) or for a bridge that can move;
 //                          hidden on All the forces when the bridge holds
-//   "forces-source-help"   "What does this mean?" for the label (Estimate, From your test); hidden when the label is
+//   "forces-source-help"   "?", named "What does this mean?", for the label (Estimate, From your test); hidden when the label is
 //   a marked Help entry    the "help-item" has data-marked="true" and is drawn with an outline; no other has
 //   "result-hints"         now below the result's buttons
 import { expect, type Page } from '@playwright/test';

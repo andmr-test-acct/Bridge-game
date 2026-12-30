@@ -37,7 +37,7 @@ test.describe('laptop', () => {
     await toResultOn(page, build.url(), LAPTOP, 'wider-gap', wrong('wider-gap'));
     await openFix(page);
     await byTestId(page, 'fix-why').click();
-    await expect(byTestId(page, 'fix-text')).toContainText('By our estimate, 5 of your 23 pieces go over their limit during the crossing.');
+    await expect(byTestId(page, 'fix-text')).toContainText('Estimate: 5 of your 23 pieces go over their limit during the crossing.');
   });
 
   test('AC-M32-04: a pass names the hardest-working piece or support, after hints too; nothing when it cost too much', async ({ page }) => {

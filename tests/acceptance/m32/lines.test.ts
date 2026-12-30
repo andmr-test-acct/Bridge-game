@@ -106,7 +106,7 @@ describe('AC-M32-03: Why counts the pieces over their limit', () => {
       const r = c.of();
       expect([estimate(r).pieces.length, r.design.members.length], 'fixture check').toEqual([c.over, c.all]);
       const count = c.over === 1 ? `1 of your ${c.all} pieces goes over its limit` : `${c.over} of your ${c.all} pieces go over their limit`;
-      expect(why(r)).toBe(`${diagnose(r).card.why} By our estimate, ${count} during the crossing.`);
+      expect(why(r)).toBe(`${diagnose(r).card.why} Estimate: ${count} during the crossing.`);
     });
 
   it('AC-M32-03: no sentence with none over, or a bridge that can move', () => {

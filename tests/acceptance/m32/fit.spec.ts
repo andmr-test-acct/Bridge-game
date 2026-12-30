@@ -16,7 +16,7 @@ const RIVER = 'river-crossing';
 
 const box = async (page: Page, id: string): Promise<Box> => (await byTestId(page, id).boundingBox())!;
 
-/** Nothing scrolls, the line is on one row and inside the panel, and the panel is at most `widest` across. */
+/** For the lines about pieces (the support line may take two rows, so don't use this for it). Nothing scrolls, the line is on one row and inside the panel, and the panel is at most `widest` across. */
 async function fits(page: Page, view: View, widest: number): Promise<Box> {
   const panel = byTestId(page, 'result-panel');
   await expect(forcesLine(page)).toBeVisible();

@@ -199,7 +199,7 @@ describe('AC-M23-46: Why', () => {
     for (const row of CARD_ROWS) {
       const { steps, physics } = say(cardInput(row), false);
       // M32 revision (AC-M32-03): Why may go on to say how many pieces are over in the estimate (m32/lines.test.ts).
-      expect({ ...steps.why, text: steps.why.text.replace(/ By our estimate, [^.]*\.$/, '') }, row).toMatchObject({ text: PLAIN[row].why, more: FIX.more.physics });
+      expect({ ...steps.why, text: steps.why.text.replace(/ Estimate: [^.]*\.$/, '') }, row).toMatchObject({ text: PLAIN[row].why, more: FIX.more.physics });
       if (recorded[row]) expect(physics, row).toEqual({ what: recorded[row]!.what, text: recorded[row]!.why });
     }
     for (const name of ['stone pulled', 'stone crushed', 'only a road', 'loose tops', 'folded, stone']) {
@@ -207,7 +207,7 @@ describe('AC-M23-46: Why', () => {
       const { why, what, physics } = diagnose(input).card;
       const said = say(input, false);
       expect(said, name).toMatchObject({ physics: { what, text: physics } });
-      expect(said.steps.why.text.replace(/ By our estimate, [^.]*\.$/, ''), name).toBe(why); // M32 revision (AC-M32-03)
+      expect(said.steps.why.text.replace(/ Estimate: [^.]*\.$/, ''), name).toBe(why); // M32 revision (AC-M32-03)
       expect(why.length * what.length * physics.length, `${name}: fixture check`).toBeGreaterThan(0);
     }
   });

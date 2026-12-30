@@ -15,8 +15,14 @@ const demos = (page: Page) => help(page).locator('[data-testid^="help-play-"]');
 
 /** Press the link; Help is on Reading the forces with this entry, and only it, outlined; then close it. */
 async function follows(page: Page, view: View, link: string, entry: string, how: 'button' | 'Escape' = 'button'): Promise<void> {
-  await expect(byTestId(page, link), `${entry}: the link`).toHaveText('What does this mean?');
-  if (view.touch) await expectLinkTouchable(page, link);
+  // By Force Analysis's label it's a small "?", read out in full.
+  const mark = link === 'forces-source-help';
+  await expect(byTestId(page, link), `${entry}: the link`).toHaveText(mark ? '?' : 'What does this mean?');
+  await expect(byTestId(page, link)).toHaveAccessibleName('What does this mean?');
+  if (view.touch) {
+    await expectLinkTouchable(page, link);
+    if (mark) expect((await byTestId(page, link).boundingBox())!.width, `${link} width`).toBeGreaterThanOrEqual(44);
+  }
   await press(page, view, link);
   await expect(help(page)).toBeVisible();
   await expect(byTestId(page, 'help-forces')).toHaveAttribute('aria-pressed', 'true');

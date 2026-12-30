@@ -68,7 +68,7 @@ describe('AC-M23-54: each press shows one new hint', () => {
       const { game } = at(hints);
       fall(game, 2);
       // M32 revision (AC-M32-03): Why's "5 of your 23 pieces" counts pieces, not hints, so that sentence is left out.
-      const said = STEPS.flatMap((s) => (game.fix!.steps[s] ? Object.values(game.fix!.steps[s]!) : [])).join(' | ').replace(/By our estimate, [^.]*\./g, '');
+      const said = STEPS.flatMap((s) => (game.fix!.steps[s] ? Object.values(game.fix!.steps[s]!) : [])).join(' | ').replace(/Estimate: [^.]*\./g, '');
       expect(said, `${hints} seen`).not.toMatch(/hints?\s*\d|\d\s*(of|left|hints?)|third|fourth|last hint|solution|all (your |the )?hints/i);
       expect(game.fix!.steps.where.more, 'fixture check: the other steps are here').toBe(FIX.more.forces);
     }
