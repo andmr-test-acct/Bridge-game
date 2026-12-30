@@ -10,7 +10,7 @@ For the sandbox coordinator (branch `claude/modest-babbage-mbzc29`). Updated 30 
 3. Read [decisions.md](decisions.md) only for what you need.
 
 ## State
-- **Handing over to a new coordinator chat** (2026-12-30; the last one was `session_017SqYsd1gu4ydpbbEQenC8p`). The new chat writes its session ID here and tells the campaign coordinator.
+- **Coordinator chat: `session_017SqYseJg8z2hTkeAdzVsSb`** (took over 2026-12-30 from `session_017SqYsd1gu4ydpbbEQenC8p`; the campaign coordinator has been told). B-036 and B-077 are in `now`: looking into both, nothing built until the user says yes.
 - **S10, the snowstorm, is merged and published** (2026-12-29): [#180](https://github.com/andmr-test-acct/Bridge-game/pull/180) the engine, [#181](https://github.com/andmr-test-acct/Bridge-game/pull/181) the screen, drawing and avalanche (`3b891ae0`). Single file 584,304 bytes of 650,000. Card B-031 done. Its history is in [sandbox-s10.md](../history/sandbox-s10.md).
 - **S17, the tornado, is merged and published** (2026-12-30): #185 the engine, [#187](https://github.com/andmr-test-acct/Bridge-game/pull/187) the button and drawing (`7e6e822`). Single file 635,104 bytes of 650,000. **Waiting for the user's play-test** (AC-S17-13, `tests/acceptance/s17/manual.md`; card B-074). History: [sandbox-s17.md](../history/sandbox-s17.md).
 - **Next, together: B-036** (Rift's leg overlaps the bank at the outer aims; show before and after pictures) **and B-077** (say why Force Analysis switches from the disaster's forces to an estimate; agree the words and where they go). The user asked for both in one chat. Neither has criteria yet: get the user's yes before building.
