@@ -80,13 +80,14 @@
 | B-068 | Pick a background | Create | feature |  |  | Let players choose the scenery behind their free build. From your vision. |
 | B-090 | More bridges for Discover: Leonel Viera, Golden Gate and others | Discover | feature | Campaign | Large | Golden Gate first, after B-065 (you liked these on 30 December): equal spans, with one tower near shore and one out in the water; the fort arch under the San Francisco end; a different length and design from the level. Give the Suspension level's card and drawing to Akashi Kaikyo. Other ideas: Leonel Viera (thin steel version, car and truck only), Mumbai Coastal Road bow arch, Bay Bridge, Howrah, Chenab; Tower Bridge needs a road that lifts. Waits for B-065. Suggestion: Move to Next, to follow B-065. [Link](https://github.com/andmr-test-acct/Bridge-game/blob/claude/modest-pasteur-46ep1k/docs/ideas/b065-discover-bridges/notes.md) |
 
-## Inbox (not agreed yet) (3)
+## Inbox (not agreed yet) (4)
 
 | Card | What | Category | Type | Owner | Size | Notes |
 |---|---|---|---|---|---|---|
 | B-088 | A ready-made cable bridge at High rocks | Survive | feature | Sandbox | Small | A ready-made cable bridge at the High rocks site, to destroy, beside the four other ready-made bridges. It must stand in traffic and at Strong, and fall at Severe and Extreme. Design work stopped on 29 December: a full cable fan is too strong, fewer cables drop a car, and a wooden frame makes it too strong again. Not yet tried to the end: a short weak link at the road end of some cables. Waits for B-071. |
 | B-082 | Check how long the game takes to open on a real iPad | Architecture & engineering | check | Sandbox | Small | Time how long the game takes to open on a real iPad, inside the Claude app. You agreed this check on 25 December, for the first Sandbox play-test. |
-| B-091 | A concrete deck that resists bending | Architecture & engineering | idea | Campaign | Large | Every joint in the game is a free hinge, so box girder and beam bridges can't be built. A deck piece with stiff joints would add them, and give the Sea Link its real deck. Core physics: Force Analysis, replay and the Sandbox would need checking. The architect should study it first. The Sea Link uses a steel truss as a stand-in until then. |
+| B-091 | A concrete deck that resists bending | Architecture & engineering | idea | Campaign | Large | Every joint in the game is a free hinge, so box girder and beam bridges can't be built. A deck piece with stiff joints would add them, and give the Sea Link its real deck. Core physics: Force Analysis, replay and the Sandbox would need checking. The architect should study it first. The Sea Link uses a steel truss as a stand-in until then. [Link](https://github.com/andmr-test-acct/Bridge-game/blob/claude/modest-pasteur-46ep1k/docs/ideas/b091-concrete-deck.md) |
+| B-092 | The stress calculation can squeeze a cable and report Infinity% | Architecture & engineering | fault | Campaign | Medium | A cable only pulls, but the calculation can leave it squeezed and divide by zero. Seen on the tuned Brooklyn with one main-cable piece out. The real fix is in physics that Force Analysis, the levels and the Sandbox share. Discover shows a plain message meanwhile. [Link](https://github.com/andmr-test-acct/Bridge-game/blob/claude/modest-pasteur-46ep1k/docs/ideas/b092-cable-squeeze.md) |
 
 ## Done (30)
 

@@ -12,7 +12,7 @@
 
 **So the approved M26 rules change:** AC-M26-03 (the three cards) and AC-M26-04 (two say "Coming soon"). No card says "Coming soon" until B-090.
 
-**Decision 1: a** (the user, 2026-12-30): the Sea Link gets the 1 m steel truss under the road. **Decision 2: a**: the tuned Brooklyn. Backdrops chosen: `docs/design/b065/` (Sea Link is option C, with the Gateway of India and the Taj hotel). **Decisions 4 to 6** (the user said "yes to 4, 5, 6", read as the coordinator's picks): 4b, bridges and backdrops go live together; 5b, the SVG files are used as they are; 6, About words approved. Decision 3 is still open. A concrete deck with stiff joints is B-091.
+**Decision 1: a** (the user, 2026-12-30): the Sea Link gets the 1 m steel truss under the road. **Decision 2: a**: the tuned Brooklyn. Backdrops chosen: `docs/design/b065/` (Sea Link is option C, with the Gateway of India and the Taj hotel). **Decisions 4 to 6** (the user said "yes to 4, 5, 6", read as the coordinator's picks): 4b, bridges and backdrops go live together; 5b, the SVG files are used as they are; 6, About words approved. **Decision 3: a** (the user): "Highest stress: can't be worked out for this shape". The calculation fix is B-092. A concrete deck with stiff joints is B-091.
 
 ## Draft outline (not approved)
 
