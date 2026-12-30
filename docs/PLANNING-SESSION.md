@@ -13,7 +13,7 @@ The main campaign's coordinator chat reads this first. It settles decisions with
 **What's to be done, and in what order, is on the backlog board** ("The backlog" in `CLAUDE.md`). Don't list it here.
 
 ## In progress: how to resume
-**Help rework (B-098), started 2026-12-30.** You chose to rework all of it, with a Force Analysis section and Help in the other sections. Findings: `docs/design/2026-12-help-review.md`. To resume: add the sandbox coordinator's reply to it, then draft wording and criteria for you to approve. Nothing is approved to build. You haven't answered whether to run the B-081 speed check.
+**Help rework (B-098), started 2026-12-30.** You chose to rework all of it, with a Force Analysis section and Help in the other sections. Findings: `docs/design/2026-12-help-review.md`. The sandbox's reply is in it. To resume: draft wording and criteria for you to approve. Nothing is approved to build. You haven't answered whether to run the B-081 speed check.
 
 M28, M29, B-096 and the small faults B-093 to B-095 are merged and live (`docs/history/2026-12-30-planning.md`).
 

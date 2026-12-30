@@ -36,14 +36,27 @@ Help has one line: "Shows which pieces work hardest, before you test".
 
 ## Levels and other sections
 - **O1.** Bridges of the world: nothing on the given towers or the ship channel. The level's own text gives the task.
-- **O2.** No Help button in the Sandbox, Discover or Destroy it, and none on the opening screen.
+- **O2.** No Help button in Create, Discover or Survive, and none on the opening screen.
 
-## From the sandbox coordinator
-Asked on 2026-12-30: its Force Analysis issues (B-077, B-036) and the gaps it knows in Sandbox and Survive. Waiting for the reply.
+## Survive (Destroy it) and Create, from the sandbox coordinator
+**No Help by design:** Help, hints and Help me fix it are left out of Create and Survive by approved criteria (AC-M23-33, AC-S4-08, as reported). Adding them needs your yes and a dated revision.
+
+**Force Analysis in Survive**
+- **S1 (B-077, open, nothing built):** after See it, the badge starts as "Disaster moment". It turns into "Estimate · leaves out disasters" after any change to the bridge (Undo too), on closing and reopening, and on All the forces (it comes back on How hard?). Nothing says why. One label, "Without the disaster", has been offered and you haven't decided, so Help shouldn't settle this wording yet.
+- **S2.** The estimate is an ordinary crossing with no disaster. All the forces can only estimate.
+- **S3.** The disaster itself (monster, rocks, snow, tornado) isn't drawn in Force Analysis.
+- **S4.** A break on the first frame has no disaster moment. The "Why did it break?" card says so.
+- **S5 (B-097, not Help):** the breaking figure reads about 100% at Severe and Extreme, and the order you try strengths in can change whether a bridge falls. The board says you chose to leave these.
+
+B-036 (the monster over a sloping bank, pull request #189) has nothing to do with Force Analysis or Help.
+
+**Controls that need explaining**
+- **Survive:** choosing a disaster; Strong, Severe, Extreme; Aim or Random; Traffic on or off (off makes a quake much weaker); Edit; Reset; the button that calls the disaster; choosing which bridge; Save a copy; replay and Skip; the end card (Watch again, Why did it break?, See it, try stronger, Change bridge). In Edit, Test calls the disaster.
+- **Create:** Save a copy (a named save keeps saving as you edit), the vehicle picker, the speed button.
 
 ## Before building
 - Help's words come from approved M23 criteria and `tests/fixtures/m23/words.json`. Changes need your yes and a dated revision.
 - The game file has about 14,500 bytes left under 650,000, shared with the sandbox. Longer Help may need a raise.
-- Anything in Sandbox or Survive is agreed with the sandbox coordinator.
+- Anything in Create or Survive is agreed with the sandbox coordinator.
 
-**Suggested order:** you approve the wording (slice 1: H, F and T items), then Help in the other sections (slice 2: O2). Treat F6 as a change to the panel, not to Help.
+**Suggested order:** you approve the wording (slice 1: H, F and T items), then Help in the other sections (slice 2: O2 and the Survive and Create controls, with S1 waiting on B-077). Treat F6 as a change to the panel, not to Help.
