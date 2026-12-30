@@ -123,8 +123,10 @@ The PNG files are previews and never ship.
   - Joints are refused within 0.25 m of a tower's middle, not across the wider drawing.
   - At the widest zoom, and panned well to each side, sky and water carry on to every edge: no blank strip, black band or cut-off drawing.
   - If a drawing can't be shown, the bridge still opens and works, with no error.
+  - *Play-test 2026-12-30: while a bridge is tested or replayed, falling things reach the drawn water, 5.6 m below the road, on the Golden Gate and the Sea Link.*
 - **AC-M29-11** `[Logic]`. **Size.** M29 adds at most **12,500 bytes** until it merges, within the 650,000 limit.
   - *Measured 2026-12-30, a rough working version:* 614,539 → **625,564 bytes, +11,025**, with both bridges, all the art and all the words. That leaves about 24,400.
+  - *Revised 2026-12-30 (merge): the growth limit held until M29 merged; now only the overall 650,000-byte limit.*
 - **AC-M29-12** `[Manual]`. You play it and check the look (see "Manual sign-off").
 
 *CI time budget:* about 3 minutes of new tests (6 browser tests; the logic tests take about 30 seconds). No job goes past 20 minutes.

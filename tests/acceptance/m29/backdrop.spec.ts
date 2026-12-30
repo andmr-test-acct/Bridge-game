@@ -12,7 +12,6 @@ import { byTestId, design, editor, placeMember, useTestBuild } from '../../suppo
 import { scenery as sceneryInfo, type SceneryHook } from '../../support/hook-m14c';
 import { openApp, runTest, screen } from '../../support/loop';
 import { expectWithinSizeLimit } from '../../support/size';
-import { requireBuild } from '../../support/builds';
 
 const build = useTestBuild();
 const SIZE = { width: 1366, height: 768 };
@@ -235,9 +234,7 @@ test('AC-M29-10: no gaps or black band at the widest zoom, and a drawing that ca
   expectNoProblems({ ...problems, consoleErrors: problems.consoleErrors.filter((e) => !/image|data:|ERR_INVALID_URL/i.test(e)) });
 });
 
-// AC-M29-11. The growth limit holds until M29 merges; then only the overall limit (agreed convention, 2026-12-24).
-test('AC-M29-11: with both bridges and all the art in, the single file grew by at most 12,500 bytes', () => {
+// AC-M29-11. Revised 2026-12-30: the growth limit held until M29 merged; now only the overall limit (the agreed convention).
+test('AC-M29-11: with both bridges and all the art in, the single file is within the size limit', () => {
   expectWithinSizeLimit(['Akashi Kaikyo Bridge', 'Kobe, Japan', 'discover-golden-gate', 'M-900-800h4200V0H-900z', 'M2078 668h44']);
-  const bytes = fs.statSync(requireBuild('single')).size;
-  expect(bytes, `${bytes} bytes; M28 was 614,539`).toBeLessThanOrEqual(614_539 + 12_500);
 });

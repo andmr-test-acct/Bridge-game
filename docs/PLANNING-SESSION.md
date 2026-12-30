@@ -13,7 +13,9 @@ The main campaign's coordinator chat reads this first. It settles decisions with
 **What's to be done, and in what order, is on the backlog board** ("The backlog" in `CLAUDE.md`). Don't list it here.
 
 ## In progress: how to resume
-**M29, the Golden Gate and Akashi (B-090; card in Now).** Criteria **approved 2026-12-30** (`docs/acceptance/M29-golden-gate.md`). Tests written (`tests/acceptance/m29/`, patches in `tests/m29-updates/`); **Built and checked** on `claude/bridge-m29-build` (3ecde91, by a Sonnet build chat, with a play-test fix: falls reach the water): 625,699 bytes; lint, typecheck, trace, M29+M28+M26 acceptance and the S8 and M18 logic tests pass. You asked for the PR once the build chat has finished (it is adding the Sea Link water fix), and **said yes to merging once all checks pass** (2026-12-30). Then: merge that branch here, mark M29 done, drop AC-M29-11's growth check, open the PR, merge when green and not behind `main`. Art on `origin/codex/m29-art` (`golden-gate-towers.svg`, `akashi-card.svg`); the backdrop is `golden-gate.svg` from `origin/codex/b065-backdrops`.
+**M29, the Golden Gate and Akashi (B-090; card in Waiting).** Built by a Sonnet build chat, with two play-test fixes (falls reach the water on the Golden Gate and the Sea Link); merged into this branch, marked `done`, 625,783 bytes. **PR open; you said yes to merging once all checks pass** (2026-12-30). After the merge: move B-090 to done (keep its later ideas on a new card if any), tell the sandbox coordinator, save the backlog copy.
+
+**B-096 (in Next, your idea):** after the PR opened, 2 or 3 insights and things to try for each Discover bridge, for you to pick from.
 
 **M28 (B-065):** merged 2026-12-30 (PR #183, main 7a8a3a8), live.
 
