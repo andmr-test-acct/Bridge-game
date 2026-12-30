@@ -19,7 +19,7 @@ You coordinate the sandbox lane of the bridge game (`andmr-test-acct/Bridge-game
   4. Merge on a full pass with behind_by 0: `gh api -X PUT .../pulls/N/merge -f merge_method=merge -f sha=<head>`.
   - Re-run a failed job at most once. AC-M2-07 (Space and left drag) is a known flake: re-run it once.
 - **Size:** a slice that measures over its share stops and reports the figure; the user decides. The overall limit is 650,000.
-- **The main-lane coordinator** is `session_017SqYsf9rqwZMZbCjG6EtGX`. Message it only for:
+- **The main-lane coordinator** is `session_017SqYsd4qf1s5vFGn4NshxF`. Message it only for:
   - a decision or review you need from it (shared files: toolbar, renderer, app, screens, game, input, styles);
   - a merge to `main`, in one line with the SHA and size;
   - a figure that breaks 650,000.
