@@ -1096,6 +1096,13 @@ export class Game {
     this.emit('change');
   }
 
+  /** Back to Build to look at the forces, with Try this to read once Force Analysis is closed, on a first fall too (M32). */
+  leaveWithTip(): void {
+    const { title, text } = this.fix!.steps.try;
+    this.leaveResult('back');
+    this.tip = { title, text };
+  }
+
   /** The step's own button. */
   fixMore(): void {
     const fix = this.fix;
@@ -1162,7 +1169,7 @@ export class Game {
         vehicle: vehicleWord(lead?.id ?? 'car'),
       };
     }
-    this.leaveResult('back');
+    this.leaveWithTip();
     this.analysis.setLoadCase(target.loadCase);
     if (target.s !== null) this.analysis.setPosition(target.s);
     this.openMoment(moment, member, anchor);
