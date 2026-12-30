@@ -52,7 +52,9 @@ Steel loses "You can mix them", to make room.
 | Normal or Slow-mo (was "Speed") | The test's speed. Tap it to change |
 | Force Analysis (F) | Shows which pieces work hardest, before or after a test |
 | View | Shows the whole scene, or changes the grid (G) |
-| Other keys | Build B, Select V, Erase E, Mirror M, Undo Ctrl+Z, Redo Ctrl+Y, Test T, Delete (removes the piece you selected), and during a test P (pause) and S (slow-mo) |
+| Other keys | Delete removes the piece you selected. During a test, P pauses and S is slow-mo |
+
+*Other keys changed 2026-12-30 (approved in the campaign chat, AC-M30-05): the buttons' own rows already show the rest.*
 
 Not included: arrows, + and −, and Space with a drag. Moving around already gives the mouse's way.
 
@@ -151,6 +153,8 @@ A small link. Help opens on Reading the forces with that entry outlined. Close p
 No link where Help has no entry: a hole in the road, a steep road, a slack cable, soft ground, stone.
 
 ## 4. All the forces, in plain words (finding F6)
+*Its own slice, after the result lines (approved in the campaign chat, 2026-12-30).*
+
 | Today | Draft |
 |---|---|
 | Load case | What's on the bridge |
@@ -228,6 +232,7 @@ Each needs a dated revision and the user's yes.
 | Part | Criteria |
 |---|---|
 | Help | AC-M23-15, 34 to 37, 57; AC-M24-04; `tests/fixtures/m23/words.json` |
+| The buckling card | AC-M9-10 and AC-M13-19: both require "∝ 1/L²" in its physics text, which the new words remove. Found 2026-12-30 in the check of M30; waiting for the user's yes |
 | Result and links | AC-M23-33 (Help on a result), 45, 46, 67 |
 | All the forces | AC-M13-16, AC-M23-64, and from the coordinator's word search, not yet read one by one: AC-M4-15, 21; M5-08, 26 to 28; M9-11, 14, 15, 17; M11-09; M13-11, 18; M14-10, 11; M18-12, 23, 24; M19-14; M23-66, 72; S5-06; S9-05; S10-05; S17-04 |
 | Survive, 5 | AC-S4-08, AC-M23-67, AC-S10-03; check AC-S10-11 and AC-S17-10 |
