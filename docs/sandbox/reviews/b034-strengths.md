@@ -29,3 +29,8 @@ For the monster and rocks, a bridge counts if it falls at any of the 5 spots; th
 4. Bridges rarely end **damaged**: they either fall or hold untouched (at most 5% of presses).
 
 Not measured yet: traffic off, heavier vehicles, the order of presses, and the breaking figure on "Why did it break?".
+
+## The order of presses (measured 2026-12-30, `main` `24cd995`, card B-097)
+Extreme alone, compared with Severe and then Extreme once the Severe run had ended **held**. Car, 24 bridges, earthquake and monster (5 aims). **7 of 106 cases differ**, all with nothing broken at Severe.
+- **Extreme alone falls, Severe first holds:** covered-truss (quake), cable-stayed (quake), river-crossing (monster at 70% and 90%), wider-gap (monster at 10%).
+- **The reverse:** wider-gap (quake), stone-viaduct (monster at 30%).

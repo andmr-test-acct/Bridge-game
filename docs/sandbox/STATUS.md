@@ -22,6 +22,7 @@ For the sandbox coordinator (branch `claude/modest-babbage-mbzc29`). Updated 30 
 - **B-034 is closed** (2026-12-30): the disasters keep their different strengths ([b034-strengths.md](reviews/b034-strengths.md)); the two oddities not explored are on card B-097.
 - **B-097 added to this chat** (2026-12-30, the user): after B-077 and B-036. Moved to `next` (two cards are already in `now`). Its card was reworded so the two problems are clear (and sent to the campaign coordinator for B-098, Help). They were left as they are when B-034 closed, so ask what the user wants before looking.
 - **B-077:** the user found the three reason labels confusing (2026-12-30). Offered instead: one label, "Without the disaster", in every case.
+- **Help and Force Analysis redesign chat** (`session_017SqYsekQhYoYi5goXD1Fj7`, 2026-12-30) has unapproved recommendations covering B-077 and B-097; its questions were answered. Asked the user where to decide them.
 - **Bring `main` in before the next PR:** #188 (campaign, B-093 to B-095) merged 2026-12-30 (`24cd995b`), touching `src/game.ts`, `src/app.ts`, `src/ui/input.ts` and two render files. The new campaign coordinator took over the same day.
 - Waiting on the user (no action): play-tests B-010, B-011, B-012.
 - **How the user likes messages:** plain words, short, **one question at a time**, numbered options with a recommendation. Say what you would notice in the game, not how the code works.
