@@ -13,7 +13,9 @@ The main campaign's coordinator chat reads this first. It settles decisions with
 **What's to be done, and in what order, is on the backlog board** ("The backlog" in `CLAUDE.md`). Don't list it here.
 
 ## In progress: how to resume
-**Nothing is in progress (2026-12-30).** M28, M29, B-096 and the small faults B-093 to B-095 are merged and live (`docs/history/2026-12-30-planning.md`). No decision is waiting on you. What's next is yours to pick from the board.
+**Help rework (B-098), started 2026-12-30.** You chose to rework all of it, with a Force Analysis section and Help in the other sections. Findings: `docs/design/2026-12-help-review.md`. To resume: add the sandbox coordinator's reply to it, then draft wording and criteria for you to approve. Nothing is approved to build. You haven't answered whether to run the B-081 speed check.
+
+M28, M29, B-096 and the small faults B-093 to B-095 are merged and live (`docs/history/2026-12-30-planning.md`).
 
 **M27 (B-020, B-078):** both slices merged; slice B is PR #178 (main 9ccc86c7), about 571,700 bytes (limit 580,000), coverage 80.3% (floor 80%). Only your play of the new opening screen is owed (AC-M27-13, B-078). Details: `docs/history/M27-opening.md`. The build chat (session_017SqYseHUTd92fGcrf2oEHn) is finished. The room inside Survive keeps the name "Destroy it".
 
