@@ -1,6 +1,6 @@
 // M28 slice A on screen (criteria in docs/acceptance/M28-discover-bridges.md).
 // Contract the build must provide, on top of bridges.test.ts: the M26 test ids unchanged. `discover-card` matches
-// three cards, each with a `.discover-picture`; `discover-soon` matches none. The About panel is `discover-about`
+// four cards (M29 revision), each with a `.discover-picture`; `discover-soon` matches none. The About panel is `discover-about`
 // with the name as its heading and one <p> per line, as M26. Export's name box is `destroy-copy-name`.
 import { expect, test, type Page } from '@playwright/test';
 import { byTestId, design, useTestBuild } from '../../support/game';
@@ -11,7 +11,7 @@ import { Fingers, IPAD, IPAD_LANDSCAPE } from '../../support/touch';
 const build = useTestBuild();
 const CANT = "Highest stress: can't be worked out for this shape";
 const SIZES = [{ width: 1366, height: 768 }, { width: 1280, height: 720 }, { width: 1180, height: 820 }, { width: 1024, height: 768 }];
-const CARDS = [['Sydney Harbour Bridge', 'Sydney, Australia'], ['Brooklyn Bridge', 'New York, USA'], ['Bandra-Worli Sea Link', 'Mumbai, India']] as const;
+const CARDS = [['Sydney Harbour Bridge', 'Sydney, Australia'], ['Brooklyn Bridge', 'New York, USA'], ['Bandra-Worli Sea Link', 'Mumbai, India'], ['Golden Gate Bridge', 'San Francisco, USA']] as const; // M29 revision
 
 const BRIDGES = [
   {
@@ -51,12 +51,12 @@ async function toBridge(page: Page, name: string) {
   await expect.poll(() => screen(page)).toBe('build');
 }
 
-test('AC-M28-01: three cards in one row, each with its own picture, opening by mouse and keyboard', async ({ page }) => {
+test('AC-M28-01: four cards in one row, each with its own picture, opening by mouse and keyboard', async ({ page }) => {
   for (const size of SIZES) {
     await page.setViewportSize(size);
     await toChooser(page);
     const cards = byTestId(page, 'discover-card');
-    await expect(cards).toHaveCount(3);
+    await expect(cards).toHaveCount(4); // M29 revision
     await expect(byTestId(page, 'discover-soon')).toHaveCount(0);
     await expect(byTestId(page, 'discover-screen')).not.toContainText('Coming soon');
     const tops: number[] = [];
@@ -75,8 +75,8 @@ test('AC-M28-01: three cards in one row, each with its own picture, opening by m
     for (const y of tops) expect(Math.abs(y - tops[0]), `${size.width}: one row`).toBeLessThan(2);
   }
   const pictures = await byTestId(page, 'discover-card').locator('.discover-picture').evaluateAll((es) => es.map((e) => e.innerHTML));
-  expect(pictures).toHaveLength(3);
-  expect(new Set(pictures).size, 'no two pictures are the same').toBe(3);
+  expect(pictures).toHaveLength(4); // M29 revision
+  expect(new Set(pictures).size, 'no two pictures are the same').toBe(4); // M29 revision
   for (const [name] of CARDS) {
     for (const how of ['mouse', 'Enter']) {
       if (how === 'mouse') await card(page, name).click();
@@ -84,7 +84,7 @@ test('AC-M28-01: three cards in one row, each with its own picture, opening by m
       await expect.poll(() => screen(page), { message: `${name} by ${how}` }).toBe('build');
       await expect(byTestId(page, 'level-title')).toContainText(name);
       await byTestId(page, 'levels-button').click();
-      await expect(byTestId(page, 'discover-card')).toHaveCount(3);
+      await expect(byTestId(page, 'discover-card')).toHaveCount(4); // M29 revision
     }
   }
 });
@@ -94,7 +94,7 @@ test.describe('touch', () => {
 
   test('AC-M28-01: each card opens its bridge by touch', async ({ page }) => {
     await toChooser(page);
-    await expect(byTestId(page, 'discover-card')).toHaveCount(3);
+    await expect(byTestId(page, 'discover-card')).toHaveCount(4); // M29 revision
     const fingers = await Fingers.on(page);
     for (const [name] of CARDS) {
       const box = (await card(page, name).boundingBox())!;
@@ -102,7 +102,7 @@ test.describe('touch', () => {
       await expect.poll(() => screen(page), { message: name }).toBe('build');
       await expect(byTestId(page, 'level-title')).toContainText(name);
       await byTestId(page, 'levels-button').click();
-      await expect(byTestId(page, 'discover-card')).toHaveCount(3);
+      await expect(byTestId(page, 'discover-card')).toHaveCount(4); // M29 revision
     }
   });
 });
@@ -174,7 +174,7 @@ for (const b of BRIDGES) {
     await expect(byTestId(page, 'result-best')).toHaveText(`Highest stress ${b.stress}%`);
     for (const id of ['result-stars', 'result-next', 'result-thresholds']) await expect(byTestId(page, id)).toBeHidden();
     await byTestId(page, 'result-levels').click();
-    await expect(byTestId(page, 'discover-card')).toHaveCount(3);
+    await expect(byTestId(page, 'discover-card')).toHaveCount(4); // M29 revision
     await expect(byTestId(page, 'discover-splash')).toBeHidden();
   });
 }

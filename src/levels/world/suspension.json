@@ -882,18 +882,18 @@
     ]
   },
   "card": {
-    "name": "Golden Gate Bridge",
-    "place": "San Francisco, USA",
-    "year": "opened 1937",
-    "span": "main span 1,280 m",
-    "why": "A suspension design was chosen, using recent advances in bridge design and metallurgy. The water is 113 m deep at the center of the channel.",
+    "name": "Akashi Kaikyo Bridge",
+    "place": "Kobe, Japan",
+    "year": "opened 1998",
+    "span": "main span 1,991 m",
+    "why": "The strait is a busy route for ships, so the main span had to be longer than 1,500 m. The strait is also known for its gales and storms.",
     "more": [
       "George Washington Bridge, USA",
-      "Akashi Kaikyo Bridge, Japan"
+      "Golden Gate Bridge, USA"
     ],
-    "about": "When it opened in 1937, it was the longest and tallest suspension bridge in the world. Its cables support the roadway across the Golden Gate.",
-    "picture": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 200 120\"><rect width=\"200\" height=\"120\" fill=\"#c5dce5\"/><rect y=\"87\" width=\"200\" height=\"33\" fill=\"#8eb8c4\"/><path d=\"M0 72L20 82 36 120H0z M200 72L180 82 164 120H200z\" fill=\"#8e9d88\" stroke=\"#1e1b2e\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/><path d=\"M16 57V70M26 47V70M36 34V70M58 35V70M70 47V70M82 54V70M94 57V70M106 57V70M118 54V70M130 47V70M142 35V70M164 34V70M174 47V70M184 57V70\" stroke=\"#1e1b2e\" stroke-width=\"1.2\"/><path d=\"M0 69Q26 53 46 20Q100 94 154 20Q174 53 200 69\" fill=\"none\" stroke=\"#1e1b2e\" stroke-width=\"4.4\" stroke-linejoin=\"round\"/><path d=\"M0 69Q26 53 46 20Q100 94 154 20Q174 53 200 69\" fill=\"none\" stroke=\"#b54f32\" stroke-width=\"2.4\" stroke-linejoin=\"round\"/><path d=\"M43 95V20H49V95M151 95V20H157V95M43 32H49M43 47H49M43 68H49M151 32H157M151 47H157M151 68H157\" fill=\"none\" stroke=\"#1e1b2e\" stroke-width=\"5.4\" stroke-linejoin=\"round\"/><path d=\"M43 95V20H49V95M151 95V20H157V95M43 32H49M43 47H49M43 68H49M151 32H157M151 47H157M151 68H157\" fill=\"none\" stroke=\"#b54f32\" stroke-width=\"3\" stroke-linejoin=\"round\"/><path d=\"M0 68h200v7H0z\" fill=\"#b54f32\" stroke=\"#1e1b2e\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/></svg>",
-    "link": "https://en.wikipedia.org/wiki/Golden_Gate_Bridge"
+    "about": "It links the city of Kobe to Awaji Island. When it was finished, its middle span was the longest of any suspension bridge in the world.",
+    "picture": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 200 120\"><rect width=\"200\" height=\"120\" fill=\"#c5dce5\"/><rect y=\"87\" width=\"200\" height=\"33\" fill=\"#8eb8c4\"/><g stroke=\"#1e1b2e\" stroke-linejoin=\"round\" stroke-width=\"1.6\"><path fill=\"#8e9d88\" d=\"M0 72L17 80 30 100 33 120H0ZM200 73L181 82 167 120H200Z\"/><path stroke-width=\"1.2\" d=\"M10 59V70M20 47V70M30 33V70M50 32V70M60 42V70M70 49V70M80 55V70M90 58V70M100 59V70M110 58V70M120 55V70M130 49V70M140 42V70M150 32V70M170 33V70M180 47V70M190 59V70\"/><g fill=\"none\"><path stroke-width=\"4.4\" d=\"M0 69Q20 51 40 19Q100 99 160 19Q180 51 200 69\"/><path stroke=\"#7695a9\" stroke-width=\"2.4\" d=\"M0 69Q20 51 40 19Q100 99 160 19Q180 51 200 69\"/><path stroke-width=\"5\" d=\"M35 94L37 18H43L45 94M155 94L157 18H163L165 94\"/><path stroke=\"#96b4c1\" stroke-width=\"2.6\" d=\"M35 94L37 18H43L45 94M155 94L157 18H163L165 94\"/><path stroke-width=\"1.4\" d=\"M37 22L43 35H37L44 49H36L44 66M43 22L37 35 44 35 36 49 44 49 36 66M157 22L163 35H157L164 49H156L164 66M163 22L157 35 164 35 156 49 164 49 156 66\"/></g><path fill=\"#a89f92\" d=\"M33 91H47V98H33ZM153 91H167V98H153Z\"/><path fill=\"#7493ac\" d=\"M0 68H200V76H0Z\"/><path fill=\"none\" stroke-width=\"1.1\" d=\"M0 76l10-8 10 8 10-8 10 8 10-8 10 8 10-8 10 8 10-8 10 8 10-8 10 8 10-8 10 8 10-8 10 8 10-8 10 8 10-8 10 8\"/></g></svg>",
+    "link": "https://en.wikipedia.org/wiki/Akashi_Kaikyo_Bridge"
   },
   "calibration": {
     "bestCost": 21335,

@@ -2,14 +2,30 @@
 import brooklyn from './backdrops/brooklyn.svg?raw';
 import stone from './backdrops/brooklyn-towers.svg?raw';
 import seaLink from './backdrops/sea-link.svg?raw';
+import goldenGate from './backdrops/golden-gate.svg?raw';
+import redTowers from './backdrops/golden-gate-towers.svg?raw';
 import type { Camera } from './camera';
 
-export type Backdrop = 'sydney' | 'brooklyn' | 'sea-link';
+export type Backdrop = 'sydney' | 'brooklyn' | 'sea-link' | 'golden-gate';
 type City = Exclude<Backdrop, 'sydney'>;
 type Frame = [x: number, y: number, width: number, height: number];
-const frames = { brooklyn: [-800, -800, 4000, 2100], 'sea-link': [-800, -800, 3800, 2100], stone: [700, 270, 1000, 615] } satisfies Record<string, Frame>;
-const texts = { brooklyn, 'sea-link': seaLink, stone };
-type Art = keyof typeof frames;
+/** Each drawing: the area of it that is drawn, and the drawing point at world (0, 0); 50 units are a metre. */
+const places = {
+  brooklyn: { frame: [-800, -800, 4000, 2100], origin: [400, 700] },
+  stone: { frame: [700, 270, 1000, 615], origin: [400, 700] },
+  'sea-link': { frame: [-800, -800, 3800, 2100], origin: [450, 600] },
+  // Not -900 to 3300: the hills have a dark outline there, which the stretched edge would draw across the horizon.
+  'golden-gate': { frame: [-880, -800, 4160, 2100], origin: [300, 600] },
+  'red-towers': { frame: [640, 215, 1760, 795], origin: [400, 700] },
+} satisfies Record<string, { frame: Frame; origin: [number, number] }>;
+const texts = { brooklyn, 'sea-link': seaLink, stone, 'golden-gate': goldenGate, 'red-towers': redTowers };
+/** Above and below a city's drawing: its sky, and where the water starts. */
+const cities: Record<City, { sky: string; shore: number }> = {
+  brooklyn: { sky: '#508ac2', shore: -3.6 },
+  'sea-link': { sky: '#786493', shore: -5.6 },
+  'golden-gate': { sky: '#4078aa', shore: -5.6 },
+};
+type Art = keyof typeof places;
 const images = new Map<Art, HTMLImageElement>();
 const listeners = new Set<() => void>();
 
@@ -25,7 +41,7 @@ function imageOf(art: Art): HTMLImageElement | undefined {
   if (!img) {
     img = new Image();
     images.set(art, img);
-    const [x, y, w, h] = frames[art];
+    const [x, y, w, h] = places[art].frame;
     const text = texts[art].replace(/<svg[^>]*>/, root => root.replace(/\s(width|height|viewBox)="[^"]*"/g, '')
       .replace('<svg', `<svg width="${w}" height="${h}" viewBox="${x} ${y} ${w} ${h}"`));
     img.onload = () => listeners.forEach(fn => fn());
@@ -34,10 +50,9 @@ function imageOf(art: Art): HTMLImageElement | undefined {
   if (img.complete && img.naturalWidth) return img;
 }
 
-/** Drawing coordinates to screen, with 50 units per metre; Mumbai uses its own left road anchor. */
+/** Drawing coordinates to screen. */
 export function backdropRect(camera: Camera, art: Art): Frame {
-  const [x, y, w, h] = frames[art];
-  const [left, road] = art === 'sea-link' ? [450, 600] : [400, 700];
+  const { frame: [x, y, w, h], origin: [left, road] } = places[art];
   const p = camera.worldToScreen({ x: (x - left) / 50, y: (road - y) / 50 });
   return [p.x, p.y, w * camera.zoom / 50, h * camera.zoom / 50];
 }
@@ -45,9 +60,9 @@ export function backdropRect(camera: Camera, art: Art): Frame {
 export function drawCity(ctx: CanvasRenderingContext2D, camera: Camera, city: City): void {
   const [x, y, w, h] = backdropRect(camera, city);
   const { width, height } = camera.viewport;
-  const shore = camera.worldToScreen({ x: 0, y: city === 'sea-link' ? -5.6 : -3.6 }).y;
+  const shore = camera.worldToScreen({ x: 0, y: cities[city].shore }).y;
   // Full canvas fallback, and the colors above and below the drawing even at the widest zoom.
-  ctx.fillStyle = city === 'brooklyn' ? '#508ac2' : '#786493';
+  ctx.fillStyle = cities[city].sky;
   ctx.fillRect(0, 0, width, height);
   ctx.fillStyle = '#34366a';
   ctx.fillRect(0, Math.max(0, shore), width, Math.max(0, height - Math.max(0, shore)));
@@ -60,10 +75,11 @@ export function drawCity(ctx: CanvasRenderingContext2D, camera: Camera, city: Ci
   ctx.drawImage(img, x, y, w, h);
 }
 
-/** The stone towers are transparent and sit behind the pieces, not behind the banks. */
-export function drawBrooklynTowers(ctx: CanvasRenderingContext2D, camera: Camera): boolean {
-  const img = imageOf('stone');
+/** A city's own towers, drawn over the banks and behind the pieces, in place of the gray columns. False without them. */
+export function drawCityTowers(ctx: CanvasRenderingContext2D, camera: Camera, city: Backdrop | undefined): boolean {
+  const art = city === 'brooklyn' ? 'stone' : city === 'golden-gate' ? 'red-towers' : null;
+  const img = art && imageOf(art);
   if (!img) return false;
-  ctx.drawImage(img, ...backdropRect(camera, 'stone'));
+  ctx.drawImage(img, ...backdropRect(camera, art));
   return true;
 }

@@ -9,7 +9,7 @@ import { gap, partBoxes } from '../m20/support/opening';
 const build = useTestBuild();
 const SPLASH = 'Discover flips the script. Here are famous bridges, already built and simplified. See how each one works, then change it and find out if you can do better.';
 
-// M28 revision: there are three cards, so Sydney's is found by its name.
+// M28 revision: there are several cards, so Sydney's is found by its name.
 const sydney = (page: Page) => byTestId(page, 'discover-card').filter({ hasText: 'Sydney Harbour Bridge' });
 async function toChooser(page: Page) {
   await openApp(page, build.url());
@@ -41,7 +41,7 @@ test('AC-M26-01: Discover is on the opening screen for a new player, and the scr
   }
 });
 
-test('AC-M26-02: the splash shows every time, over the three bridges (with AC-M26-03, AC-M26-04, AC-M26-07)', async ({ page }) => {
+test('AC-M26-02: the splash shows every time, over the four bridges (with AC-M26-03, AC-M26-04, AC-M26-07)', async ({ page }) => {
   await openApp(page, build.url());
   for (const close of ['button', 'Escape']) {
     await byTestId(page, 'menu-discover').click();
@@ -53,13 +53,14 @@ test('AC-M26-02: the splash shows every time, over the three bridges (with AC-M2
     if (close === 'button') await byTestId(page, 'discover-splash-close').click();
     else await page.keyboard.press('Escape');
     await expect(splash).toBeHidden();
-    // M28 revision (AC-M26-03 and 04): Sydney, Brooklyn and the Sea Link; nothing is "Coming soon".
+    // M29 revision (AC-M26-03 and 04): Sydney, Brooklyn, the Sea Link and the Golden Gate; nothing is "Coming soon".
     const cards = byTestId(page, 'discover-card');
-    await expect(cards).toHaveCount(3);
+    await expect(cards).toHaveCount(4); // M29 revision
     await expect(cards.nth(0)).toContainText('Sydney Harbour Bridge');
     await expect(cards.nth(0)).toContainText('Sydney, Australia');
     await expect(cards.nth(1)).toContainText('Brooklyn Bridge');
     await expect(cards.nth(2)).toContainText('Bandra-Worli Sea Link');
+    await expect(cards.nth(3)).toContainText('Golden Gate Bridge'); // M29 revision
     await expect(byTestId(page, 'discover-soon')).toHaveCount(0);
     await expect(byTestId(page, 'discover-screen')).not.toContainText('Coming soon');
     await byTestId(page, 'discover-back').click();
