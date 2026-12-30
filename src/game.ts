@@ -909,7 +909,7 @@ export class Game {
 
   /** Open or close Help. Opening it closes a card or an offer for good. */
   setHelp(open: boolean): void {
-    if (open === this.helpOpen || (open && ((this.screen !== 'build' && this.screen !== 'destroy') || (this.test && !this.helpLink.entry) || this.modalOpen))) return;
+    if (open === this.helpOpen || (open && ((this.screen !== 'build' && this.screen !== 'destroy') || (this.screen === 'build' && this.test && !this.helpLink.entry) || this.modalOpen))) return;
     if (this.introShown) this.dropIntro();
     this.offered = false;
     this.demoAsked = null;
