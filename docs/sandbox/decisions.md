@@ -193,6 +193,7 @@ The project owner's decisions on the expanded sandbox, newest last. Kept by a Cl
 | 2026-12-29 | The user | S10 play-test: keep the left bank's snow; caps wait for the flakes; share raised to 6,700; no heap by the flag, the right bank is snowed like the left; clearer snowflake icon |
 | 2026-12-29 | The user | **B-074 is the tornado** (it was listed as Typhoon, the word in the vision). Start on it now with the requirements writer (slice S17). No card for fire |
 | 2026-12-29 | The user | Mark S6, S8, S10, S13, S14, S15 and S16 `done` in `tests/milestones.json`, **in the next sandbox pull request** |
+| 2026-12-30 | The user | **S17 question 3: option b.** From Severe up the tornado grabs a vehicle it passes over, even on a sound road, as in the trial. Open: which vehicles can fly, and whether the bridge still counts as held |
 
 ## Backlog and open questions
 
