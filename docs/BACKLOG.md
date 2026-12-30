@@ -76,7 +76,7 @@
 | B-062 | Labels toggle for pieces and joints | UI/UX | idea |  |  | A switch that shows the name of every piece and joint on the bridge, so you can match them to what the panels say. |
 | B-068 | Pick a background | Create | feature |  |  | Let players choose the scenery behind their free build. From your vision. |
 
-## Inbox (not agreed yet) (4)
+## Inbox (not agreed yet) (5)
 
 | Card | What | Category | Type | Owner | Size | Notes |
 |---|---|---|---|---|---|---|
@@ -84,6 +84,7 @@
 | B-082 | Check how long the game takes to open on a real iPad | Architecture & engineering | check | Sandbox | Small | Time how long the game takes to open on a real iPad, inside the Claude app. You agreed this check on 25 December, for the first Sandbox play-test. |
 | B-091 | A concrete deck that resists bending | Architecture & engineering | idea | Campaign | Large | Every joint in the game is a free hinge, so box girder and beam bridges can't be built. A deck piece with stiff joints would add them, and give the Sea Link its real deck. Core physics: Force Analysis, replay and the Sandbox would need checking. The architect should study it first. The Sea Link uses a steel truss as a stand-in until then. [Link](https://github.com/andmr-test-acct/Bridge-game/blob/claude/modest-pasteur-46ep1k/docs/ideas/b091-concrete-deck.md) |
 | B-092 | The stress calculation can squeeze a cable and report Infinity% | Architecture & engineering | fault | Campaign | Medium | A cable only pulls, but the calculation can leave it squeezed and divide by zero. Seen on the tuned Brooklyn with one main-cable piece out. The real fix is in physics that Force Analysis, the levels and the Sandbox share. Discover shows a plain message meanwhile. [Link](https://github.com/andmr-test-acct/Bridge-game/blob/claude/modest-pasteur-46ep1k/docs/ideas/b092-cable-squeeze.md) |
+| B-099 | Help in Create, Discover and Survive | UI/UX | feature | Sandbox | Medium | Only Bridges of the world has the new Help. Add it to the other three parts: Create and Discover get the same Help without the campaign's entries, and Survive gets one page about the disasters. Words: section 6 of the Help redesign chat's design. Criteria first; build after the campaign's M32 is in. You agreed on 30 December that the sandbox chat does this. Waits for B-098. Suggestion: Next for the sandbox chat, once M32 is merged. |
 
 ## Done (40)
 
