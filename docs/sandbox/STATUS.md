@@ -16,7 +16,7 @@ For the sandbox coordinator (branch `claude/modest-babbage-mbzc29`). Updated 29 
 - **B-019** ("Try it in the sandbox", S7b) is still next by rank; not started.
 - Waiting on the user (no action): play-tests B-010, B-011, B-012.
 - **Approved, not done:** mark S6, S8, S10, S13, S14, S15 and S16 "done" in `tests/milestones.json`, in the next sandbox pull request.
-- **Campaign coordinator:** `session_017SqYsbqceiozF2LF8PwkF4` (branch `claude/modest-pasteur-46ep1k`). Tell it when you open a PR. Its M18d2 shares `src/render/design-renderer.ts` and `src/testing/test-hook.ts` with the sandbox.
+- **Campaign coordinator:** `session_017SqYsf9rqwZMZbCjG6EtGX` (branch `claude/modest-pasteur-46ep1k`). Tell it when you open a PR. Its M18d2 shares `src/render/design-renderer.ts` and `src/testing/test-hook.ts` with the sandbox.
 - `src/game.ts` doesn't grow with new features (`CLAUDE.md`). The player-facing name of the Destroy section is "Survive".
 - Codex works from prompts in `docs/sandbox/` on this branch (`S15-*-prompt.md`). Claude build helpers get the same kind of brief (`S10-*-build-prompt.md`); the user asked for Sonnet for PR B's build.
 - **Every merge to `main` publishes the game** to the user's friends.
