@@ -1274,7 +1274,17 @@ export class Game {
     return data;
   }
 
-  freeCopyOpen = false;
+  private copyFormOpen = false;
+
+  /** A Save a copy form is open. The panels are told, so their buttons come back when it closes (B-095). */
+  get freeCopyOpen(): boolean {
+    return this.copyFormOpen;
+  }
+
+  set freeCopyOpen(open: boolean) {
+    this.copyFormOpen = open;
+    this.emit('change');
+  }
 
   /** A confirmation dialog is open: the canvas and the keyboard shortcuts are left alone until it's answered. */
   get modalOpen(): boolean {

@@ -394,7 +394,7 @@ export function startApp(canvas: HTMLCanvasElement, opts: AppOptions = {}): App 
   };
   opts.ui?.addEventListener('fit-view', onFitView);
 
-  const cameraInput = new CameraInput(canvas, window, camera, () => (dirty = true));
+  const cameraInput = new CameraInput(canvas, window, camera, () => (dirty = true), () => game.screen === 'build');
   const builderInput = new BuilderInput(canvas, window, game, camera, () => (dirty = true));
   if (opts.ui) applyChrome(opts.ui);
   const toolbar: Toolbar | null = opts.ui ? mountToolbar(opts.ui, game, camera) : null;
