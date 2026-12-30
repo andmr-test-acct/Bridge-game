@@ -46,11 +46,11 @@ Sizes as before: 1366 × 768 and 1280 × 720 with a mouse, 1024 × 768 with touc
 
 - **AC-M30-07** `[Browser]` (revises AC-M23-65). **The How hard? key** reads, in this order: Near its limit, Working hard, **Far from its limit** (was "Easy"), with today's colours and stripes. The strip doesn't scroll at any of the three sizes.
   - *Measured 2026-12-30:* the key is 262 × 81 px at all three sizes, on level 1's reference bridge with no piece picked; no scroll.
-- **AC-M30-08** `[Logic]`. **The buckling card:** "The longer the piece, the less it can take" replaces "twice as long holds only a quarter as much". In its physics text, the sentences that say the load falls with the square of the length end instead: "The longer a strut is, the less compression it can carry before it bends."
+- **AC-M30-08** `[Logic]` (revises AC-M9-10 and AC-M13-19; you agreed, 2026-12-30). **The buckling card:** "The longer the piece, the less it can take" replaces "twice as long holds only a quarter as much". In its physics text, only the middle sentence changes ("The compression it can carry falls with the square…" to "…a quarter as much."): it becomes "The longer a strut is, the less compression it can carry before it bends." The sentence before it ("A long, slender member…") and the one after it ("Wood is weaker…") stay. The formula "∝ 1/L²" goes, and the card's key phrase becomes "The longer a strut is".
 - **AC-M30-09** `[Logic]`. **Size.** At most **4,000 bytes** more than `main` when the build starts, and at most 650,000 in all. *Measured 2026-12-30* on the rough version: 3,093 bytes more than `main` 4627307 (635,694).
 - **AC-M30-10** `[Manual]`. **You play it,** on the laptop and the iPad, before the merge: open all four tabs on an early and a late level, and play both demos.
 
 ## Old tests this changes
-The test-writer updates them with a patch: `tests/fixtures/m23/words.json`, the M23 and M24 Help tests, and, for AC-M30-07 and 08, `tests/fixtures/m23/forces-words.json` and the fixtures that pin the buckling card (`tests/fixtures/m13/m9-cards.json`, `tests/fixtures/m18/diagnosis-baseline.json`, `tests/support/cards-m13.ts`).
+The test-writer updates them with a patch: `tests/fixtures/m23/words.json`, the M23 and M24 Help tests, and, for AC-M30-07 and 08, `tests/fixtures/m23/forces-words.json` and the fixtures that pin the buckling card (`tests/fixtures/m13/m9-cards.json`, `tests/fixtures/m18/diagnosis-baseline.json`, `tests/support/cards-m13.ts`), plus `tests/acceptance/m09/cards.test.ts` and `tests/acceptance/m13/cards.test.ts`.
 
 *CI time budget:* about 1 minute of new browser tests. No job goes past 20 minutes.
