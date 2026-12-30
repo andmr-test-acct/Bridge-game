@@ -3,7 +3,7 @@
     "rule": "buckling",
     "variant": null,
     "what": "Wood member M14 failed in buckling at 100% of its capacity (61.7 kN against 61.7 kN) when the truck's front wheels were 66% across. Force Analysis, with the truck in the same place, shows 101%.",
-    "why": "A long, slender member under compression bends sideways before it crushes. The compression it can carry falls with the square of its length (capacity ∝ 1/L²), so a strut twice as long carries only a quarter as much. Wood is weaker and more flexible than steel, which makes long wooden struts especially prone to it.",
+    "why": "A long, slender member under compression bends sideways before it crushes. The longer a strut is, the less compression it can carry before it bends. Wood is weaker and more flexible than steel, which makes long wooden struts especially prone to it.",
     "seeIt": {
       "kind": "analysis",
       "loadCase": "vehicle",

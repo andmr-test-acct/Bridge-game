@@ -34,8 +34,14 @@ describe('AC-M23-12: the words of the demo, Level 2’s card, the offer and Help
 
   // Revised 2026-12-25 (Help; the user agreed): four tabs, with building advice and materials apart.
   it('AC-M23-15: Help’s tabs, and what the buttons do', () => {
-    expect(WORDS.help).toEqual(SLICE_2.help);
-    expect(Object.fromEntries(BUTTONS.map((c) => [c.title, Object.fromEntries(c.rows)]))).toEqual(SLICE_2.buttons);
+    // M30 revision (AC-M30-01): Demos is no longer a tab, so its old words aren't pinned.
+    const { demos: _demos, play: _play, ...help } = SLICE_2.help;
+    expect(WORDS.help).toMatchObject(help);
+    // M30 revision (AC-M30-05): the same three columns; which column a new button is in isn't fixed, and "Other keys" and View's "(G)" are
+    // for a mouse only (m30/help.spec.ts).
+    expect(BUTTONS.map((c) => c.title)).toEqual(Object.keys(SLICE_2.buttons));
+    const rows = BUTTONS.flatMap((c) => c.rows).filter(([name]) => name !== 'Other keys').map(([name, does]) => [name, does.replace(/ \(G\)$/, '').replace(/’/g, "'")]);
+    expect(Object.fromEntries(rows)).toEqual(Object.assign({}, ...Object.values(SLICE_2.buttons)));
   });
 });
 

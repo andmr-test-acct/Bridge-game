@@ -1,11 +1,11 @@
 # Build sessions: how the work is split
 
-## Next build (2026-12-30): M30, the new Help in the levels (B-098), on `claude/bridge-m30-build`
-- **Start from** `claude/modest-pasteur-46ep1k` (it has the criteria and tests; `main` 4627307 is merged in). Criteria: `docs/acceptance/M30-help.md`, AC-M30-01 to 09 (10 is your play-test).
-- **Tests:** `tests/acceptance/m30/` (the header of `words.test.ts` is the contract). Apply `tests/m30-updates/slice1.patch` with `git apply --3way`. M30 is `planned` in `tests/milestones.json`.
-- **Starting point only:** `docs/design/help-and-forces/rough-help.patch` on `claude/bold-archimedes-f3ne9j`. Some words there are older: the criteria win. Make the tabs one height on the iPad size.
-- **Size:** AC-M30-09 counts growth over `main` when the build starts (tests pin 635,694). If `main` moves first (PR #190, +686), count only M30's own growth and record it.
-- **No PR or merge** without the user's yes. The campaign coordinator (session_017SqYsfUbDNRs31sU8Zpae7) reviews.
+## M30, the new Help in the levels (B-098): built on `claude/bridge-m30-build` (2026-12-30); no PR; the user plays it first
+- **What:** AC-M30-01 to 09. Words and pictures in `src/learning/intros.ts`, the sheet in `src/ui/help-panel.ts`.
+- **Checks:** M30 tests, the patched earlier tests, the other Help, card and Force Analysis tests, unit tests, lint and typecheck pass. No full regression.
+- **Also changed:** `ci.yml` runs M30 in group i; two unit tests follow (that group's list, the key's order). `tests/milestones.json`: M30 `in-progress`, 01 to 09 built.
+- **Size:** 638,703 bytes, 3,009 more than 635,694 (`main` hadn't moved).
+- **Left:** the user's play-test (AC-M30-10), then the campaign coordinator's review; M30 becomes `done` with the merge.
 
 ## M18d2 review fixes (2026-12-29), on `claude/bridge-m18d2-build`, no PR
 - Outlined Forth and Golden Gate card drawings, the two approved wording fixes, both new levels' S8 digests.

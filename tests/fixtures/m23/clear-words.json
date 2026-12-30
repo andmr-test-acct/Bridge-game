@@ -27,7 +27,7 @@
   "help": {
     "change": ["stronger-stuff", "Change a piece", "Press Select, tap a piece, then a material. Undo puts it back"],
     "piers": "If you want one, tap its price tag. Build up from it. Erase sells it back",
-    "steel": "Much stronger than wood, at three times the price and weight. You can mix them",
+    "steel": "Much stronger than wood, at three times the price and weight. Up to 4 m a piece",
     "select": "Tap a piece to change its material, or drag a joint to move it"
   },
   "goal": { "two": "★★ at {money} or less", "three": "★★★ at {money} or less", "save": ": {money} to save" },
