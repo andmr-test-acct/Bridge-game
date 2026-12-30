@@ -1,6 +1,6 @@
 # M28: Discover, the Brooklyn Bridge and the Sea Link
 
-**Status:** **Approved 2026-12-30** (decisions recorded). Backlog card B-065. Tests next; nothing is built.
+**Status:** **Approved 2026-12-30** (decisions recorded). Backlog card B-065. Built by Codex and signed off by you, 2026-12-30.
 
 **Goal:** Discover shows three bridges you can open and change, each in front of its own city: Sydney, Brooklyn and the Bandra-Worli Sea Link.
 

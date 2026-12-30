@@ -2,9 +2,7 @@
 // Contract the build must provide, on top of bridges.test.ts: the M26 test ids unchanged. `discover-card` matches
 // three cards, each with a `.discover-picture`; `discover-soon` matches none. The About panel is `discover-about`
 // with the name as its heading and one <p> per line, as M26. Export's name box is `destroy-copy-name`.
-import fs from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
-import { requireBuild } from '../../support/builds';
 import { byTestId, design, useTestBuild } from '../../support/game';
 import { openApp, runTest, screen } from '../../support/loop';
 import { expectWithinSizeLimit } from '../../support/size';
@@ -255,10 +253,8 @@ test('AC-M28-07: the Sea Link piers are columns down to the tower’s foot, and 
   }
 });
 
-// AC-M28-08. Before M28 the single file was 595,992 bytes (measured 2026-12-30). Slice B shares the branch and may add
-// 12,500 more, so its backdrops folder widens the limit to M28's total. Once M28 merges, keep only the overall limit.
-test('AC-M28-08: slice A adds at most 7,500 bytes to the single file', () => {
+// AC-M28-08.
+// Revised 2026-12-30 (M28 merges: only the overall limit now; agreed convention, 2026-12-24).
+test('AC-M28-08: with both bridges in, the single file is within the overall limit', () => {
   expectWithinSizeLimit(['Brooklyn Bridge', 'Bandra-Worli Sea Link', 'be worked out for this shape']);
-  const limit = 595_992 + 7_500 + (fs.existsSync('src/render/backdrops') ? 12_500 : 0);
-  expect(fs.statSync(requireBuild('single')).size).toBeLessThanOrEqual(limit);
 });

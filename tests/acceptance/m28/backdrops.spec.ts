@@ -9,7 +9,6 @@
 import fs from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import { expectNoProblems, trackProblems } from '../../support/browser';
-import { requireBuild } from '../../support/builds';
 import { byTestId, design, editor, placeMember, useTestBuild } from '../../support/game';
 import { scenery as sceneryInfo, type SceneryHook } from '../../support/hook-m14c';
 import { openApp, runTest, screen, startLevel } from '../../support/loop';
@@ -274,9 +273,9 @@ test('AC-M28-13: no gaps at the widest zoom, and a drawing that cannot be shown 
   expectNoProblems({ ...problems, consoleErrors: problems.consoleErrors.filter((e) => !/image|data:|ERR_INVALID_URL/i.test(e)) });
 });
 
-// AC-M28-14. 595,992 bytes before M28 plus M28's 20,000 (see AC-M28-08). Once M28 merges, keep only the overall limit.
-test('AC-M28-14: with the drawings in, M28 adds at most 20,000 bytes to the single file', () => {
+// AC-M28-14.
+// Revised 2026-12-30 (M28 merges: only the overall limit now; agreed convention, 2026-12-24).
+test('AC-M28-14: with the drawings in, the single file is within the overall limit', () => {
   // A path from each drawing: they are in the build as text.
   expectWithinSizeLimit(['M-800-800h4000V0H-800z', 'M-36 290H36L40 700V868H-40V700Z', 'M0 0v-95h44v42h18v-70h31v57h23v-16h43V0']);
-  expect(fs.statSync(requireBuild('single')).size).toBeLessThanOrEqual(595_992 + 20_000);
 });

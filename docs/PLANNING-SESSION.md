@@ -13,7 +13,7 @@ The main campaign's coordinator chat reads this first. It settles decisions with
 **What's to be done, and in what order, is on the backlog board** ("The backlog" in `CLAUDE.md`). Don't list it here.
 
 ## In progress: how to resume
-**B-065, Sea Link and Brooklyn for Discover (M28; card in Waiting).** Codex built it, with your play-test changes, on `codex/m28-build` (fa99cf3, not merged into this branch yet). Checked here 2026-12-30: lint, types, 933 unit and integration tests (80.6% lines), trace, and the M28 and M26 acceptance tests all pass; 614,539 bytes. **Waiting for your second play** (AC-M28-09 and 15). Then, when you say: merge `codex/m28-build` into this branch, open the PR as a draft, then ready (CI runs the full regression). Cards from this milestone: B-093, B-094.
+**B-065, Sea Link and Brooklyn for Discover (M28; card in Waiting).** Signed off by you (2026-12-30: "This works"). `codex/m28-build` is merged into this branch and M28 is `done`. The PR is open: **merge only with your yes**, when every check has passed and `behind_by` is 0; then tell the sandbox coordinator and move B-065 to done. Cards from this milestone: B-093, B-094.
 
 **M27 (B-020, B-078):** both slices merged; slice B is PR #178 (main 9ccc86c7), about 571,700 bytes (limit 580,000), coverage 80.3% (floor 80%). Only your play of the new opening screen is owed (AC-M27-13, B-078). Details: `docs/history/M27-opening.md`. The build chat (session_017SqYseHUTd92fGcrf2oEHn) is finished. The room inside Survive keeps the name "Destroy it".
 
