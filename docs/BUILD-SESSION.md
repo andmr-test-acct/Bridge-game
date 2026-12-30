@@ -1,11 +1,14 @@
 # Build sessions: how the work is split
 
-## Next build (2026-12-30): M31, how close each soft-ground support came (B-098), on `claude/bridge-m31-build`
-- **What:** AC-M31-01 to 04 ([M31-support-peaks.md](acceptance/M31-support-peaks.md)). One read-only getter, `supportPeaks`, on `Simulation` (`src/physics/dynamic/simulation.ts`); the contract is in `tests/acceptance/m31/support-peaks.test.ts`. `SimResult` doesn't change.
-- **Also:** add M31 to CI group i in `.github/workflows/ci.yml` (and the group's list in `tests/unit/tools/ci-workflow.test.ts`, dated); `tests/milestones.json` M31 to `in-progress` with 01 to 04 built.
-- **Size:** at most 500 bytes over `main` (639,389).
-- **Start from** `claude/modest-pasteur-46ep1k`. No PR and no merge; report to the campaign coordinator.
-- **Built (2026-12-30):** `bridge-game.html` 639,563 bytes (+174). M31 tests (62 logic, 1 size), 941 unit and integration, lint and typecheck pass; `main` was still 65d916d. No full regression. Card: B-098.
+## M32, the result's line about forces and "What does this mean?" (B-098): built on `claude/bridge-m32-build` (2026-12-30); no PR; the user plays it first
+- **What:** AC-M32-01 to 09 and 11 ([M32-result-lines.md](acceptance/M32-result-lines.md)). New: `learning/result-forces.ts`, `ui/result-forces.ts`, `game/help-link.ts`.
+- **Choice made:** the view's "What does this mean?" sits under How hard?'s scale (under the key in the other views): beside the tabs it wrapped their labels on the iPad.
+- **Size:** 645,127 bytes, +4,139 on `main` ed7b5c9 (limit 4,300).
+- **Outside levels:** Create and Discover get no count and no link in Help me fix it (`tests/unit/learning/fix-places.test.ts`).
+- **Revisions built (2026-12-30, the user agreed):** "Estimate:" in Why, a small "?" by the label, the Help outline outside the entry. Unit tests, M32 and the strip's guard tests rerun after the last trim.
+- **After the user's play-test (2026-12-30):** AC-M32-11 (`Game.leaveWithTip`) and the large circled "?". M32 (34 logic, 35 browser) and all M23 browser specs with the M13 warning and M30/M31 size specs (298) pass.
+- **Checked:** M32 (29 logic, 31 browser), unit tests (750), lint, typecheck, the patched earlier tests and the README's guard tests. **Not run:** the full regression (M23's and M30's Help specs included), WebKit, a real iPad.
+- **Left:** the user's play-test (AC-M32-10), so M32 stays `in-progress`. Card B-098.
 
 ## M18d2 review fixes (2026-12-29), on `claude/bridge-m18d2-build`, no PR
 - Outlined Forth and Golden Gate card drawings, the two approved wording fixes, both new levels' S8 digests.

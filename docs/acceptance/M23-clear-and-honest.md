@@ -81,6 +81,7 @@ Sizes as in M23: 1366 × 768 and 1280 × 720 with a mouse, 1024 × 768 with touc
 
 ## 6. A finished goal looks finished
 - **AC-M23-58** `[Logic]` + `[Browser]`. **One star goal: the next one.**
+  - *Revised 2026-12-30 (M32; the user agreed), [M32-result-lines.md](M32-result-lines.md), from its build:* a pass may be one line (22 px) taller, when the forces line shows (AC-M32-04).
 
   | The pass | The line today | The new line |
   |---|---|---|

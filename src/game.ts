@@ -22,6 +22,7 @@ import { finishes, GUIDE_LEVEL, guideStep, type GuideStep, type LastResult } fro
 import { BELOW_LEVEL, forPointer, introOf, unlockAfter, WORDS, type Intro, type DemoKind } from './learning/intros';
 import { guideParts, referenceOf } from './learning/solution';
 import { whyFacts, type WhyFacts } from './learning/why';
+import { HelpLink } from './game/help-link';
 import { failureLine } from './scoring/banner';
 import { bestText } from './scoring/best';
 import { BADGE_EARNED, engineerText, hasBadge } from './scoring/engineer';
@@ -226,6 +227,7 @@ export class Game {
   private found: Vec2 | null = null;
   /** Help is open. */
   helpOpen = false;
+  readonly helpLink: HelpLink = new HelpLink(this);
   /** The demo asked for, from Help. */
   private demoAsked: DemoKind | null = null;
   /** A hint is offered, and shows when nothing else does. */
@@ -907,7 +909,7 @@ export class Game {
 
   /** Open or close Help. Opening it closes a card or an offer for good. */
   setHelp(open: boolean): void {
-    if (open === this.helpOpen || (open && (this.screen !== 'build' || this.test || unscored(this.place) || this.modalOpen))) return;
+    if (open === this.helpOpen || (open && (this.screen !== 'build' || (this.test && !this.helpLink.entry) || unscored(this.place) || this.modalOpen))) return;
     if (this.introShown) this.dropIntro();
     this.offered = false;
     this.demoAsked = null;
@@ -1061,7 +1063,7 @@ export class Game {
     if (!t || !result || result.passed) return null;
     if (this.fixCache?.[0] !== result) {
       const vehicles = t.sim.vehicles.map((v) => ({ id: v.id, state: v.state }));
-      this.fixCache = [result, fixFor({ level: this.vehicleLevel, design: t.design, result: t.sim.result(), vehicles, line: result.banner ?? '', again: this.losses > 1, hints: this.hintsAvailable, seen: this.hintsRevealed() })];
+      this.fixCache = [result, fixFor({ level: this.vehicleLevel, design: t.design, result: t.sim.result(), vehicles, line: result.banner ?? '', again: this.losses > 1, hints: this.hintsAvailable, seen: this.hintsRevealed(), unscored: unscored(this.place) })];
     }
     return this.fixCache[1];
   }
@@ -1092,6 +1094,13 @@ export class Game {
     this.leaveResult('back');
     this.tip = tip;
     this.emit('change');
+  }
+
+  /** Back to Build to look at the forces, with Try this to read once Force Analysis is closed, on a first fall too (M32). */
+  leaveWithTip(): void {
+    const { title, text } = this.fix!.steps.try;
+    this.leaveResult('back');
+    this.tip = { title, text };
   }
 
   /** The step's own button. */
@@ -1160,7 +1169,7 @@ export class Game {
         vehicle: vehicleWord(lead?.id ?? 'car'),
       };
     }
-    this.leaveResult('back');
+    this.leaveWithTip();
     this.analysis.setLoadCase(target.loadCase);
     if (target.s !== null) this.analysis.setPosition(target.s);
     this.openMoment(moment, member, anchor);

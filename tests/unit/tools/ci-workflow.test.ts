@@ -105,7 +105,8 @@ describe('ci.yml', () => {
     // Revised 2026-12-30 (M29: the Golden Gate joins them; the user agreed).
     // Revised 2026-12-30 (M30: the new Help's tests join group i).
     // Revised 2026-12-30 (M31: the support record's tests join group i).
-    expect(groups.find(g => g.group === 'i')?.milestones).toEqual(['S8', 'S11', 'S13', 'M24', 'M25', 'M26', 'M27', 'M28', 'M29', 'M30', 'M31']);
+    // Revised 2026-12-30 (M32: the result's lines join group i).
+    expect(groups.find(g => g.group === 'i')?.milestones).toEqual(['S8', 'S11', 'S13', 'M24', 'M25', 'M26', 'M27', 'M28', 'M29', 'M30', 'M31', 'M32']);
     // S9 has its own group: the others are full (2026-12-27).
     // Revised 2026-12-29 (S14): S14 joined it, the shortest job in the full runs of 2026-12-28.
     // S16 joined them too, the shorter of the S4 and S9 groups (2026-12-29).
