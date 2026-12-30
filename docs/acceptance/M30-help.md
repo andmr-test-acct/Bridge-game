@@ -1,13 +1,13 @@
 # M30: the new Help, in the levels (B-098, first slice)
 
-**Status: draft, 2026-12-30. Not approved. No tests or code yet.**
+**Status: Approved 2026-12-30 (decisions recorded).** Before the tests are written, the Help redesign chat checks it (you asked). No tests or code yet.
 
 Words: approved 2026-12-30 in the Help redesign chat, section 1 of `docs/design/2026-12-help-and-forces-wording.md` on `claude/bold-archimedes-f3ne9j` (read at 5e46c20). Findings: [2026-12-help-review.md](../design/2026-12-help-review.md). Built after the sandbox's B-077.
 
-## Decisions for you
-1. **"Other keys" repeats keys.** Each button's row already shows its key, and the approved "Other keys" row lists them again. *Recommended:* it reads **"Delete removes the piece you selected. During a test, P pauses and S is slow-mo"** (new words).
-2. **Two approved changes outside Help** (AC-M30-07 and 08): the How hard? key and the buckling card. *Recommended:* in this slice, so the screen and Help agree.
-3. **Plain words in All the forces** are not in the agreed order. *Recommended:* not here; their own slice after the result lines, because they revise many old criteria.
+## Decisions (you, 2026-12-30, all three as recommended)
+1. "Other keys" reads **"Delete removes the piece you selected. During a test, P pauses and S is slow-mo"** (new words; the buttons' own rows show their keys).
+2. The How hard? key and the buckling card are in this slice (AC-M30-07 and 08).
+3. Plain words in All the forces are not here: their own slice after the result lines.
 
 ## Not in this slice
 Help in Create, Discover and Survive; the "What does this mean?" links (and so hiding Demos when Help opens from a result); the result lines; the support peak; All the forces.
@@ -16,7 +16,7 @@ Help in Create, Discover and Survive; the "What does this mean?" links (and so h
 Sizes as before: 1366 × 768 and 1280 × 720 with a mouse, 1024 × 768 with touch, in the test font. "Tap" reads "Click" by mouse.
 
 - **AC-M30-01** `[Browser]` (revises AC-M23-34). **Four tabs:** How to build, Materials, What the buttons do, Reading the forces. Help opens on How to build. With everything unlocked, no tab scrolls at any of the three sizes, and the sheet keeps one size from tab to tab. No text wraps under its picture.
-  - *Measured 2026-12-30* on a rough version with these words (not the shorter "Other keys"), Suspension: about 491 px tall at both mouse sizes, no scroll. By touch, How to build is 518 px and the rest 504, so the build must even them.
+  - *Measured 2026-12-30* on a rough version with these words (and a longer "Other keys" row), Suspension: about 491 px tall at both mouse sizes, no scroll. By touch, How to build is 518 px and the rest 504, so the build must even them.
 - **AC-M30-02** `[Logic]` + `[Browser]` (revises AC-M23-35). **How to build,** in this order, at most 12 entries: **The goal**, "Get all the traffic across without going over budget"; **Stars and the badge**, "Spend less to earn more stars. Match our engineer's cost for the badge"; Road first, Triangles, Build taller, Mirror, Change a piece, Building below, Piers (words as today); **Bridges of the world**, "Some start with towers in place. Keep the ship channel clear"; **Demos**; Moving around (as today, still last before "Still to come"). The goal and Stars are there from the start; Bridges of the world from when Cable-stayed is open; the rest open as today. No picture shows a level's answer.
 - **AC-M30-03** `[Browser]` (revises AC-M23-36). **Demos is one entry in How to build,** not a tab: two buttons, "Your first bridge" and "Three ways to build faster", on every level from the start. Each plays and returns as today.
 - **AC-M30-04** `[Logic]` + `[Browser]` (revises AC-M23-57). **Materials** say how long a piece can be, and each number equals the materials table's:
@@ -30,7 +30,7 @@ Sizes as before: 1366 × 768 and 1280 × 720 with a mouse, 1024 × 768 with touc
   - Cancel: "Stops the piece you are placing". Levels: "Goes back to the levels. Your bridge is kept".
   - "Speed" becomes **Normal or Slow-mo**: "The test's speed. Tap it to change".
   - Force Analysis: "Shows which pieces work hardest, before or after a test".
-  - With a mouse only, the key follows the name: Build (B), Mirror (M), Select (V), Cancel (Esc), Undo (Ctrl+Z), Redo (Ctrl+Y), Erase (E), Test (T), Force Analysis (F). View's words end "changes the grid (G)". There is also an **Other keys** row (decision 1).
+  - With a mouse only, the key follows the name: Build (B), Mirror (M), Select (V), Cancel (Esc), Undo (Ctrl+Z), Redo (Ctrl+Y), Erase (E), Test (T), Force Analysis (F). View's words end "changes the grid (G)". There is also an **Other keys** row: "Delete removes the piece you selected. During a test, P pauses and S is slow-mo".
   - By touch, no key and no Other keys row.
 - **AC-M30-06** `[Logic]` + `[Browser]`. **Reading the forces** has these seven entries, each with a picture, all there from the start:
 
@@ -44,13 +44,13 @@ Sizes as before: 1366 × 768 and 1280 × 720 with a mouse, 1024 × 768 with touc
   | Help me fix it | If you don't pass: what to try, where it went wrong, why, and a slow Rewatch |
   | Pause and replay | Pause a test any time. Then replay it slowly, or step by step |
 
-- **AC-M30-07** `[Browser]` (revises AC-M23-65; decision 2). **The How hard? key** reads, in this order: Near its limit, Working hard, **Far from its limit** (was "Easy"), with today's colours and stripes. The strip doesn't scroll at any of the three sizes.
+- **AC-M30-07** `[Browser]` (revises AC-M23-65). **The How hard? key** reads, in this order: Near its limit, Working hard, **Far from its limit** (was "Easy"), with today's colours and stripes. The strip doesn't scroll at any of the three sizes.
   - *Measured 2026-12-30:* the key is 262 × 81 px at all three sizes, on level 1's reference bridge with no piece picked; no scroll.
-- **AC-M30-08** `[Logic]` (decision 2). **The buckling card:** "The longer the piece, the less it can take" replaces "twice as long holds only a quarter as much". In its physics text, the sentences that say the load falls with the square of the length end instead: "The longer a strut is, the less compression it can carry before it bends."
+- **AC-M30-08** `[Logic]`. **The buckling card:** "The longer the piece, the less it can take" replaces "twice as long holds only a quarter as much". In its physics text, the sentences that say the load falls with the square of the length end instead: "The longer a strut is, the less compression it can carry before it bends."
 - **AC-M30-09** `[Logic]`. **Size.** At most **4,000 bytes** more than `main` when the build starts, and at most 650,000 in all. *Measured 2026-12-30* on the rough version: 3,093 bytes more than `main` 4627307 (635,694).
 - **AC-M30-10** `[Manual]`. **You play it,** on the laptop and the iPad, before the merge: open all four tabs on an early and a late level, and play both demos.
 
 ## Old tests this changes
-The test-writer updates them with a patch: `tests/fixtures/m23/words.json`, the M23 and M24 Help tests, and, for decision 2, `tests/fixtures/m23/forces-words.json` and the fixtures that pin the buckling card (`tests/fixtures/m13/m9-cards.json`, `tests/fixtures/m18/diagnosis-baseline.json`, `tests/support/cards-m13.ts`).
+The test-writer updates them with a patch: `tests/fixtures/m23/words.json`, the M23 and M24 Help tests, and, for AC-M30-07 and 08, `tests/fixtures/m23/forces-words.json` and the fixtures that pin the buckling card (`tests/fixtures/m13/m9-cards.json`, `tests/fixtures/m18/diagnosis-baseline.json`, `tests/support/cards-m13.ts`).
 
 *CI time budget:* about 1 minute of new browser tests. No job goes past 20 minutes.
