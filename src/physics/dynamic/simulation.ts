@@ -432,6 +432,18 @@ export class Simulation {
     }
     for (let k = 0; k < this.substeps; k++) this.substep((this.frame + k / this.substeps) * this.dt);
     this.frame++;
+    if (this.events) {
+      const wind = this.events.wind(this.time);
+      if (wind && wind.since >= PATH.at && wind.since <= PATH.at + PATH.seconds) {
+        const { start, end } = this.road;
+        const x = funnelX(wind.since, start.x, end.x);
+        for (const driver of this.drivers) {
+          if (driver.state !== 'driving' || !wind.takes.some((id) => id === driver.spec.id)) continue;
+          const middle = (driver.front + driver.rear) / 2;
+          if (middle >= start.x && middle <= end.x && Math.abs(middle - x) <= REACH) driver.state = 'taken';
+        }
+      }
+    }
     this.afterFrame();
   }
 
@@ -566,7 +578,7 @@ export class Simulation {
         fy[this.mb[top.segment]] += push * KN * top.t;
       }
       const wind = this.events.wind(t);
-      if (wind && wind.since >= PATH.at && wind.since <= PATH.at + PATH.seconds) {
+      if (wind) {
         const { start, end } = this.road;
         const x = funnelX(wind.since, start.x, end.x);
         for (let i = 0; i < this.ma.length; i++) {
@@ -576,16 +588,12 @@ export class Simulation {
           if (!share) continue;
           const { t: u, d, span } = share;
           const lift = wind.lift * KN * span * (this.roadMembers.includes(i) ? 1 : TORNADO.other);
-          const push = (node: number, weight: number) => {
-            fx[node] -= d * TORNADO.pull * lift * weight * Math.max(0, 1 - Math.abs(vx[node]) / TORNADO.limit);
-            fy[node] += lift * weight * Math.min(1, Math.max(0, 1 - vy[node] / TORNADO.limit));
-          };
-          push(a, 1 - u); push(b, u);
-        }
-        for (const driver of this.drivers) {
-          if (driver.state !== 'driving' || !wind.takes.includes(driver.spec.id)) continue;
-          const middle = (driver.front + driver.rear) / 2;
-          if (middle >= start.x && middle <= end.x && Math.abs(middle - x) <= REACH) driver.state = 'taken';
+          // Limit the entire piece by the faster of its two ends, so the wind stops
+          // feeding a piece that is already moving at the limit.
+          const pull = -d * TORNADO.pull * lift * Math.max(0, 1 - Math.max(Math.abs(vx[a]), Math.abs(vx[b])) / TORNADO.limit);
+          const up = lift * Math.min(1, Math.max(0, 1 - Math.max(vy[a], vy[b]) / TORNADO.limit));
+          fx[a] += pull * (1 - u); fx[b] += pull * u;
+          fy[a] += up * (1 - u); fy[b] += up * u;
         }
       }
       // Snow (S10): weight on every unbroken piece but cables, by its level span; the avalanche's on the road it has covered.

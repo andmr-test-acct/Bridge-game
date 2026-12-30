@@ -225,7 +225,7 @@ export class DisasterRun {
     const tornado = this.lastKind === 'tornado';
     if (tornado && frame - this.pressed >= PATH.at * 60 && frame - this.pressed <= (PATH.at + PATH.seconds) * 60) {
       sim.vehicles.forEach((v, vehicle) => {
-        if (!TAKES[this.strength!].includes(v.id) || previous.vehicles[vehicle]?.state !== 'driving' && v.state !== 'taken') return;
+        if (!TAKES[this.strength!].some((id) => id === v.id) || previous.vehicles[vehicle]?.state !== 'driving' && v.state !== 'taken') return;
         if (!(v.state === 'taken' || v.fallen) || this.taken.some((t) => t.vehicle === vehicle)) return;
         const a = v.wheels[0], b = v.wheels.at(-1)!;
         this.taken.push({ vehicle, frame, x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, heading: atan2(a.y - b.y, a.x - b.x) });
