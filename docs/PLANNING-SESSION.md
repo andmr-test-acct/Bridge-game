@@ -6,16 +6,16 @@ The main campaign's coordinator chat reads this first. It settles decisions with
 
 **Branch:** `claude/modest-pasteur-46ep1k`; push only there. If a session is given another branch, say so and ask.
 
-**`main`:** c3bab246 (2026-12-29, #182 merged with your yes): about 596,000 bytes, limit 650,000. M23's acceptance tests now run as three CI jobs; a full run's longest job took about 10 minutes.
+**`main`:** 7a8a3a8 (2026-12-30, #183 merged with your yes): about 614,500 bytes, limit 650,000.
 
 **The game is live (the user, 2026-12-27):** https://andmr-test-acct.github.io/Bridge-game/, for friends to play-test. `deploy.yml` publishes **on every merge to `main`**, so each merge reaches the testers. A serious problem they report is fixed straight away.
 
 **What's to be done, and in what order, is on the backlog board** ("The backlog" in `CLAUDE.md`). Don't list it here.
 
 ## In progress: how to resume
-**B-065, Sea Link and Brooklyn for Discover (M28; card in Waiting).** Signed off by you (2026-12-30: "This works"). `codex/m28-build` is merged into this branch and M28 is `done`. The PR is open: **merge only with your yes**, when every check has passed and `behind_by` is 0; then tell the sandbox coordinator and move B-065 to done. Cards from this milestone: B-093, B-094.
+**M29, the Golden Gate and Akashi (B-090; card in Now).** All decisions made 2026-12-30; the requirements-writer is writing pass 2 in `docs/acceptance/M29-golden-gate.md`. Next: your approval, tests (tester agent), then the build (Codex or a Claude build chat). Art on `origin/codex/m29-art` (`golden-gate-towers.svg`, `akashi-card.svg`); the backdrop is `golden-gate.svg` from `origin/codex/b065-backdrops`.
 
-**M29, the Golden Gate and Akashi (B-090; card in Now).** Pass 1 is in `docs/acceptance/M29-golden-gate.md` (not approved), probes in `docs/ideas/b090-golden-gate/`. Decided except number 4 (the tower and fort art); see the file. The art is `golden-gate.svg` and `.png` only, from `origin/codex/b065-backdrops` (don't copy its `sea-link.svg`). Slice A may need the sandbox coordinator's yes (S8 baseline).
+**M28 (B-065):** merged 2026-12-30 (PR #183, main 7a8a3a8), live.
 
 **M27 (B-020, B-078):** both slices merged; slice B is PR #178 (main 9ccc86c7), about 571,700 bytes (limit 580,000), coverage 80.3% (floor 80%). Only your play of the new opening screen is owed (AC-M27-13, B-078). Details: `docs/history/M27-opening.md`. The build chat (session_017SqYseHUTd92fGcrf2oEHn) is finished. The room inside Survive keeps the name "Destroy it".
 
