@@ -99,6 +99,7 @@ Each is a `DisasterRun` from the first press to its ending, with one storm. **Ca
   - **A piece that breaks drops its snow** and carries none afterwards. The others keep theirs.
   - **Another disaster on a snowy bridge** leaves the snow and its weight as they are. In the engine, one called during a storm stops the snowfall, and the avalanche, where they are. A snow call during another disaster takes over at once.
   - **A whole bridge has no snow:** after Reset, Edit, another bridge, a heavier vehicle (S16), or a call after a collapse.
+  - *Revised 2026-12-30 ([S18-keep-disaster.md](S18-keep-disaster.md); the user agreed; applies from the S18 build)*: "Edit" in "a whole bridge has no snow" means an Edit that changes the bridge. Snow still doesn't show while you're in Edit.
 
 - **AC-S10-04** `[Logic]` **The strength rule holds** on fixtures F1 to F8, and the numbers in `SNOW` and `SLIDE` are the ones above.
   - *Probed 2026-12-29:* F1 to F8 all came out as the table says. First breaks on the starter: Severe at 2.33 s (car) and 4.53 s (off), 14 and 16 of 24 pieces broken; Extreme at 1.60 s and 2.28 s.

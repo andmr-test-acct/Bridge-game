@@ -49,13 +49,14 @@ for (const [width, height] of [[1024, 768], [1180, 820], [1280, 720], [1280, 800
         await press(page, 'extreme');
         await toCard(page);
         await fits(page, ['Now try to smash the starter bridge', label, WATCH, 'Edit', 'Change bridge']);
-        await press(page, 'edit');
-        await press(page, 'done-edit');
+        // Revised 2026-12-30 (S18: Edit and back no longer gives a whole bridge; close the card and Reset; the user agreed)
+        await press(page, 'back');
+        await press(page, 'restore');
         await press(page, 'strong');
         await toCard(page);
         await fits(page, ['Try Severe', label, WATCH, 'Edit']);
-        await press(page, 'edit');
-        await press(page, 'done-edit');
+        await press(page, 'back');
+        await press(page, 'restore');
         await page.clock.resume();
       }
     });

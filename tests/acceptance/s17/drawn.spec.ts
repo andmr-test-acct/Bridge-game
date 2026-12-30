@@ -140,6 +140,8 @@ test('AC-S17-08: no tornado is drawn in Edit, in Force Analysis or in See it', a
   expect(await order(page)).not.toContain('tornado');
   await press(page, 'done-edit');
   await expect(d(page, 'room')).toBeVisible();
+  // Revised 2026-12-30 (S18: close the end card that came back; the user agreed)
+  await press(page, 'back');
   await press(page, 'shake');
   await step(page, 120);
   expect((await read(page)).tornado, 'fixture check: it is back').not.toBeNull();
