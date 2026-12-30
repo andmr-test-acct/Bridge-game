@@ -163,40 +163,45 @@ export const WORDS = {
     { title: 'Add triangles.', text: 'Pick Wood. Go up from the road and down again, all the way across.', control: 'material-wood' },
     { title: 'Join their tops.', text: 'Now nothing can tip or fold. Press Test to try it.', control: 'test-start' },
   ],
-  help: { button: 'Help', build: 'How to build', materials: 'Materials', buttons: 'What the buttons do', demos: 'Demos', play: 'Play', close: 'Close', later: 'Still to come' },
+  help: { button: 'Help', build: 'How to build', materials: 'Materials', buttons: 'What the buttons do', forces: 'Reading the forces', demos: 'Demos', play: 'Play', close: 'Close', later: 'Still to come' },
 };
 
 /** "What the buttons do", in Help: each button's name, then what it does. */
-export const BUTTONS: { title: string; rows: [string, string][] }[] = [
+export const BUTTONS: { title: string; rows: [string, string, string?][] }[] = [
   {
     title: 'Build',
     rows: [
-      ['Build', 'Choose where a piece starts, then where it ends'],
+      ['Build', 'Choose where a piece starts, then where it ends', 'B'],
       ['Lay road', 'Lays the whole road in one go'],
-      ['Mirror', 'Builds both sides at once'],
-      ['Select', 'Tap a piece to change its material, or drag a joint to move it'],
+      ['Mirror', 'Builds both sides at once', 'M'],
+      ['Select', 'Tap a piece to change its material, or drag a joint to move it', 'V'],
+      ['Cancel', 'Stops the piece you are placing', 'Esc'],
     ],
   },
   {
     title: 'Put things right',
     rows: [
-      ['Undo', 'Takes back the last thing you did'],
-      ['Redo', 'Brings it back again'],
-      ['Erase', 'Removes the piece you choose'],
+      ['Undo', 'Takes back the last thing you did', 'Ctrl+Z'],
+      ['Redo', 'Brings it back again', 'Ctrl+Y'],
+      ['Erase', 'Removes the piece you choose', 'E'],
       ['Clear', 'Starts the bridge again. Undo brings it back'],
     ],
   },
   {
     title: 'Check, and get help',
     rows: [
-      ['Test', 'Sends the traffic across'],
-      ['Force Analysis', 'Shows which pieces work hardest, before you test'],
+      ['Test', 'Sends the traffic across', 'T'],
+      ['Force Analysis', 'Shows which pieces work hardest, before or after a test', 'F'],
       ['Hint', 'Four hints. The first two never affect your stars'],
-      ['Speed', 'Runs the test in slow motion'],
+      ['Normal or Slow-mo', "The test's speed. Tap it to change"],
       ['View', 'Shows the whole scene, or changes the grid'],
+      ['Levels', 'Goes back to the levels. Your bridge is kept'],
     ],
   },
 ];
+
+/** The keys that have no button of their own, for a mouse. */
+export const OTHER_KEYS = 'Delete removes the piece you selected. During a test, P pauses and S is slow-mo';
 
 /** A line in Help, there once the level that brings it in is open. The picture is that level's card's, unless it has its own. */
 export interface HelpTip {
@@ -215,6 +220,8 @@ const MOVING = picture('<path d="M20 37H80M50 14V60M29 29L20 37L29 45M71 29L80 3
 
 /** "How to build", in Help. */
 export const BUILD_TIPS: HelpTip[] = [
+  { level: 'first-crossing', title: 'The goal', text: 'Get all the traffic across without going over budget', picture: picture(bar('M-4 52H104', road.colour) + shape('M30 26H62V48H30z', '#f5a623') + '<path d="M84 48V14L70 21L84 28"/>') },
+  { level: 'first-crossing', title: 'Stars and the badge', text: "Spend less to earn more stars. Match our engineer's cost for the badge", picture: picture(shape('M50 8L59 29L82 31L64 46L70 68L50 56L30 68L36 46L18 31L41 29z', '#fbc02d')) },
   { level: 'first-crossing', title: 'Road first', text: 'Lay it from bank to bank, then hold it up', picture: ROAD },
   { level: 'first-crossing', title: 'Triangles', text: "They can't fold. Join their tops too", picture: TRIANGLES },
   { level: 'wider-gap', title: 'Build taller', text: 'Over a longer gap, a taller bridge is stronger', picture: picture(bar('M10 62L30 14L50 62L70 14L90 62M30 14H70', wood.colour) + bar('M-4 62H104', road.colour) + dot(30, 14) + dot(50, 62) + dot(70, 14)) },
@@ -222,6 +229,7 @@ export const BUILD_TIPS: HelpTip[] = [
   { level: 'stronger-stuff', title: 'Change a piece', text: 'Press Select, tap a piece, then a material. Undo puts it back', picture: picture(bar('M8 60L36 20', wood.colour) + bar('M36 20L64 60', MATERIALS.steel.colour) + bar('M64 60L92 20', wood.colour) + dot(36, 20) + dot(64, 60)) },
   { level: 'soft-ground', title: 'Building below', text: 'Prop the road from lower supports' },
   { level: 'river-crossing', title: 'Piers', text: 'If you want one, tap its price tag. Build up from it. Erase sells it back' },
+  { level: 'cable-stayed', title: 'Bridges of the world', text: 'Some start with towers in place. Keep the ship channel clear', picture: picture(shape('M-4 60H104V80H-4z', '#37b6e6') + bar('M-4 44H104', road.colour) + bar('M28 6V62M72 6V62', '#8d8d9b')) },
 ];
 /** It ends How to build, open from the start (M24). Apart from the list above, which is in the order of the levels. */
 export const MOVING_TIP: HelpTip = {
@@ -235,11 +243,11 @@ export const MOVING_TIP: HelpTip = {
 
 /** "Materials", in Help. */
 export const MATERIAL_TIPS: HelpTip[] = [
-  { level: 'first-crossing', title: 'Road', text: 'The only one wheels can roll on', picture: ROAD },
-  { level: 'first-crossing', title: 'Wood', text: 'Light and cheap', picture: picture(bar('M8 38H92', wood.colour, 9) + dot(8, 38) + dot(92, 38)) },
-  { level: 'stronger-stuff', title: 'Steel', text: 'Much stronger than wood, at three times the price and weight. You can mix them' },
-  { level: 'cable-stays', title: 'Cable', text: 'Pulls, but never pushes' },
-  { level: 'stone-arch', title: 'Stone', text: "Strong when it's squeezed" },
+  { level: 'first-crossing', title: 'Road', text: 'The only one wheels can roll on. Up to 2 m a piece', picture: ROAD },
+  { level: 'first-crossing', title: 'Wood', text: 'Light and cheap. Up to 2 m a piece', picture: picture(bar('M8 38H92', wood.colour, 9) + dot(8, 38) + dot(92, 38)) },
+  { level: 'stronger-stuff', title: 'Steel', text: 'Much stronger than wood, at three times the price and weight. Up to 4 m a piece' },
+  { level: 'cable-stays', title: 'Cable', text: 'Pulls, but never pushes. Up to 10 m a piece' },
+  { level: 'stone-arch', title: 'Stone', text: "Strong when it's squeezed, weak when it's stretched. Up to 2 m a piece" },
 ];
 
 /** "Demos", in Help. */
@@ -263,3 +271,15 @@ export const bold = (text: string): string => text.replace(/Mirror|Undo|Redo|Hin
 
 /** "Tap" as it's written, or "click" for a mouse. */
 export const forPointer = (text: string, pointerType: string): string => (pointerType === 'mouse' ? text.replace(/\btap\b/g, 'click').replace(/\bTap\b/g, 'Click') : text);
+
+/** "Reading the forces", in Help. */
+const AR = (d: string) => `<path d="${d}" stroke-width=3 />`;
+export const FORCE_TIPS: HelpTip[] = [
+  { level: 'first-crossing', title: 'Stretched or squeezed?', text: 'Blue is stretched, red is squeezed. Neither is bad', picture: picture(bar('M24 24H76', '#3f78bb') + AR('M18 24H4L10 18M4 24L10 30M82 24H96L90 18M96 24L90 30') + bar('M24 54H76', '#c5362f') + AR('M2 54H16L10 48M16 54L10 60M98 54H84L90 48M84 54L90 60')) },
+  { level: 'first-crossing', title: 'How hard?', text: 'Striped red is near its limit. Yellow is working hard. Green is far from reaching the limit', picture: picture(bar('M12 16H88', '#e53935') + bar('M12 37H88', '#fbc02d') + bar('M12 58H88', '#43a047') + '<path d="M12 16H88" stroke-width=5 stroke-dasharray="3 6"/>') },
+  { level: 'first-crossing', title: 'Long pieces bend', text: 'Squeeze a long piece and it bends. The longer it is, the less it holds', picture: picture(bar('M12 50Q50 6 88 50', wood.colour) + AR('M0 60H14L8 54M14 60L8 66M100 60H86L92 54M86 60L92 66')) },
+  { level: 'first-crossing', title: 'Estimate or test?', text: 'Estimate is a normal crossing. From your test is the moment it broke', picture: picture('<path d="M8 14H46V60H8z" stroke-dasharray=5 /><path d="M54 14H92V60H54z"/>' + bar('M14 46L27 26L40 46', '#43a047') + bar('M60 46L73 26L86 46', '#e53935')) },
+  { level: 'first-crossing', title: 'This bridge can move', text: 'Ringed joints are free to swing. Triangles hold them still', picture: picture(bar('M22 62L36 18H88L74 62', wood.colour) + '<circle cx=36 cy=18 r=11 /><circle cx=88 cy=18 r=11 />' + dot(36, 18) + dot(88, 18)) },
+  { level: 'first-crossing', title: 'Help me fix it', text: "If you don't pass: what to try, where it went wrong, why, and a slow Rewatch", picture: picture(bar('M6 40H40M58 46L94 58', wood.colour) + '<circle cx=49 cy=42 r=16 stroke-dasharray=5 />') },
+  { level: 'first-crossing', title: 'Pause and replay', text: 'Pause a test any time. Then replay it slowly, or step by step', picture: picture('<path d="M26 18V56M40 18V56" stroke-width=8 />' + shape('M60 16L90 37L60 58z', '#fff')) },
+];

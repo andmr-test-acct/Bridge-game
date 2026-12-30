@@ -10,7 +10,8 @@ import { box, inside, openLevelAs } from './support/page';
 import { say, WORDS } from './support/words';
 
 const build = useTestBuild();
-const TABS = ['build', 'materials', 'buttons', 'demos'] as const;
+// M30 revision (AC-M30-01): Reading the forces takes Demos' place.
+const TABS = ['build', 'materials', 'buttons', 'forces'] as const;
 const items = (page: Page) => byTestId(page, 'help-item').evaluateAll((all) => all.map((e) => (e as HTMLElement).innerText.replace(/\s+/g, ' ').trim()));
 const { change, piers, steel, select } = CLEAR.help;
 
@@ -51,7 +52,8 @@ for (const view of [LAPTOP, LAPTOP_SMALL, IPAD_VIEW] as readonly View[])
       expect(texts.build).toContain(`${change[1]} ${as(change[2])}`);
       expect(texts.build).toContain(`Piers ${as(piers)}`);
       expect(texts.materials).toContain(`Steel ${WORDS.unlocked} ${steel}`);
-      expect(texts.buttons).toContain(`Select: ${as(select)}`);
+      // M30 revision (AC-M30-05): with a mouse the key follows the name.
+      expect(texts.buttons).toContain(`Select${view.touch ? '' : ' (V)'}: ${as(select)}`);
       for (const text of Object.values(texts).flat()) expect(text).not.toMatch(view.touch ? /\bclicks?\b/i : /\btaps?\b/i);
       expect(texts.build.join(' '), '"Unlocked" is for materials only').not.toContain(WORDS.unlocked);
     });
@@ -67,7 +69,7 @@ test.describe('laptop', () => {
       const list = await items(page);
       for (const title of [change[1], 'Piers']) expect(list.some((t) => t.startsWith(title)), `${id}: ${title}`).toBe((has as readonly string[]).includes(title));
       await press(page, LAPTOP, 'help-buttons');
-      expect(await items(page), id).toContain(`Select: ${say(select, false)}`);
+      expect(await items(page), id).toContain(`Select (V): ${say(select, false)}`); // M30 revision (AC-M30-05)
       await press(page, LAPTOP, 'help-close');
     }
   });
