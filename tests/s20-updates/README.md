@@ -1,6 +1,6 @@
 # S20 build only
 
-**Needs the user's yes before it's applied** (these are approved tests). From the repository root run `git apply --check tests/s20-updates/earlier-tests.patch`, then `git apply tests/s20-updates/earlier-tests.patch`. Then run the files it changes, and S20's.
+**Approved by the user, 2026-12-30** (these are approved tests). Apply it when building S20, not before. From the repository root run `git apply --check tests/s20-updates/earlier-tests.patch`, then `git apply tests/s20-updates/earlier-tests.patch`. Then run the files it changes, and S20's.
 
 Made and checked 2026-12-30 on a rough version on top of M32 (e44f8aa): all the changed files and S20's tests passed (320). Every change follows from S20's approved rules:
 

@@ -7,7 +7,7 @@ index 93100cf..0bb8333 100644
        const sandbox = await controlBoxes(page);
        // Revised 2026-12-27 (S12: free Build adds Save a copy after cost; the user agreed)
 -      expectRows(sandbox, row1('vehicle-picker').map(id => id === 'help-button' ? 'free-save-copy' : id), row2([...FOUR, 'masonry']), 'the sandbox'); // no Help there (AC-M23-33). Revised 2026-12-29 (S14): the sandbox gains Stone
-+      expectRows(sandbox, row1('vehicle-picker').flatMap(id => id === 'help-button' ? ['free-save-copy', id] : [id]), row2([...FOUR, 'masonry']), 'the sandbox'); // Revised 2026-12-30 (S20: Help is in Create too). Revised 2026-12-29 (S14): the sandbox gains Stone
++      expectRows(sandbox, row1('vehicle-picker').flatMap(id => id === 'help-button' ? ['free-save-copy', id] : [id]), row2([...FOUR, 'masonry']), 'the sandbox'); // Revised 2026-12-30 (S20: Help is in Create too; the user agreed). Revised 2026-12-29 (S14): the sandbox gains Stone
        await expect(byTestId(page, 'hint-button'), 'no Hint in the sandbox').toBeHidden();
      });
  
@@ -29,7 +29,7 @@ index 88f783e..3ff2d31 100644
      await openFreeBuild(page);
      await expect(byTestId(page, 'grid-size'), 'fixture check').toBeVisible();
 -    await expect(help, 'the sandbox').toBeHidden();
-+    // Revised 2026-12-30 (S20: Help is in Create too)
++    // Revised 2026-12-30 (S20: Help is in Create too; the user agreed)
 +    await expect(help, 'the sandbox').toBeVisible();
    });
  
@@ -51,7 +51,7 @@ index a3c3682..29e7a85 100644
        const free = await controlBoxes(page);
        // Revised 2026-12-27 (S12: free Build adds Save a copy after cost; the user agreed)
 -      expectRows(free, [...ROW_1_SANDBOX.slice(0, 2), 'free-save-copy', ...ROW_1_SANDBOX.slice(2)], row2(FIVE), 'the sandbox'); // Revised 2026-12-29 (S14): the sandbox gains Stone
-+      // Revised 2026-12-30 (S20: Help is in Create too)
++      // Revised 2026-12-30 (S20: Help is in Create too; the user agreed)
 +      expectRows(free, [...ROW_1_SANDBOX.slice(0, 2), 'free-save-copy', 'help-button', ...ROW_1_SANDBOX.slice(2)], row2(FIVE), 'the sandbox'); // Revised 2026-12-29 (S14): the sandbox gains Stone
        await expectFirstRow(page, free, 'free-save-copy', 'the sandbox');
        await expect(byTestId(page, 'levels-button')).toHaveText('Menu');
@@ -61,7 +61,7 @@ index a3c3682..29e7a85 100644
        const five = await controlBoxes(page);
 -      expectRows(five, ROW_1_SANDBOX, row2(FIVE), 'a named save');
 -      await expectFirstRow(page, five, 'analysis-toggle', 'a named save');
-+      // Revised 2026-12-30 (S20: Help is in Create too)
++      // Revised 2026-12-30 (S20: Help is in Create too; the user agreed)
 +      expectRows(five, [...ROW_1_SANDBOX.slice(0, 2), 'help-button', ...ROW_1_SANDBOX.slice(2)], row2(FIVE), 'a named save');
 +      await expectFirstRow(page, five, 'help-button', 'a named save');
        expect((await page.locator('.hud').innerText()).match(/\$[\d,]+/g), 'the cost alone').toEqual([money(await cost(page))]);
@@ -84,7 +84,7 @@ index 12cadae..69f6243 100644
    await expect(page.locator('.hud')).toContainText('$29,942');
    await expect(page.locator('.hud')).not.toContainText('$200,000');
 -  await expect(byTestId(page, 'help-button')).toBeHidden();
-+  // Revised 2026-12-30 (S20: a famous bridge has Help)
++  // Revised 2026-12-30 (S20: a famous bridge has Help; the user agreed)
 +  await expect(byTestId(page, 'help-button')).toBeVisible();
    await expect(byTestId(page, 'hint-button')).toBeHidden();
    for (const m of ['road', 'wood', 'steel', 'cable']) await expect(byTestId(page, `material-${m}`)).toBeEnabled();
@@ -98,7 +98,7 @@ index 7f5fe86..fdb5870 100644
      await expect(page.locator('.hud')).toContainText(b.cost);
      await expect(page.locator('.hud')).not.toContainText('$1,000,000,000', { useInnerText: true });
 -    for (const id of ['help-button', 'hint-button']) await expect(byTestId(page, id)).toBeHidden();
-+    // Revised 2026-12-30 (S20: a famous bridge has Help)
++    // Revised 2026-12-30 (S20: a famous bridge has Help; the user agreed)
 +    await expect(byTestId(page, 'help-button')).toBeVisible();
 +    await expect(byTestId(page, 'hint-button')).toBeHidden();
      for (const m of ['road', 'wood', 'steel', 'cable']) await expect(byTestId(page, `material-${m}`)).toBeEnabled();
@@ -113,7 +113,7 @@ index 267c4c8..e574b32 100644
    await expect(byTestId(page, 'level-title')).toContainText(GATE);
    await expect(page.locator('.hud')).toContainText('$32,880');
 -  for (const id of ['help-button', 'hint-button']) await expect(byTestId(page, id)).toBeHidden();
-+  // Revised 2026-12-30 (S20: a famous bridge has Help)
++  // Revised 2026-12-30 (S20: a famous bridge has Help; the user agreed)
 +  await expect(byTestId(page, 'help-button')).toBeVisible();
 +  await expect(byTestId(page, 'hint-button')).toBeHidden();
    for (const m of ['road', 'wood', 'steel', 'cable']) await expect(byTestId(page, `material-${m}`)).toBeEnabled();
@@ -128,7 +128,7 @@ index 71453cf..3c86107 100644
    // Revised 2026-12-26 (S7a: Save a copy is in the starter's top bar, between the bridge's name and Menu; the user agreed)
    // Revised 2026-12-27 (S11: the big button is last in the row's new order; the user agreed)
 -  const order = ['back','bridge','save-copy','menu','disaster','strong','severe','extreme','traffic','edit','restore','shake'];
-+  // Revised 2026-12-30 (S20: Help is in the top bar, just before Menu)
++  // Revised 2026-12-30 (S20: Help is in the top bar, just before Menu; the user agreed)
 +  const order = ['back','bridge','save-copy','help','menu','disaster','strong','severe','extreme','traffic','edit','restore','shake'];
    await d(page, 'back').focus();
    for (const id of order.slice(1)) {
@@ -142,7 +142,7 @@ index 65bcb67..7cb85d1 100644
    await expect(d(page, 'dock')).toBeHidden();
    await expect(page.getByTestId('hud-cost')).toContainText(/5,?396/);
 -  for (const id of ['hud-budget', 'hud-left', 'hint-button', 'help-button', 'result-panel', 'guide-card'])
-+  // Revised 2026-12-30 (S20: Edit has Help)
++  // Revised 2026-12-30 (S20: Edit has Help; the user agreed)
 +  for (const id of ['hud-budget', 'hud-left', 'hint-button', 'result-panel', 'guide-card'])
      await expect(page.getByTestId(id)).toBeHidden();
 -  await expect(page.getByRole('button', { name: /Help me fix it|Hint|Help$/ })).toHaveCount(0);
@@ -160,7 +160,7 @@ index 6c8f944..f7e5e09 100644
    await expect(d(page, 'top')).toContainText('Temporary copy');
    // Revised 2026-12-26 (S7a: the starter's top bar gains Save a copy, AC-S7-03; the user agreed)
 -  await expect(d(page, 'top').getByRole('button')).toHaveText([/Back/, /Starter bridge/, /Save a copy/, /Menu/]);
-+  // Revised 2026-12-30 (S20: Destroy it's top bar gains Help before Menu)
++  // Revised 2026-12-30 (S20: Destroy it's top bar gains Help before Menu; the user agreed)
 +  await expect(d(page, 'top').getByRole('button')).toHaveText([/Back/, /Starter bridge/, /Save a copy/, /Help/, /Menu/]);
    const car = await drawnVehicles(page);
    expect(car.map(v => v.type)).toEqual(['car']);
@@ -174,7 +174,7 @@ index 9075433..1c17394 100644
      }
      // Revised 2026-12-26 (S7a: Save a copy is in the starter's top bar, between the bridge's name and Menu; the user agreed)
 -    const ids = ['back','bridge','save-copy','menu','disaster','strong','severe','extreme','aim','new-spot',...(slider ? ['aim-slider'] : []),'traffic','edit','restore','shake'];
-+    // Revised 2026-12-30 (S20: Help is in the top bar, just before Menu)
++    // Revised 2026-12-30 (S20: Help is in the top bar, just before Menu; the user agreed)
 +    const ids = ['back','bridge','save-copy','help','menu','disaster','strong','severe','extreme','aim','new-spot',...(slider ? ['aim-slider'] : []),'traffic','edit','restore','shake'];
      await d(page, 'back').focus();
      for (const id of ids.slice(1)) { await page.keyboard.press('Tab'); await expect(d(page, id)).toBeFocused(); }
@@ -188,7 +188,7 @@ index 54cf4f9..70c4fbd 100644
    await startRock(page, build.url());
    await press(page, 'aim');
 -  const ids = ['back', 'bridge', 'save-copy', 'menu', 'disaster', 'strong', 'severe', 'extreme', 'aim', 'new-spot', 'aim-slider', 'traffic', 'edit', 'restore', 'shake'];
-+  // Revised 2026-12-30 (S20: Help is in the top bar, just before Menu)
++  // Revised 2026-12-30 (S20: Help is in the top bar, just before Menu; the user agreed)
 +  const ids = ['back', 'bridge', 'save-copy', 'help', 'menu', 'disaster', 'strong', 'severe', 'extreme', 'aim', 'new-spot', 'aim-slider', 'traffic', 'edit', 'restore', 'shake'];
    await d(page, 'back').focus();
    for (const id of ids.slice(1)) {
@@ -202,7 +202,7 @@ index a47929f..2ee955d 100644
  test('AC-S10-12: the row follows Tab in order, and Enter starts the snow', async ({ page }) => {
    await startSnow(page, build.url());
 -  const ids = ['back', 'bridge', 'save-copy', 'menu', 'disaster', 'strong', 'severe', 'extreme', 'traffic', 'edit', 'restore', 'shake'];
-+  // Revised 2026-12-30 (S20: Help is in the top bar, just before Menu)
++  // Revised 2026-12-30 (S20: Help is in the top bar, just before Menu; the user agreed)
 +  const ids = ['back', 'bridge', 'save-copy', 'help', 'menu', 'disaster', 'strong', 'severe', 'extreme', 'traffic', 'edit', 'restore', 'shake'];
    await d(page, 'back').focus();
    for (const id of ids.slice(1)) {
@@ -216,7 +216,7 @@ index 25384b5..d616d6a 100644
      const row = [...MONSTER_ROW];
      if (slider) row.splice(row.indexOf('new-spot') + 1, 0, 'aim-slider');
 -    const ids = ['back', 'bridge', 'save-copy', 'menu', ...row];
-+    // Revised 2026-12-30 (S20: Help is in the top bar, just before Menu)
++    // Revised 2026-12-30 (S20: Help is in the top bar, just before Menu; the user agreed)
 +    const ids = ['back', 'bridge', 'save-copy', 'help', 'menu', ...row];
      await d(page, 'back').focus();
      for (const id of ids.slice(1)) {
@@ -230,7 +230,7 @@ index fc18d54..88c23a7 100644
        if(nonempty) await piece(page);
        await byTestId(page,'levels-button').focus();
 -      for(const id of ['levels-button','grid-size','free-save-copy','analysis-toggle','vehicle-picker','test-speed','test-start']){
-+      // Revised 2026-12-30 (S20: Help is in Create, before Force Analysis)
++      // Revised 2026-12-30 (S20: Help is in Create, before Force Analysis; the user agreed)
 +      for(const id of ['levels-button','grid-size','free-save-copy','help-button','analysis-toggle','vehicle-picker','test-speed','test-start']){
          await expect(byTestId(page,id)).toBeFocused();
          await page.keyboard.press('Tab');
@@ -244,7 +244,7 @@ index 5664d0f..6382c23 100644
  test('AC-S17-11: the row follows Tab in order, and Enter calls the tornado', async ({ page }) => {
    await startTornado(page, build.url());
 -  const ids = ['back', 'bridge', 'save-copy', 'menu', 'disaster', 'strong', 'severe', 'extreme', 'traffic', 'edit', 'restore', 'shake'];
-+  // Revised 2026-12-30 (S20: Help is in the top bar, just before Menu)
++  // Revised 2026-12-30 (S20: Help is in the top bar, just before Menu; the user agreed)
 +  const ids = ['back', 'bridge', 'save-copy', 'help', 'menu', 'disaster', 'strong', 'severe', 'extreme', 'traffic', 'edit', 'restore', 'shake'];
    await d(page, 'back').focus();
    for (const id of ids.slice(1)) {

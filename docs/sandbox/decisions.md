@@ -231,6 +231,7 @@ The project owner's decisions on the expanded sandbox, newest last. Kept by a Cl
 | 2026-12-30 | The user | **S20 criteria approved** (`docs/acceptance/S20-help-elsewhere.md`): "Yes, I approve the rules", with its new wording and its changes to earlier criteria. Tests next; build after the campaign's M32 merges |
 | 2026-12-30 | The user | **S20 title clash on famous bridges:** "I prefer option 3": on a laptop window 1200 to 1365 px wide, don't show the small word "Discover" above the name (AC-S20-01, AC-M26-05) |
 | 2026-12-30 | The user | **S20 names, replaces "option 3" above:** "Just the cost fix, keep \"Discover\"": on saved and famous bridges the cost takes less room at 1200 to 1365 px; the word "Discover" stays |
+| 2026-12-30 | The user | **S20 older tests:** "Yes" to changing 18 older tests in 15 files when S20 is built (`tests/s20-updates/`): Help now shows in Create, Discover and Edit, and is in the Tab order and Destroy it's top bar (AC-M20-17, M23-33, M23-77, M26-05, S4-01, S4-08, S4-09, S5-12, S9-12, S10-12, S11-05, S12-01, S17-11) |
 
 ## Backlog and open questions
 
