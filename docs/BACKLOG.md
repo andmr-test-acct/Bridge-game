@@ -6,8 +6,8 @@
 
 | Card | What | Category | Type | Owner | Size | Notes |
 |---|---|---|---|---|---|---|
-| B-077 | Keep the disaster's picture and result card until you change the bridge | UI/UX | feature | Sandbox | Small | After a disaster, going to Edit and back used to throw away the result card, and the disaster's picture went when you closed Force Analysis. Now both stay until you change the bridge, and the other label reads "Without the disaster". Built and tested, not yet published. Waiting for your yes to open the pull request. [Link](https://github.com/andmr-test-acct/Bridge-game/blob/claude/modest-babbage-mbzc29/docs/acceptance/S18-keep-disaster.md) |
-| B-098 | Rework Help, with a Force Analysis section | UI/UX | feature | Campaign | Large | Criteria approved and tests written on 30 December for the levels' Help. Next: the build, after the sandbox's B-077. Then recording how close supports came to their limit, then result lines and links. [Link](https://github.com/andmr-test-acct/Bridge-game/blob/claude/modest-pasteur-46ep1k/docs/acceptance/M30-help.md) |
+| B-077 | Keep the disaster's picture and result card until you change the bridge | UI/UX | feature | Sandbox | Small | After a disaster, going to Edit and back used to throw away the result card, and the disaster's picture went when you closed Force Analysis. Now both stay until you change the bridge, and the other label reads "Without the disaster". Built and all checks passed, not yet published. Waiting for your yes to merge. [Link](https://github.com/andmr-test-acct/Bridge-game/pull/190) |
+| B-098 | Rework Help, with a Force Analysis section | UI/UX | feature | Campaign | Large | You played the new Help and it's good. Pull request #191 is running the full checks; it merges only on your yes. Then recording how close supports came to their limit, then result lines and links. [Link](https://github.com/andmr-test-acct/Bridge-game/pull/191) |
 
 ## Waiting on you (13)
 
