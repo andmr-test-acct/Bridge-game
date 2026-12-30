@@ -224,9 +224,26 @@ describe('the monster (S5)', () => {
     const { game } = monster();
     const room = finish(game, 'strong');
     room.edit();
+    game.editor.deleteMember('M24'); // Revised 2026-12-30 (S18: only a change gives a fresh run; the user agreed)
     room.back();
     expect(room.run).toMatchObject({ disaster: 'monster', frame: 0, look: null });
     expect(room.run.spot).toEqual({ at: 7, moves: false, shown: true, seed: 1, aiming: false });
+  });
+
+  it('keeps the finished run and shows its card again after an unchanged visit to Edit (S18)', () => {
+    const { game } = monster();
+    const room = finish(game, 'strong');
+    const { run } = room;
+    room.edit();
+    room.back();
+    expect(room.run).toBe(run);
+    expect(room.view).toBe('card');
+    room.edit();
+    game.editor.deleteMember('M24');
+    game.editor.undo();
+    room.back();
+    expect(room.run, 'an undone change still counts').not.toBe(run);
+    expect(room.view).toBe('live');
   });
 
   it('shows no ring after Edit when the monster has never come, and keeps your aim', () => {
