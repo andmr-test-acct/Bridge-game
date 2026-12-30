@@ -1,6 +1,7 @@
 // "Help me fix it": the strip along the bottom, with the bridge in view (M23, AC-M23-41 to 50). The game says what each step says; layout-dom
 // places it. DOM. Test IDs are part of the contract (tests/acceptance/m23/support/fix-page.ts).
 import type { Game } from '../game';
+import { HELP_LINK } from '../game/help-link';
 import { FIX_STEPS } from '../learning/fix';
 import { FIX_WORDS as W } from '../learning/fix-words';
 import { iconise } from './chrome';
@@ -24,8 +25,10 @@ export function mountFixPanel(root: HTMLElement, game: Game): FixPanel {
   const text = el('p', { 'data-testid': 'fix-text' });
   words.append(title, text);
   const more = button('fix-more', '', () => game.fixMore());
+  // Outside the words that are read out.
+  const help = button('fix-help', HELP_LINK, () => game.helpLink.open(game.fix!.help!), 'help-link');
   const body = el('div', { class: 'fix-body' });
-  body.append(words, more);
+  body.append(words, help, more);
   const physics = el('div', { class: 'fix-physics', 'data-testid': 'fix-physics' });
   const [what, how] = [el('p'), el('p')];
   physics.append(what, how);
@@ -61,6 +64,7 @@ export function mountFixPanel(root: HTMLElement, game: Game): FixPanel {
     setText(title, words.title);
     setText(text, words.text);
     more.hidden = !words.more;
+    help.hidden = step !== 'why' || !fix.help;
     setText(more, words.more ?? '');
     const why = step === 'why' && !!fix.physics;
     if (why) more.setAttribute('aria-expanded', String(game.fixPhysics));

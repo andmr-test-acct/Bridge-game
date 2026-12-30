@@ -8,6 +8,7 @@ import type { Camera } from '../render/camera';
 import { mountDestroy } from './sandbox/destroy';
 import { mountRemixes } from './sandbox/remixes';
 import { assistedLine } from '../learning/hints';
+import { mountResultForces } from './result-forces';
 import { FIX_WORDS } from '../learning/fix-words';
 import { ALL_LEVELS, packLabelOf, packOf } from '../levels/packs';
 import { levelTitle } from './level-title';
@@ -125,6 +126,7 @@ export function mountScreens(root: HTMLElement, game: Game, camera: Camera, clos
   left.append(title, packLabelEl, score, bestLine, engineerLine, hintsLine, thresholds, packOpened);
   right.append(banner, actions, assistedNote);
   panel.append(left, right);
+  const showForces = mountResultForces(game, banner, thresholds);
 
   const notice = el('div', { class: 'storage-notice', 'data-testid': 'storage-notice', role: 'status' });
 
@@ -132,7 +134,7 @@ export function mountScreens(root: HTMLElement, game: Game, camera: Camera, clos
 
   const onKey = (e: KeyboardEvent) => {
     if (e.key !== 'Escape') return;
-    if (game.screen === 'menu' || game.destroy) return;
+    if (game.screen === 'menu' || game.destroy || game.helpOpen) return; // Help closes itself, over a result too
     if (game.cardView || game.bookPack !== null) {
       if (game.cardView) game.closeCard();
       else game.closeBook();
@@ -206,6 +208,12 @@ export function mountScreens(root: HTMLElement, game: Game, camera: Camera, clos
       assistedNote.hidden = !(r.passed && r.assisted);
       setText(assistedNote, r.passed && r.assisted ? assistedLine(game.visitAssisted, outlined) : '');
       const sandbox = unscored(game.place);
+      // Under the buttons, to make room for the forces line; on the left when the note about help is there (M32).
+      // Moved only when it has to be, so selected text stays selected.
+      if (hintsLine.parentElement !== (assistedNote.hidden ? right : left)) {
+        if (assistedNote.hidden) actions.after(hintsLine);
+        else thresholds.before(hintsLine);
+      }
       hintsLine.hidden = sandbox || r.hintsUsed === 0;
       setText(hintsLine, hintsLine.hidden ? '' : `Hints used: ${r.hintsUsed} of 4`);
       setText(costLine, r.overBudgetBy !== null ? `Cost ${money(r.cost)}, over budget by ${money(r.overBudgetBy)}` : `Cost ${money(r.cost)}`);
@@ -223,6 +231,7 @@ export function mountScreens(root: HTMLElement, game: Game, camera: Camera, clos
       setText(thresholds, game.goalLine);
       banner.hidden = !r.banner;
       setText(banner, r.banner ?? '');
+      showForces(r);
       next.hidden = !r.canGoNext;
       if (r.canGoNext) setLabel(next, `Next level: ${game.nextLevelName}`);
       placeActions(r.passed && !!r.card, game.bookAtEnd);

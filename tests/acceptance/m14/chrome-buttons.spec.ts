@@ -27,6 +27,9 @@ const LIP_PRESSED = 'rgba(30, 27, 46, 0.18) 0px 1px 0px 0px';
 const GRAPE_BORDER = `2px solid ${GRAPE_RGB}`;
 const INK_BORDER = `2px solid ${INK_RGB}`;
 const BUTTONS = '#ui button:not(.level-tile)';
+// Revised 2026-12-30 (M32; the user agreed): M32's links are underlined words or a circled mark, not outlined buttons. Only their
+// text's contrast is checked here; their touch size is AC-M32-06's.
+const LINKS = ['fix-help', 'forces-help', 'forces-source-help', 'result-see-forces'];
 const SIGNS = ['menu-play', 'menu-discover', 'menu-sandbox', 'menu-survive'];
 
 /** 'rgb(r, g, b)' or 'rgba(r, g, b, a)' to '#rrggbb' and alpha. */
@@ -52,6 +55,7 @@ for (const vp of [V_LAPTOP, V_IPAD] as Viewport[]) {
       let off = 0;
       let disabled = 0;
       const toggleWeights = new Set<string>();
+      const seenLinks = new Set<string>();
       await walkAll(page, build.url(), vp.size, async (state: StateName) => {
         if (state === 'test' || state === 'replay-fail') await page.mouse.move(vp.size.width / 2, vp.size.height / 2); // M20b revision: off Back to build, which is where Test was pressed. M23 revision: and where Replay was
         const toolbarIds = new Set((await factsOf(page, '#ui .top-bar button')).map((t) => t.testid)); // M20b revision: the Test bar's too
@@ -60,6 +64,19 @@ for (const vp of [V_LAPTOP, V_IPAD] as Viewport[]) {
           const id = f.testid ?? f.text;
           const where = `${state}: ${id}`;
           const s = f.style;
+          if (LINKS.includes(id)) {
+            // Revised 2026-12-30: a link has no fill of its own, so its words are read against what's behind them.
+            const behind = await byTestId(page, id).evaluate((el) => {
+              for (let e: Element | null = el; e; e = e.parentElement) {
+                const c = getComputedStyle(e).backgroundColor;
+                if (!/, 0\)$|^transparent$/.test(c) && !(c.startsWith('rgba') && Number(c.split(',')[3].replace(')', '')) < 1)) return c;
+              }
+              return 'rgb(255, 255, 255)';
+            });
+            expect(contrastRatio(parse(s.color).hex, parse(behind).hex), `${where}: link text ${s.color} on ${behind}`).toBeGreaterThanOrEqual(4.5);
+            seenLinks.add(id);
+            continue;
+          }
           const inToolbar = toolbarIds.has(f.testid);
           const radius = inToolbar ? '8px' : '10px'; // M20a revision
           expect(s.radius, `${where}: corners`).toBe(radius);
@@ -115,6 +132,7 @@ for (const vp of [V_LAPTOP, V_IPAD] as Viewport[]) {
           } else if (bg.alpha === 1) expect(contrastRatio(parse(s.color).hex, bg.hex), `${where}: text ${s.color} on ${s.background}`).toBeGreaterThanOrEqual(4.5);
         }
       });
+      expect(seenLinks.size, `M32's links were met: ${[...seenLinks]}`).toBeGreaterThan(0); // Revised 2026-12-30
       expect(off, 'ordinary buttons were checked').toBeGreaterThan(30);
       expect(disabled, 'a disabled button was met').toBeGreaterThan(0);
       for (const id of ['test-start', 'result-next', 'replay-build', 'result-fix', 'fix-back', 'menu-continue', 'hint-confirm-ok', 'clear-confirm-structure']) expect(primary, `${id} is a main action`).toContain(id); // M20c1 revision: was menu-play; this walk has progress saved, so Continue leads (AC-M20-02)

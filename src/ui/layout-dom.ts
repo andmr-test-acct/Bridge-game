@@ -8,6 +8,8 @@ import { el } from './dom';
 
 /** The result panel is at most this wide. Wide enough that a wider system font (CI uses DejaVu Sans) still fits its text and buttons in the band. */
 const RESULT_MAX_W = 680;
+/** After a failure with a line about forces, so that its sentence fits on one line (M32). */
+const RESULT_WIDE_W = 830;
 
 /** `cover`: the bottom edge of a level's card (M23), which the view makes room for; 0 without one. */
 type Placed = Layout & { viewport: { width: number; height: number }; cover: number };
@@ -121,6 +123,8 @@ export function mountLayout(root: HTMLElement, game: Game, onChange: () => void)
     // The bottom band: Force Analysis's strip, the result panel, the replay bar or Help me fix it.
     const band = layoutRects(viewport, base).regions.find((r) => r.id === 'bottom-band')!.rect;
     const resultOn = building && shown(result);
+    // Not while the guide's card is beside it.
+    const resultMax = result?.querySelector('.failure-banner+.result-forces:not([hidden])') && !q('.guide-card:not([hidden])') ? RESULT_WIDE_W : RESULT_MAX_W;
     const replayOn = building && shown(replay);
     const fixOn = building && shown(fix);
     let bandH = 0;
@@ -136,7 +140,7 @@ export function mountLayout(root: HTMLElement, game: Game, onChange: () => void)
     const scrolls = [forces, result, replay, fix].map((e) => [e, e?.scrollTop ?? 0] as const);
     const heights: number[] = [];
     if (forcesOn) heights.push(measure(forces!, restW));
-    if (resultOn) heights.push(measure(result!, Math.min(RESULT_MAX_W, restW)));
+    if (resultOn) heights.push(measure(result!, Math.min(resultMax, restW)));
     if (replayOn) heights.push(measure(replay!, restW));
     if (fixOn) heights.push(measure(fix!, restW));
     if (heights.length) bandH = Math.max(...heights) + 2 * INSET;
@@ -164,7 +168,7 @@ export function mountLayout(root: HTMLElement, game: Game, onChange: () => void)
       e.style.maxHeight = `${maxH}px`;
     };
     if (forcesOn) put(forces!, restX, restW);
-    if (resultOn) put(result!, restX, Math.min(RESULT_MAX_W, restW));
+    if (resultOn) put(result!, restX, Math.min(resultMax, restW));
     if (replayOn) put(replay!, restX, restW);
     if (fixOn) {
       // Along the bottom; with The physics open it grows upwards, to half the screen at most, and scrolls inside (AC-M23-41).
@@ -225,7 +229,7 @@ export function mountLayout(root: HTMLElement, game: Game, onChange: () => void)
       guide.classList.toggle('beside', resultOn);
       atTop(guide);
       if (resultOn) {
-        guide.style.left = `${restX + Math.min(RESULT_MAX_W, restW) + INSET}px`;
+        guide.style.left = `${restX + Math.min(resultMax, restW) + INSET}px`;
         guide.style.right = guide.style.bottom = `${INSET}px`;
         guide.style.top = 'auto';
       } else {

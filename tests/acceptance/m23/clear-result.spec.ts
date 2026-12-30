@@ -109,7 +109,10 @@ for (const view of [LAPTOP, LAPTOP_SMALL, IPAD_VIEW] as readonly View[]) {
           const now = Math.max(...tallest);
           const before = loadFixture<Heights>(file)[view.name][name];
           expect(before, 'fixture check').toBeGreaterThan(60);
-          expect(now, `${name}: ${now} px, was ${before}`).toBeLessThanOrEqual(before + 1);
+          // M32 revision (AC-M32-04): a pass has one more line, about forces, and may be that much taller.
+          const line = byTestId(page, 'result-forces');
+          const forces = (await line.isVisible()) ? (await line.boundingBox())!.height + 5 : 0; // the support line may take two rows (AC-M32-05)
+          expect(now, `${name}: ${now} px, was ${before}`).toBeLessThanOrEqual(before + forces + 1);
           // The band is the panel and 6 px above and below it (AC-M20-34).
           expect(now + 12).toBeLessThanOrEqual(view.tall ? 180 : 200);
           expect(bottom((await byTestId(page, 'result-panel').boundingBox()) as Box)).toBeLessThanOrEqual(view.size.height);

@@ -274,6 +274,7 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
 
 ## Explanations
 - **AC-M13-19** `[Logic]` + `[Browser]` (decision 17; revises AC-M9-10). **Cards lead with plain words.**
+  - *Revised 2026-12-30 (M32; the user agreed), [M32-result-lines.md](M32-result-lines.md), from its build:* Why's text may be followed by the estimate's count of pieces over their limit (AC-M32-03).
   - *Revised 2026-12-30 (M30; the user agreed), [M30-help.md](M30-help.md):* the buckling card's key phrase in The physics is "The longer a strut is", not "∝ 1/L²"; its physics text changes in that one sentence (AC-M30-08).
   - *Revised 2026-12-26 (M23, "stretched", not "pulled"; the user agreed), [M23-toolbar.md](M23-toolbar.md), from the build of the toolbar slice:* the `generic`, `deck-overload` and `bottom-chord-tension` texts say stretched for a piece in tension (AC-M23-93).
   - *Revised 2026-12-25 (M23, Help me fix it; the user agreed):* the plain leads and the physics stay, on the step Why. The titles are new (AC-M23-46), and the fixes go, the cable one included (AC-M23-42, 43).

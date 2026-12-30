@@ -1,0 +1,113 @@
+diff --git a/tests/acceptance/m13/cards.spec.ts b/tests/acceptance/m13/cards.spec.ts
+index 24b0050..5458c01 100644
+--- a/tests/acceptance/m13/cards.spec.ts
++++ b/tests/acceptance/m13/cards.spec.ts
+@@ -26,7 +26,7 @@ test('AC-M13-19: Why shows the plain lead; The physics is closed, and opens to W
+   await failFixture(page, build.url(), 'long-wood-strut');
+   await openFix(page);
+   await byTestId(page, 'fix-why').click();
+-  await expect(byTestId(page, 'fix-text')).toHaveText(PLAIN.buckling.why);
++  await expect(byTestId(page, 'fix-text')).toContainText(PLAIN.buckling.why); // M32 revision (AC-M32-03): the estimate's count may follow
+   const toggle = byTestId(page, 'fix-more');
+   await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+   await expect(byTestId(page, 'fix-physics')).toBeHidden();
+diff --git a/tests/acceptance/m23/clear-hints.test.ts b/tests/acceptance/m23/clear-hints.test.ts
+index 8501e90..18fc953 100644
+--- a/tests/acceptance/m23/clear-hints.test.ts
++++ b/tests/acceptance/m23/clear-hints.test.ts
+@@ -67,7 +67,8 @@ describe('AC-M23-54: each press shows one new hint', () => {
+     for (const hints of [0, 1, 2, 3, 4]) {
+       const { game } = at(hints);
+       fall(game, 2);
+-      const said = STEPS.flatMap((s) => (game.fix!.steps[s] ? Object.values(game.fix!.steps[s]!) : [])).join(' | ');
++      // M32 revision (AC-M32-03): Why's "5 of your 23 pieces" counts pieces, not hints, so that sentence is left out.
++      const said = STEPS.flatMap((s) => (game.fix!.steps[s] ? Object.values(game.fix!.steps[s]!) : [])).join(' | ').replace(/By our estimate, [^.]*\./g, '');
+       expect(said, `${hints} seen`).not.toMatch(/hints?\s*\d|\d\s*(of|left|hints?)|third|fourth|last hint|solution|all (your |the )?hints/i);
+       expect(game.fix!.steps.where.more, 'fixture check: the other steps are here').toBe(FIX.more.forces);
+     }
+diff --git a/tests/acceptance/m23/clear-result.spec.ts b/tests/acceptance/m23/clear-result.spec.ts
+index 22b08d4..3651167 100644
+--- a/tests/acceptance/m23/clear-result.spec.ts
++++ b/tests/acceptance/m23/clear-result.spec.ts
+@@ -109,7 +109,9 @@ for (const view of [LAPTOP, LAPTOP_SMALL, IPAD_VIEW] as readonly View[]) {
+           const now = Math.max(...tallest);
+           const before = loadFixture<Heights>(file)[view.name][name];
+           expect(before, 'fixture check').toBeGreaterThan(60);
+-          expect(now, `${name}: ${now} px, was ${before}`).toBeLessThanOrEqual(before + 1);
++          // M32 revision (AC-M32-04): a pass has one more line, about forces, and may be that much taller.
++          const forces = (await byTestId(page, 'result-forces').isVisible()) ? 22 : 0;
++          expect(now, `${name}: ${now} px, was ${before}`).toBeLessThanOrEqual(before + forces + 1);
+           // The band is the panel and 6 px above and below it (AC-M20-34).
+           expect(now + 12).toBeLessThanOrEqual(view.tall ? 180 : 200);
+           expect(bottom((await byTestId(page, 'result-panel').boundingBox()) as Box)).toBeLessThanOrEqual(view.size.height);
+diff --git a/tests/acceptance/m23/fix-words.test.ts b/tests/acceptance/m23/fix-words.test.ts
+index d58339a..e0cead4 100644
+--- a/tests/acceptance/m23/fix-words.test.ts
++++ b/tests/acceptance/m23/fix-words.test.ts
+@@ -198,13 +198,16 @@ describe('AC-M23-46: Why', () => {
+     const recorded = M9_CARDS();
+     for (const row of CARD_ROWS) {
+       const { steps, physics } = say(cardInput(row), false);
+-      expect(steps.why, row).toMatchObject({ text: PLAIN[row].why, more: FIX.more.physics });
++      // M32 revision (AC-M32-03): Why may go on to say how many pieces are over in the estimate (m32/lines.test.ts).
++      expect({ ...steps.why, text: steps.why.text.replace(/ By our estimate, [^.]*\.$/, '') }, row).toMatchObject({ text: PLAIN[row].why, more: FIX.more.physics });
+       if (recorded[row]) expect(physics, row).toEqual({ what: recorded[row]!.what, text: recorded[row]!.why });
+     }
+     for (const name of ['stone pulled', 'stone crushed', 'only a road', 'loose tops', 'folded, stone']) {
+       const input = CASES[name].input();
+       const { why, what, physics } = diagnose(input).card;
+-      expect(say(input, false), name).toMatchObject({ steps: { why: { text: why } }, physics: { what, text: physics } });
++      const said = say(input, false);
++      expect(said, name).toMatchObject({ physics: { what, text: physics } });
++      expect(said.steps.why.text.replace(/ By our estimate, [^.]*\.$/, ''), name).toBe(why); // M32 revision (AC-M32-03)
+       expect(why.length * what.length * physics.length, `${name}: fixture check`).toBeGreaterThan(0);
+     }
+   });
+diff --git a/tests/acceptance/m30/size.spec.ts b/tests/acceptance/m30/size.spec.ts
+index 82a35bf..ee5386f 100644
+--- a/tests/acceptance/m30/size.spec.ts
++++ b/tests/acceptance/m30/size.spec.ts
+@@ -1,16 +1,8 @@
+ // M30: the single file's size (AC-M30-09). No page is opened.
+-// BASE is bridge-game.html built from `main` 4627307, the main this milestone's tests were written on (635,694 bytes). If `main` has moved when the
+-// build starts, the build re-measures it and changes BASE (the criterion says "when the build starts"). Once M30 has merged, this growth limit goes and
+-// only the overall limit stays (docs/TESTING.md §6).
+-import { expect, test } from '@playwright/test';
+-import fs from 'node:fs';
+-import { requireBuild } from '../../support/builds';
++// M32 revision: it has merged, so its own growth limit has gone and only the overall limit stays (docs/TESTING.md §6).
++import { test } from '@playwright/test';
+ import { expectWithinSizeLimit } from '../../support/size';
+ 
+-const BASE = 635_694;
+-
+-test('AC-M30-09: bridge-game.html, with the new Help, is at most 4,000 bytes bigger than main, and within the overall limit', () => {
++test('AC-M30-09: bridge-game.html, with this slice in it, is within the overall limit', () => {
+   expectWithinSizeLimit(['help-play-', 'Reading the forces']);
+-  const bytes = fs.statSync(requireBuild('single')).size;
+-  expect(bytes - BASE, `${bytes} bytes against ${BASE}`).toBeLessThanOrEqual(4_000);
+ });
+diff --git a/tests/acceptance/m31/size.spec.ts b/tests/acceptance/m31/size.spec.ts
+index 8537eba..2554c4d 100644
+--- a/tests/acceptance/m31/size.spec.ts
++++ b/tests/acceptance/m31/size.spec.ts
+@@ -1,16 +1,8 @@
+ // M31: the single file's size (AC-M31-04). No page is opened.
+-// BASE is bridge-game.html built from `main` 65d916d, the main this milestone's tests were written on (639,389 bytes). If `main` has moved when the
+-// build starts, the build re-measures it and changes BASE (the criterion says "when the build starts"). Once M31 has merged, this growth limit goes and
+-// only the overall limit stays (docs/TESTING.md §6).
+-import { expect, test } from '@playwright/test';
+-import fs from 'node:fs';
+-import { requireBuild } from '../../support/builds';
++// M32 revision: it has merged, so its own growth limit has gone and only the overall limit stays (docs/TESTING.md §6).
++import { test } from '@playwright/test';
+ import { expectWithinSizeLimit } from '../../support/size';
+ 
+-const BASE = 639_389;
+-
+-test('AC-M31-04: bridge-game.html, with the support record, is at most 500 bytes bigger than main, and within the overall limit', () => {
++test('AC-M31-04: bridge-game.html, with this slice in it, is within the overall limit', () => {
+   expectWithinSizeLimit(['supportPeaks']);
+-  const bytes = fs.statSync(requireBuild('single')).size;
+-  expect(bytes - BASE, `${bytes} bytes against ${BASE}`).toBeLessThanOrEqual(500);
+ });
