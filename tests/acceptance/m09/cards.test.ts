@@ -89,7 +89,8 @@ const MEMBER_FAILURES: FixtureName[] = ['long-wood-strut', 'self-weight-buckle',
 
 describe('AC-M9-10: every card has the same parts', () => {
   const KEY: Partial<Record<RuleId, string[]>> = {
-    buckling: ['∝ 1/L²'],
+    // M30 revision (AC-M30-08): the formula is gone.
+    buckling: ['The longer a strut is'],
     'bottom-chord-tension': ['÷ depth'],
     'deck-overload': ['÷ depth', 'span'],
     mechanism: ['triangle'],

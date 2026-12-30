@@ -189,10 +189,11 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
   - *Revised by AC-M13-19 (2026-11-30):* Why is now a plain lead, and the text above (with its key phrases) moves under an expandable "The physics".
   - **What happened:** the facts, from AC-M9-11.
   - **Why:** 2 to 4 sentences, counted by sentence-ending full stops. Each rule's Why contains its key relationship:
+  - *Revised 2026-12-30 (M30, the card's new physics sentence; the user agreed), [M30-help.md](M30-help.md):* `buckling` is "The longer a strut is", not "∝ 1/L²" (AC-M30-08).
 
   | Rule | Must contain |
   |---|---|
-  | `buckling` | "∝ 1/L²" |
+  | `buckling` | "The longer a strut is" |
   | `bottom-chord-tension` and `deck-overload` | "÷ depth" (chord force ≈ bending moment ÷ depth). `deck-overload` also mentions "span" |
   | `mechanism` | "triangle" |
   | `anchor-pullout` | "pull-out capacity" |

@@ -125,7 +125,7 @@ describe('the Force Analysis strip on the page', () => {
     expect(one('forces-scale-pointer').hidden).toBe(false);
     expect(parseFloat(one('forces-scale-pointer').style.left)).toBeCloseTo(Math.min(1.1, f.share!) * 90.9, 6);
     const keys = () => (one('forces-key') as El).children.filter((c) => c.tag === 'span').map((c) => c.getAttribute('data-key'));
-    expect(keys()).toEqual(['ok', 'warn', 'near']);
+    expect(keys()).toEqual(['near', 'warn', 'ok']); // M30 revision (AC-M30-07)
     press('forces-pull');
     expect(text('forces-title')).toMatch(/^This piece is (stretched|squeezed)$/);
     expect(one('forces-scale').hidden).toBe(true);

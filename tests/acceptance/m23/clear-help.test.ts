@@ -27,7 +27,8 @@ describe('AC-M23-57: Help that says how', () => {
       const at = list.map((t) => order.indexOf(t.level));
       expect(at).toEqual([...at].sort((a, b) => a - b));
     }
-    expect(BUILD_TIPS, 'one more than today').toHaveLength(7);
+    // M30 revision (AC-M30-02): The goal, Stars and the badge and Bridges of the world.
+    expect(BUILD_TIPS).toHaveLength(10);
   });
 
   it('AC-M23-57: what they say about steel is true in the materials table', () => {
@@ -42,7 +43,8 @@ describe('AC-M23-57: Help that says how', () => {
     const words = [tip(BUILD_TIPS, change[1]), tip(BUILD_TIPS, 'Piers'), tip(MATERIAL_TIPS, 'Steel')].map((t) => t?.text);
     for (const text of words) {
       expect(text).toBeTruthy();
-      expect(text).not.toMatch(/\b(middle|centre|top|bottom|ends?|sides?|under|above|below|deep|shallow|bank|first|second|both|two|\d)\b/i);
+      // M30 revision (AC-M30-04): Steel's maximum length is a number, and says nothing about where.
+      expect(text!.replace(/ Up to \d+ m a piece$/, '')).not.toMatch(/\b(middle|centre|top|bottom|ends?|sides?|under|above|below|deep|shallow|bank|first|second|both|two|\d)\b/i);
     }
   });
 });

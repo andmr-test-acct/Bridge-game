@@ -2,7 +2,7 @@
   "strip": { "name": "Force Analysis", "views": { "hard": "How hard?", "pull": "Stretched or squeezed?", "all": "All the forces" }, "close": "Close" },
   "source": { "test": "From your test", "estimate": "Estimate" },
   "hard": {
-    "key": { "ok": "Easy", "warn": "Working hard", "near": "Near its limit" },
+    "key": { "near": "Near its limit", "warn": "Working hard", "ok": "Far from its limit" },
     "none": { "title": "How hard is each piece working?", "mouse": "Point at a piece to see.", "touch": "Tap a piece to see." },
     "piece": "This piece: {n}% of its limit",
     "estimate": "It's {how}. That's the most it has to take as the {vehicle} drives across.",
