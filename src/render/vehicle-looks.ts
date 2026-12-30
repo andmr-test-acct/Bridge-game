@@ -1,3 +1,4 @@
+import { tornadoFrame } from './tornado';
 // How the vehicles look (M14b, AC-M14-09 to 11): colours, sizes and what `drawVehicle` draws each frame. DOM-free, so the tests and the
 // hook read the same numbers the renderer draws with. `drawnVehicles` says what is drawn, as `drawnStructure` does for the bridge (M14a).
 import type { Vec2 } from '../core/geometry';
@@ -144,9 +145,26 @@ export function drawnVehicles(game: Game, camera: Camera, look: SceneryLook): Dr
   const scene = game.resultScene?.player ? game.resultScene : null;
   const sim = replay?.player.sim ?? scene?.player?.sim ?? game.test.sim;
   const highlight = replay ? replay.highlight : (scene?.highlight ?? null);
-  const real = sim.vehicles.flatMap((v) => asWheels(v));
+  const room = game.destroy;
+  const tornado = room && room.view !== 'edit' ? tornadoFrame(game) : null;
+  const frame = room?.frame.index ?? 0;
+  const real = sim.vehicles.flatMap((v, i) => {
+    const taken = room?.run.taken.find((t) => t.vehicle === i && t.frame <= frame);
+    if (!taken || !isVehicleId(v.id)) return asWheels(v);
+    const pose = tornado?.flying.find((p) => p.vehicle === i);
+    if (!pose) return game.reducedMotion() && v.state !== 'taken' ? asWheels(v) : game.reducedMotion() && frame - taken.frame < 30 ? asWheels(v) : [{ type: v.id, wheels: [] }];
+    const axles = VEHICLES[v.id].axles;
+    const mid = axles.at(-1)!.offset / 2;
+    return [{ type: v.id, wheels: axles.map(({ offset }) => ({ x: pose.x + (mid - offset) * Math.cos(pose.heading), y: pose.y + (mid - offset) * Math.sin(pose.heading) })) }];
+  });
   const out: DrawnVehicle[] = [];
   if (highlight) out.push(...vehiclesFromWheels(highlight.ghost.flatMap(asWheels), camera, 'ghost'));
-  out.push(...vehiclesFromWheels(real, camera, 'test'));
+  out.push(...vehiclesFromWheels(real, camera, 'test').map((v) => {
+    if (room && game.reducedMotion() && sim.vehicles[v.index]?.state === 'taken') {
+      const t = room.run.taken.find((t) => t.vehicle === v.index);
+      if (t) v.alpha = Math.max(0, 1 - (frame - t.frame) / 30);
+    }
+    return v;
+  }));
   return out;
 }

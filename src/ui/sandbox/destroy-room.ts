@@ -277,7 +277,7 @@ export class DestroyRoom {
         const f = at.broken[i] ? before : at;
         return [id, { utilisation: f.utilisation[i], state: states[f.pull![i] + 1] }];
       })),
-      vehicles: at.vehicles.map((v, i) => ({ id: vehicles[i].id, wheels: v.wheels })),
+      vehicles: at.vehicles.flatMap((v, i) => v.state === 'taken' ? [] : [{ id: vehicles[i].id, wheels: v.wheels }]),
       broke: (piece ?? anchor)!,
       vehicle: vehicleWord(vehicles[0]?.id ?? 'car'),
       disaster: true,
