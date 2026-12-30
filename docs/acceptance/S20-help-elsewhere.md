@@ -90,7 +90,7 @@ Sizes: 1366 × 768 and 1280 × 720 with a mouse, 1024 × 768 with touch, in the 
 
 ### Size and play
 
-- **AC-S20-12** `[Logic]`. **Size.** At most **3,000 bytes** over `main` when the build starts, and at most 650,000 in all. *The rough version added 2,710.* If a build goes over, it stops and reports. `main` is 640,988 before M32, which may add up to 4,000. About 5,000 bytes are left after M32, shared with All the forces.
+- **AC-S20-12** `[Logic]`. **Size.** At most **3,000 bytes** over `main` when the build starts, and at most 650,000 in all. *The rough version added 2,710.* If a build goes over, it stops and reports. *Revised 2026-12-30 (your permission):* **up to 3,200 bytes if needed.** Aim for 3,000; over 3,200, it stops and reports. The 650,000 in all is unchanged. `main` is 640,988 before M32, which may add up to 4,000. About 5,000 bytes are left after M32, shared with All the forces.
 - **AC-S20-13** `[Manual]`. **You play it,** on the laptop and the iPad: open Help in a Create site, on a famous bridge, in Destroy it and in its Edit.
 
 ## Approved criteria this changes (approved with these; applied from the S20 build)
@@ -111,6 +111,6 @@ The test-writer lists any other old test that expects no Help (known: the M26, M
 - The same cost slot keeps famous bridges' names clear with "Discover" shown (your choice, 2026-12-30).
 - **The links** ("What does this mean?" and "?") make the Force Analysis strip 2 px taller than Edit's, which has none (AC-S4-08, AC-S18-04). What fixed it: `margin-block: -7px` on those two links.
 - **iPad, unsaved Create site.** Help would push the name, View and the cost 42 px left of where a level has them (AC-M20-19, AC-S12-01). What fixed it: below 1200 px, an 80 px Save a copy button and a 64 px cost slot.
-- **Size (rough, on M32 at e44f8aa, 644,955 bytes):** 648,057 (+3,102) with all these fixes, **102 bytes over AC-S20-12's 3,000**. Trim in the build; if it still doesn't fit, ask the user.
+- **Size (rough, on M32 at e44f8aa, 644,955 bytes):** 648,057 (+3,102) with all these fixes, 102 bytes over 3,000. Trim in the build if you can; you may use up to 3,200.
 - **M32's own failures on e44f8aa** (not S20's): 6 tests in M14 `chrome-buttons` and `chrome-fit`. The campaign was told.
 

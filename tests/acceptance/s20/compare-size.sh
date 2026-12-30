@@ -1,5 +1,6 @@
 #!/bin/sh
 # AC-S20-12: measure both committed builds with identical tools.
+# Revised 2026-12-30 (3,000 may become 3,200 if needed; the user's permission)
 set -eu
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
@@ -16,6 +17,6 @@ node -v
 before=$(measure base "$base")
 after=$(measure head "$head")
 growth=$((after - before))
-printf 'Base %s: %s bytes; head %s: %s bytes; change %+d (limit 3000); overall limit 650000\n' "$base" "$before" "$head" "$after" "$growth"
-test "$growth" -le 3000
+printf 'Base %s: %s bytes; head %s: %s bytes; change %+d (limit 3200); overall limit 650000\n' "$base" "$before" "$head" "$after" "$growth"
+test "$growth" -le 3200
 test "$after" -le 650000
