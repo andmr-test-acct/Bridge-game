@@ -54,11 +54,13 @@ export function drawTornado(ctx: CanvasRenderingContext2D, camera: Camera, game:
   const bottom = Number.isFinite(floor) ? floor! : deck.y + 3 * z;
   const height = Math.max(z, bottom);
   const depth = Math.max(z, bottom - deck.y);
+  // A curve: narrow rounded tip, 6 m wide at the road, flaring into the cloud.
   const half = (y: number) => {
     const u = (bottom - y) / depth;
-    return z * (u < 1 ? 0.55 + 2.45 * u : 3 + Math.min(3.5, (u - 1) * 1.2));
+    return z * (u < 1 ? 0.35 + 2.65 * u ** 1.7 : 3 + 2.2 * (1 - Math.exp(-(u - 1) * 2)));
   };
-  const centre = (y: number) => deck.x + (turn ? Math.sin(turn * 2.6 + (bottom - y) / height * 5) * 0.25 * z : 0);
+  // It leans from side to side about the road: a straight lean, so both edges keep their curve.
+  const centre = (y: number) => deck.x + Math.sin(turn * 2.6) * 0.25 * z * ((bottom - y) / depth - 1);
   ctx.save();
   ctx.globalAlpha = shown;
   if (!front) {
@@ -67,15 +69,20 @@ export function drawTornado(ctx: CanvasRenderingContext2D, camera: Camera, game:
     ctx.fillRect(0, 0, camera.viewport.width, camera.viewport.height);
     ctx.globalAlpha = shown * 0.85;
     ctx.beginPath();
-    for (const side of [-1, 1]) for (let i = 0; i <= 24; i++) {
-      const y = bottom - height * (side === -1 ? i : 24 - i) / 24;
+    for (const side of [-1, 1]) for (let i = 0; i <= 48; i++) {
+      const y = bottom - height * (side === -1 ? i : 48 - i) / 48;
       ctx.lineTo(centre(y) + side * half(y), y);
     }
+    ctx.quadraticCurveTo(centre(bottom), bottom + half(bottom) * 1.6, centre(bottom) - half(bottom), bottom);
     ctx.closePath();
     ctx.fillStyle = c.funnel;
-    ctx.strokeStyle = c.dark;
-    ctx.lineWidth = 3;
     ctx.fill();
+    ctx.strokeStyle = c.funnel;
+    ctx.globalAlpha = shown * 0.3;
+    ctx.lineWidth = 14;
+    ctx.stroke();
+    ctx.strokeStyle = c.dark;
+    ctx.lineWidth = 2;
     ctx.stroke();
   } else {
     for (let i = 0; i < 15; i++) {
