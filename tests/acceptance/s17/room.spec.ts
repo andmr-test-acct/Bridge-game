@@ -90,6 +90,7 @@ test('AC-S17-07: the strip says ready, here it comes, waiting for the car and tr
 
 test('AC-S17-07: "The tornado took the car", from the pick-up to the end of the run', async ({ page }) => {
   await startTornado(page, build.url(), 'heavy');
+  await drive(page, 'car'); // Revised 2026-12-30 (the user agreed): the saved Heavy river starts with the heavy truck.
   const strip = d(page, 'status');
   await press(page, 'shake');
   await step(page, 180);

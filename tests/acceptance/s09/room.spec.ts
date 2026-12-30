@@ -38,12 +38,13 @@ test('AC-S9-07: during a visit the big button shows it isn\'t ready and takes no
 });
 
 // S10 revision (2026-12-29: the chooser lists four, with Snowstorm last; the user agreed)
-test('AC-S9-08: the chooser lists Earthquake, Monster, Rock fall and Snowstorm; choosing fires nothing; the icon is rocks, never the meteor', async ({ page }) => {
+// S17 revision (2026-12-30: the chooser lists five, with Tornado last; the user agreed)
+test('AC-S9-08: the chooser lists Earthquake, Monster, Rock fall, Snowstorm and Tornado; choosing fires nothing; the icon is rocks, never the meteor', async ({ page }) => {
   await scene(page, build.url(), 'starter');
   await press(page, 'disaster');
   const picks = d(page, 'disasters').locator('[data-testid^=destroy-pick-]');
-  await expect(picks).toHaveCount(4);
-  expect(await picks.evaluateAll((all) => all.map((e) => e.getAttribute('data-testid')))).toEqual(['destroy-pick-quake', 'destroy-pick-monster', 'destroy-pick-rock', 'destroy-pick-snow']);
+  await expect(picks).toHaveCount(5);
+  expect(await picks.evaluateAll((all) => all.map((e) => e.getAttribute('data-testid')))).toEqual(['destroy-pick-quake', 'destroy-pick-monster', 'destroy-pick-rock', 'destroy-pick-snow', 'destroy-pick-tornado']);
   const item = d(page, 'pick-rock');
   await expect(item).toHaveRole('button');
   await expect(item).toHaveAccessibleName('Rock fall');

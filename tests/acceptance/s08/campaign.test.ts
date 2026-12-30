@@ -32,6 +32,7 @@ it('AC-S8-02: neither campaign pack permits the truck or a picker', () => {
   }
 });
 const sha = (data: string) => createHash('sha256').update(data).digest('hex');
+// Revised 2026-12-30 (M29: Suspension's card only; user approved M29)
 it('AC-S8-02: every campaign scenario hash and complete level digest stays fixed', () => {
   const levels = PACKS.flatMap(p => p.levels.map(level => {
     const save = newSave({ level, packId: p.id, name: 'Baseline', start: 'empty', design: { schemaVersion: 1, joints: [], members: [] } }, 's1', '2026-12-26T00:00:00Z');

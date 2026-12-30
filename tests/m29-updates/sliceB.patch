@@ -1,0 +1,140 @@
+diff --git a/tests/acceptance/m26/discover.spec.ts b/tests/acceptance/m26/discover.spec.ts
+index c4f692cb..d941ca1f 100644
+--- a/tests/acceptance/m26/discover.spec.ts
++++ b/tests/acceptance/m26/discover.spec.ts
+@@ -9,7 +9,7 @@ import { gap, partBoxes } from '../m20/support/opening';
+ const build = useTestBuild();
+ const SPLASH = 'Discover flips the script. Here are famous bridges, already built and simplified. See how each one works, then change it and find out if you can do better.';
+ 
+-// M28 revision: there are three cards, so Sydney's is found by its name.
++// M28 revision: there are several cards, so Sydney's is found by its name.
+ const sydney = (page: Page) => byTestId(page, 'discover-card').filter({ hasText: 'Sydney Harbour Bridge' });
+ async function toChooser(page: Page) {
+   await openApp(page, build.url());
+@@ -41,7 +41,7 @@ test('AC-M26-01: Discover is on the opening screen for a new player, and the scr
+   }
+ });
+ 
+-test('AC-M26-02: the splash shows every time, over the three bridges (with AC-M26-03, AC-M26-04, AC-M26-07)', async ({ page }) => {
++test('AC-M26-02: the splash shows every time, over the four bridges (with AC-M26-03, AC-M26-04, AC-M26-07)', async ({ page }) => {
+   await openApp(page, build.url());
+   for (const close of ['button', 'Escape']) {
+     await byTestId(page, 'menu-discover').click();
+@@ -53,13 +53,14 @@ test('AC-M26-02: the splash shows every time, over the three bridges (with AC-M2
+     if (close === 'button') await byTestId(page, 'discover-splash-close').click();
+     else await page.keyboard.press('Escape');
+     await expect(splash).toBeHidden();
+-    // M28 revision (AC-M26-03 and 04): Sydney, Brooklyn and the Sea Link; nothing is "Coming soon".
++    // M29 revision (AC-M26-03 and 04): Sydney, Brooklyn, the Sea Link and the Golden Gate; nothing is "Coming soon".
+     const cards = byTestId(page, 'discover-card');
+-    await expect(cards).toHaveCount(3);
++    await expect(cards).toHaveCount(4); // M29 revision
+     await expect(cards.nth(0)).toContainText('Sydney Harbour Bridge');
+     await expect(cards.nth(0)).toContainText('Sydney, Australia');
+     await expect(cards.nth(1)).toContainText('Brooklyn Bridge');
+     await expect(cards.nth(2)).toContainText('Bandra-Worli Sea Link');
++    await expect(cards.nth(3)).toContainText('Golden Gate Bridge'); // M29 revision
+     await expect(byTestId(page, 'discover-soon')).toHaveCount(0);
+     await expect(byTestId(page, 'discover-screen')).not.toContainText('Coming soon');
+     await byTestId(page, 'discover-back').click();
+diff --git a/tests/acceptance/m28/bridges.spec.ts b/tests/acceptance/m28/bridges.spec.ts
+index 01b06cc2..1bac2289 100644
+--- a/tests/acceptance/m28/bridges.spec.ts
++++ b/tests/acceptance/m28/bridges.spec.ts
+@@ -1,6 +1,6 @@
+ // M28 slice A on screen (criteria in docs/acceptance/M28-discover-bridges.md).
+ // Contract the build must provide, on top of bridges.test.ts: the M26 test ids unchanged. `discover-card` matches
+-// three cards, each with a `.discover-picture`; `discover-soon` matches none. The About panel is `discover-about`
++// four cards (M29 revision), each with a `.discover-picture`; `discover-soon` matches none. The About panel is `discover-about`
+ // with the name as its heading and one <p> per line, as M26. Export's name box is `destroy-copy-name`.
+ import { expect, test, type Page } from '@playwright/test';
+ import { byTestId, design, useTestBuild } from '../../support/game';
+@@ -11,7 +11,7 @@ import { Fingers, IPAD, IPAD_LANDSCAPE } from '../../support/touch';
+ const build = useTestBuild();
+ const CANT = "Highest stress: can't be worked out for this shape";
+ const SIZES = [{ width: 1366, height: 768 }, { width: 1280, height: 720 }, { width: 1180, height: 820 }, { width: 1024, height: 768 }];
+-const CARDS = [['Sydney Harbour Bridge', 'Sydney, Australia'], ['Brooklyn Bridge', 'New York, USA'], ['Bandra-Worli Sea Link', 'Mumbai, India']] as const;
++const CARDS = [['Sydney Harbour Bridge', 'Sydney, Australia'], ['Brooklyn Bridge', 'New York, USA'], ['Bandra-Worli Sea Link', 'Mumbai, India'], ['Golden Gate Bridge', 'San Francisco, USA']] as const; // M29 revision
+ 
+ const BRIDGES = [
+   {
+@@ -51,12 +51,12 @@ async function toBridge(page: Page, name: string) {
+   await expect.poll(() => screen(page)).toBe('build');
+ }
+ 
+-test('AC-M28-01: three cards in one row, each with its own picture, opening by mouse and keyboard', async ({ page }) => {
++test('AC-M28-01: four cards in one row, each with its own picture, opening by mouse and keyboard', async ({ page }) => {
+   for (const size of SIZES) {
+     await page.setViewportSize(size);
+     await toChooser(page);
+     const cards = byTestId(page, 'discover-card');
+-    await expect(cards).toHaveCount(3);
++    await expect(cards).toHaveCount(4); // M29 revision
+     await expect(byTestId(page, 'discover-soon')).toHaveCount(0);
+     await expect(byTestId(page, 'discover-screen')).not.toContainText('Coming soon');
+     const tops: number[] = [];
+@@ -75,8 +75,8 @@ test('AC-M28-01: three cards in one row, each with its own picture, opening by m
+     for (const y of tops) expect(Math.abs(y - tops[0]), `${size.width}: one row`).toBeLessThan(2);
+   }
+   const pictures = await byTestId(page, 'discover-card').locator('.discover-picture').evaluateAll((es) => es.map((e) => e.innerHTML));
+-  expect(pictures).toHaveLength(3);
+-  expect(new Set(pictures).size, 'no two pictures are the same').toBe(3);
++  expect(pictures).toHaveLength(4); // M29 revision
++  expect(new Set(pictures).size, 'no two pictures are the same').toBe(4); // M29 revision
+   for (const [name] of CARDS) {
+     for (const how of ['mouse', 'Enter']) {
+       if (how === 'mouse') await card(page, name).click();
+@@ -84,7 +84,7 @@ test('AC-M28-01: three cards in one row, each with its own picture, opening by m
+       await expect.poll(() => screen(page), { message: `${name} by ${how}` }).toBe('build');
+       await expect(byTestId(page, 'level-title')).toContainText(name);
+       await byTestId(page, 'levels-button').click();
+-      await expect(byTestId(page, 'discover-card')).toHaveCount(3);
++      await expect(byTestId(page, 'discover-card')).toHaveCount(4); // M29 revision
+     }
+   }
+ });
+@@ -94,7 +94,7 @@ test.describe('touch', () => {
+ 
+   test('AC-M28-01: each card opens its bridge by touch', async ({ page }) => {
+     await toChooser(page);
+-    await expect(byTestId(page, 'discover-card')).toHaveCount(3);
++    await expect(byTestId(page, 'discover-card')).toHaveCount(4); // M29 revision
+     const fingers = await Fingers.on(page);
+     for (const [name] of CARDS) {
+       const box = (await card(page, name).boundingBox())!;
+@@ -102,7 +102,7 @@ test.describe('touch', () => {
+       await expect.poll(() => screen(page), { message: name }).toBe('build');
+       await expect(byTestId(page, 'level-title')).toContainText(name);
+       await byTestId(page, 'levels-button').click();
+-      await expect(byTestId(page, 'discover-card')).toHaveCount(3);
++      await expect(byTestId(page, 'discover-card')).toHaveCount(4); // M29 revision
+     }
+   });
+ });
+@@ -174,7 +174,7 @@ for (const b of BRIDGES) {
+     await expect(byTestId(page, 'result-best')).toHaveText(`Highest stress ${b.stress}%`);
+     for (const id of ['result-stars', 'result-next', 'result-thresholds']) await expect(byTestId(page, id)).toBeHidden();
+     await byTestId(page, 'result-levels').click();
+-    await expect(byTestId(page, 'discover-card')).toHaveCount(3);
++    await expect(byTestId(page, 'discover-card')).toHaveCount(4); // M29 revision
+     await expect(byTestId(page, 'discover-splash')).toBeHidden();
+   });
+ }
+diff --git a/tests/acceptance/m28/bridges.test.ts b/tests/acceptance/m28/bridges.test.ts
+index 893dcedd..a5810621 100644
+--- a/tests/acceptance/m28/bridges.test.ts
++++ b/tests/acceptance/m28/bridges.test.ts
+@@ -78,11 +78,12 @@ const pieces = (game: Game) => serializeDesign(game.editor.design);
+ const KEY = (id: Id) => `bridge-game.discover.${id}`;
+ 
+ describe('M28 slice A', () => {
+-  it('AC-M28-01: the bridges are Sydney, Brooklyn and the Sea Link, and nothing is "coming soon"', () => {
++  it('AC-M28-01: the bridges are Sydney, Brooklyn, the Sea Link and the Golden Gate, and nothing is "coming soon"', () => { // M29 revision
+     expect(BRIDGES.map((b) => [b.id, b.name, b.place])).toEqual([
+       ['sydney', 'Sydney Harbour Bridge', 'Sydney, Australia'],
+       ['brooklyn', 'Brooklyn Bridge', 'New York, USA'],
+       ['sea-link', 'Bandra-Worli Sea Link', 'Mumbai, India'],
++      ['golden-gate', 'Golden Gate Bridge', 'San Francisco, USA'], // M29 revision
+     ]);
+     expect(COMING_SOON).toEqual([]);
+   });

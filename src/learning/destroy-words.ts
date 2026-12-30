@@ -3,7 +3,7 @@ import type { EventKind, EventStrength } from '../core/event-plan';
 
 export const STRENGTHS: readonly EventStrength[] = ['strong', 'severe', 'extreme'];
 export const STRENGTH_NAMES: Record<EventStrength, string> = { strong: 'Strong', severe: 'Severe', extreme: 'Extreme' };
-export const DISASTER_NAMES: Record<EventKind, string> = { quake: 'Earthquake', monster: 'Monster', rock: 'Rock fall', snow: 'Snowstorm' };
+export const DISASTER_NAMES: Record<EventKind, string> = { quake: 'Earthquake', monster: 'Monster', rock: 'Rock fall', snow: 'Snowstorm', tornado: 'Tornado' };
 /** "Severe earthquake", "Severe monster". */
 const what = (s: EventStrength, kind: EventKind) => `${STRENGTH_NAMES[s]} ${kind === 'rock' && s === 'extreme' ? 'meteor' : DISASTER_NAMES[kind].toLowerCase()}`;
 
@@ -19,6 +19,13 @@ export const DESTROY_WORDS = {
   disaster: (kind: EventKind) => `Disaster: ${DISASTER_NAMES[kind]}`,
   monsterScene: 'Bridge and the monster',
   rockScene: 'Bridge and the rock fall',
+  tornadoScene: 'Bridge and the tornado',
+  tornadoResult: 'Tornado result',
+  twist: 'Twist it!',
+  twistAgain: 'Twist again',
+  took: (vehicle: string) => `The tornado took ${vehicle}`,
+  takenEnding: (extreme: boolean, vehicle: string) => `${extreme ? 'It held at Extreme' : 'Your bridge held'}, but ${vehicle} didn't!`,
+  watchFlight: 'Watch it fly',
   snowScene: 'Bridge in the snow',
   aim: 'Aim',
   aimLabel: 'Where the monster thumps',
@@ -50,8 +57,8 @@ export const DESTROY_WORDS = {
   nextStill: 'Next still',
   ready: (s: EventStrength, kind: EventKind) => `Ready · ${kind === 'rock' && s === 'extreme' ? 'Extreme rock fall' : what(s, kind)}`,
   shaking: (s: EventStrength, next: EventStrength, kind: EventKind) =>
-    s === next ? `${kind === 'rock' && s === 'extreme' ? 'Extreme rock fall' : what(s, kind)} · ${kind === 'snow' ? 'Snowing' : kind === 'rock' ? 'Look out above' : kind === 'monster' ? 'Thumping' : 'Shaking'}` : `Now: ${STRENGTH_NAMES[s]} · Next: ${STRENGTH_NAMES[next]}`,
-  waiting: (vehicle: string, kind: EventKind) => `${kind === 'snow' ? 'Snow settled' : kind === 'rock' ? 'Rock fall over' : kind === 'monster' ? 'Monster gone' : 'Shaking stopped'} · Waiting for the ${vehicle} to cross`,
+    s === next ? `${kind === 'rock' && s === 'extreme' ? 'Extreme rock fall' : what(s, kind)} · ${kind === 'tornado' ? 'Here it comes' : kind === 'snow' ? 'Snowing' : kind === 'rock' ? 'Look out above' : kind === 'monster' ? 'Thumping' : 'Shaking'}` : `Now: ${STRENGTH_NAMES[s]} · Next: ${STRENGTH_NAMES[next]}`,
+  waiting: (vehicle: string, kind: EventKind) => `${kind === 'tornado' ? 'Tornado gone' : kind === 'snow' ? 'Snow settled' : kind === 'rock' ? 'Rock fall over' : kind === 'monster' ? 'Monster gone' : 'Shaking stopped'} · Waiting for the ${vehicle} to cross`,
   trafficOff: 'Traffic off. A quake does much less to an empty road.',
   /** The monster hits an empty road just as hard. */
   trafficOffMonster: 'Traffic off.',
@@ -76,7 +83,7 @@ export const DESTROY_WORDS = {
   seeIt: 'See it',
   instant: "It broke as the shaking began, so there's no disaster moment to show. See it shows the estimate.",
   /** The first break came before what you called reached the bridge (S13). */
-  before: { monster: 'It broke before the monster thumped it.', rock: 'It broke before the first rock landed.', meteor: 'It broke before the meteor landed.' },
+  before: { monster: 'It broke before the monster thumped it.', rock: 'It broke before the first rock landed.', meteor: 'It broke before the meteor landed.', tornado: 'It broke before the tornado reached the bridge.' },
   /** The first break came less than 1 s after the first call, and that was snow (S10). */
   early: 'It broke before much snow had landed.',
   instantCalled: "It broke at once, so there's no disaster moment to show. See it shows the estimate.",

@@ -16,6 +16,7 @@ import { parseDesign, type Design } from '../../src/core/design';
 import type { LevelSpec } from '../../src/core/level';
 import { loadLevel } from '../../src/core/level-schema';
 import type { SimResult } from '../../src/physics/dynamic/simulation';
+import type { VehicleState } from '../../src/physics/dynamic/vehicles';
 import { diagnosisFixture, playOut, starterJson, type FixtureName } from './diagnosis';
 import { REPO_ROOT } from './repo';
 
@@ -23,7 +24,8 @@ export interface CardInput {
   level: LevelSpec;
   design: Design;
   result: SimResult;
-  vehicles: { id: string; state: 'driving' | 'finished' | 'hanging' | 'falling' }[];
+  // Revised 2026-12-30: use the shared VehicleState type, which now includes taken (type only).
+  vehicles: { id: string; state: VehicleState }[];
 }
 
 export type CardRow =

@@ -1,0 +1,53 @@
+diff --git a/tests/acceptance/m18/m18d2-suspension-level.test.ts b/tests/acceptance/m18/m18d2-suspension-level.test.ts
+index 773772f3..10db428d 100644
+--- a/tests/acceptance/m18/m18d2-suspension-level.test.ts
++++ b/tests/acceptance/m18/m18d2-suspension-level.test.ts
+@@ -29,7 +29,7 @@ it('AC-M18-41: world level nine, the last, has the drafted towers, channel, grid
+   expect(shipped(id)).toMatchObject(fixed);
+ });
+ 
+-it('AC-M18-41: the note, two hints and the Golden Gate card', () => {
++it('AC-M18-41: the note, two hints and the Akashi Kaikyo Bridge card', () => { // M29 revision
+   const s = shipped(id);
+   expect(s.description).toMatch(/ships.*cable.*towers/i);
+   expect(s.hints!.text).toHaveLength(2);
+@@ -37,10 +37,11 @@ it('AC-M18-41: the note, two hints and the Golden Gate card', () => {
+   expect(s.hints!.text[1]).toMatch(/steel truss/i);
+   expect(s.why).toMatch(/main cable/i);
+   expect(s.card).toMatchObject({
+-    name: 'Golden Gate Bridge', place: 'San Francisco, USA', year: 'opened 1937', span: 'main span 1,280 m',
+-    link: 'https://en.wikipedia.org/wiki/Golden_Gate_Bridge',
++    // M29 revision: Discover has the Golden Gate now (AC-M29-01).
++    name: 'Akashi Kaikyo Bridge', place: 'Kobe, Japan', year: 'opened 1998', span: 'main span 1,991 m',
++    link: 'https://en.wikipedia.org/wiki/Akashi_Kaikyo_Bridge',
+   });
+-  expect(s.card!.why).toMatch(/suspension/i);
++  expect(s.card!.why).toMatch(/strait/i); // M29 revision
+ });
+ 
+ it('AC-M18-41: budget, stars and engineer’s cost follow from the stored best, and the reference passes in budget', slow, () => {
+diff --git a/tests/acceptance/s08/baseline.json b/tests/acceptance/s08/baseline.json
+index 6e7c7ea5..c329bcd4 100644
+--- a/tests/acceptance/s08/baseline.json
++++ b/tests/acceptance/s08/baseline.json
+@@ -248,7 +248,7 @@
+     ],
+     "suspension": [
+       "1271e3ef",
+-      "c505e658855fc9e4d46e437d01a871077960f9aff5045d11f289cf287504623b"
++      "854f18cc8f1aa516f4eff1fd8af90ed758ce7e7642e9e417358d53c8dc54952d"
+     ]
+   }
+ }
+diff --git a/tests/acceptance/s08/campaign.test.ts b/tests/acceptance/s08/campaign.test.ts
+index 950e8903..29614051 100644
+--- a/tests/acceptance/s08/campaign.test.ts
++++ b/tests/acceptance/s08/campaign.test.ts
+@@ -32,6 +32,7 @@ it('AC-S8-02: neither campaign pack permits the truck or a picker', () => {
+   }
+ });
+ const sha = (data: string) => createHash('sha256').update(data).digest('hex');
++// Revised 2026-12-30 (M29: Suspension's card only; user approved M29)
+ it('AC-S8-02: every campaign scenario hash and complete level digest stays fixed', () => {
+   const levels = PACKS.flatMap(p => p.levels.map(level => {
+     const save = newSave({ level, packId: p.id, name: 'Baseline', start: 'empty', design: { schemaVersion: 1, joints: [], members: [] } }, 's1', '2026-12-26T00:00:00Z');

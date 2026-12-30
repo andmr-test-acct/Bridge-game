@@ -15,6 +15,8 @@ export interface DiagnosisInput {
   result: SimResult;
   /** Each vehicle's state when the run stopped. */
   vehicles: { id: string; state: VehicleState | string }[];
+  /** A tornado cut the road before the first break (AC-S17-04). */
+  offBank?: boolean;
 }
 
 export interface Card {

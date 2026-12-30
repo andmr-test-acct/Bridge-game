@@ -6,18 +6,24 @@ The main campaign's coordinator chat reads this first. It settles decisions with
 
 **Branch:** `claude/modest-pasteur-46ep1k`; push only there. If a session is given another branch, say so and ask.
 
-**`main`:** 9497bbbf (2026-12-29, #179 merged with your yes): about 577,800 bytes, limit 650,000. M23's acceptance tests now run as three CI jobs; a full run's longest job took about 10 minutes.
+**`main`:** 81172e4 (2026-12-30, #184 merged with your yes): about 625,800 bytes, limit 650,000.
 
 **The game is live (the user, 2026-12-27):** https://andmr-test-acct.github.io/Bridge-game/, for friends to play-test. `deploy.yml` publishes **on every merge to `main`**, so each merge reaches the testers. A serious problem they report is fixed straight away.
 
 **What's to be done, and in what order, is on the backlog board** ("The backlog" in `CLAUDE.md`). Don't list it here.
 
 ## In progress: how to resume
+**M29 (B-090):** merged 2026-12-30 (PR #184, main 81172e4), live; card done. The sandbox coordinator was told (their #185 merges `main` first).
+
+**B-096, notes on Discover's About panels (card in Waiting):** built and tested on this branch (new "How it works" lines and "Try this" lists, fits without scrolling; M26, M28, M29 words and tests revised). **Waiting for your yes to open the PR** (then merge needs a yes too).
+
+**M28 (B-065):** merged 2026-12-30 (PR #183, main 7a8a3a8), live.
+
 **M27 (B-020, B-078):** both slices merged; slice B is PR #178 (main 9ccc86c7), about 571,700 bytes (limit 580,000), coverage 80.3% (floor 80%). Only your play of the new opening screen is owed (AC-M27-13, B-078). Details: `docs/history/M27-opening.md`. The build chat (session_017SqYseHUTd92fGcrf2oEHn) is finished. The room inside Survive keeps the name "Destroy it".
 
 **M18d1 (B-029):** merged 2026-12-29 (PR #179, main 9497bbbf), all 20 checks passed. **The size limit is now 650,000** (the user, 2026-12-29). Only your play of Cable-stayed is owed (AC-M18-37, B-029). Details: `docs/history/M18d1.md`.
 
-**M18d2 (B-030):** built by Codex, fixed by build chat session_017SqYsdjtAvdXCMkxW6Uv7Y, both merged here with `main` (27591be1, includes #180). No PR yet. Approved by the user (2026-12-29): prices, stars, wording (dated notes under AC-M18-38 to 43). Re-check of the combined code passed (typecheck, lint, unit, 1103 logic, 255 browser; single file 590,994 of 650,000 bytes; iPad frame mean 7.4, 8.2, 7.5 ms over three runs, laptop about 1.5 ms). Screenshots sent for approval. Still owed: the user's OK on the two cards, drawings and "Why?" lines (send screenshots); a decision on frame time (AC-M18-43: 8.6 to 13 ms mean in the build chat against 8 locally, 12 in CI; limits kept so far). Then: add AC-M18-38 to 43 to `tests/milestones.json`, update `docs/acceptance/README.md`, open the PR when they say, tell the sandbox coordinator before merging (Remix keeps the ship channel), and check sandbox PR #181 for clashes in the drawing code. Their play: AC-M18-44. *Now:* PR #182 (the user: merge if everything passes); two 720 px layout faults CI found are fixed (CSS, f2be0305) and CI is running again. Sandbox coordinator is now session_017SqYsd1gu4ydpbbEQenC8p.
+**M18d2 (B-030):** merged 2026-12-29 (PR #182, main c3bab246), all 20 checks passed. Only your play of Cantilever and Suspension is owed (AC-M18-44). M18e (B-039): you said leave it for now. Details: `docs/history/M18d2.md`.
 
 **M26, Discover with Sydney (B-064):** merged 2026-12-29 (PR #173, main 6fb4422, about 560,800 bytes), signed off. The opening screen (Discover beside Sandbox, open to everyone against B-078's 8 levels) is left for B-078; more bridges are B-065. The sandbox's S14 (`claude/friendly-gates-f1wa0x`) must merge `main` in: it also revises AC-M25-11 and the opening screen. Next on the board is the user's to pick.
 

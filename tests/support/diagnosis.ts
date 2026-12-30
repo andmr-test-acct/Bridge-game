@@ -9,6 +9,7 @@ import { DEFAULT_LEVEL, parseLevelSpec, type LevelSpec } from '../../src/core/le
 import { loadLevel } from '../../src/core/level-schema';
 import { VEHICLES, isVehicleId } from '../../src/core/vehicles';
 import { createSimulation, levelRoad, type SimResult } from '../../src/physics/dynamic/simulation';
+import type { VehicleState } from '../../src/physics/dynamic/vehicles';
 import { analyseDesign, deckFromDesign, levelVehicle, modelFromDesign } from '../../src/physics/static/analyse';
 import { solveTruss } from '../../src/physics/static/solver';
 import { deckExtent, vehicleTravel } from '../../src/physics/static/vehicle-loads';
@@ -87,7 +88,8 @@ export function diagnosisFixture(name: FixtureName): DiagnosisFixture {
 
 export interface Played {
   result: SimResult;
-  vehicles: { id: string; state: 'driving' | 'finished' | 'hanging' | 'falling' }[];
+  // Revised 2026-12-30: the simulator's VehicleState now includes 'taken'.
+  vehicles: { id: string; state: VehicleState }[];
 }
 
 /** Run a design to its result, as Test mode does. */

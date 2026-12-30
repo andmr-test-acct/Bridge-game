@@ -1,3 +1,4 @@
+import { drawTornado } from './tornado';
 // Draws the build area, members, joints, anchors and builder feedback
 // (preview, selection, drag, hover, mirror axis). Call after drawScene, within
 // the same transform. What the bridge itself looks like comes from drawnStructure (M14a).
@@ -111,11 +112,11 @@ export function drawDesign(ctx: CanvasRenderingContext2D, camera: Camera, game: 
     ctx.rect(0, 0, camera.viewport.width, Math.max(0, clipY));
     ctx.clip();
   };
-  drawDesignLayers(ctx, camera, game, scenery, clip, fx);
+  drawDesignLayers(ctx, camera, game, scenery, clip, fx, clipY);
   ctx.restore();
 }
 
-function drawDesignLayers(ctx: CanvasRenderingContext2D, still: Camera, game: Game, scenery: string[], clip: () => void, fx?: FxContext): void {
+function drawDesignLayers(ctx: CanvasRenderingContext2D, still: Camera, game: Game, scenery: string[], clip: () => void, fx?: FxContext, floor?: number): void {
   const camera = groundCamera(still, game);
   const { editor, builder } = game;
   const level = game.level;
@@ -170,6 +171,7 @@ function drawDesignLayers(ctx: CanvasRenderingContext2D, still: Camera, game: Ga
   // Destroy it's monster (S5): its body and resting arm stand behind the whole bridge.
   if (game.destroy) {
     drawSnowSky(ctx, camera, game);
+    if (drawTornado(ctx, camera, game, false, floor)) lastDrawOrder.push('tornado-body');
     ctx.save();
     clip();
     drawMonster(ctx, camera, game, !!fx?.reducedMotion, false);
@@ -186,7 +188,7 @@ function drawDesignLayers(ctx: CanvasRenderingContext2D, still: Camera, game: Ga
   if (underwater) clip();
 
   if (game.test) {
-    drawSimulation(ctx, camera, game, ds, effects, !!fx?.reducedMotion);
+    drawSimulation(ctx, camera, game, ds, effects, !!fx?.reducedMotion, floor);
     return;
   }
 
@@ -380,7 +382,7 @@ const HALO_PX = 8;
  * Test mode: the simulated bridge in live stress colours, broken members, anchors and vehicles. In the replay
  * (M7), the frame shown, with the first failure haloed and the vehicles' outlines at the moment of failure.
  */
-function drawSimulation(ctx: CanvasRenderingContext2D, camera: Camera, game: Game, ds: DrawnStructure, effects: readonly Effect[], reducedMotion: boolean): void {
+function drawSimulation(ctx: CanvasRenderingContext2D, camera: Camera, game: Game, ds: DrawnStructure, effects: readonly Effect[], reducedMotion: boolean, floor?: number): void {
   const replay = game.replay;
   const scene = game.resultScene?.player ? game.resultScene : null;
   const sim = replay?.player.sim ?? scene?.player?.sim ?? game.test!.sim;
@@ -414,6 +416,7 @@ function drawSimulation(ctx: CanvasRenderingContext2D, camera: Camera, game: Gam
     if (drawSnow(ctx, camera, game, ds.members)) lastDrawOrder.push('snow');
     drawMonster(ctx, camera, game, reducedMotion, true);
     drawRocks(ctx, camera, game, reducedMotion);
+    if (drawTornado(ctx, camera, game, true, floor)) lastDrawOrder.push('tornado');
   }
   drawEffectsLayer(ctx, effects);
   drawFixMarks(ctx, camera, game, ds);

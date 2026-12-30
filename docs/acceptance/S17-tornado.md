@@ -22,8 +22,8 @@ You choose **Tornado** and press **Twist it!** A dark funnel comes in from the f
    - The train is never taken. Strong takes nothing.
 4. **If the bridge survives, it still counts as held:** "Your bridge held, but the car didn't!" There's confetti at Extreme, as usual.
 5. **A cow flies past at Extreme.** It's only a picture, and no words mention it.
-6. **After a fall, the replay shows the whole moment,** from the start of the trouble to the end of the vehicle's flight, even at 16 to 27 s to watch.
-7. **Two PRs,** with up to 7,000 bytes for both together.
+6. **After a fall, the replay shows the whole moment,** from the start of the trouble to the end of the vehicle's flight, even at 16 to 25 s to watch. *Revised 2026-12-30 (measured on the build; the throwaway gave 16 to 27 s).*
+7. **Two PRs,** with up to 8,500 bytes for both together. *Revised 2026-12-30 (the user agreed to raise the combined size share from 7,000 bytes).*
 8. **After a held run that lost a vehicle,** the card's button is "Watch it fly".
 
 ## Taken as settled (you agreed, 2026-12-30)
@@ -139,7 +139,7 @@ Each is a `DisasterRun` from the first press to its ending, with one tornado. **
   - **Traffic:** once a tornado has taken a vehicle, no new vehicles set off until the next call of any disaster. They then start at the left again, on the bridge as it stands.
   - A run with no tornado is unchanged, whatever its vehicles do.
   - *Probed 2026-12-30:* Heavy river, Railway truss and Steel arch hold Strong, Severe, Severe, Extreme, Extreme in a row, each with the car, the convoy and the heavy truck. The car is taken once and both convoy trucks are taken at each Severe and Extreme. The heavy truck is taken only at Extreme.
-  - *Probed 2026-12-30:* on the starter at Severe, the car is picked up at 3.18 s, before the road comes off its bank at 4.08 s.
+  - *Probed 2026-12-30:* on the starter at Severe, the car is picked up at 3.18 s, before the road comes off its bank at 4.12 s. *Revised 2026-12-30 (the built engine cuts the road at 4.12 s, not the throwaway's 4.08 s).*
 
 - **AC-S17-04** `[Logic]` **The words say it was the tornado.** For a failure whose cause has `kind: 'tornado'` *(all check in play-test)*:
   - the figures sentence says "…during the tornado, …", "…after the tornado had passed, …" or "…before the tornado came, …". The rest of it is as today;
@@ -170,7 +170,7 @@ Each is a `DisasterRun` from the first press to its ending, with one tornado. **
   - Each frame while the tornado is there carries `event.tornado`. Replay runs no simulation, so the funnel, sky, arrows and rubbish come only from it. The flight comes from `taken` and the frame's number.
   - The first break's frame keeps its cause and its tornado, whatever its age (AC-S3-08).
   - **After a fall, the replay** starts 0.8 s before the first of these: a vehicle was picked up, the road was cut, or the first piece broke. It runs to 2 s after the first break or the end of the last flight, whichever is later. As a safety limit it's never longer than 7 s of the run. Every other disaster keeps S4's window exactly.
-    - *Probed 2026-12-30, with the car:* the ready-made bridges need 4.0 to 6.7 s of the run, which is 16 to 27 s to watch at the replay's quarter speed. Low rider at Severe is the longest: the car is picked up at 2.68 s and nothing breaks until 6.62 s. No other ready-made bridge needs more than 5.6 s (22 s to watch). Skip works as today.
+    - *Probed 2026-12-30, with the car:* the ready-made bridges need 4.0 to 6.2 s of the run, which is 16 to 25 s to watch at the replay's quarter speed. Low rider at Severe is the longest: the car is picked up at 2.68 s and nothing breaks until 6.08 s. No other ready-made bridge needs more than 5.9 s (23 s to watch). Skip works as today. *Revised 2026-12-30 (the built engine first breaks Low rider at 6.08 s, not 6.62 s; the range and the second-longest, Two towers at Extreme with 5.85 s, are measured on the build at Severe and Extreme).*
   - **After a held run in which a vehicle was taken,** "Watch it fly" plays from 0.8 s before the first was picked up to the end of the last flight.
   - In a run with no tornado, frames have no `tornado` key and are the same as before this slice.
 
@@ -228,7 +228,7 @@ Each is a `DisasterRun` from the first press to its ending, with one tornado. **
 
 ### Size, and you
 
-- **AC-S17-12** `[Build]` **Size.** PR A and PR B together add at most **7,000 bytes**, each measured over its own merge base with `main` (`compare-size.sh`, both byte counts recorded). The file stays within the overall limit in `tests/support/size.ts`.
+- **AC-S17-12** `[Build]` **Size.** PR A and PR B together add at most **8,500 bytes**, each measured over its own merge base with `main` (`compare-size.sh`, both byte counts recorded). The file stays within the overall limit in `tests/support/size.ts`. *Revised 2026-12-30 (the user agreed to raise the combined size share from 7,000 bytes).*
   - *Probed 2026-12-30:* the throwaway engine, with vehicles picked up, added 1,880 bytes, with no words or drawing. *An estimate for the rest, not measured:* words, cards and run about 1,300; the funnel, sky and rubbish about 2,500; the flight about 900; the cow about 300.
   - *Probed 2026-12-30:* `main` is 595,992 bytes. With all of S17's share that is about 603,000 of 650,000.
   - **If it goes over,** cut the dust first, then the leaves. The cow, funnel, arrows, sky and flight stay, because you asked for them: dropping one needs your yes.

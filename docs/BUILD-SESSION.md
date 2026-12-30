@@ -239,3 +239,9 @@ None of these blocks a build. The user does them, the iPad ones when they have a
 - **Levels 9 and 10** (M11), played by the user; the same for M14's look at Last crossing (level 10).
 - **iPad, by milestone:** M6, M7, M8 and M12 (both orientations); M9 (landscape); M14a, M14c and M14e (toolbar rows, nothing cut off, hint 4 with Why open, touch sizes, joints not crowding, touch selection); M18b3 (the bridge book's tabs against Safari's toolbar).
 - **M13 on the iPad (1024 × 768, touch):** (1) every toolbar button can be tapped, especially Force Analysis, Hint, the test speed and Test; (2) the HUD reads well in its narrower wrapped form, including "Over budget"; (3) the two colour-mode buttons, Fit view and the rail's tab are easy to hit; (4) chained placement by tap, and a second finger mid-chain stops it with no extra member.
+
+## M29, the Golden Gate and Akashi (2026-12-30), on `claude/bridge-m29-build`; no PR; the campaign coordinator reviews it
+- **Built:** AC-M29-01 to 11 (card B-090). Part A is the Akashi card; part B is the fourth Discover bridge. Both test patches in `tests/m29-updates/` are applied.
+- **Code:** `src/render/backdrop.ts` now lists each drawing's area and origin in `places`, and each city's sky and waterline in `cities`. The card's picture is `src/discover/golden-gate-card.svg`.
+- **Play-test fix (2026-12-30):** falling things vanished at 4.4 m below the road; while testing or replaying they now reach the drawn water at 5.6 m (`src/render/scenery.ts`; not in Build, where M28's AC-M28-11 samples just below the anchor plates). Sea Link (M28) had the same gap: fixed too, as the user asked.
+- **Owed:** AC-M29-12, the user's play-test (laptop and iPad).

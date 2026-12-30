@@ -5,12 +5,13 @@ import type { EventKind, EventStrength, MonsterLook } from '../../core/event-pla
 import { roadLevel } from '../../core/ground';
 import { anchorsWithPiers, type LevelSpec } from '../../core/level';
 import { MATERIALS } from '../../core/materials';
-import { hypot } from '../../core/trig';
+import { atan2, hypot } from '../../core/trig';
 import { choiceVehicles, vehicleWord, type VehicleChoice } from '../../core/vehicles';
 import { createSimulation, levelRoad, type Simulation } from '../../physics/dynamic/simulation';
 import { createEvents, type SimEvents } from '../../physics/events/engine';
 import { MONSTER_SECONDS, THUMP_TIMES } from '../../physics/events/monster';
 import { ROCK_SECONDS } from '../../physics/events/rock';
+import { PATH, TAKES, TORNADO_SECONDS } from '../../physics/events/tornado';
 import { SNOW_SECONDS } from '../../physics/events/snow';
 import { EventHistory } from '../../replay/event-history';
 import type { ReplayFrame } from '../../replay/frame';
@@ -23,7 +24,7 @@ export type Ending = 'fell' | 'cut' | 'damaged' | 'held' | 'held-extreme';
 /** Presses this close to the last one don't count (frames). */
 const PRESS_GAP = 60;
 /** No call is taken until the monster has gone, the rocks have fallen or it has stopped snowing (frames). */
-const VISIT_FRAMES = { monster: MONSTER_SECONDS * 60, rock: ROCK_SECONDS * 60, snow: SNOW_SECONDS * 60 };
+const VISIT_FRAMES = { monster: MONSTER_SECONDS * 60, rock: ROCK_SECONDS * 60, snow: SNOW_SECONDS * 60, tornado: TORNADO_SECONDS * 60 };
 /** With no traffic, it has held this long after the shaking stops. */
 const HELD_FRAMES = 60;
 /** With traffic, a vehicle has this long after the shaking stops to cross. */
@@ -37,6 +38,7 @@ export const LEAD_FRAMES = 48;
 /** to this long after the first break, or after the closest call. */
 export const COLLAPSE_FRAMES = 120;
 /** A road's end this far from its bank no longer joins it (m). */
+export const FLIGHT_SECONDS = 3;
 const JOINED = 0.3;
 /** A piece of road that has dropped this far has fallen (m). */
 const DROPPED = 1;
@@ -48,7 +50,7 @@ export class DisasterRun {
   /** What the next call sets off. */
   disaster: EventKind = 'quake';
   /** What came with the last call: null before one, and after an earthquake. */
-  look: MonsterLook | 'rocks' | 'meteor' | 'snow' | 'avalanche' | null = null;
+  look: MonsterLook | 'rocks' | 'meteor' | 'snow' | 'avalanche' | 'tornado' | null = null;
   /** The monster's spot (m): the last hit, until a call or a button moves it. `aiming`: you chose it, not the seed. */
   aiming = false;
   private at!: number;
@@ -63,7 +65,9 @@ export class DisasterRun {
   /** What broke first: `name` is the sentence that says so, as after a test. */
   firstBreak: { frame: number; piece: string | null; anchor: string | null; name: string } | null = null;
   /** For the first break (S13): was it any call's but a quake's, had that yet to reach the bridge, and was there little snow yet (S10)? */
-  atBreak!: { called: boolean; early: boolean; unlanded: 'monster' | 'rock' | 'meteor' | null };
+  atBreak!: { called: boolean; early: boolean; unlanded: 'monster' | 'rock' | 'meteor' | 'tornado' | null };
+  taken: { vehicle: number; frame: number; x: number; y: number; heading: number }[] = [];
+  get cutAt(): number | null { return this.cut; }
   ending: Ending | null = null;
   sim!: Simulation;
   history!: EventHistory;
@@ -122,14 +126,14 @@ export class DisasterRun {
     const { at, aiming, ring, cut } = this;
     const hit = !aiming && ring === 'hit';
     const falling = this.lastKind === 'rock' && this.visiting;
-    const shown = this.disaster !== 'quake' && this.disaster !== 'snow' && (falling || aiming || ring === 'shown' || (hit && cut !== null));
+    const shown = (this.disaster === 'monster' || this.disaster === 'rock') && (falling || aiming || ring === 'shown' || (hit && cut !== null));
     return { at, moves: !falling && hit && cut === null, shown, seed: aiming ? null : this.seed, aiming };
   }
 
   /** The last disaster, even when the next choice is different. */
   get lastKind(): EventKind {
     const { look } = this;
-    return look === 'rocks' || look === 'meteor' ? 'rock' : look === 'snow' || look === 'avalanche' ? 'snow' : look ? 'monster' : 'quake';
+    return look === 'tornado' ? 'tornado' : look === 'rocks' || look === 'meteor' ? 'rock' : look === 'snow' || look === 'avalanche' ? 'snow' : look ? 'monster' : 'quake';
   }
 
   /** The call that produced a recorded frame, even in an earlier first-break replay. */
@@ -162,27 +166,30 @@ export class DisasterRun {
     if (!this.ready) return;
     const { disaster } = this;
     const snow = disaster === 'snow';
-    const aimed = disaster !== 'quake' && !snow;
+    const tornado = disaster === 'tornado';
+    const aimed = disaster === 'monster' || disaster === 'rock';
     const rock = disaster === 'rock';
     if (aimed && !keep && this.spot.moves) this.move();
     // The closest call is the last disaster's: only earthquake after earthquake adds up (S4).
-    if (aimed || snow || this.look) this.forget();
+    if (aimed || snow || tornado || this.look) this.forget();
+    this.taken = [];
     this.pressed = this.frame;
     this.strength = strength;
     this.phase = 'shaking';
     this.ending = this.stopped = null;
-    this.look = snow ? (strength === 'extreme' ? 'avalanche' : 'snow') : rock ? (strength === 'extreme' ? 'meteor' : 'rocks') : aimed ? (strength === 'extreme' ? 'rift' : 'rumble') : null;
+    this.look = tornado ? 'tornado' : snow ? (strength === 'extreme' ? 'avalanche' : 'snow') : rock ? (strength === 'extreme' ? 'meteor' : 'rocks') : aimed ? (strength === 'extreme' ? 'rift' : 'rumble') : null;
     if (aimed) {
       this.ring = 'hit';
       this.called = true;
       this.struck = { at: this.at, seed: this.seed };
       this.events.command({ type: rock ? 'rocks' : 'thump', strength, aim: this.at });
-    } else this.events.command({ type: snow ? 'snow' : 'shake', strength });
+    } else this.events.command({ type: tornado ? 'tornado' : snow ? 'snow' : 'shake', strength });
     if (this.cut === null && !this.joined()) this.cut = this.frame;
   }
 
   /** Your own spot, to the half metre. */
   aim(x: number): void {
+    if (this.disaster === 'tornado') return;
     const { start, end } = this.span;
     this.at = Math.round(Math.min(end.x, Math.max(start.x, x)) * 2) / 2;
     this.aiming = true;
@@ -209,11 +216,21 @@ export class DisasterRun {
   step(): void {
     if (this.phase === 'ready' || this.phase === 'ended') return;
     const { sim } = this;
+    const previous = this.history.frames.at(-1)!;
     sim.step();
     this.history.capture();
     const frame = this.frame;
     const shot = this.history.frames[this.history.frames.length - 1];
 
+    const tornado = this.lastKind === 'tornado';
+    if (tornado && frame - this.pressed >= PATH.at * 60 && frame - this.pressed <= (PATH.at + PATH.seconds) * 60) {
+      sim.vehicles.forEach((v, vehicle) => {
+        if (!TAKES[this.strength!].some((id) => id === v.id) || previous.vehicles[vehicle]?.state !== 'driving' && v.state !== 'taken') return;
+        if (!(v.state === 'taken' || v.fallen) || this.taken.some((t) => t.vehicle === vehicle)) return;
+        const a = v.wheels[0], b = v.wheels.at(-1)!;
+        this.taken.push({ vehicle, frame, x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, heading: atan2(a.y - b.y, a.x - b.x) });
+      });
+    }
     if (sim.breaks.length > this.seen) {
       this.seen = sim.breaks.length;
       this.broke = frame;
@@ -248,20 +265,26 @@ export class DisasterRun {
     if (this.cut === null && !this.joined()) {
       this.cut = frame;
       // The ring shows where the monster hit, even if you turned Aim off while it was thumping. Snow hits no spot (S10).
-      if (snow) this.ring = 'surprise';
+      if (snow || tornado) this.ring = 'surprise';
       else if (this.visiting && !this.aiming) Object.assign(this, this.struck, { ring: 'hit' });
     }
     if (this.cut !== null) {
       // Never before the monster has gone, so all three thumps are seen; a storm doesn't keep a cut run waiting.
-      if ((snow || !this.visiting) && (frame - Math.max(this.cut, this.broke) > QUIET_FRAMES || frame - this.cut >= FALL_FRAMES)) this.end(this.fell() ? 'fell' : 'cut');
+      if ((snow || !this.visiting) && this.flightDone && (frame - Math.max(this.cut, this.broke) > QUIET_FRAMES || frame - this.cut >= FALL_FRAMES)) this.end(this.fell() ? 'fell' : 'cut');
     } else if (this.stopped !== null) {
       const since = frame - this.stopped;
-      if (this.traffic ? crossed : since >= HELD_FRAMES) {
+      const taken = tornado && this.taken.length > 0;
+      const held = taken ? since >= HELD_FRAMES && sim.vehicles.every((v) => v.finished || v.state === 'taken') : this.traffic ? crossed : since >= HELD_FRAMES;
+      if (held && this.flightDone) {
         const { broken, loose } = this.tally;
         // The monster hits an empty road just as hard, and snow weighs the same, so their Extreme counts with traffic off; a quake's doesn't.
         this.end(broken || loose ? 'damaged' : this.strength === 'extreme' && (this.look || this.traffic) ? 'held-extreme' : 'held');
       } else if (since >= CROSSING_FRAMES) this.end('cut');
     }
+  }
+
+  private get flightDone(): boolean {
+    return !this.taken.length || this.frame - this.taken.at(-1)!.frame >= FLIGHT_SECONDS * 60;
   }
 
   /** The whole bridge again, waiting. The strength, the disaster and the spot stay, and the ring shows where it hit. */
@@ -294,6 +317,7 @@ export class DisasterRun {
     this.pressed = this.broke = -Infinity;
     this.stopped = this.cut = this.look = null;
     this.seen = this.home = 0;
+    this.taken = [];
     this.breakClip = [];
     this.forget();
   }
@@ -327,7 +351,7 @@ export class DisasterRun {
     const landed = kind === 'rock' ? this.events.bodies.some((b) => b.hit >= 0) : this.frame - this.pressed > THUMP_TIMES[0] * 60;
     // Less than 1 s after the first call of any kind since then: no second call can come that soon.
     const early = kind === 'snow' && this.frame - this.events.commands[0].frame < 60;
-    this.atBreak = { called: kind !== 'quake', early, unlanded: kind === 'quake' || kind === 'snow' || aimed > 1 || landed ? null : this.look === 'meteor' ? 'meteor' : kind };
+    this.atBreak = { called: kind !== 'quake', early, unlanded: kind === 'tornado' ? (this.frame - this.pressed < PATH.at * 60 ? 'tornado' : null) : kind === 'quake' || kind === 'snow' || aimed > 1 || landed ? null : this.look === 'meteor' ? 'meteor' : kind };
     this.firstBreak = {
       frame: this.frame,
       piece: result.failure!.memberId,
