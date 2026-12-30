@@ -68,6 +68,7 @@
   - Sydney Harbour Bridge (Sydney, Australia), Brooklyn Bridge (New York, USA), Bandra-Worli Sea Link (Mumbai, India).
   - Each has its own small picture of its bridge `(check in play-test)`. No two are the same.
   - The three fit in one row, with nothing cut off, at 1366×768, 1280×720, 1180×820 and 1024×768.
+  - *Revised 2026-12-30 (M29): four cards, the Golden Gate last; AC-M29-04.*
 - **AC-M28-02** `[Logic]`. **Both bridges are legal and carry all three vehicles.**
   - Every piece is within its longest length, and every joint is on the level's grid (0.25 m Brooklyn, 0.5 m Sea Link) and outside the towers.
   - Brooklyn costs $31,194 and the Sea Link $17,021.

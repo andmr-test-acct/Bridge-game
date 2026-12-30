@@ -43,7 +43,8 @@
     "M25": "in-progress",
     "M26": "done",
     "M27": "in-progress",
-    "M28": "done"
+    "M28": "done",
+    "M29": "done"
   },
   "built": {
     "S17": ["AC-S17-01", "AC-S17-02", "AC-S17-03", "AC-S17-04", "AC-S17-05", "AC-S17-06"],

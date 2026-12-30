@@ -7,6 +7,7 @@ import type { VehicleChoice } from '../core/vehicles';
 import sydney from './sydney.json';
 import brooklyn from './brooklyn.json';
 import seaLink from './sea-link.json';
+import goldenGate from './golden-gate.json';
 
 export const SPLASH =
   'Discover flips the script. Here are famous bridges, already built and simplified. See how each one works, then change it and find out if you can do better.';
@@ -83,6 +84,19 @@ export const BRIDGES: DiscoverBridge[] = [
       ['Why cables', 'they let the road cross two 250 m gaps with only one tower between them.'],
     ],
     note: 'Simplified: far smaller, with 6 cables instead of 264. The steel under the road stands in for a concrete box.',
+  },
+  {
+    id: 'golden-gate', name: goldenGate.level.name, place: 'San Francisco, USA',
+    level: parseLevelSpec(goldenGate.level), design: unpack(goldenGate.joints, goldenGate.members),
+    vehicles: ['car', 'truck', 'heavy-truck', 'monster-truck', 'truck-convoy'],
+    about: [
+      ['Where', 'San Francisco, USA'],
+      ['Built', '1933 to 1937'],
+      ['Type', 'suspension bridge. The road hangs from long cables draped over two tall towers.'],
+      ['How it works', 'the hangers pass the load up to the main cables. A steel truss under the road spreads each vehicle over several hangers.'],
+      ['Why the arch', 'an old fort stands at the San Francisco end. The arch carries the road over it, so the fort could stay.'],
+    ],
+    note: 'Simplified: far smaller, with 14 hangers instead of 250 pairs. Take out the middle cable and its hangers: here, a car still crosses, but a truck falls.',
   },
 ];
 

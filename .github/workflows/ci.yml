@@ -99,7 +99,7 @@ jobs:
           - { group: f, milestones: 'M5,M11,M13' }
           - { group: g, milestones: 'S4,S6,S15' }
           - { group: h, milestones: 'S5,S7,S12,S17' }
-          - { group: i, milestones: 'S8,S11,S13,M24,M25,M26,M27,M28' }
+          - { group: i, milestones: 'S8,S11,S13,M24,M25,M26,M27,M28,M29' }
           - { group: j, milestones: 'S9,S10,S14,S16' }
           - { group: k, milestones: 'M23', shard: '1/3' }
           - { group: l, milestones: 'M23', shard: '2/3' }

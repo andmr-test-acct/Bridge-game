@@ -29,7 +29,7 @@ it('AC-M18-41: world level nine, the last, has the drafted towers, channel, grid
   expect(shipped(id)).toMatchObject(fixed);
 });
 
-it('AC-M18-41: the note, two hints and the Golden Gate card', () => {
+it('AC-M18-41: the note, two hints and the Akashi Kaikyo Bridge card', () => { // M29 revision
   const s = shipped(id);
   expect(s.description).toMatch(/ships.*cable.*towers/i);
   expect(s.hints!.text).toHaveLength(2);
@@ -37,10 +37,11 @@ it('AC-M18-41: the note, two hints and the Golden Gate card', () => {
   expect(s.hints!.text[1]).toMatch(/steel truss/i);
   expect(s.why).toMatch(/main cable/i);
   expect(s.card).toMatchObject({
-    name: 'Golden Gate Bridge', place: 'San Francisco, USA', year: 'opened 1937', span: 'main span 1,280 m',
-    link: 'https://en.wikipedia.org/wiki/Golden_Gate_Bridge',
+    // M29 revision: Discover has the Golden Gate now (AC-M29-01).
+    name: 'Akashi Kaikyo Bridge', place: 'Kobe, Japan', year: 'opened 1998', span: 'main span 1,991 m',
+    link: 'https://en.wikipedia.org/wiki/Akashi_Kaikyo_Bridge',
   });
-  expect(s.card!.why).toMatch(/suspension/i);
+  expect(s.card!.why).toMatch(/strait/i); // M29 revision
 });
 
 it('AC-M18-41: budget, stars and engineer’s cost follow from the stored best, and the reference passes in budget', slow, () => {
