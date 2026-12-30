@@ -13,7 +13,7 @@ The main campaign's coordinator chat reads this first. It settles decisions with
 **What's to be done, and in what order, is on the backlog board** ("The backlog" in `CLAUDE.md`). Don't list it here.
 
 ## In progress: how to resume
-**B-065, Sea Link and Brooklyn for Discover (M28; card in Waiting).** Pass 2, the full criteria, is written in `docs/acceptance/M28-discover-bridges.md` (2026-12-30): **waiting for your approval and decision 7** (at the end of the file: the Sea Link's piers in a Sandbox copy; recommended: leave them and add a card). On approval: record it in that file, add the M28 row to `docs/acceptance/README.md`, mark AC-M26-03, 04 and 12 revised, then the test-writer, then the build. Two slices on one branch, one PR and one merge. The sandbox coordinator reviews only if decision 7 is b.
+**B-065, Sea Link and Brooklyn for Discover (M28; card in Waiting).** Pass 2, the full criteria, is written in `docs/acceptance/M28-discover-bridges.md` (2026-12-30): **waiting for your approval** (decision 7a made 2026-12-30: the piers in a Sandbox copy are B-093). On approval: record it in that file, add the M28 row to `docs/acceptance/README.md`, mark AC-M26-03, 04 and 12 revised, then the test-writer, then the build. Two slices on one branch, one PR and one merge.
 
 **M27 (B-020, B-078):** both slices merged; slice B is PR #178 (main 9ccc86c7), about 571,700 bytes (limit 580,000), coverage 80.3% (floor 80%). Only your play of the new opening screen is owed (AC-M27-13, B-078). Details: `docs/history/M27-opening.md`. The build chat (session_017SqYseHUTd92fGcrf2oEHn) is finished. The room inside Survive keeps the name "Destroy it".
 

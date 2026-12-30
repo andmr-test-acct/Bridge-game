@@ -13,6 +13,7 @@
 4. **b.** The bridges and backdrops go live together.
 5. **b.** The drawings in `docs/design/b065/` are used as they are. The Sea Link's is option C, with the Gateway of India and the Taj hotel.
 6. The About words are approved.
+7. **a.** A Sea Link copy in the Sandbox has nothing drawn under its two pier anchors. Left for now: B-093.
 
 **Approved M26 rules this changes** (your approval of M28 covers them):
 - AC-M26-03: the cards are Sydney, Brooklyn, Sea Link.
@@ -213,13 +214,8 @@ The Sea Link article is marked as needing more citations. Its dates and spans we
 - The stresses are exact for these shapes. Any later change to a bridge means probing again.
 - **iPad speed:** while you pan or zoom, the drawing is redrawn every frame. If the iPad is slow, the build draws it once as a picture and moves that.
 - The drawings load a moment after the game starts, so the scenery must be redrawn once they're ready.
-- An exported copy has the Sandbox's plain river, not the city; Sydney's does the same. **The Sea Link's two pier anchors float there** (decision 7).
+- An exported copy has the Sandbox's plain river, not the city; Sydney's does the same. **The Sea Link's two pier anchors float there** (decision 7a; B-093).
 - What Force Analysis shows for the shapes in AC-M28-05 wasn't checked (B-092).
-
-## Decision for you
-7. **The Sea Link copy in the Sandbox: its two piers have nothing under them, only the anchors. Is that all right for now?**
-   - a. Yes. It works the same, and a card records the fix. **Recommended:** the fix changes shared Sandbox drawing, so the sandbox coordinator would review it.
-   - b. No. M28 also draws them in the Sandbox (AC-M28-06 gets a line for it).
 
 ## Appendix: the bridges
 In the form of `src/discover/sydney.json`, so the build can use them as they are. *Changed in pass 2:* the banks go down to −20, and the Sea Link's `mood` is `river-dusk`. The pieces are as decided.
