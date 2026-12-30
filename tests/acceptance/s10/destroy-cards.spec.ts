@@ -73,7 +73,8 @@ test('AC-S10-11: Why did it break? says it was the snow, in S13\'s order, and Se
   const words = d(page, 'why-card').locator('p');
   await expect(words.nth(0)).toHaveText('The road was stretched too far and snapped.');
   await expect(words.nth(1)).toHaveText("Snow piled up on every piece while the bridge was carrying the car. A bridge that is fine for ordinary traffic can still break when there's this much extra weight.");
-  await expect(d(page, 'why-figures')).toContainText("during the snowstorm, when the car's front wheels were 50% across.");
+  // Revised 2026-12-30 (S19, the user agreed): the figures name the disasters.
+  await expect(d(page, 'why-figures')).toContainText('Severe snowstorm.');
   await press(page, 'see-it');
   expect(await page.evaluate(() => (window.__bridgeTest as unknown as { getForces(): { source: string } | null }).getForces()?.source)).toBe('disaster');
 });

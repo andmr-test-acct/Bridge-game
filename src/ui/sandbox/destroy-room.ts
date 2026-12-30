@@ -6,7 +6,7 @@ import { readyOf, STARTER } from '../../sandbox/starter';
 import { edited, saveCopy } from '../../sandbox/save-copy';
 import type { Game } from '../../game';
 import { diagnose, type Focus } from '../../learning/diagnosis';
-import { DESTROY_WORDS as W } from '../../learning/destroy-words';
+import { DESTROY_WORDS as W, brokeLine, order } from '../../learning/destroy-words';
 import type { Moment } from '../../learning/forces';
 import { VEHICLE_CHOICES, vehicleWord, type VehicleChoice } from '../../core/vehicles';
 import { ReplayPlayer, REPLAY_SLOW_MOTION } from '../../replay/player';
@@ -160,10 +160,12 @@ export class DestroyRoom {
     const { run } = this;
     if (run.visiting) return;
     this.chosen = strength;
-    if (run.ending === 'fell' || run.ending === 'cut') this.putBack();
+    // A stronger try on an unbroken bridge starts on a whole one, at the same spot (S19).
+    const fresh = run.ready && run.startsFresh(strength);
+    if (fresh || run.ending === 'fell' || run.ending === 'cut') this.putBack();
     else this.show('live');
     if (run.ready) this.seen = null; // another disaster: the earlier moment goes with its card
-    run.call(strength, keep);
+    run.call(strength, keep || fresh);
   }
 
   /** A card's Try button: the same disaster again, stronger, at the same spot. */
@@ -265,7 +267,9 @@ export class DestroyRoom {
     const { card } = diagnose({ level: game.vehicleLevel, design: game.editor.design, result: sim.result(), vehicles: sim.vehicles, offBank: run.cutAt !== null && run.cutAt < run.firstBreak!.frame });
     const lines = [run.firstBreak!.name, atBreak.early ? W.early : atBreak.unlanded ? W.before[atBreak.unlanded] : card.why];
     if (this.instant) lines.push(atBreak.called ? W.instantCalled : W.instant);
-    return { lines, figures: card.what };
+    const earlier = brokeLine(run.presses, run.brokeIn);
+    if (earlier) lines.splice(1, 0, earlier);
+    return { lines, figures: `${order(run.presses)}. ${W.tally(run.tally)}` };
   }
 
   /** It broke on the first frame, so there's none with any force in it to show. */

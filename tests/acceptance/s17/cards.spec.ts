@@ -40,7 +40,7 @@ test('AC-S17-10: held with nothing taken: today\'s heading and buttons, the torn
   expect(await read(page)).toMatchObject({ disaster: 'tornado', strength: 'severe', look: 'tornado' });
 });
 
-test('AC-S17-10: held but the car taken: its heading, "Watch it fly", then "Try Extreme" on the bridge as it stands', async ({ page }) => {
+test('AC-S17-10: held but the car taken: its heading, "Watch it fly", then "Try Extreme"', async ({ page }) => {
   await startTornado(page, build.url(), 'heavy');
   await drive(page, 'car'); // Revised 2026-12-30 (the user agreed): the saved Heavy river starts with the heavy truck.
   await card(page, 'severe');
@@ -53,10 +53,10 @@ test('AC-S17-10: held but the car taken: its heading, "Watch it fly", then "Try 
   await page.clock.runFor(900);
   await press(page, 'skip');
   await page.clock.runFor(550);
-  const frame = (await read(page)).frame;
   await press(page, 'stronger');
   await step(page, 2);
-  expect(await read(page)).toMatchObject({ disaster: 'tornado', strength: 'extreme', frame: frame + 2 });
+  // Revised 2026-12-30 (S19, the user agreed): nothing broke, so it starts fresh.
+  expect(await read(page)).toMatchObject({ disaster: 'tornado', strength: 'extreme', frame: 2 });
 });
 
 test('AC-S17-10: "Try a truck" calls the same tornado on a whole bridge with Traffic on', async ({ page }) => {
@@ -125,7 +125,8 @@ test('AC-S17-10: Why did it break? says it was the tornado, in S13\'s order', as
   await expect(words.nth(0)).toHaveText((await read(page)).firstBreak!.name);
   await expect(words.nth(1)).toContainText('The tornado lifted the road');
   await expect(words.nth(1)).toContainText('A bridge that is fine for ordinary traffic can still break when the wind lifts it this hard.');
-  await expect(d(page, 'why-figures')).toContainText('the tornado');
+  // Revised 2026-12-30 (S19, the user agreed): the figures name the disasters.
+  await expect(d(page, 'why-figures')).toContainText('Severe tornado.');
 });
 
 test('AC-S17-10: Edit\'s "Twist it!" takes you back and calls a tornado at the chosen strength', async ({ page }) => {

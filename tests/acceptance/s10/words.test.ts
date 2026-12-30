@@ -1,4 +1,5 @@
 // S10 PR A (AC-S10-05): the words say it was the snow. The wording is "check in play-test"; these assert the criteria's sentences.
+// Revised 2026-12-30 (S19, the user agreed): whyWords().figures is the disasters and the tally; diagnose() still builds the sentence.
 import { describe, expect, it } from 'vitest';
 import type { EventCause, EventStrength } from '../../../src/core/event-plan';
 import { diagnose } from '../../../src/learning/diagnosis';
@@ -99,8 +100,8 @@ describe("AC-S10-05: Why did it break?, in S13's order", () => {
     const at = broken(destroyRoom({ site: 'starter' }), 'severe');
     const words = whyWords(at.room);
     expect(words.lines).toEqual([ROAD, why(true)]);
-    expect(words.figures).toBe(todaysCard(at).what);
-    expect(words.figures).toContain('during the snowstorm');
+    expect(words.figures).toMatch(/^[^.]+\. \d+ of \d+ pieces broke\. .*came loose\.$/);
+    expect(todaysCard(at).what).toContain('during the snowstorm');
     everyday(words.lines);
   }, 30000);
 
@@ -112,7 +113,7 @@ describe("AC-S10-05: Why did it break?, in S13's order", () => {
       expect(at.room.run.firstBreak!.frame).toBeGreaterThan(1);
       const words = whyWords(at.room);
       expect(words.lines).toEqual([at.room.run.firstBreak!.name, EARLY]);
-      expect(words.figures).toContain('during the snowstorm');
+      expect(todaysCard(at).what).toContain('during the snowstorm');
       everyday(words.lines);
     }, 30000);
   }
@@ -138,7 +139,7 @@ describe("AC-S10-05: Why did it break?, in S13's order", () => {
     const words = whyWords(broken(at, 'severe', 'monster').room);
     expect(words.lines[1]).toBe(todaysCard(at).why);
     expect(words.lines[1]).toContain('The monster thumped the road');
-    expect(words.figures).toContain("during the monster's visit");
+    expect(todaysCard(at).what).toContain("during the monster's visit");
     expect(words.lines.join(' ')).not.toMatch(/snow/i);
   }, 30000);
 });

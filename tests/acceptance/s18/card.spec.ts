@@ -70,7 +70,7 @@ test('AC-S18-01: lying snow is still there when you come back', async ({ page })
   expect((await snow(page)).snow!.depth).toBe(depth);
 });
 
-test('AC-S18-01: a taken car stays taken, and the next try still works on the bridge as it stands', async ({ page }) => {
+test('AC-S18-01: a taken car stays taken, and the next try still works', async ({ page }) => {
   await startTornado(page, build.url(), 'heavy');
   await drive(page, 'car');
   await card(page, 'severe');
@@ -81,7 +81,8 @@ test('AC-S18-01: a taken car stays taken, and the next try still works on the br
   expect(await snapshot(page)).toEqual(before);
   await onCard(page, 'stronger');
   await step(page, 2);
-  expect(await state(page)).toMatchObject({ strength: 'extreme', frame: before.run.frame + 2 });
+  // Revised 2026-12-30 (S19, the user agreed): nothing broke, so the stronger try starts fresh.
+  expect(await state(page)).toMatchObject({ strength: 'extreme', frame: 2 });
 });
 
 test('AC-S18-01: no confetti plays again', async ({ page }) => {
