@@ -10,7 +10,7 @@ Today, going to Edit after a disaster throws the run away, and the disaster's fo
 ## Words
 
 - **A change to the bridge:** anything that goes into Undo (add, remove, move, material, pier), Undo and Redo themselves, and picking another vehicle. Undoing a change doesn't take it back. Save a copy, selecting, Mirror, Speed and moving the view are not changes.
-- **A finished run:** the disaster has ended and its end card has shown.
+- **A finished run:** the latest disaster has ended and its end card has shown. *Revised 2026-12-30 (the Help redesign chat's check; the user agreed): "latest".*
 
 ## Criteria
 
@@ -24,6 +24,7 @@ Today, going to Edit after a disaster throws the run away, and the disaster's fo
   - Change the bridge, then leave Edit: a whole bridge and a waiting car, as today.
   - Edit's Shake it! (Call it!, Let it snow!, Twist it!) starts a new run on a whole bridge, as today, changed or not.
   - **Reset** ends it too: after Reset, Edit and back gives a whole bridge and a waiting car, and Force Analysis shows no disaster moment.
+  - **Another disaster**, on the same run too (the main button, Try Severe, Try Extreme, Try a truck), ends the earlier end card and Disaster moment. When it finishes, its own end card is the one kept, and Disaster moment comes back only after you press See it again. Until it finishes, the run is unfinished (AC-S18-01). See it still shows the first piece that broke since the bridge was whole, even if an earlier disaster broke it, as today. *Added 2026-12-30 (the Help redesign chat's check; the user agreed).*
   - Opening another bridge or leaving Destroy it ends it. Nothing is saved: reloading the page forgets it.
 
 - **AC-S18-03** `[Browser]` **The disaster moment comes back.**
