@@ -6,14 +6,14 @@ The main campaign's coordinator chat reads this first. It settles decisions with
 
 **Branch:** `claude/modest-pasteur-46ep1k`; push only there. If a session is given another branch, say so and ask.
 
-**`main`:** 24cd995b (2026-12-30, #188 merged with your yes): 635,476 bytes, limit 650,000 (about 14,500 left, shared with the sandbox).
+**`main`:** 46273074 (2026-12-30, sandbox #189): 635,694 bytes, limit 650,000 (about 14,300 left, shared with the sandbox).
 
 **The game is live (the user, 2026-12-27):** https://andmr-test-acct.github.io/Bridge-game/, for friends to play-test. `deploy.yml` publishes **on every merge to `main`**, so each merge reaches the testers. A serious problem they report is fixed straight away.
 
 **What's to be done, and in what order, is on the backlog board** ("The backlog" in `CLAUDE.md`). Don't list it here.
 
 ## In progress: how to resume
-**Help rework (B-098), started 2026-12-30.** You chose to rework all of it, with a Force Analysis section and Help in the other sections. Findings: `docs/design/2026-12-help-review.md`. The sandbox's reply is in it. To resume: draft wording and criteria for you to approve. Nothing is approved to build. You haven't answered whether to run the B-081 speed check.
+**Help and Force Analysis redesign (B-098).** Chat "Help menu and force analysis" (session_017SqYsekQhYoYi5goXD1Fj7, branch `claude/bold-archimedes-f3ne9j`) leads it and drafts all the wording (`docs/design/2026-12-help-and-forces-wording.md` there). It reports you approved the plan on 2026-12-30: direction only, no wording, criteria, tests or code. **Here: don't draft Help wording; review it when that chat asks**, before you see it. B-098 is still this chat's card. Findings: `docs/design/2026-12-help-review.md`. You haven't answered whether to run the B-081 speed check.
 
 M28, M29, B-096 and the small faults B-093 to B-095 are merged and live (`docs/history/2026-12-30-planning.md`).
 

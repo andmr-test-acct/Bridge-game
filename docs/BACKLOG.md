@@ -2,12 +2,11 @@
 
 **A copy, not the live list.** The live backlog is the board (link in `CLAUDE.md`, "The backlog"). Don't edit this page: change the board, then run `npm run backlog:copy`. Within a stage, the top row comes first.
 
-## Now (2)
+## Now (1)
 
 | Card | What | Category | Type | Owner | Size | Notes |
 |---|---|---|---|---|---|---|
-| B-036 | Monster Rift: one leg overlaps the bank at the outer aims | Survive | fault | Sandbox | Small | When you aim Rift, one of the monsters, at either end of the bridge, one leg is drawn slightly over the river bank. It only affects how it looks. [Link](https://github.com/andmr-test-acct/Bridge-game/pull/189) |
-| B-098 | Rework Help, with a Force Analysis section | UI/UX | feature | Campaign | Large | Your choice on 30 December: fix all of it, add a Force Analysis section (with Help me fix it, pause and replay), and add Help to the Sandbox, Discover and Survive. Next: wording for you to approve. [Link](https://github.com/andmr-test-acct/Bridge-game/blob/claude/modest-pasteur-46ep1k/docs/design/2026-12-help-review.md) |
+| B-098 | Rework Help, with a Force Analysis section | UI/UX | feature | Campaign | Large | The Help redesign chat reports that you approved its plan on 30 December (direction only). It writes the wording; the campaign and sandbox chats check it before you see it. No criteria, tests or code yet. [Link](https://github.com/andmr-test-acct/Bridge-game/blob/claude/modest-pasteur-46ep1k/docs/design/2026-12-help-review.md) |
 
 ## Waiting on you (14)
 
@@ -33,7 +32,7 @@
 | Card | What | Category | Type | Owner | Size | Notes |
 |---|---|---|---|---|---|---|
 | B-081 | Repeat the long-span speed check, on a real tablet too | Architecture & engineering | task | Campaign | Small | Check that the game still runs smoothly with very long bridges, once the next big level is in. Due after M18d1. The first check: docs/ideas/2026-12-long-span-baseline.md. Waits for B-029. |
-| B-097 | Disaster tuning: two oddities left as they are | Survive | idea | Sandbox | Small | Decided on 30 December: the disasters keep their different strengths, and these two are left as they are. Not explored, to pick up if they bother you: (1) The breaking figure on "Why did it break?" reads about 100% at both Severe and Extreme, because a piece snaps as soon as it reaches its limit, so the harder hit doesn't show. (2) The order of presses can matter: one well-propped bridge falls to the monster or earthquake at Extreme pressed first, but stands if you try Severe first, because the car is somewhere else by then. [Link](https://github.com/andmr-test-acct/Bridge-game/blob/claude/modest-babbage-mbzc29/docs/sandbox/reviews/b034-strengths.md) |
+| B-097 | Disasters can seem unfair or random: two problems | Survive | idea | Sandbox | Small | In Destroy it, two things can make you distrust what a disaster tells you. 1. A harder hit doesn't look harder. "Why did it break?" ends by saying how loaded the first piece was, such as "at 100% of its capacity". A piece snaps as soon as it reaches 100%, so Severe and Extreme read the same. Why it matters: you step up to Extreme and the number says nothing changed. 2. The order you try things can change the result. One well-propped bridge falls to the monster or earthquake if you go straight to Extreme, but stands if you try Severe first and then Extreme, because the car has moved in between. Why it matters: the same bridge at the same strength can fall or hold, so you can't tell whether your design is any good, or compare two designs fairly. Both were left as they are on 30 December, when the disasters kept their different strengths. [Link](https://github.com/andmr-test-acct/Bridge-game/blob/claude/modest-babbage-mbzc29/docs/sandbox/reviews/b034-strengths.md) |
 
 ## Later (39)
 
@@ -88,7 +87,7 @@
 | B-091 | A concrete deck that resists bending | Architecture & engineering | idea | Campaign | Large | Every joint in the game is a free hinge, so box girder and beam bridges can't be built. A deck piece with stiff joints would add them, and give the Sea Link its real deck. Core physics: Force Analysis, replay and the Sandbox would need checking. The architect should study it first. The Sea Link uses a steel truss as a stand-in until then. [Link](https://github.com/andmr-test-acct/Bridge-game/blob/claude/modest-pasteur-46ep1k/docs/ideas/b091-concrete-deck.md) |
 | B-092 | The stress calculation can squeeze a cable and report Infinity% | Architecture & engineering | fault | Campaign | Medium | A cable only pulls, but the calculation can leave it squeezed and divide by zero. Seen on the tuned Brooklyn with one main-cable piece out. The real fix is in physics that Force Analysis, the levels and the Sandbox share. Discover shows a plain message meanwhile. [Link](https://github.com/andmr-test-acct/Bridge-game/blob/claude/modest-pasteur-46ep1k/docs/ideas/b092-cable-squeeze.md) |
 
-## Done (37)
+## Done (38)
 
 | Card | What | Category | Type | Owner | Size | Notes |
 |---|---|---|---|---|---|---|
@@ -112,6 +111,7 @@
 | B-064 | Try one Discover bridge, such as Sydney Harbour | Discover | feature | Campaign | Large | Merged on 29 December 2026: Discover is in the game with the Sydney Harbour Bridge. The opening screen is left for B-078, and more bridges are B-065. [Link](https://github.com/andmr-test-acct/Bridge-game/pull/173) |
 | B-016 | "Back to Destroy it" partly under "Hide" on Heavy river | Survive | fault | Sandbox | Small | On the Heavy river level, two buttons overlap, so one is partly hidden and harder to press. Seen at 1024 px on 26 December; not checked since. [Link](https://github.com/andmr-test-acct/Bridge-game/pull/169) |
 | B-009 | Play-test rock fall and the meteor (S9) | Survive | check | Sandbox |  | Drop rocks and a meteor on a bridge. Check that aiming is easy and that the damage looks believable. AC-S9-14. Laptop and real iPad. |
+| B-036 | Monster Rift: one leg overlaps the bank at the outer aims | Survive | fault | Sandbox | Small | Aim a monster at either end of the starter bridge and its leg was drawn over the river bank. Fixed and published on 30 December (pull request #189). [Link](https://github.com/andmr-test-acct/Bridge-game/pull/189) |
 | B-008 | Play-test the monsters, redrawn ones included (S5) | Survive | check | Sandbox |  | Send the two monsters, Rumble and Rift, to hit a bridge. Check that they look right and that the result makes sense. AC-S5-14. Laptop and real iPad. |
 | B-034 | Tune each disaster's strengths across all levels' bridges | Survive | task | Sandbox |  | Measured on 24 bridges on 30 December. You kept the disasters' different strengths, so nothing in the game changed. The two smaller oddities are on card B-097. [Link](https://github.com/andmr-test-acct/Bridge-game/blob/claude/modest-babbage-mbzc29/docs/sandbox/reviews/b034-strengths.md) |
 | B-096 | Discover: show insights and things to try on each bridge's card | Discover | feature | Campaign | Small | Merged on 30 December (pull request #186): each Discover bridge's About panel has a clearer 'How it works' line and a 'Try this' list, and the Sea Link says its wide spans let boats and ferries pass. Waits for B-090. [Link](https://github.com/andmr-test-acct/Bridge-game/pull/186) |
