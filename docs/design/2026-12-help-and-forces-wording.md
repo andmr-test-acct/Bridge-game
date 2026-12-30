@@ -1,0 +1,201 @@
+# Help and Force Analysis: draft wording
+
+**Status: draft, 2026-12-30.** The user approved the direction (the decisions below) on 2026-12-30. **No wording, criteria, tests or code are approved.** The two coordinators review this first, then the user approves it.
+
+Cards: B-098 (campaign), B-077 and B-097 (sandbox). Findings it answers: `docs/design/2026-12-help-review.md` on the campaign coordinator's branch.
+
+## Decided by the user, 2026-12-30
+1. A failed result gets one takeaway line. It never hints at the solution. Not in Survive.
+2. A pass gets one force line.
+3. Help stays at four tabs with a strict limit. Reading the forces includes Help me fix it, pause and replay.
+4. "What does this mean?" links open Help at the right entry, including from a result.
+5. The disaster's forces and end card stay until you change the bridge or start another disaster.
+6. Disasters stack, except when you raise the strength of the same one: that starts fresh. It still stacks if something has broken, if you've used a different disaster in that run, or if it's a snowstorm.
+7. The card says what came before when disasters have stacked.
+8. The 100% figure becomes the disaster, its strength and how many pieces broke. (6 and 8 change what B-034 left alone; the different strengths of the disasters stay.)
+9. Order: 5, then 3, then 1, 2 and 4, then 6 to 8, then Help in the other sections.
+10. This chat drafts the wording; both coordinators review it.
+
+## 1. Help (decision 3)
+The rule: a picture and about 15 words for each entry, four tabs, and no tab scrolls. If something new needs a place, something else goes or gets shorter.
+
+**How to build** (12 entries at most, once everything is unlocked)
+
+| Entry | Words | |
+|---|---|---|
+| The goal | Get all the traffic across without going over budget | New |
+| Stars and the badge | Spend less to earn more stars. Match our engineer's cost for the badge | New |
+| Road first, Triangles, Build taller, Mirror, Change a piece, Building below, Piers, Moving around | As today | |
+| Bridges of the world | Some start with towers in place. Keep the ship channel clear | New; from Cable-stayed |
+| Demos | Two buttons: Your first bridge, Three ways to build faster | Moved from its own tab |
+
+**Materials** (maximum lengths are new)
+
+| Entry | Words |
+|---|---|
+| Road | The only one wheels can roll on. Up to 2 m a piece |
+| Wood | Light and cheap. Up to 2 m a piece |
+| Steel | Much stronger than wood, at three times the price and weight. Up to 4 m a piece |
+| Cable | Pulls, but never pushes. Up to 10 m a piece |
+| Stone | Strong when it's squeezed, weak when it's stretched. Up to 2 m a piece |
+
+Steel loses "You can mix them", to make room.
+
+**What the buttons do** (changes only). With a mouse, the key follows the name: "Build (B)". Never by touch.
+
+| Button | Words |
+|---|---|
+| Cancel (Esc) | Stops the piece you are placing |
+| Levels | Goes back to the levels. Your bridge is kept |
+| Normal (was "Speed") | The test's speed. Click it for slow motion |
+| Force Analysis (F) | Shows which pieces work hardest, before or after a test |
+| View | Shows the whole scene, or changes the grid (G) |
+| Other keys | Build B, Select V, Erase E, Mirror M, Undo Ctrl+Z, Redo Ctrl+Y, Test T |
+
+Not included: arrows, + and −, and Space with a drag. Moving around already gives the mouse's way.
+
+**Reading the forces** (new; every entry is there from the start)
+
+| Entry | Words |
+|---|---|
+| Stretched or squeezed? | Blue is stretched, red is squeezed. Neither is bad |
+| How hard? | Green is easy, yellow is working hard, striped red is near its limit |
+| Long pieces bend | Squeeze a long piece and it bends. Twice as long holds a quarter as much |
+| Estimate or test? | Estimate is a normal crossing. From your test is just before the first break |
+| This bridge can move | Ringed joints are free to swing. Triangles hold them still |
+| Help me fix it | After a failed test: what to try, where it broke, why, and a slow Rewatch |
+| Pause and replay | Pause a test any time. Then replay it slowly, or step by step |
+
+**Measured** in a rough version on `main` 4627307 (`help-and-forces/rough-help.patch`), in the tests' font (DejaVu Sans), everything unlocked, on Suspension:
+
+| Screen | Sheet height | Scrolls? |
+|---|---|---|
+| 1366 × 768 | 495 px | No |
+| 1280 × 720 | 495 px | No |
+| 1024 × 768, touch | 522 px | No |
+
+- The longest tab on touch is How to build. The other tabs are 14 px shorter there; the build must make them equal (AC-M23-34).
+- The patch also stops text wrapping under the pictures (finding H2).
+- Size: 638,576 bytes against 635,694, so **2,882 more**. That leaves about 11,400 for everything else here, shared with the sandbox.
+- Pictures: `help-and-forces/1-how-to-build-ipad.webp`, `2-reading-the-forces-ipad.webp`, `3-buttons-laptop.webp`. The new pictures are rough. In the rough version the G key is by View's name.
+
+## 2. The result (decisions 1 and 2)
+**After a failure,** one line under today's sentence. It states a fact and gives no advice.
+
+| What the estimate shows | Line |
+|---|---|
+| A piece broke, and other pieces are over their limit | By our estimate, other pieces are too weak for the whole crossing too. |
+| A piece broke, and no other is over | By our estimate, every other piece is strong enough. |
+| A support gave way, and no piece is over | By our estimate, every piece is strong enough. |
+| A support gave way, and some pieces are over | By our estimate, some pieces are too weak for the whole crossing too. |
+| Nothing broke, or the bridge can move | No line |
+
+**This changes how the line was first described to the user.** The first idea counted pieces near their limit at the moment of the first break. Measured, that misleads: at that moment the rest usually look fine, even when the bridge is weak all over. The worst-case estimate tells them apart. "Over" is above 100%, leaving out the piece that broke. The levels' wrong attempts, 2026-12-30:
+
+| Level | Broke first | Others at 90% or more at that moment | Others over 100% in the estimate |
+|---|---|---|---|
+| Wider gap | Piece | 0 of 22 | 4 of 22 |
+| Stronger stuff | Piece | 0 of 26 | 3 of 26 |
+| River crossing | Piece | 0 of 30 | 4 of 30 |
+| Heavy river | Piece | 1 of 67 | 13 of 67 |
+| The canyon | Piece | 1 of 46 | 30 of 46 |
+| Soft ground | Support | 0 of 15 | 0 of 15 |
+| Marsh | Support | 0 of 31 | 0 of 31 |
+| Last crossing | Support | 0 of 55 | 10 of 55 |
+
+- Cable stays' wrong attempt can move in the estimate, so it gets no line. No wrong attempt gives "every other piece is strong enough": the tests need a bridge for it.
+- AC-M23-67 says the test's moment and the estimate are never mixed. The line says "By our estimate" for that reason.
+- **Why** in Help me fix it gets the count: "By our estimate, 4 of your other 22 pieces would also go over their limit." None are marked on the bridge.
+
+**After a pass:** "Your hardest-working piece reached 70% of its limit." From the test's own peak. If a support was closer to its limit: "Your hardest-working support reached 88% of what it can hold." The levels' reference bridges peak between 36% and 89%.
+
+**Not measured:** where these lines go. The failure sentence can already take two lines beside its buttons (iPad, 1024 × 768), so this needs a mock-up before the user approves the look.
+
+## 3. "What does this mean?" (decision 4)
+A small link. Help opens on Reading the forces with that entry outlined. Close puts you back where you were.
+
+| Where | Opens |
+|---|---|
+| Why, for a squeezed piece that bent | Long pieces bend |
+| Why, for a piece or road that was stretched | Stretched or squeezed? |
+| Why, for a bridge that folded | This bridge can move |
+| Force Analysis: How hard? | How hard? |
+| Force Analysis: Stretched or squeezed? | Stretched or squeezed? |
+| Force Analysis: the label (Estimate, From your test) | Estimate or test? |
+| Force Analysis: this bridge can move | This bridge can move |
+
+No link where Help has no entry: a hole in the road, a steep road, a slack cable, soft ground, stone.
+
+## 4. All the forces, in plain words (finding F6)
+| Today | Draft |
+|---|---|
+| Load case | What's on the bridge |
+| Self-weight | Just its own weight |
+| Vehicle at position | Vehicle in one place |
+| Worst case | Whole crossing |
+| Scaled / % of capacity | Compare pieces / % of limit |
+| Free body diagram: J3 | Forces at joint J3 |
+| Applied load | Weight here |
+| Support reaction | Push from the support |
+| Soil anchor: 12.0 kN of 40.0 kN (30%) | Soft ground support: 12.0 kN of 40.0 kN (30%) |
+
+- **The paragraph for Whole crossing** becomes: "Each piece at its hardest moment as the car drives across. Hardest of all: piece M14, 74% of its limit. The car is drawn there."
+- **A short note at a joint:** "These forces cancel out, so the joint stays still."
+- Soft ground is mentioned only where the level has some.
+- Numbers, kN, ΣFx and ΣFy stay. This view is for people who want them.
+
+## 5. Survive (decisions 5 to 8)
+**Force Analysis's label (5).** "Disaster moment" as today. Anywhere else, All the forces included: **"Without the disaster"**, read out as "Estimate, without the disaster." It replaces "Estimate · leaves out disasters".
+- Close and reopen Force Analysis with the same bridge: Disaster moment again.
+- Back to Destroy it with the same bridge: the end card again.
+- Any change to the bridge ends both, even if you undo it. Edit's Shake it! starts a new run, as today.
+- A break on the first frame still has no moment, with today's words.
+
+**The end card (7).** The disaster's name comes first:
+
+| Case | Line |
+|---|---|
+| One disaster | Severe monster. 14 of 35 pieces broke. No supports came loose. |
+| After a different one | Severe monster, after a severe snowstorm. 14 of 35 pieces broke. … |
+| After several | Severe monster, after 3 other disasters. … |
+| The same again | Severe earthquake, 3 in a row. … |
+| It held | Severe monster, after a severe snowstorm · Road open. |
+
+**Why did it break? (7 and 8).**
+- When an earlier disaster broke something first, a line after the first sentence: "That was in the severe rock fall, before the severe earthquake."
+- The figures line, "Road member M5 failed in tension at 100% of its capacity (…)", becomes: "Severe rock fall, then severe earthquake. 14 of 35 pieces broke."
+
+**Starting fresh (6).** When raising the strength starts fresh, the strip says "Fresh start · Extreme monster", so it's clear why the car jumped back. Not tested yet: that this rule fixes all 7 of the sandbox coordinator's order cases.
+
+## 6. Help in the other sections (last)
+- **Create and Discover:** the same Help, without The goal, Stars and the badge, Bridges of the world, Hint, Help me fix it and Demos.
+- **Survive:** one page:
+
+| Entry | Words |
+|---|---|
+| Pick a disaster | Choose one, then how hard it hits: Strong, Severe or Extreme |
+| Aim or Random | Aim picks the spot for the monster and the rocks. Random surprises you |
+| Traffic | Vehicles keep crossing. Turn it off and an earthquake does much less |
+| Disasters add up | Damage and snow stay. Reset gives you a whole bridge |
+| Stronger, same disaster | If nothing has broken, it starts fresh, so the test is fair |
+| Why did it break? | What broke first, and why. See it shows the forces |
+
+Not measured, and Create, Discover and Survive have no Help button today.
+
+## 7. Approved criteria this would change
+Each needs a dated revision and the user's yes.
+
+| Part | Criteria |
+|---|---|
+| Help | AC-M23-15, 34 to 37, 57; AC-M24-04; `tests/fixtures/m23/words.json` |
+| Result and links | AC-M23-33 (Help on a result), 45, 46, 67 |
+| All the forces | AC-M13-16, AC-M23-64, and others the coordinator knows of |
+| Survive, 5 | AC-S4-08, AC-M23-67 |
+| Survive, 6 | AC-S4-07 |
+| Survive, 7 and 8 | AC-S4-07, AC-S4-08, AC-S13-01, AC-S13-02, AC-S3-06 |
+| Help elsewhere | AC-M23-33, AC-S4-08 |
+
+## Questions for the reviewers
+**Campaign:** (a) Is the estimate right for the failed-result line, and is any line too close to a hint? (b) Are any lines here false for a level you know? (c) Which other criteria pin the All the forces words?
+
+**Sandbox:** (a) Do the end card and Why lines work for every disaster, the meteor and avalanche included, and at your narrowest width? (b) Is "Fresh start" needed? (c) Does any change, even one undone, ending the disaster's forces cause trouble?
