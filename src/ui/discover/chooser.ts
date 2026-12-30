@@ -4,6 +4,7 @@ import type { Game } from '../../game';
 import { iconise } from '../chrome';
 import { button, el } from '../dom';
 import { selectorScene } from '../opening-scene';
+import { newPicture } from './pictures';
 
 /** The arch, its hangers and the water, for Sydney's card. */
 function picture(): string {
@@ -25,7 +26,7 @@ export function mountChooser(game: Game) {
   const cards: HTMLElement[] = [];
   BRIDGES.forEach((b, i) => {
     const tile = el('button', { type: 'button', class: 'level-tile', 'data-testid': 'discover-card' });
-    tile.innerHTML = picture();
+    tile.innerHTML = b.id === 'sydney' ? picture() : newPicture(b.id);
     const body = el('span', { class: 'level-body' });
     body.append(el('span', { class: 'level-name' }, b.name), el('span', { class: 'level-stars level-unplayed' }, b.place));
     tile.append(el('span', { class: 'level-number' }, String(i + 1)), body);

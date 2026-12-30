@@ -5,6 +5,8 @@ import { parseLevelSpec, type LevelSpec } from '../core/level';
 import type { MaterialId } from '../core/materials';
 import type { VehicleChoice } from '../core/vehicles';
 import sydney from './sydney.json';
+import brooklyn from './brooklyn.json';
+import seaLink from './sea-link.json';
 
 export const SPLASH =
   'Discover flips the script. Here are famous bridges, already built and simplified. See how each one works, then change it and find out if you can do better.';
@@ -46,7 +48,7 @@ export const BRIDGES: DiscoverBridge[] = [
     place: 'Sydney, Australia',
     level: parseLevelSpec(sydney.level),
     design: unpack(sydney.joints, sydney.members),
-    vehicles: ['car', 'truck', 'heavy-truck'],
+    vehicles: ['car', 'truck', 'heavy-truck', 'monster-truck', 'truck-convoy'],
     about: [
       ['Where', 'Sydney, Australia'],
       ['Built', '1923 to 1932'],
@@ -56,6 +58,32 @@ export const BRIDGES: DiscoverBridge[] = [
     ],
     note: 'Simplified: far smaller and road only. Its stone towers are scenery here and carry nothing.',
   },
+  {
+    id: 'brooklyn', name: brooklyn.level.name, place: 'New York, USA',
+    level: parseLevelSpec(brooklyn.level), design: unpack(brooklyn.joints, brooklyn.members),
+    vehicles: ['car', 'truck', 'heavy-truck', 'monster-truck', 'truck-convoy'],
+    about: [
+      ['Where', 'New York, USA'],
+      ['Built', '1870 to 1883'],
+      ['Type', 'suspension bridge with stays. Stays are sloping cables from the towers to the road.'],
+      ['How it works', 'three parts share the load: the main cables with their hangers, the stays, and a stiff steel truss along the road.'],
+      ['Why all three', "its designer, John Roebling, said that if one part failed, the bridge would sag but not fall. Take out the stays and see."],
+    ],
+    note: 'Simplified: far smaller, with far fewer cables and pieces. Here, it does fall without its truss.',
+  },
+  {
+    id: 'sea-link', name: seaLink.level.name, place: 'Mumbai, India',
+    level: parseLevelSpec(seaLink.level), design: unpack(seaLink.joints, seaLink.members),
+    vehicles: ['car', 'truck', 'heavy-truck', 'monster-truck', 'truck-convoy'],
+    about: [
+      ['Where', 'Mumbai, India'],
+      ['Built', '2000 to 2009'],
+      ['Type', 'cable-stayed. Cables run straight from a tower to the road.'],
+      ['How it works', 'the cables on each side of the tower hold up the road and balance each other. Near the ends, the road stands on piers.'],
+      ['Why cables', 'they let the road cross two 250 m gaps with only one tower between them.'],
+    ],
+    note: 'Simplified: far smaller, with 6 cables instead of 264. The steel under the road stands in for a concrete box.',
+  },
 ];
 
-export const COMING_SOON = ['Brooklyn Bridge', 'Leonel Viera Bridge'];
+export const COMING_SOON: string[] = [];

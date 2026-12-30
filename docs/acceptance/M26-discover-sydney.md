@@ -65,8 +65,8 @@ The dates and the "why" are from [the Wikipedia article](https://en.wikipedia.or
 ### Slice A: getting there
 - **AC-M26-01** `[Browser]`. The opening screen has a **Discover** button after "Choose a level" (or "Play"), side by side with "Sandbox" so the screen isn't taller, open to everyone, new players too. *Revised 2026-12-29 (a fourth row crowded the opening drawing; kept for now: you put the decision off until you decide whether Discover goes ahead, then B-078)* The screen still fits at all six sizes, as today.
 - **AC-M26-02** `[Browser]`. Pressing it shows the choice screen with a splash on top, every time: the heading "Discover", your words (decision 7) and one button, "Choose a bridge". That button or Escape closes it. Nothing behind it can be pressed meanwhile.
-- **AC-M26-03** `[Browser]`. The choice screen looks like the level selection: three cards in order, **Sydney Harbour Bridge** (picture, "Sydney, Australia"), **Brooklyn Bridge** and **Leonel Viera Bridge**, and a button back to the opening screen.
-- **AC-M26-04** `[Browser]`. The last two say "Coming soon". They aren't buttons and take no keyboard focus.
+- **AC-M26-03** `[Browser]`. The choice screen looks like the level selection: three cards in order, **Sydney Harbour Bridge** (picture, "Sydney, Australia"), **Brooklyn Bridge** and **Leonel Viera Bridge**, and a button back to the opening screen. *Revised 2026-12-30 (M28): the cards are Sydney Harbour Bridge, Brooklyn Bridge and Bandra-Worli Sea Link; AC-M28-01.*
+- **AC-M26-04** `[Browser]`. The last two say "Coming soon". They aren't buttons and take no keyboard focus. *Revised 2026-12-30 (M28): no card says "Coming soon"; all three open their bridge.*
 - **AC-M26-05** `[Browser]`. Choosing Sydney opens it already built (the probed bridge). The top bar says "Discover", its name and the cost. No budget, stars, hint, guide, demo or badge shows.
 - **AC-M26-06** `[Browser]`. Every building tool and material in the main game works, with no spending limit and the usual building rules.
 - **AC-M26-07** `[Browser]`. The bridge screen has a button back to the choice screen, without the splash. The splash, cards and buttons work by mouse, touch and keyboard.
@@ -75,8 +75,8 @@ The dates and the "why" are from [the Wikipedia article](https://en.wikipedia.or
 - **AC-M26-08** `[Browser]`. The About panel opens on the right each time the bridge opens, with the words above. It sits below the toolbar and covers neither it nor Test. It is at most **340 px** wide. *(Mock-up, DejaVu Sans, 1024×768: about 338 px wide and 320 px tall, before the "How it works" line.)*
 - **AC-M26-09** `[Browser]`. "Close" hides it. An **About the bridge** button, there while it's closed, brings it back. Neither changes the bridge.
 - **AC-M26-10** `[Browser]`. The panel may cover part of the bridge until you close it. It doesn't move or zoom the view, and you can build beside it while it's open.
-- **AC-M26-11** `[Logic]` + `[Browser]`. Test uses the game's physics. The original bridge carries the car, truck and heavy truck, at 37%, 46% and 60% highest stress. You pick the vehicle; it starts as the heavy truck.
-- **AC-M26-12** `[Browser]`. After a crossing, the result shows your cost and highest stress. No stars and no "Next level". A failure reports what broke, as on a level.
+- **AC-M26-11** `[Logic]` + `[Browser]`. Test uses the game's physics. The original bridge carries the car, truck and heavy truck, at 37%, 46% and 60% highest stress. You pick the vehicle; it starts as the heavy truck. *Revised 2026-12-30 (M28): also the monster truck and two trucks (convoy), not the train; AC-M28-04.*
+- **AC-M26-12** `[Browser]`. After a crossing, the result shows your cost and highest stress. No stars and no "Next level". A failure reports what broke, as on a level. *Revised 2026-12-30 (M28): when the highest stress can't be worked out, the line says so; AC-M28-05.*
 - **AC-M26-13** `[Logic]` + `[Browser]`. Your changes are kept after you leave and after a reload. **Restore original** brings back the bridge exactly. It is one step, so Undo brings your changes back.
 - **AC-M26-14** `[Logic]`. Nothing you do in Discover changes level progress, stars, badges, best bridges, unlocks or Continue.
 

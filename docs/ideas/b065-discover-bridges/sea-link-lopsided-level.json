@@ -1,0 +1,313 @@
+{
+ "schemaVersion": 2,
+ "id": "sea-link",
+ "name": "Sea Link",
+ "difficulty": 6,
+ "pack": "world",
+ "mood": "river-morning",
+ "tags": [
+  "river",
+  "rock",
+  "cable"
+ ],
+ "gridSpacing": 1,
+ "terrain": {
+  "banks": [
+   {
+    "polygon": [
+     {
+      "x": -8,
+      "y": 0
+     },
+     {
+      "x": 0,
+      "y": 0
+     },
+     {
+      "x": 0,
+      "y": -10
+     },
+     {
+      "x": -8,
+      "y": -10
+     }
+    ]
+   },
+   {
+    "polygon": [
+     {
+      "x": 20,
+      "y": 0
+     },
+     {
+      "x": 28,
+      "y": 0
+     },
+     {
+      "x": 28,
+      "y": -10
+     },
+     {
+      "x": 20,
+      "y": -10
+     }
+    ]
+   }
+  ]
+ },
+ "anchors": [
+  {
+   "id": "A1",
+   "x": 0,
+   "y": 0,
+   "type": "rock",
+   "support": "pin"
+  },
+  {
+   "id": "A2",
+   "x": 20,
+   "y": 0,
+   "type": "rock",
+   "support": "pin"
+  },
+  {
+   "id": "P",
+   "x": 8,
+   "y": 0,
+   "type": "rock",
+   "support": "pin"
+  },
+  {
+   "id": "Q",
+   "x": 16,
+   "y": -3,
+   "type": "rock",
+   "support": "pin"
+  },
+  {
+   "id": "T3",
+   "x": 8,
+   "y": 3,
+   "type": "rock",
+   "support": "pin"
+  },
+  {
+   "id": "T4",
+   "x": 8,
+   "y": 4,
+   "type": "rock",
+   "support": "pin"
+  },
+  {
+   "id": "T5",
+   "x": 8,
+   "y": 5,
+   "type": "rock",
+   "support": "pin"
+  }
+ ],
+ "buildArea": {
+  "minX": -1,
+  "minY": -4,
+  "maxX": 21,
+  "maxY": 8
+ },
+ "road": {
+  "start": {
+   "x": 0,
+   "y": 0
+  },
+  "end": {
+   "x": 20,
+   "y": 0
+  }
+ },
+ "goal": {
+  "x": 21
+ },
+ "materials": [
+  "road",
+  "steel",
+  "cable"
+ ],
+ "vehicles": [
+  "heavy-truck"
+ ],
+ "budget": 25650,
+ "stars": {
+  "two": 22510,
+  "three": 19360
+ },
+ "calibration": {
+  "bestCost": 18447,
+  "design": {
+   "schemaVersion": 1,
+   "joints": [
+    {
+     "id": "R2",
+     "x": 2,
+     "y": 0
+    },
+    {
+     "id": "R4",
+     "x": 4,
+     "y": 0
+    },
+    {
+     "id": "R6",
+     "x": 6,
+     "y": 0
+    },
+    {
+     "id": "R10",
+     "x": 10,
+     "y": 0
+    },
+    {
+     "id": "R12",
+     "x": 12,
+     "y": 0
+    },
+    {
+     "id": "R14",
+     "x": 14,
+     "y": 0
+    },
+    {
+     "id": "R16",
+     "x": 16,
+     "y": 0
+    },
+    {
+     "id": "R18",
+     "x": 18,
+     "y": 0
+    }
+   ],
+   "members": [
+    {
+     "id": "d0",
+     "a": "A1",
+     "b": "R2",
+     "material": "road"
+    },
+    {
+     "id": "d2",
+     "a": "R2",
+     "b": "R4",
+     "material": "road"
+    },
+    {
+     "id": "d4",
+     "a": "R4",
+     "b": "R6",
+     "material": "road"
+    },
+    {
+     "id": "d6",
+     "a": "R6",
+     "b": "P",
+     "material": "road"
+    },
+    {
+     "id": "d8",
+     "a": "P",
+     "b": "R10",
+     "material": "road"
+    },
+    {
+     "id": "d10",
+     "a": "R10",
+     "b": "R12",
+     "material": "road"
+    },
+    {
+     "id": "d12",
+     "a": "R12",
+     "b": "R14",
+     "material": "road"
+    },
+    {
+     "id": "d14",
+     "a": "R14",
+     "b": "R16",
+     "material": "road"
+    },
+    {
+     "id": "d16",
+     "a": "R16",
+     "b": "R18",
+     "material": "road"
+    },
+    {
+     "id": "d18",
+     "a": "R18",
+     "b": "A2",
+     "material": "road"
+    },
+    {
+     "id": "c2",
+     "a": "T5",
+     "b": "R2",
+     "material": "cable"
+    },
+    {
+     "id": "c4",
+     "a": "T4",
+     "b": "R4",
+     "material": "cable"
+    },
+    {
+     "id": "c6",
+     "a": "T3",
+     "b": "R6",
+     "material": "cable"
+    },
+    {
+     "id": "c10",
+     "a": "T3",
+     "b": "R10",
+     "material": "cable"
+    },
+    {
+     "id": "c12",
+     "a": "T4",
+     "b": "R12",
+     "material": "cable"
+    },
+    {
+     "id": "s14",
+     "a": "Q",
+     "b": "R14",
+     "material": "steel"
+    },
+    {
+     "id": "s16",
+     "a": "Q",
+     "b": "R16",
+     "material": "steel"
+    },
+    {
+     "id": "s18",
+     "a": "Q",
+     "b": "R18",
+     "material": "steel"
+    }
+   ]
+  },
+  "seed": 1,
+  "steps": 300,
+  "optimiser": 1,
+  "fromKnown": true
+ },
+ "description": "Two towers stand in the river. Hang the road from them with cables.",
+ "towers": [
+  {
+   "id": "PY",
+   "x": 8,
+   "width": 1,
+   "bottomY": -4,
+   "topY": 7
+  }
+ ]
+}

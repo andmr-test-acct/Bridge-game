@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="2400" height="1300" viewBox="0 0 2400 1300">
+<defs>
+<g id="tower" stroke="#1e1b2e" stroke-width="2.5" stroke-linejoin="round" fill="#b39a86">
+<path fill-rule="evenodd" d="M-36 290H36L40 700V868H-40V700ZM-27 700H-6V423Q-6 392-16 366Q-27 392-27 423ZM6 700H27V423Q27 392 16 366Q6 392 6 423Z"/>
+<path fill="#80695f" stroke="none" d="M29 293h6l4 407v160H26V418ZM-16 368q11 17 13 54v277h-2V423Q-5 394-16 368ZM16 368q13 19 14 54v277h-2V423q0-29-12-55Z"/>
+<path fill="none" stroke="#75615c" stroke-width="2" d="M-36 320h72m-72 19h72m-72 19h72M-39 732h78m-78 22h78m-78 22h78m-78 22h78m-78 22h78m-78 22h78M0 710v22m-22 0v22m44 0v22m-32 0v22m28 0v22m-38 0v22M-18 320v19m26 0v19"/>
+<path stroke="#78675f" stroke-width="8" stroke-dasharray="2 27" d="M-32 413V690M0 413V690M32 413V690"/>
+<path fill="#94796b" d="M-41 698h82v13h-82zM-42 856h84v23h-84zM-38 288h76v13h-76z"/>
+<path fill="#c4af98" d="M-40 289v-10h10v-3h60v3h10v10Z"/>
+<path fill="#665550" d="M-6 311h12v20H-6Z"/>
+</g>
+</defs>
+<use id="west" xlink:href="#tower" x="750"/>
+<use id="east" xlink:href="#tower" x="1650"/>
+</svg>
