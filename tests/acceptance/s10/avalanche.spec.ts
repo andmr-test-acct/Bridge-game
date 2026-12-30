@@ -137,7 +137,8 @@ test('AC-S10-11: after Extreme the card says avalanche, with a heap for a face',
   await step(page, 2);
   expect(await read(page)).toMatchObject({ strength: 'extreme', look: 'avalanche' });
   await step(page, 700);
-  await expect(d(page, 'card')).toContainText('Extreme avalanche · Road open.');
+  // Revised 2026-12-30 (S19, the user agreed): the line names what came before.
+  await expect(d(page, 'card')).toContainText('Extreme avalanche, after a severe snowstorm · Road open.');
   await expect(d(page, 'card')).toHaveAccessibleName('Avalanche result');
   expect(await faceNow()).not.toBe(flake);
 });

@@ -104,7 +104,8 @@ describe('the run on show', () => {
     expect(room.view, 'no still to step').toBe('card');
   });
 
-  it('after holding, watches the closest call, then shakes on harder from where it is', () => {
+  // Revised 2026-12-30 (S19, the user agreed): a stronger try on an unbroken bridge starts fresh.
+  it('after holding, watches the closest call, then shakes harder on a whole bridge', () => {
     const { game } = open();
     const room = finish(game, 'strong');
     expect(room).toMatchObject({ view: 'card', mark: null });
@@ -113,11 +114,11 @@ describe('the run on show', () => {
     expect(room.clip).toMatchObject({ closest: true, moment: frame });
     expect(room.mark).toEqual({ kind: 'member', ids: [piece] });
     room.toCard();
-    const before = room.run.frame;
     room.shake('severe');
-    room.step(1);
-    expect(room.run.frame).toBe(before + 1);
-    expect(room.run.phase).toBe('shaking');
+    const fresh = game.destroy!;
+    fresh.step(1);
+    expect(fresh.run.frame).toBe(1);
+    expect(fresh.run.phase).toBe('shaking');
   });
 
   it('keeps the frames of the closest call for its replay after the history has dropped them', () => {

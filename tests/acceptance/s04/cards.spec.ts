@@ -46,7 +46,7 @@ for (const [bridge, strength, traffic, ending, heading, actions] of [
 }
 
 for (const [initial, next] of [['strong', 'severe'], ['severe', 'extreme']] as const) {
-  test(`AC-S4-07: Try ${next} ignores the first half second then continues from ${initial}`, async ({ page }) => {
+  test(`AC-S4-07: Try ${next} ignores the first half second, then starts fresh from ${initial} with nothing broken`, async ({ page }) => {
     await scene(page, build.url(), 'crossing');
     await card(page, initial);
     const before = (await state(page))!.frame;
@@ -57,7 +57,8 @@ for (const [initial, next] of [['strong', 'severe'], ['severe', 'extreme']] as c
     await press(page, 'stronger');
     await page.clock.runFor(60);
     expect(await state(page)).toMatchObject({ strength: next, phase: 'shaking' });
-    expect((await state(page))!.frame).toBeGreaterThan(before);
+    // Revised 2026-12-30 (S19, the user agreed): a stronger try on an unbroken bridge starts fresh.
+    expect((await state(page))!.frame).toBeLessThan(before);
   });
 }
 

@@ -69,7 +69,8 @@ test('AC-S4-08: Why replaces the result with one event explanation and Back rest
   await scene(page, build.url());
   await why(page);
   const panel = d(page, 'why-card');
-  await expect(panel).toContainText(/during the earthquake.*car.*81%/i);
+  // Revised 2026-12-30 (S19, the user agreed): the figures name the disasters, not a piece.
+  await expect(d(page, 'why-figures')).toHaveText(/^Severe earthquake\. \d+ of 24 pieces broke\./);
   await expect(panel).toContainText("The earthquake shook the ground under the supports while the bridge was carrying the car. A bridge that is fine for ordinary traffic can still break when the ground moves.");
   await expect(panel).not.toContainText(/try this|hint|help me fix|own weight|taller|lighter/i);
   await expect(panel.getByRole('list')).toHaveCount(0);

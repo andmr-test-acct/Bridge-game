@@ -42,7 +42,7 @@ const STILL = { ax: 0, ay: 0 };
 /** So that a visit ends on its own frame, whatever the rounding of its start. */
 const EPS = 1e-9;
 /** What each call sets off. */
-const KINDS = { shake: 'quake', thump: 'monster', rocks: 'rock', snow: 'snow', tornado: 'tornado' } as const;
+export const KINDS = { shake: 'quake', thump: 'monster', rocks: 'rock', snow: 'snow', tornado: 'tornado' } as const;
 
 export function createEvents(plan: EventPlan): SimEvents {
   const queue: EventCommand[] = [];

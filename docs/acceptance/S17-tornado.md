@@ -219,6 +219,7 @@ Each is a `DisasterRun` from the first press to its ending, with one tornado. **
   - **Paper confetti** plays once for held-extreme, with traffic on or off and with a vehicle taken or not, and never with Reduce Motion.
   - **Why did it break?** shows AC-S17-04's words in S13's order. **Watch again** plays AC-S17-06's window.
   - **Edit's button** reads **"Twist it!"** It takes you back and calls a tornado at the chosen strength. It fits AC-M23-79's widest sandbox case at 1366 × 768, 1280 × 720 and 1024 × 768 touch. *Not probed in the toolbar:* the label is narrower than "Shake it!", which fits.
+  - *Revised 2026-12-30 (S19; the user agreed; applies from the S19 build):* Try Severe and Try Extreme start fresh when nothing broke, and Why did it break? shows the disasters and the tally ([S19](S19-stacked-disasters.md)).
 
 - **AC-S17-11** `[Browser]` **For everyone, on iPad and laptop.** AC-S5-12 holds with Tornado chosen, and:
   - In the chooser, Tab moves Earthquake, Monster, Rock fall, Snowstorm, Tornado, Cancel. Each is at least 44 × 44 px.
