@@ -6,7 +6,7 @@
 
 | Card | What | Category | Type | Owner | Size | Notes |
 |---|---|---|---|---|---|---|
-| B-098 | Rework Help, with a Force Analysis section | UI/UX | feature | Campaign | Large | Wording approved on 30 December (as the redesign chat reports). Order: the sandbox's B-077, then Help, then the result lines and links. Includes a later slice (was B-099): say on a pass how close a support came to its limit, which needs a shared physics change. Next here: criteria for the Help part. Nothing is built. [Link](https://github.com/andmr-test-acct/Bridge-game/blob/claude/bold-archimedes-f3ne9j/docs/design/2026-12-help-and-forces-wording.md) |
+| B-098 | Rework Help, with a Force Analysis section | UI/UX | feature | Campaign | Large | Wording approved on 30 December (as the redesign chat reports). Order: the sandbox's B-077, then new Help, then recording how close supports came to their limit (small, shared physics, its own pull request), then result lines and links. Next here: criteria for the Help part. Nothing is built. [Link](https://github.com/andmr-test-acct/Bridge-game/blob/claude/bold-archimedes-f3ne9j/docs/design/2026-12-help-and-forces-wording.md) |
 
 ## Waiting on you (14)
 
