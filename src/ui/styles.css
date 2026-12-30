@@ -2396,5 +2396,4 @@
 #ui .help [data-marked] { outline: 3px solid var(--grape); outline-offset: 5px; scroll-margin: 9px; }
 #ui .result-forces { margin: 2px 0; font-size: 13px; }
 /* The link's touch area grows upwards: downwards it would cover the buttons. */
-#ui .result-panel .result-forces button { position: relative; min-height: 0; margin: 0; padding: 0; }
-#ui .result-forces button::after { content: ''; position: absolute; inset: -28px -6px -2px; }
+#ui .result-panel .result-forces button { position: relative; min-height: 0; margin: -27px 0 -2px; padding: 27px 0 2px; }
