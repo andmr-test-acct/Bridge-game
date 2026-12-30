@@ -27,7 +27,9 @@ The rule: a picture and about 15 words for each entry, four tabs, and no tab scr
 | Stars and the badge | Spend less to earn more stars. Match our engineer's cost for the badge | New |
 | Road first, Triangles, Build taller, Mirror, Change a piece, Building below, Piers, Moving around | As today | |
 | Bridges of the world | Some start with towers in place. Keep the ship channel clear | New; from Cable-stayed |
-| Demos | Two buttons: Your first bridge, Three ways to build faster | Moved from its own tab |
+| Demos | Two buttons: Your first bridge, Three ways to build faster | Moved from its own tab. Hidden when Help opens from a result, because a demo would leave it |
+
+Moving around stays last, after Demos (AC-M24-04). The rough version has them the other way round.
 
 **Materials** (maximum lengths are new)
 
@@ -47,10 +49,10 @@ Steel loses "You can mix them", to make room.
 |---|---|
 | Cancel (Esc) | Stops the piece you are placing |
 | Levels | Goes back to the levels. Your bridge is kept |
-| Normal (was "Speed") | The test's speed. Click it for slow motion |
+| Normal or Slow-mo (was "Speed") | The test's speed. Tap it to change |
 | Force Analysis (F) | Shows which pieces work hardest, before or after a test |
 | View | Shows the whole scene, or changes the grid (G) |
-| Other keys | Build B, Select V, Erase E, Mirror M, Undo Ctrl+Z, Redo Ctrl+Y, Test T |
+| Other keys | Build B, Select V, Erase E, Mirror M, Undo Ctrl+Z, Redo Ctrl+Y, Test T, Delete (removes the piece you selected), and during a test P (pause) and S (slow-mo) |
 
 Not included: arrows, + and −, and Space with a drag. Moving around already gives the mouse's way.
 
@@ -60,10 +62,10 @@ Not included: arrows, + and −, and Space with a drag. Moving around already gi
 |---|---|
 | Stretched or squeezed? | Blue is stretched, red is squeezed. Neither is bad |
 | How hard? | Green has strength to spare. Yellow is working hard. Striped red is near its limit |
-| Long pieces bend | Squeeze a long piece and it bends. Twice as long holds a quarter as much |
-| Estimate or test? | Estimate is a normal crossing. From your test is just before the first break |
+| Long pieces bend | Squeeze a long piece and it bends. The longer it is, the less it holds |
+| Estimate or test? | Estimate is a normal crossing. From your test is the moment it broke |
 | This bridge can move | Ringed joints are free to swing. Triangles hold them still |
-| Help me fix it | After a failed test: what to try, where it broke, why, and a slow Rewatch |
+| Help me fix it | If you don't pass: what to try, where it went wrong, why, and a slow Rewatch |
 | Pause and replay | Pause a test any time. Then replay it slowly, or step by step |
 
 *Changed 2026-12-30 (the user: "green is easy" doesn't make sense).* The key in Force Analysis's How hard? view says "Easy" too. Proposed there: **Strength to spare** (`hardKey` in `src/learning/forces.ts`; needs a dated revision, and its width measured). The pictures were taken before this change.
@@ -87,8 +89,8 @@ Not included: arrows, + and −, and Space with a drag. Moving around already gi
 | What the estimate shows | Line |
 |---|---|
 | A piece broke, and other pieces are over their limit | By our estimate, other pieces are too weak for the whole crossing too. |
-| A piece broke, and no other is over | By our estimate, every other piece is strong enough. |
-| A support gave way, and no piece is over | By our estimate, every piece is strong enough. |
+| A piece broke, and no other is over | By our estimate, no other piece goes over its limit. |
+| A support gave way, and no piece is over | By our estimate, no piece goes over its limit. |
 | A support gave way, and some pieces are over | By our estimate, some pieces are too weak for the whole crossing too. |
 | Nothing broke, or the bridge can move | No line |
 
@@ -105,7 +107,7 @@ Not included: arrows, + and −, and Space with a drag. Moving around already gi
 | Marsh | Support | 0 of 31 | 0 of 31 |
 | Last crossing | Support | 0 of 55 | 10 of 55 |
 
-- Cable stays' wrong attempt can move in the estimate, so it gets no line. No wrong attempt gives "every other piece is strong enough": the tests need a bridge for it.
+- Cable stays' wrong attempt can move in the estimate, so it gets no line. No wrong attempt gives "no other piece goes over its limit": the tests need a bridge for it.
 - AC-M23-67 says the test's moment and the estimate are never mixed. The line says "By our estimate" for that reason.
 - **Why** in Help me fix it gets the count: "By our estimate, 4 of your other 22 pieces would also go over their limit." None are marked on the bridge.
 
@@ -118,7 +120,7 @@ A small link. Help opens on Reading the forces with that entry outlined. Close p
 
 | Where | Opens |
 |---|---|
-| Why, for a squeezed piece that bent | Long pieces bend |
+| Why, for a squeezed piece that bent (`bucklingGoverns`; not one that was crushed) | Long pieces bend |
 | Why, for a piece or road that was stretched | Stretched or squeezed? |
 | Why, for a bridge that folded | This bridge can move |
 | Force Analysis: How hard? | How hard? |
@@ -141,7 +143,10 @@ No link where Help has no entry: a hole in the road, a steep road, a slack cable
 | Support reaction | Push from the support |
 | Soil anchor: 12.0 kN of 40.0 kN (30%) | Soft ground support: 12.0 kN of 40.0 kN (30%) |
 
-- **The paragraph for Whole crossing** becomes: "Each piece at its hardest moment as the car drives across. Hardest of all: piece M14, 74% of its limit. The car is drawn there."
+- **The paragraph for Whole crossing** becomes: "Each piece at its hardest moment as the car drives across. Hardest of all: 74% of its limit. The car is drawn there."
+- **For Just its own weight:** "Only the bridge's own weight." **For Vehicle in one place:** "The bridge's own weight, and the car with its front wheels 40% across."
+- **The scale lines:** "Darkest = 100% of the limit" and "Darkest = 74% of the limit".
+- **In the compare view:** "Whole crossing: each bridge at its own hardest moment", for "Worst case: each bridge at its own worst position".
 - **A short note at a joint:** "These forces cancel out, so the joint stays still."
 - Soft ground is mentioned only where the level has some.
 - Numbers, kN, ΣFx and ΣFy stay. This view is for people who want them.
@@ -170,7 +175,7 @@ No link where Help has no entry: a hole in the road, a steep road, a slack cable
 **Starting fresh (6).** When raising the strength starts fresh, the strip says "Fresh start · Extreme monster", so it's clear why the car jumped back. Not tested yet: that this rule fixes all 7 of the sandbox coordinator's order cases.
 
 ## 6. Help in the other sections (last)
-- **Create and Discover:** the same Help, without The goal, Stars and the badge, Bridges of the world, Hint, Help me fix it and Demos.
+- **Create and Discover:** the same Help, without The goal, Stars and the badge, Bridges of the world, Hint, Help me fix it and Demos. Materials follow the toolbar, not campaign progress. Estimate or test? leaves out "From your test", which opens only through Help me fix it.
 - **Survive:** one page:
 
 | Entry | Words |
@@ -191,11 +196,18 @@ Each needs a dated revision and the user's yes.
 |---|---|
 | Help | AC-M23-15, 34 to 37, 57; AC-M24-04; `tests/fixtures/m23/words.json` |
 | Result and links | AC-M23-33 (Help on a result), 45, 46, 67 |
-| All the forces | AC-M13-16, AC-M23-64, and others the coordinator knows of |
+| All the forces | AC-M13-16, AC-M23-64, and from the coordinator's word search, not yet read one by one: AC-M4-15, 21; M5-08, 26 to 28; M9-11, 14, 15, 17; M11-09; M13-11, 18; M14-10, 11; M18-12, 23, 24; M19-14; M23-66, 72; S5-06; S9-05; S10-05; S17-04 |
 | Survive, 5 | AC-S4-08, AC-M23-67 |
 | Survive, 6 | AC-S4-07 |
 | Survive, 7 and 8 | AC-S4-07, AC-S4-08, AC-S13-01, AC-S13-02, AC-S3-06 |
 | Help elsewhere | AC-M23-33, AC-S4-08 |
+
+## Review log
+**Campaign, 2026-12-30:** all its changes are in. The main one: "Twice as long holds a quarter as much" was false for real pieces, because crushing caps short ones (`src/physics/static/capacity.ts`). Checked, from half the maximum length to the maximum: wood 90 to 62 kN, road 120 to 59, stone 200 to 197, steel 250 to 123. **The game's own card says the same thing today** (Why, "A long piece bends when it's squeezed", in `rules/buckling.ts`): "twice as long holds only a quarter as much". Proposed there: "The longer the piece, the less it can take." That's approved M9 wording, so it's the user's call.
+
+**Sandbox:** waiting.
+
+*The rough patch and pictures are from before the review.*
 
 ## Questions for the reviewers
 **Campaign:** (a) Is the estimate right for the failed-result line, and is any line too close to a hint? (b) Are any lines here false for a level you know? (c) Which other criteria pin the All the forces words?
