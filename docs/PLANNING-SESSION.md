@@ -15,7 +15,9 @@ The main campaign's coordinator chat reads this first. It settles decisions with
 ## In progress: how to resume
 **M29 (B-090):** merged 2026-12-30 (PR #184, main 81172e4), live; card done. The sandbox coordinator was told (their #185 merges `main` first).
 
-**B-096:** merged 2026-12-30 (PR #186, main 9368797), live; card done. Nothing of yours is waiting on a decision. New inbox cards from this work: B-093, B-094, B-095.
+**B-096:** merged 2026-12-30 (PR #186), live; card done.
+
+**Small faults B-093, B-094, B-095 (cards in Waiting):** fixed on this branch (`tests/unit/ui/small-faults.test.ts`), coverage and M26 to M29, S7, S12 acceptance pass, 630,787 bytes. Sandbox coordinator asked to review. **Waiting for your yes to open the PR.** `main` includes S17 (#185).
 
 **M28 (B-065):** merged 2026-12-30 (PR #183, main 7a8a3a8), live.
 
