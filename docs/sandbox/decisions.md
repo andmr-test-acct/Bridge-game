@@ -219,6 +219,7 @@ The project owner's decisions on the expanded sandbox, newest last. Kept by a Cl
 | 2026-12-30 | The user | **After the tornado: tune the disaster strengths (B-034); then this chat does B-036 (Rift's leg) and B-077 (say why Force Analysis switches to an estimate) together** |
 | 2026-12-30 | The user | **B-034: keep the differences between the disasters' strengths.** Some disasters are simply gentler; no retune of Extreme (`docs/sandbox/reviews/b034-strengths.md`) |
 | 2026-12-30 | The user | **B-034 closed:** the breaking figure and the order of presses are left as they are, and recorded on card B-097. Start a new coordinator chat on B-077 and B-036 |
+| 2026-12-30 | The user | **Write the rules for keeping the disaster's picture and result card until the bridge changes (B-077, S18).** Wording and direction approved in the Help and Force Analysis redesign chat; criteria, tests and code still need their yes |
 
 ## Backlog and open questions
 
