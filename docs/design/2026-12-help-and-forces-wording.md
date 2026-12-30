@@ -267,11 +267,14 @@ Each needs a dated revision and the user's yes.
 4. The physics addition for supports on a pass, as a separate slice. The campaign chat builds it after the new Help and before the result lines.
 
 ## Who does what's left (the user, 2026-12-30)
-Slices 1 (the disaster's forces and end card stay, #190) and 2 (the new Help, #191) are live.
+Live: the disaster's forces and end card stay (S18, #190), the new Help (M30, #191), support physics (M31, #192), stacked disasters (S19, #193).
 
-| Chat | Now | After that |
+| Order | Slice | Chat |
 |---|---|---|
-| Campaign | Support physics (M31), then the result lines and links (M32) | All the forces in plain words |
-| Sandbox | Stacked disasters and their card wording | Help in Create, Discover and Survive |
+| 1 | Result lines and "What does this mean?" links (M32) | Campaign: built, in final fixes |
+| 2 | Help in Create, Discover and Survive (S20, B-099) | Sandbox: builds once M32 is merged, without waiting for All the forces |
+| 3 | All the forces in plain words | Campaign: criteria can be written alongside 2 |
 
-This replaces the order in decision 9 for what's left: stacked disasters no longer wait for the result lines. Suggested to both chats: build Help in the other sections after M32 merges, because both change the Help panel.
+**Size:** the sandbox's rough S20 on top of M32 is 647,673 bytes, which leaves 2,327 of 650,000. The campaign checks the size of All the forces before S20 is merged. If it doesn't fit, the suggestion is to leave out the Help in Survive's Edit first (476 bytes).
+
+**Changed since in M32** (approved in the campaign chat, 2026-12-30): "Estimate:" replaces "By our estimate," in Why; the link by Force Analysis's label is a small "?"; the support line on a pass may take two rows.
