@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { backdropRect, drawBrooklynTowers, drawCity, onBackdropReady } from '../../../src/render/backdrop';
+import { backdropRect, drawCityTowers, drawCity, onBackdropReady } from '../../../src/render/backdrop';
 import { Camera } from '../../../src/render/camera';
 import { BRIDGES } from '../../../src/discover/bridges';
 import { sceneryOf } from '../../../src/render/scenery';
@@ -11,6 +11,8 @@ describe('Discover backdrop', () => {
     expect(backdropRect(camera, 'brooklyn')).toEqual([-700, -1100, 4000, 2100]);
     expect(backdropRect(camera, 'sea-link')).toEqual([-750, -1000, 3800, 2100]);
     expect(backdropRect(camera, 'stone')).toEqual([800, -30, 1000, 615]);
+    expect(backdropRect(camera, 'golden-gate')).toEqual([-680, -1000, 4160, 2100]);
+    backdropRect(camera, 'red-towers').forEach((v, i) => expect(v).toBeCloseTo([740, -85, 1760, 795][i]));
     const moved = new Camera({ zoom: 25, center: { x: 16, y: -4 }, viewport: camera.viewport });
     expect(backdropRect(moved, 'brooklyn')).toEqual([-500, -450, 2000, 1050]);
     expect(backdropRect(moved, 'sea-link')).toEqual([-525, -400, 1900, 1050]);
@@ -34,7 +36,7 @@ describe('Discover backdrop', () => {
     drawCity(c, wide, 'brooklyn');
     expect(ctx.fillRect).toHaveBeenCalledWith(0, 0, 1000, 800);
     expect(ctx.drawImage).not.toHaveBeenCalled();
-    expect(drawBrooklynTowers(c, wide)).toBe(false);
+    expect(drawCityTowers(c, wide, 'brooklyn')).toBe(false);
     const made: FakeImage[] = [];
     class FakeImage {
       complete = false;

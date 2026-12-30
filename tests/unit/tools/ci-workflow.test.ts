@@ -101,7 +101,8 @@ describe('ci.yml', () => {
     expect(groups.find(g => g.group === 'h')?.milestones).toEqual(['S5', 'S7', 'S12']);
     // S11 joined S8's group, the shortest (2026-12-27). S13 and M24 joined them (2026-12-28), and M25, a few seconds of checks (2026-12-29).
     // Revised 2026-12-30 (M28: Discover bridges join M26 and M27; the user agreed).
-    expect(groups.find(g => g.group === 'i')?.milestones).toEqual(['S8', 'S11', 'S13', 'M24', 'M25', 'M26', 'M27', 'M28']);
+    // Revised 2026-12-30 (M29: the Golden Gate joins them; the user agreed).
+    expect(groups.find(g => g.group === 'i')?.milestones).toEqual(['S8', 'S11', 'S13', 'M24', 'M25', 'M26', 'M27', 'M28', 'M29']);
     // S9 has its own group: the others are full (2026-12-27).
     // Revised 2026-12-29 (S14): S14 joined it, the shortest job in the full runs of 2026-12-28.
     // S16 joined them too, the shorter of the S4 and S9 groups (2026-12-29).

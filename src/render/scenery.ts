@@ -320,6 +320,7 @@ export function sceneryFacts(level: LevelSpec): SceneryFacts {
   if (level.id === 'discover-sydney') facts.backdrop = 'sydney';
   if (level.id === 'discover-brooklyn') facts.backdrop = 'brooklyn';
   if (level.id === 'discover-sea-link') facts.backdrop = 'sea-link';
+  if (level.id === 'discover-golden-gate') facts.backdrop = 'golden-gate';
   if (facts.backdrop) facts.props = [];
   factsCache.set(level, facts);
   return facts;
