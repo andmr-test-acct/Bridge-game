@@ -7,7 +7,7 @@
 | Card | What | Category | Type | Owner | Size | Notes |
 |---|---|---|---|---|---|---|
 | B-074 | Tornado | Survive | feature | Sandbox |  | A new disaster for Survive: a tornado for your bridge to stand up to. Your vision calls it Typhoon; you meant a tornado. You approved its trial on 24 December (trial 7, branch claude/weather-research): a spinning funnel from the far side that can carry off the vehicle. Requirements started 29 December (slice S17). The lift strengths are not agreed. [Link](https://github.com/andmr-test-acct/Bridge-game/blob/claude/modest-babbage-mbzc29/docs/acceptance/S17-tornado.md) |
-| B-065 | A collection of famous bridges, such as Tower Bridge and Brooklyn Bridge | Discover | feature | Campaign | Large | Fill the Discover section with more ready-made famous bridges, once the first one works well. From your vision. Tower Bridge's lifting road needs new physics. Waits for B-064. |
+| B-065 | A collection of famous bridges, such as Tower Bridge and Brooklyn Bridge | Discover | feature | Campaign | Large | Choosing which bridges to add. Picked so far (30 December): Bandra-Worli Sea Link, the version with a pier at each end and cables in the middle. Golden Gate is left out for now. Tower Bridge's lifting road needs new physics. Waits for B-064. [Link](https://github.com/andmr-test-acct/Bridge-game/blob/claude/modest-pasteur-46ep1k/docs/ideas/b065-discover-bridges/notes.md) |
 
 ## Waiting on you (12)
 
