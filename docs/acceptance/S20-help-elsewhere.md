@@ -43,7 +43,7 @@ Sizes: 1366 × 768 and 1280 × 720 with a mouse, 1024 × 768 with touch, in the 
 "Create" is every place you build there: the six sites, Remix a level and your saved bridges. "Discover" is every famous bridge.
 
 - **AC-S20-01** `[Browser]`. **The Help button** is in the toolbar's top row, in the same place as in the levels (before Force Analysis), and in that place in Tab order. It goes away during a test, on a result and in the replay. The toolbar stays as tall as today, and nothing in it overlaps.
-  - *Measured 2026-12-30 (DejaVu Sans):* with Help added, the bar is 102 px by touch and 82 px by mouse. The button is 59 × 44 px by touch, 67 × 32 px by mouse. No overlap in Create, with long saved names too.
+  - *Measured 2026-12-30 (DejaVu Sans):* with Help added, the bar is 102 px by touch and 82 px by mouse. The button is 59 × 44 px by touch, 67 × 32 px by mouse. No overlap with the site names.
   - *Revised 2026-12-30 (the tests found clashes that an earlier check missed; you chose this fix):* **on a laptop window 1200 to 1365 px wide, a saved or famous bridge's cost takes less room, so the name before it fits.** "Discover" stays above a famous bridge's name. You first chose to hide that word, then chose this instead.
     - *Why:* with Help, a famous bridge's name ran 12 px into the second row, and a 40-character saved name was cut off at 1280 x 720. One very long word pushed Test off the screen.
     - *Measured 2026-12-30 (DejaVu Sans)* on a rough version: with the cost at 120 px, all four famous bridges and a 40-character name fit at 1280 and 1366 px.
