@@ -15,7 +15,7 @@
 6. The About words are approved.
 7. **a.** A Sea Link copy in the Sandbox has nothing drawn under its two pier anchors. Left for now: B-093.
 
-**Approved M26 rules this changes** (your approval of M28 covers them):
+**Approved M26 rules this changes** (you agreed to these, 2026-12-30; the criteria as a whole aren't approved yet):
 - AC-M26-03: the cards are Sydney, Brooklyn, Sea Link.
 - AC-M26-04: no card says "Coming soon" until B-090.
 - AC-M26-12: the stress line can also be decision 3's words.
