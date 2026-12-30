@@ -22,7 +22,7 @@ You choose **Tornado** and press **Twist it!** A dark funnel comes in from the f
    - The train is never taken. Strong takes nothing.
 4. **If the bridge survives, it still counts as held:** "Your bridge held, but the car didn't!" There's confetti at Extreme, as usual.
 5. **A cow flies past at Extreme.** It's only a picture, and no words mention it.
-6. **After a fall, the replay shows the whole moment,** from the start of the trouble to the end of the vehicle's flight, even at 16 to 27 s to watch.
+6. **After a fall, the replay shows the whole moment,** from the start of the trouble to the end of the vehicle's flight, even at 16 to 25 s to watch. *Revised 2026-12-30 (measured on the build; the throwaway gave 16 to 27 s).*
 7. **Two PRs,** with up to 7,000 bytes for both together.
 8. **After a held run that lost a vehicle,** the card's button is "Watch it fly".
 
@@ -170,7 +170,7 @@ Each is a `DisasterRun` from the first press to its ending, with one tornado. **
   - Each frame while the tornado is there carries `event.tornado`. Replay runs no simulation, so the funnel, sky, arrows and rubbish come only from it. The flight comes from `taken` and the frame's number.
   - The first break's frame keeps its cause and its tornado, whatever its age (AC-S3-08).
   - **After a fall, the replay** starts 0.8 s before the first of these: a vehicle was picked up, the road was cut, or the first piece broke. It runs to 2 s after the first break or the end of the last flight, whichever is later. As a safety limit it's never longer than 7 s of the run. Every other disaster keeps S4's window exactly.
-    - *Probed 2026-12-30, with the car:* the ready-made bridges need 4.0 to 6.2 s of the run, which is 16 to 25 s to watch at the replay's quarter speed. Low rider at Severe is the longest: the car is picked up at 2.68 s and nothing breaks until 6.08 s. No other ready-made bridge needs more than 5.6 s (22 s to watch). Skip works as today. *Revised 2026-12-30 (the built engine first breaks Low rider at 6.08 s, not 6.62 s; the range is measured on the build at Severe and Extreme).*
+    - *Probed 2026-12-30, with the car:* the ready-made bridges need 4.0 to 6.2 s of the run, which is 16 to 25 s to watch at the replay's quarter speed. Low rider at Severe is the longest: the car is picked up at 2.68 s and nothing breaks until 6.08 s. No other ready-made bridge needs more than 5.9 s (23 s to watch). Skip works as today. *Revised 2026-12-30 (the built engine first breaks Low rider at 6.08 s, not 6.62 s; the range and the second-longest, Two towers at Extreme with 5.85 s, are measured on the build at Severe and Extreme).*
   - **After a held run in which a vehicle was taken,** "Watch it fly" plays from 0.8 s before the first was picked up to the end of the last flight.
   - In a run with no tornado, frames have no `tornado` key and are the same as before this slice.
 
