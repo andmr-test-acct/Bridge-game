@@ -1,6 +1,6 @@
 # S19: stronger tries start fresh, and the cards say what came before
 
-**Draft, not approved.** Written 2026-12-30; checked by the Help redesign chat, and its changes are in. Backlog card B-097. The user approved the wording and the rule in the Help and Force Analysis redesign chat (section 5 of `docs/design/2026-12-help-and-forces-wording.md`, branch `claude/bold-archimedes-f3ne9j`), and asked for these criteria here on 2026-12-30.
+**Approved by the user · 2026-12-30** (including choices 1 to 5 below). Written the same day; checked by the Help redesign chat, and its changes are in. Backlog card B-097. The user approved the wording and the rule in the Help and Force Analysis redesign chat (section 5 of `docs/design/2026-12-help-and-forces-wording.md`, branch `claude/bold-archimedes-f3ne9j`), and asked for these criteria here on 2026-12-30.
 
 **In:** when a stronger try starts fresh; the end card's line; two changes to Why did it break?
 **Out:** Help in Create, Discover and Survive (next slice); the result lines and All the forces (campaign).
@@ -75,7 +75,7 @@
 4. A tornado that takes a car breaks nothing, so a stronger tornado then starts fresh and the car is back.
 5. "in a severe rock fall", not "the", when there was more than one (from the Help redesign chat).
 
-## Approved criteria this revises (on your yes, dated, applied from the S19 build)
+## Approved criteria this revises (approved with these; applied from the S19 build)
 
 | Criterion | Today | Becomes |
 |---|---|---|
