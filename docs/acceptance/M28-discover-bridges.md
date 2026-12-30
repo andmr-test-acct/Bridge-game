@@ -191,18 +191,26 @@ This matches what its designer said: it would sag but not fall if one system fai
 > **Brooklyn Bridge**
 > **Where:** New York, USA
 > **Built:** 1870 to 1883
-> **Type:** suspension bridge with stays. Stays are sloping cables from the towers to the road.
-> **How it works:** three parts share the load: the main cables with their hangers, the stays, and a stiff steel truss along the road.
-> **Why all three:** its designer, John Roebling, said that if one part failed, the bridge would sag but not fall. Take out the stays and see.
+> **Type:** suspension bridge with stays. Stays are straight diagonal cables from the towers to the road.
+> **How it works:** the road is held by two big curved cables, straight diagonal cables (“stays”) and a stiff steel frame (a “truss”).
+> **Why all three:** its designer, John Roebling, said that if one part failed, the bridge would sag but not fall.
 > Simplified: far smaller, with far fewer cables and pieces. Here, it does fall without its truss.
+
+*Revised 2026-12-30 (B-096, your request): new "How it works" words, and under them a "Try this" list:*
+- Take out the diagonal cables. With the heavy truck it still crosses, but stress jumps from 42% to 92%.
+- Take out the steel frame along the road. Even a car falls.
 
 > **Bandra-Worli Sea Link**
 > **Where:** Mumbai, India
 > **Built:** 2000 to 2009
 > **Type:** cable-stayed. Cables run straight from a tower to the road.
-> **How it works:** the cables on each side of the tower hold up the road and balance each other. Near the ends, the road stands on piers.
-> **Why cables:** they let the road cross two 250 m gaps with only one tower between them.
+> **How it works:** one tower serves both gaps, because the cables on each side balance each other.
+> **Why cables:** they let the road cross two 250 m gaps with only one tower between them, so boats and ferries can pass safely underneath.
 > Simplified: far smaller, with 6 cables instead of 264. The steel under the road stands in for a concrete box.
+
+*Revised 2026-12-30 (B-096, your request): new "How it works" words, and under them a "Try this" list:*
+- Take out the cables on one side only. A car and a truck cross, but the heavy truck falls.
+- Take out the middle cable on each side. With the heavy truck it still crosses, but stress rises from 54% to 90%.
 
 **Where the facts come from** (both read 2026-12-30):
 
@@ -212,6 +220,7 @@ This matches what its designer said: it would sag but not fall if one system fai
 | Brooklyn: main cables, stays and truss are three support systems; Roebling's "sag but not fall" | the same article, citing McCullough's book, pp. 32–33 |
 | Sea Link: begun 2000; first four lanes opened 30 June 2009, all eight on 24 March 2010 | [Wikipedia](https://en.wikipedia.org/wiki/Bandra%E2%80%93Worli_Sea_Link) |
 | Sea Link: two 250 m spans, one center tower, 264 stays, concrete box road | the same article. They describe the Bandra channel part, the one we copy |
+| Sea Link: the wide spans let boats and ferries pass safely (added 2026-12-30) | You: the bridge is next to a fishing village. The Wikipedia article doesn't give a reason |
 | Sea Link: **why cables were chosen** | **Unverified.** The article gives no reason. Our line says what the cables do, not why they were picked |
 
 The Sea Link article is marked as needing more citations. Its dates and spans weren't checked against a second source (the one tried is blocked here).

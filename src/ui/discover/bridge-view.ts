@@ -4,6 +4,15 @@ import { button, el } from '../dom';
 import { setText } from '../set-text';
 import { copyDialog, copyEntries, showCopyForm } from '../sandbox/copy-form';
 
+/** "Try this", and the things to take out. */
+function tryThis(tries: string[]): HTMLElement[] {
+  const head = el('p', { class: 'discover-try' });
+  head.append(el('b', {}, 'Try this:'));
+  const list = el('ul', { class: 'discover-tries' });
+  list.append(...tries.map((words) => el('li', {}, words)));
+  return [head, list];
+}
+
 export function mountBridgeView(root: HTMLElement, game: Game) {
   const panel = el('aside', { class: 'discover-about', 'data-testid': 'discover-about', 'aria-label': 'About the bridge' });
   const bar = el('div', { class: 'discover-bar' });
@@ -79,6 +88,7 @@ export function mountBridgeView(root: HTMLElement, game: Game) {
             p.append(el('b', {}, `${label}: `), words);
             return p;
           }),
+          ...tryThis(bridge.tries),
           el('p', { class: 'discover-note' }, bridge.note),
         );
       }

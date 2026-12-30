@@ -52,9 +52,13 @@ Not probed: trains, Brooklyn (suspension). A Leonel Viera ribbon made of plain r
 > **Where:** Sydney, Australia
 > **Built:** 1923 to 1932
 > **Type:** steel through arch. The road passes through the arch.
-> **How it works:** the arch carries the weight out to its two ends. In the middle the road hangs from the arch; near the ends it stands on posts.
+> **How it works:** the arch carries the weight out to its two ends, so nothing has to hold up the middle from below.
 > **Why an arch:** it was cheaper than the cantilever and suspension designs offered, and stiffer, so better for heavy loads.
 > Simplified: far smaller and road only. Its stone towers are scenery here and carry nothing.
+
+*Revised 2026-12-30 (B-096, your request): new "How it works" words, and under them a "Try this" list:*
+- Take out the slanting braces inside the arch. It folds and falls.
+- Take out the cables the road hangs from. The road falls.
 
 *The last line revised 2026-12-29 (the scenery now has the towers; the user agreed)*
 
