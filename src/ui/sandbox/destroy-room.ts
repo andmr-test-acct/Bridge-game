@@ -254,8 +254,8 @@ export class DestroyRoom {
   whyWords(): { lines: string[]; figures: string } {
     const { game, run } = this;
     const { sim, atBreak } = run;
-    const { card } = diagnose({ level: game.vehicleLevel, design: game.editor.design, result: sim.result(), vehicles: sim.vehicles });
-    const lines = [run.firstBreak!.name, atBreak.early ? W.early : atBreak.unlanded ? W.before[atBreak.unlanded] : sim.result().event?.kind === 'tornado' && run.cutAt !== null && run.cutAt < run.firstBreak!.frame ? card.why.replace('lifted the road', 'lifted the road off its bank') : card.why];
+    const { card } = diagnose({ level: game.vehicleLevel, design: game.editor.design, result: sim.result(), vehicles: sim.vehicles, offBank: run.cutAt !== null && run.cutAt < run.firstBreak!.frame });
+    const lines = [run.firstBreak!.name, atBreak.early ? W.early : atBreak.unlanded ? W.before[atBreak.unlanded] : card.why];
     if (this.instant) lines.push(atBreak.called ? W.instantCalled : W.instant);
     return { lines, figures: card.what };
   }

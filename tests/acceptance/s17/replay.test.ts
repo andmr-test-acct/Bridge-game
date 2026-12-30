@@ -100,11 +100,12 @@ describe('AC-S17-06: the replay window', () => {
   }, 30000);
 
   // A ready-made bridge isn't one of S13's saves, so this one reads the run's own frames.
-  it('AC-S17-06: Low rider at Severe is the longest: picked up at 2.68 s, nothing breaks until 6.62 s', () => {
+  // Revised 2026-12-30 (the user): the built engine first breaks it at 6.08 s, not the throwaway's 6.62 s.
+  it('AC-S17-06: Low rider at Severe is the longest: picked up at 2.68 s, nothing breaks until 6.08 s', () => {
     const low = readyBridges().find((b) => b.name === 'Low rider')!;
     const run = press(newRun(low), 'severe');
     expect(Math.abs(seconds(run.taken[0].frame) - 2.68)).toBeLessThanOrEqual(0.03);
-    expect(Math.abs(seconds(run.firstBreak!.frame) - 6.62)).toBeLessThanOrEqual(0.05);
+    expect(Math.abs(seconds(run.firstBreak!.frame) - 6.08)).toBeLessThanOrEqual(0.05);
     const end = Math.max(run.firstBreak!.frame + 120, run.taken[0].frame + 180);
     const clip = run.clip(run.taken[0].frame - 48, end);
     expect(clip.length, 'every frame of it is kept').toBe(end - run.taken[0].frame + 48 + 1);

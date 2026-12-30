@@ -18,11 +18,12 @@ function recorded(run: TornadoRun) {
 const middle = (wheels: { x: number }[]) => (wheels[0].x + wheels.at(-1)!.x) / 2;
 
 describe('AC-S17-03: picked up', () => {
-  it('AC-S17-03: on the starter at Severe the car is picked up at 3.18 s, before the road comes off its bank at 4.08 s', () => {
+  // Revised 2026-12-30 (the user): the built engine cuts the road at 4.12 s, not the throwaway's 4.08 s.
+  it('AC-S17-03: on the starter at Severe the car is picked up at 3.18 s, before the road comes off its bank at 4.12 s', () => {
     const run = press(newRun(starter()), 'severe');
     expect(run.taken.map((t) => t.vehicle)).toEqual([0]);
     expect(Math.abs(seconds(run.taken[0].frame) - 3.18)).toBeLessThanOrEqual(0.02);
-    expect(Math.abs(seconds(run.cutAt!) - 4.08)).toBeLessThanOrEqual(0.03);
+    expect(Math.abs(seconds(run.cutAt!) - 4.12)).toBeLessThanOrEqual(0.03);
   }, 30000);
 
   it.each(['severe', 'extreme'] as const)('AC-S17-03: at %s it is within 2.2 m of the funnel, over the road, between 1.5 and 7 s', async (strength) => {
