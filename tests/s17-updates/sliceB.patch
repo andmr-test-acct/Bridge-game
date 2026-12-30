@@ -1,0 +1,110 @@
+diff --git a/tests/acceptance/s05/access.spec.ts b/tests/acceptance/s05/access.spec.ts
+index 1f5a7a2..9075433 100644
+--- a/tests/acceptance/s05/access.spec.ts
++++ b/tests/acceptance/s05/access.spec.ts
+@@ -162,6 +162,8 @@ test('AC-S5-12: keyboard follows visible order in both directions including slid
+   await page.keyboard.press('Tab'); await expect(d(page, 'pick-rock')).toBeFocused();
+   // S10 revision (2026-12-29: the chooser's fourth entry, Snowstorm, comes between Rock fall and Cancel; the user agreed)
+   await page.keyboard.press('Tab'); await expect(d(page, 'pick-snow')).toBeFocused();
++  // S17 revision (2026-12-30: the chooser's fifth entry, Tornado, comes after Snowstorm; the user agreed)
++  await page.keyboard.press('Tab'); await expect(d(page, 'pick-tornado')).toBeFocused();
+   await page.keyboard.press('Tab'); await expect(d(page, 'disasters').getByRole('button', { name: 'Cancel' })).toBeFocused();
+ });
+ test('AC-S5-12: the live region announces call, first break and end once each', async ({ page }) => {
+diff --git a/tests/acceptance/s09/access.spec.ts b/tests/acceptance/s09/access.spec.ts
+index 96ec931..54cf4f9 100644
+--- a/tests/acceptance/s09/access.spec.ts
++++ b/tests/acceptance/s09/access.spec.ts
+@@ -11,7 +11,8 @@ test.use({ deviceScaleFactor: 1 });
+ test.beforeEach(() => test.setTimeout(35000));
+ 
+ // S10 revision (2026-12-29: Snowstorm comes between Rock fall and Cancel; the user agreed)
+-test('AC-S9-12: the chooser Tabs Earthquake, Monster, Rock fall, Snowstorm, Cancel; the canvas is named for the rock fall', async ({ page }) => {
++// S17 revision (2026-12-30: the chooser's fifth entry, Tornado, comes after Snowstorm; the user agreed)
++test('AC-S9-12: the chooser Tabs Earthquake, Monster, Rock fall, Snowstorm, Tornado, Cancel; the canvas is named for the rock fall', async ({ page }) => {
+   await startRock(page, build.url());
+   await expect(page.getByTestId('scene-canvas')).toHaveAccessibleName('Bridge and the rock fall');
+   await press(page, 'disaster');
+@@ -21,7 +22,7 @@ test('AC-S9-12: the chooser Tabs Earthquake, Monster, Rock fall, Snowstorm, Canc
+     await page.keyboard.press('Shift+Tab');
+     await expect(target).toBeFocused();
+   }
+-  for (const target of [d(page, 'pick-monster'), d(page, 'pick-rock'), d(page, 'pick-snow'), cancel]) {
++  for (const target of [d(page, 'pick-monster'), d(page, 'pick-rock'), d(page, 'pick-snow'), d(page, 'pick-tornado'), cancel]) {
+     await page.keyboard.press('Tab');
+     await expect(target).toBeFocused();
+   }
+diff --git a/tests/acceptance/s09/room.spec.ts b/tests/acceptance/s09/room.spec.ts
+index 7e63479..49952f3 100644
+--- a/tests/acceptance/s09/room.spec.ts
++++ b/tests/acceptance/s09/room.spec.ts
+@@ -38,12 +38,13 @@ test('AC-S9-07: during a visit the big button shows it isn\'t ready and takes no
+ });
+ 
+ // S10 revision (2026-12-29: the chooser lists four, with Snowstorm last; the user agreed)
+-test('AC-S9-08: the chooser lists Earthquake, Monster, Rock fall and Snowstorm; choosing fires nothing; the icon is rocks, never the meteor', async ({ page }) => {
++// S17 revision (2026-12-30: the chooser lists five, with Tornado last; the user agreed)
++test('AC-S9-08: the chooser lists Earthquake, Monster, Rock fall, Snowstorm and Tornado; choosing fires nothing; the icon is rocks, never the meteor', async ({ page }) => {
+   await scene(page, build.url(), 'starter');
+   await press(page, 'disaster');
+   const picks = d(page, 'disasters').locator('[data-testid^=destroy-pick-]');
+-  await expect(picks).toHaveCount(4);
+-  expect(await picks.evaluateAll((all) => all.map((e) => e.getAttribute('data-testid')))).toEqual(['destroy-pick-quake', 'destroy-pick-monster', 'destroy-pick-rock', 'destroy-pick-snow']);
++  await expect(picks).toHaveCount(5);
++  expect(await picks.evaluateAll((all) => all.map((e) => e.getAttribute('data-testid')))).toEqual(['destroy-pick-quake', 'destroy-pick-monster', 'destroy-pick-rock', 'destroy-pick-snow', 'destroy-pick-tornado']);
+   const item = d(page, 'pick-rock');
+   await expect(item).toHaveRole('button');
+   await expect(item).toHaveAccessibleName('Rock fall');
+diff --git a/tests/acceptance/s10/destroy-access.spec.ts b/tests/acceptance/s10/destroy-access.spec.ts
+index 6ad7ce3..e42c545 100644
+--- a/tests/acceptance/s10/destroy-access.spec.ts
++++ b/tests/acceptance/s10/destroy-access.spec.ts
+@@ -10,7 +10,8 @@ const build = useTestBuild();
+ test.use({ deviceScaleFactor: 1 });
+ test.beforeEach(() => test.setTimeout(35000));
+ 
+-test('AC-S10-12: the chooser Tabs Earthquake, Monster, Rock fall, Snowstorm, Cancel; the canvas is named for the snow', async ({ page }) => {
++// S17 revision (2026-12-30: the chooser's fifth entry, Tornado, comes after Snowstorm; the user agreed)
++test('AC-S10-12: the chooser Tabs Earthquake, Monster, Rock fall, Snowstorm, Tornado, Cancel; the canvas is named for the snow', async ({ page }) => {
+   await startSnow(page, build.url());
+   await expect(page.getByTestId('scene-canvas')).toHaveAccessibleName('Bridge in the snow');
+   await press(page, 'disaster');
+@@ -19,7 +20,7 @@ test('AC-S10-12: the chooser Tabs Earthquake, Monster, Rock fall, Snowstorm, Can
+     await page.keyboard.press('Shift+Tab');
+     await expect(d(page, id)).toBeFocused();
+   }
+-  for (const id of ['pick-monster', 'pick-rock', 'pick-snow']) {
++  for (const id of ['pick-monster', 'pick-rock', 'pick-snow', 'pick-tornado']) {
+     await page.keyboard.press('Tab');
+     await expect(d(page, id)).toBeFocused();
+   }
+diff --git a/tests/acceptance/s10/destroy-room.spec.ts b/tests/acceptance/s10/destroy-room.spec.ts
+index db05028..3a63a02 100644
+--- a/tests/acceptance/s10/destroy-room.spec.ts
++++ b/tests/acceptance/s10/destroy-room.spec.ts
+@@ -44,12 +44,13 @@ test('AC-S10-07: there is no spot: a tap on the scene does nothing, and the big
+   expect(await read(page)).toMatchObject({ frame: 1, disaster: 'snow', strength: 'extreme' });
+ });
+ 
+-test('AC-S10-08: the chooser lists four, choosing fires nothing, and the icon is the same snowflake after Extreme', async ({ page }) => {
++// S17 revision (2026-12-30: the chooser lists five, with Tornado last; the user agreed)
++test('AC-S10-08: the chooser lists five, choosing fires nothing, and the icon is the same snowflake after Extreme', async ({ page }) => {
+   await scene(page, build.url());
+   await press(page, 'disaster');
+   const picks = d(page, 'disasters').locator('[data-testid^=destroy-pick-]');
+   expect(await picks.evaluateAll((all) => all.map((e) => e.getAttribute('data-testid')))).toEqual(
+-    ['destroy-pick-quake', 'destroy-pick-monster', 'destroy-pick-rock', 'destroy-pick-snow']);
++    ['destroy-pick-quake', 'destroy-pick-monster', 'destroy-pick-rock', 'destroy-pick-snow', 'destroy-pick-tornado']);
+   const item = d(page, 'pick-snow');
+   await expect(item).toHaveRole('button');
+   await expect(item).toHaveAccessibleName('Snowstorm');
+@@ -127,7 +128,8 @@ for (const [width, height, touch, dpr] of [[1024, 768, true, 2], [1180, 820, tru
+       await scene(page, build.url());
+       await press(page, 'disaster');
+       const chooser = d(page, 'disasters');
+-      await expect(chooser.locator('[data-testid^=destroy-pick-]')).toHaveCount(4);
++      // S17 revision (2026-12-30: the chooser lists five, with Tornado last; the user agreed)
++      await expect(chooser.locator('[data-testid^=destroy-pick-]')).toHaveCount(5);
+       await expect(chooser).toBeInViewport({ ratio: 0.99 });
+       expect(await chooser.evaluate((e) => e.scrollWidth <= e.clientWidth + 1 && e.scrollHeight <= e.clientHeight + 1)).toBe(true);
+       await page.keyboard.press('Escape');
