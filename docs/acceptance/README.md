@@ -34,7 +34,7 @@ There is one file per milestone. Each criterion traces back to a section of [REQ
 | M26 Discover, with the Sydney Harbour Bridge (B-064) | [M26-discover-sydney.md](M26-discover-sydney.md) | **Merged 2026-12-29** (PR #173, 6fb4422; signed off by you; AC-M26-01 to 21). The opening screen is left for B-078 |
 | M27 Lay road on the real bridges (B-020) and the new opening screen (B-078) | [M27-opening-and-lay-road.md](M27-opening-and-lay-road.md) | 2026-12-29. Slice A (Lay road, Stone arch walkthrough) merged (PR #175) and tried. Slice B (the opening screen) merged (PR #178, main 9ccc86c7); your play is owed (AC-M27-13) |
 | M28 Discover: Brooklyn Bridge and the Sea Link (B-065) | [M28-discover-bridges.md](M28-discover-bridges.md) | **Merged 2026-12-30** (PR #183, 7a8a3a8; signed off by you; AC-M28-01 to 15) |
-| M29 The Golden Gate in Discover and Akashi for Suspension (B-090) | [M29-golden-gate.md](M29-golden-gate.md) | Decisions made 2026-12-30; full criteria being written |
+| M29 The Golden Gate in Discover and Akashi for Suspension (B-090) | [M29-golden-gate.md](M29-golden-gate.md) | Full criteria drafted 2026-12-30, waiting for your approval |
 | M27+ Post-MVP | Criteria will be written when each feature is planned | — |
 
 Milestone numbers are IDs, not build order. The build order is in REQUIREMENTS §16.

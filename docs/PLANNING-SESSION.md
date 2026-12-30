@@ -13,7 +13,7 @@ The main campaign's coordinator chat reads this first. It settles decisions with
 **What's to be done, and in what order, is on the backlog board** ("The backlog" in `CLAUDE.md`). Don't list it here.
 
 ## In progress: how to resume
-**M29, the Golden Gate and Akashi (B-090; card in Now).** All decisions made 2026-12-30; the requirements-writer is writing pass 2 in `docs/acceptance/M29-golden-gate.md`. Next: your approval, tests (tester agent), then the build (Codex or a Claude build chat). Art on `origin/codex/m29-art` (`golden-gate-towers.svg`, `akashi-card.svg`); the backdrop is `golden-gate.svg` from `origin/codex/b065-backdrops`.
+**M29, the Golden Gate and Akashi (B-090; card in Now).** Full criteria drafted 2026-12-30 (`docs/acceptance/M29-golden-gate.md`): **waiting for your approval**, with two changes to confirm (the hanger words; side cables dipping more). Next: tests (tester agent), then the build (Codex or a Claude build chat). Art on `origin/codex/m29-art` (`golden-gate-towers.svg`, `akashi-card.svg`); the backdrop is `golden-gate.svg` from `origin/codex/b065-backdrops`.
 
 **M28 (B-065):** merged 2026-12-30 (PR #183, main 7a8a3a8), live.
 
