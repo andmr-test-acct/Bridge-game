@@ -71,6 +71,7 @@ This slice adds earthquakes to the simulation, and replay and drawing of them. *
   - *Revised 2026-12-27 (rock fall, [S9-rock-fall.md](S9-rock-fall.md), approved by the user; from the S9 PR A build):* rock fall and the meteor have their own words and explanation (AC-S9-05). Every quake, monster and ordinary sentence is unchanged.
   - *Revised 2026-12-30 (S10, the snowstorm; agreed by the user)*: the snowstorm has its own words and explanation ([AC-S10-05](S10-snowstorm.md)).
   - *Revised 2026-12-30 (S17, the tornado; agreed by the user)*: from the S17 build, the tornado has its own words and explanation ([AC-S17-04](S17-tornado.md)). Every other sentence is unchanged.
+  - *Revised 2026-12-30 (S19; the user agreed; applies from the S19 build):* Destroy it's Why did it break? no longer shows this sentence. It's still built, and used elsewhere ([S19](S19-stacked-disasters.md)).
 
 - **AC-S3-07** `[Logic]` **Kept in its place.**
   - `src/physics/events/` and `src/core/event-plan.ts` are DOM-free.

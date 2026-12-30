@@ -129,6 +129,7 @@ In Destroy it you open the **Disaster** chooser, pick the monster, and call it. 
   - The quake's own seeds (AC-S4-03) are untouched by any of this.
   - *Probed 2026-12-26:* round 2's `surprise(seed)` from [round2-trial.patch](../design/sandbox-disasters/monster/src/round2-trial.patch), run in Node: starter seeds 1 to 10 give 7, 8, 7.5, 9, 7.5, 6, 2.5, 3.5, 3.5 and 6 m; an 8 m road gives 4.5 m for seed 1. The build uses the same function, so these hold.
   - *Revised 2026-12-27 (play-test; [S11-destroy-buttons.md](S11-destroy-buttons.md); the user agreed; applies from the S11 build):* "New spot" is pressing Random while it is chosen (AC-S11-02); the rules in the table are unchanged.
+  - *Revised 2026-12-30 (S19; the user agreed; applies from the S19 build):* a stronger press on a bridge with nothing broken keeps the spot, from the main button too, and starts fresh ([S19](S19-stacked-disasters.md)).
 
 - **AC-S5-05** `[Logic]` **How a monster run ends.** S4's endings (AC-S4-04) apply, with these changes:
   - **The run never ends before the monster has gone,** 5.5 s after the last call. S4's "1.5 s after the last break" and "at most 5 s after the cut" still apply, but not before then. So the second and third thumps are always seen.
@@ -193,6 +194,7 @@ In Destroy it you open the **Disaster** chooser, pick the monster, and call it. 
   - **Why did it break?** shows AC-S5-06's words. See it opens Force Analysis on the disaster moment, as for the quake (AC-S4-08).
     - *Revised 2026-12-28 ([S13-plain-words.md](S13-plain-words.md); the user agreed; applies from the S13 build):* the card's order is AC-S13-01's, and before the first thump its line is AC-S13-03's.
   - **Edit's toolbar:** with the monster chosen, the Test button reads **"Call it!"**, with the accessible name **"Call it! Call the monster"** (the visible words first). It takes you back to Destroy it and calls the monster at the chosen strength, at the kept spot or your aim. With Earthquake chosen it reads "Shake it!", as in S4. It is the same button, in the same place and size, and fits AC-M23-79's widest sandbox case at 1366 × 768, 1280 × 720 and 1024 × 768 touch, with the wide font.
+  - *Revised 2026-12-30 (S19; the user agreed; applies from the S19 build):* Why did it break? shows the disasters and the tally, not the sentence with "during the monster's visit" ([S19](S19-stacked-disasters.md)).
 
 - **AC-S5-12** `[Browser]` **For everyone, on iPad and laptop.** S4's AC-S4-09 holds with the monster chosen, and:
   - Tab and Shift+Tab follow the visible order: top bar, Disaster, Aim, the slider or New spot when shown, the strengths, the big button, Traffic, Edit, Put it back. In the chooser, Tab moves between its buttons and Cancel.

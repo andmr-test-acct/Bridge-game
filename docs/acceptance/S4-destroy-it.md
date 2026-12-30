@@ -75,6 +75,7 @@ You open Destroy it from today's Sandbox screen, the starter bridge stands ready
   - *Revised 2026-12-29 ([S14-more-sites.md](S14-more-sites.md); the user agreed; applies from the S14 build):* the starter's site has Stone (also in this file's Conventions). The bridge doesn't change.
   - *Revised 2026-12-30 (S10, the snowstorm; agreed by the user)*: a press may also call a snowstorm.
   - *Revised 2026-12-30 (S17, the tornado; agreed by the user)*: from the S17 build, a press may also call a tornado. Once a tornado has taken a vehicle, no new vehicles set off until the next call of any disaster ([AC-S17-03](S17-tornado.md)).
+  - *Revised 2026-12-30 (S19; the user agreed; applies from the S19 build):* a stronger earthquake pressed on a bridge with nothing broken starts fresh, also during a shake ([S19](S19-stacked-disasters.md)).
 
 - **AC-S4-04** `[Logic]` **How a shake ends.** `ending` is set once, and the run stops stepping then:
   - **fell:** the road no longer joins the two banks, and the vehicle or part of the road fell into the gap.
@@ -151,6 +152,7 @@ You open Destroy it from today's Sandbox screen, the starter bridge stands ready
   - *Revised 2026-12-29 ([S16-heavier-vehicle.md](S16-heavier-vehicle.md); the user agreed; applies from the S16 build):* the held and held-extreme cards also offer the next heavier vehicle, after the main button.
   - *Revised 2026-12-30 (S10, the snowstorm; agreed by the user)*: the cards also serve the snowstorm ([AC-S10-11](S10-snowstorm.md)).
   - *Revised 2026-12-30 (S17, the tornado; agreed by the user)*: from the S17 build, the cards also serve the tornado ([AC-S17-10](S17-tornado.md)). When it took a vehicle and the bridge held, the heading names the vehicle ("Your bridge held, but the car didn't!"), and "Watch the closest call" becomes "Watch it fly".
+  - *Revised 2026-12-30 (S19; the user agreed; applies from the S19 build):* a stronger try starts fresh when nothing broke, and the card's line starts with the disasters ([S19](S19-stacked-disasters.md)).
 
 ### Looking closer
 
@@ -191,6 +193,7 @@ You open Destroy it from today's Sandbox screen, the starter bridge stands ready
   - *Revised 2026-12-30 (S10, the snowstorm; agreed by the user)*: all this also applies to a snowstorm ([AC-S10-11](S10-snowstorm.md)).
   - *Revised 2026-12-30 (S17, the tornado; agreed by the user)*: from the S17 build, all this also applies to a tornado. With Tornado chosen, Edit's button reads "Twist it!" ([AC-S17-10](S17-tornado.md)).
   - *Revised 2026-12-30 ([S18-keep-disaster.md](S18-keep-disaster.md); the user agreed; applies from the S18 build)*: coming back from Edit with nothing changed shows the finished run's end card again, not a fresh run; after See it, Force Analysis opens on Disaster moment again; the label "Estimate · leaves out disasters" reads "Without the disaster".
+  - *Revised 2026-12-30 (S19; the user agreed; applies from the S19 build):* Why did it break? shows the disasters and the tally instead of the "What happened" sentence ([S19](S19-stacked-disasters.md)).
 
 ### For everyone, and size
 

@@ -36,6 +36,7 @@
   6. **See it**, which works as today.
   - Back returns to the end card, as today. The end card, strip and replay keep today's words.
   - *Probed 2026-12-28:* on the starter with a car at Severe, the card opens today with "Road member M5 failed in tension at 100% of its capacity (120.0 kN against 120.0 kN) during the earthquake, …". The end card has only "19 of 24 pieces broke. 1 support came loose."
+  - *Revised 2026-12-30 (S19; the user agreed; applies from the S19 build):* the figures are the disasters and the tally, and a line says which earlier disaster broke it ([S19](S19-stacked-disasters.md)).
 
 - **AC-S13-02** `[Logic]` **Everyday words for every kind of break.** For each case below, every entry in `whyWords().lines` uses everyday words only, the first is `run.firstBreak.name`, and `figures` is exactly `diagnose()`'s `card.what`.
 
@@ -51,6 +52,7 @@
   - **It's always about the first break.** Damage a bridge with one disaster, then finish it with another: the card still explains the first, as today.
   - The same call gives the same words every time.
   - *Probed 2026-12-28:* a script running `DisasterRun` and `diagnose()` over seven bridges, three disasters, three strengths, and traffic on and off (`npm run probe` can't run disasters). All six rows printed exactly this.
+  - *Revised 2026-12-30 (S19; the user agreed; applies from the S19 build):* `figures` is the disasters and the tally, not `diagnose()`'s `card.what`; `lines` can hold the earlier-disaster line ([S19](S19-stacked-disasters.md)).
 
 - **AC-S13-03** `[Logic]` **It doesn't blame a disaster that hasn't landed.** When the first piece breaks after you call the monster or the rocks, but before anything has reached the bridge, the "why" line is replaced by one of these *(words: check in play-test)*:
   - "It broke before the monster thumped it."
