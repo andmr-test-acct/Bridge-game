@@ -15,6 +15,7 @@ Checked in the game on `main` (`ed7b5c9`), 2026-12-30.
 3. **Create has two buttons the levels don't:** the vehicle picker and Save a copy. **Recommended: a row for each** (words in AC-S20-05). Other: no rows.
 4. **"What does this mean?" links** (from M32, levels only). **Recommended: also in Create and Discover,** which now have the entries they open. None in Destroy it. Other: levels only.
 5. **"Press Reset to change it"** (Traffic) is only true once a disaster has started. Before that, the Traffic button works. **Recommended: "Without it, an earthquake does much less. After a run, press Reset to change it".** Other: the approved words.
+6. **M32 also adds a sentence to Why,** in the levels only: "By our estimate, 5 of your 23 pieces go over their limit during the crossing." **Recommended: show it in Create and Discover too** (the campaign chat suggested it). Other: levels only.
 
 ## Criteria
 
@@ -34,7 +35,8 @@ Sizes: 1366 × 768 and 1280 × 720 with a mouse, 1024 × 768 with touch, in the 
   - **Changed** (the Levels row takes the button's name): in Create, "Menu: Goes back to the menu. Your bridge is kept"; in Discover, "Bridges: Goes back to the bridges. Your bridge is kept".
   - **New**, where the toolbar has the button: "Vehicle: Chooses what crosses the bridge"; "Save a copy: Keeps this bridge under a name of its own" (question 3).
 - **AC-S20-06** `[Logic]`. **Reading the forces:** the levels' seven entries, same words (question 1).
-- **AC-S20-07** `[Browser]`. **"What does this mean?" links** work in Create and Discover as in the levels (AC-M32-06 and 07) (question 4).
+- **AC-S20-07** `[Browser]`. **"What does this mean?" links** work in Create and Discover as in the levels, in Force Analysis and in Why (AC-M32-06 and 07) (question 4).
+- **AC-S20-14** `[Browser]`. **Why's count sentence** shows in Create and Discover as in the levels (AC-M32-03) (question 6).
 
 ### Survive (Destroy it)
 
@@ -60,7 +62,7 @@ Sizes: 1366 × 768 and 1280 × 720 with a mouse, 1024 × 768 with touch, in the 
 
 ### Size and play
 
-- **AC-S20-12** `[Logic]`. **Size.** At most **3,000 bytes** over `main` when the build starts, and at most 650,000 in all. *A guess, not measured.* `main` is 640,988 before M32, which may add up to 3,500. The campaign says about 5,000 bytes will be left after M32 (2026-12-30), shared with All the forces.
+- **AC-S20-12** `[Logic]`. **Size.** At most **3,000 bytes** over `main` when the build starts, and at most 650,000 in all. *A guess, not measured.* `main` is 640,988 before M32, which may add up to 4,000. The campaign says about 5,000 bytes will be left after M32 (2026-12-30), shared with All the forces.
 - **AC-S20-13** `[Manual]`. **You play it,** on the laptop and the iPad: open Help in a Create site, on a famous bridge, in Destroy it and in its Edit.
 
 ## Approved criteria this changes (each needs your yes)
@@ -72,5 +74,6 @@ Sizes: 1366 × 768 and 1280 × 720 with a mouse, 1024 × 768 with touch, in the 
 | AC-M26-05 | A famous bridge has no help | It has Help; still no hints |
 | AC-S4-05 | Destroy it's top bar | Gains Help before Menu |
 | AC-M32-06, AC-M32-07 | Links in the levels | Also in Create and Discover (question 4) |
+| AC-M32-03 | Why's count sentence in the levels | Also in Create and Discover (question 6) |
 
 The test-writer lists any other old test that expects no Help (known: the M26, M28 and M29 Discover tests).
