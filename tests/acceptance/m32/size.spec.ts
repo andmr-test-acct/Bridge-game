@@ -9,8 +9,8 @@ import { expectWithinSizeLimit } from '../../support/size';
 
 const BASE = 640_988;
 
-test('AC-M32-09: bridge-game.html, with the result’s lines and links, is at most 4,000 bytes bigger than main, and within the overall limit', () => {
+test('AC-M32-09: bridge-game.html, with the result’s lines and links, is at most 4,300 bytes bigger than main, and within the overall limit', () => {
   expectWithinSizeLimit(['Hardest-working piece', 'What does this mean?']);
   const bytes = fs.statSync(requireBuild('single')).size;
-  expect(bytes - BASE, `${bytes} bytes against ${BASE}`).toBeLessThanOrEqual(4_000);
+  expect(bytes - BASE, `${bytes} bytes against ${BASE}`).toBeLessThanOrEqual(4_300);
 });

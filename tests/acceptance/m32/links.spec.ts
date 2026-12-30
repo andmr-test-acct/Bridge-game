@@ -13,12 +13,37 @@ const build = useTestBuild();
 const help = (page: Page) => byTestId(page, 'help');
 const demos = (page: Page) => help(page).locator('[data-testid^="help-play-"]');
 
+/** The "?" is large and bold, inside a round border (the button's own, a child's, or a pseudo-element's). */
+async function expectBigCircled(page: Page, id: string): Promise<void> {
+  const look = await byTestId(page, id).evaluate((button) => {
+    const all = [button, ...button.querySelectorAll('*')];
+    const mark = all.find((e) => [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent!.includes('?'))) ?? button;
+    const circled = all.some((e) =>
+      [null, '::before', '::after'].some((pseudo) => {
+        const s = getComputedStyle(e, pseudo);
+        if (pseudo && (s.content === 'none' || s.content === 'normal')) return false;
+        const box = e.getBoundingClientRect();
+        const [w, h] = pseudo ? [parseFloat(s.width), parseFloat(s.height)] : [box.width, box.height];
+        const radius = parseFloat(s.borderTopLeftRadius) * (s.borderTopLeftRadius.endsWith('%') ? w / 100 : 1);
+        const drawn = s.borderTopStyle !== 'none' && parseFloat(s.borderTopWidth) >= 1 && !/transparent|, 0\)$/.test(s.borderTopColor);
+        return drawn && Math.abs(w - h) <= 2 && radius >= w / 2 - 1;
+      }),
+    );
+    const s = getComputedStyle(mark);
+    return { size: parseFloat(s.fontSize), weight: Number(s.fontWeight), circled };
+  });
+  expect(look.size, 'font size').toBeGreaterThanOrEqual(20);
+  expect(look.weight, 'bold').toBeGreaterThanOrEqual(700);
+  expect(look.circled, 'a round border').toBe(true);
+}
+
 /** Press the link; Help is on Reading the forces with this entry, and only it, outlined; then close it. */
 async function follows(page: Page, view: View, link: string, entry: string, how: 'button' | 'Escape' = 'button'): Promise<void> {
   // By Force Analysis's label it's a small "?", read out in full.
   const mark = link === 'forces-source-help';
   await expect(byTestId(page, link), `${entry}: the link`).toHaveText(mark ? '?' : 'What does this mean?');
   await expect(byTestId(page, link)).toHaveAccessibleName('What does this mean?');
+  if (mark) await expectBigCircled(page, link);
   if (view.touch) {
     await expectLinkTouchable(page, link);
     if (mark) expect((await byTestId(page, link).boundingBox())!.width, `${link} width`).toBeGreaterThanOrEqual(44);
