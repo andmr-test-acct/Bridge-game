@@ -1,6 +1,6 @@
 # Help and Force Analysis: the wording
 
-**Status: wording approved by the user, 2026-12-30** (all five decisions at the end), after both coordinators' reviews. **Not approved yet:** the criteria and their dated revisions, the tests, any code, and section 2's reworded lines and their look (mocked up, waiting for the user).
+**Status: wording approved by the user, 2026-12-30** (all five decisions at the end), after both coordinators' reviews, and section 2's reworded lines and their look, from the mock-up. **Not approved yet:** the criteria and their dated revisions, the tests and any code.
 
 Cards: B-098 (campaign), B-077 and B-097 (sandbox). Findings it answers: `docs/design/2026-12-help-review.md` on the campaign coordinator's branch.
 
@@ -13,7 +13,7 @@ Cards: B-098 (campaign), B-077 and B-097 (sandbox). Findings it answers: `docs/d
 6. Disasters stack, except when you raise the strength of the same one: that starts fresh. It still stacks if something has broken, if you've used a different disaster in that run, or if it's a snowstorm.
 7. The card says what came before when disasters have stacked.
 8. The 100% figure becomes the disaster, its strength and how many pieces broke. (6 and 8 change what B-034 left alone; the different strengths of the disasters stay.)
-9. Order: 5, then 3, then 1, 2 and 4, then 6 to 8, then Help in the other sections.
+9. Order: 5, then 3, then 1, 2 and 4, then 6 to 8, then Help in the other sections. The physics addition for supports on a pass is a slice of its own, so that it holds up none of these (section 2).
 10. This chat drafts the wording; both coordinators review it.
 
 ## 1. Help (decision 3)
@@ -84,7 +84,7 @@ Not included: arrows, + and −, and Space with a drag. Moving around already gi
 - Pictures: `help-and-forces/1-how-to-build-ipad.webp`, `2-reading-the-forces-ipad.webp`, `3-buttons-laptop.webp`. The new pictures are rough. In the rough version the G key is by View's name.
 
 ## 2. The result (decisions 1 and 2)
-*Reworded 2026-12-30 with the user, from the mock-up: "other pieces are too weak" was hard to understand, because it doesn't say which. The user liked "would have broken later", with a way into Force Analysis to see which. The exact words and the look below still need the user's yes.*
+*Reworded 2026-12-30 with the user, from the mock-up: "other pieces are too weak" was hard to understand, because it doesn't say which. The user liked "would have broken later", with a way into Force Analysis to see which. The user then approved the words and the look below, 2026-12-30.*
 
 **After a failure,** one line under today's sentence:
 
@@ -118,7 +118,9 @@ Not included: arrows, + and −, and Space with a drag. Moving around already gi
 - **Why** in Help me fix it gets the count, without "other": "By our estimate, 5 of your 23 pieces go over their limit during the crossing." None are marked on the bridge there.
 
 **After a pass:** "Hardest-working piece: 74% of its limit", from the test's own peak. It's shorter than the approved sentence, which made the panel cover River crossing's pier. The levels' reference bridges peak between 36% and 89%.
-- **Not in the mock-up:** the line for a support that was closer to its limit than any piece. The test records peaks for pieces only, so it needs a small addition to the shared physics. Without it, a bridge whose support nearly gave way would show only its piece's figure.
+- **A separate slice (the user, 2026-12-30): supports on a pass.** When a support came closer to its limit than any piece, the line is about the support. The test records peaks for pieces only, so this needs a small addition to the shared physics. Nothing else here depends on it, so nothing else waits for it.
+  - Until it's built, a pass shows the hardest-working piece only, even if a support nearly gave way.
+  - Words, shortened to match the piece's line and not yet shown to the user: "Hardest-working support: 88% of what it can hold". Not measured.
 
 **The mock-up** (`help-and-forces/rough-result-lines.patch` on `main` 4627307; pictures 4 and 5). Panel heights in DejaVu Sans, today and with the line:
 
@@ -247,3 +249,9 @@ Each needs a dated revision and the user's yes.
 3. The game's own Why card (`rules/buckling.ts`): "The longer the piece, the less it can take" for "twice as long holds only a quarter as much". Its physics text, "falls with the square of its length … a strut twice as long carries only a quarter as much", ends instead: "The longer a strut is, the less compression it can carry before it bends." (the user, 2026-12-30).
 4. A stronger earthquake pressed while the first is still shaking starts fresh, if nothing has broken.
 5. The rest of the wording here.
+
+## Decided by the user on the result mock-up, 2026-12-30 (yes to all four)
+1. The failed line and its link into Force Analysis.
+2. The shorter pass line, "Hardest-working piece: 74% of its limit".
+3. The look: a small plain line under the red message, and a wider panel after a failure.
+4. The physics addition for supports on a pass, as a separate slice so the rest can happen earlier.
