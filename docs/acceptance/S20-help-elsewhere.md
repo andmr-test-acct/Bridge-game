@@ -1,8 +1,8 @@
 # S20: Help in Create, Discover and Survive
 
-**Status: the seven questions are answered; the rules as a whole are not yet approved.** Written 2026-12-30, checked the same day by the Help redesign chat and the campaign chat; their changes are in. Backlog card B-099. No tests or code until you say yes. Build only after the campaign's M32 is merged.
+**Status: approved by you, 2026-12-30,** with the new wording and the changes to earlier criteria listed at the end. Written 2026-12-30, checked the same day by the Help redesign chat and the campaign chat; their changes are in. Backlog card B-099. Build only after the campaign's M32 is merged.
 
-**Words:** section 6 of `docs/design/2026-12-help-and-forces-wording.md` on `claude/bold-archimedes-f3ne9j` (approved 2026-12-30). Words marked **New** or **Changed** below differ from it and need your yes.
+**Words:** section 6 of `docs/design/2026-12-help-and-forces-wording.md` on `claude/bold-archimedes-f3ne9j` (approved 2026-12-30). Words marked **New** or **Changed** below differ from it (approved with these).
 
 **In:** a Help button and sheet in Create, Discover and Destroy it (Survive). **Out:** any change to Help in the levels; All the forces in plain words (campaign); result lines.
 
@@ -90,7 +90,7 @@ Sizes: 1366 × 768 and 1280 × 720 with a mouse, 1024 × 768 with touch, in the 
 - **AC-S20-12** `[Logic]`. **Size.** At most **3,000 bytes** over `main` when the build starts, and at most 650,000 in all. *The rough version added 2,710.* If a build goes over, it stops and reports. `main` is 640,988 before M32, which may add up to 4,000. About 5,000 bytes are left after M32, shared with All the forces.
 - **AC-S20-13** `[Manual]`. **You play it,** on the laptop and the iPad: open Help in a Create site, on a famous bridge, in Destroy it and in its Edit.
 
-## Approved criteria this changes (each needs your yes)
+## Approved criteria this changes (approved with these; applied from the S20 build)
 
 | Criterion | Today | Becomes |
 |---|---|---|
