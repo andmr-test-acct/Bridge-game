@@ -233,6 +233,7 @@ The project owner's decisions on the expanded sandbox, newest last. Kept by a Cl
 | 2026-12-30 | The user | **S20 names, replaces "option 3" above:** "Just the cost fix, keep \"Discover\"": on saved and famous bridges the cost takes less room at 1200 to 1365 px; the word "Discover" stays |
 | 2026-12-30 | The user | **S20 older tests:** "Yes" to changing 18 older tests in 15 files when S20 is built (`tests/s20-updates/`): Help now shows in Create, Discover and Edit, and is in the Tab order and Destroy it's top bar (AC-M20-17, M23-33, M23-77, M26-05, S4-01, S4-08, S4-09, S5-12, S9-12, S10-12, S11-05, S12-01, S17-11) |
 | 2026-12-30 | The user | **S20 size:** "you have my permission to go up to 200 bytes over the limit if needed": at most 3,200 bytes over `main` (AC-S20-12); the 650,000 in all is unchanged |
+| 2026-12-30 | The user | **S20 pull request and merge:** "Once you are satisfied that all the tests are done and the build is ok, go ahead and open a PR and merge". The build still waits for M32 |
 
 ## Backlog and open questions
 
