@@ -6,14 +6,14 @@ The main campaign's coordinator chat reads this first. It settles decisions with
 
 **Branch:** `claude/modest-pasteur-46ep1k`; push only there. If a session is given another branch, say so and ask.
 
-**`main`:** 65d916d (2026-12-30, #191 M30 merged with your yes): 639,389 bytes, limit 650,000 (about 10,600 left, shared with the sandbox).
+**`main`:** dca1f1f (2026-12-30, #192 M31 merged with your yes): 639,563 bytes, limit 650,000 (about 10,400 left, shared with the sandbox).
 
 **The game is live (the user, 2026-12-27):** https://andmr-test-acct.github.io/Bridge-game/, for friends to play-test. `deploy.yml` publishes **on every merge to `main`**, so each merge reaches the testers. A serious problem they report is fixed straight away.
 
 **What's to be done, and in what order, is on the backlog board** ("The backlog" in `CLAUDE.md`). Don't list it here.
 
 ## In progress: how to resume
-**Help and Force Analysis redesign (B-098).** **M30, the levels' new Help, is merged and live** (#191). **M31 and M32 approved** (2026-12-30, with that day's revisions). M31: built (a10205e, 639,563 bytes) and reviewed here, you said yes to the PR and merge when green (2026-12-30); PR open. M32: tests not written yet (tester agent), build after M31. Left, in order: support physics (keep each soft support's peak share in `simulation.ts`; own PR; existing results unchanged), result lines with "What does this mean?" links, plain words in All the forces, then Help in Create, Discover and Survive. Words and decisions: `docs/design/2026-12-help-and-forces-wording.md` on `claude/bold-archimedes-f3ne9j` (chat session_017SqYsekQhYoYi5goXD1Fj7). Who does what (you told the redesign chat, 2026-12-30): All the forces in plain words is campaign's, after M32; Help in Create, Discover and Survive is the sandbox's, not ours (tell the sandbox when M32 merges). You haven't answered whether to run the B-081 speed check.
+**Help and Force Analysis redesign (B-098).** **M30, the levels' new Help, is merged and live** (#191). **M31 merged** (#192). **M32 approved** (2026-12-30, with that day's revisions): tests being written by the tester agent; then its build chat, your play-test, and a PR on your yes. Left, in order: support physics (keep each soft support's peak share in `simulation.ts`; own PR; existing results unchanged), result lines with "What does this mean?" links, plain words in All the forces, then Help in Create, Discover and Survive. Words and decisions: `docs/design/2026-12-help-and-forces-wording.md` on `claude/bold-archimedes-f3ne9j` (chat session_017SqYsekQhYoYi5goXD1Fj7). Who does what (you told the redesign chat, 2026-12-30): All the forces in plain words is campaign's, after M32; Help in Create, Discover and Survive is the sandbox's, not ours (tell the sandbox when M32 merges). You haven't answered whether to run the B-081 speed check.
 
 M28, M29, B-096 and the small faults B-093 to B-095 are merged and live (`docs/history/2026-12-30-planning.md`).
 
