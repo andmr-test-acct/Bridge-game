@@ -909,7 +909,7 @@ export class Game {
 
   /** Open or close Help. Opening it closes a card or an offer for good. */
   setHelp(open: boolean): void {
-    if (open === this.helpOpen || (open && (this.screen !== 'build' || (this.test && !this.helpLink.entry) || unscored(this.place) || this.modalOpen))) return;
+    if (open === this.helpOpen || (open && ((this.screen !== 'build' && this.screen !== 'destroy') || (this.test && !this.helpLink.entry) || this.modalOpen))) return;
     if (this.introShown) this.dropIntro();
     this.offered = false;
     this.demoAsked = null;
@@ -1063,7 +1063,7 @@ export class Game {
     if (!t || !result || result.passed) return null;
     if (this.fixCache?.[0] !== result) {
       const vehicles = t.sim.vehicles.map((v) => ({ id: v.id, state: v.state }));
-      this.fixCache = [result, fixFor({ level: this.vehicleLevel, design: t.design, result: t.sim.result(), vehicles, line: result.banner ?? '', again: this.losses > 1, hints: this.hintsAvailable, seen: this.hintsRevealed(), unscored: unscored(this.place) })];
+      this.fixCache = [result, fixFor({ level: this.vehicleLevel, design: t.design, result: t.sim.result(), vehicles, line: result.banner ?? '', again: this.losses > 1, hints: this.hintsAvailable, seen: this.hintsRevealed() })];
     }
     return this.fixCache[1];
   }

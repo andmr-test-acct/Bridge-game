@@ -150,7 +150,8 @@ test('AC-S5-12: keyboard follows visible order in both directions including slid
       await page.clock.runFor(900); await press(page, 'skip'); await page.clock.runFor(550); await press(page, 'restore');
     }
     // Revised 2026-12-26 (S7a: Save a copy is in the starter's top bar, between the bridge's name and Menu; the user agreed)
-    const ids = ['back','bridge','save-copy','menu','disaster','strong','severe','extreme','aim','new-spot',...(slider ? ['aim-slider'] : []),'traffic','edit','restore','shake'];
+    // Revised 2026-12-30 (S20: Help is in the top bar, just before Menu; the user agreed)
+    const ids = ['back','bridge','save-copy','help','menu','disaster','strong','severe','extreme','aim','new-spot',...(slider ? ['aim-slider'] : []),'traffic','edit','restore','shake'];
     await d(page, 'back').focus();
     for (const id of ids.slice(1)) { await page.keyboard.press('Tab'); await expect(d(page, id)).toBeFocused(); }
     for (const id of ids.slice(0, -1).reverse()) { await page.keyboard.press('Shift+Tab'); await expect(d(page, id)).toBeFocused(); }

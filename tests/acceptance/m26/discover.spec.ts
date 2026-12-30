@@ -68,14 +68,15 @@ test('AC-M26-02: the splash shows every time, over the four bridges (with AC-M26
   }
 });
 
-test('AC-M26-05: Sydney opens built, with every material, no budget or help, and goes back without the splash (with AC-M26-06, AC-M26-07)', async ({ page }) => {
+test('AC-M26-05: Sydney opens built, with every material, no budget or hints, and goes back without the splash (with AC-M26-06, AC-M26-07)', async ({ page }) => {
   await toBridge(page);
   expect(await members(page)).toBe(98);
   await expect(byTestId(page, 'level-title')).toContainText('Discover');
   await expect(byTestId(page, 'level-title')).toContainText('Sydney Harbour Bridge');
   await expect(page.locator('.hud')).toContainText('$29,942');
   await expect(page.locator('.hud')).not.toContainText('$200,000');
-  await expect(byTestId(page, 'help-button')).toBeHidden();
+  // Revised 2026-12-30 (S20: a famous bridge has Help; the user agreed)
+  await expect(byTestId(page, 'help-button')).toBeVisible();
   await expect(byTestId(page, 'hint-button')).toBeHidden();
   for (const m of ['road', 'wood', 'steel', 'cable']) await expect(byTestId(page, `material-${m}`)).toBeEnabled();
   await expect(byTestId(page, 'levels-button')).toContainText('Bridges');

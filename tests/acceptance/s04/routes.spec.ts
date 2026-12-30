@@ -20,7 +20,8 @@ test('AC-S4-01: third choice explains the shake and opens a waiting temporary st
   expect(await screen(page)).toBe('destroy');
   await expect(d(page, 'top')).toContainText('Temporary copy');
   // Revised 2026-12-26 (S7a: the starter's top bar gains Save a copy, AC-S7-03; the user agreed)
-  await expect(d(page, 'top').getByRole('button')).toHaveText([/Back/, /Starter bridge/, /Save a copy/, /Menu/]);
+  // Revised 2026-12-30 (S20: Destroy it's top bar gains Help before Menu; the user agreed)
+  await expect(d(page, 'top').getByRole('button')).toHaveText([/Back/, /Starter bridge/, /Save a copy/, /Help/, /Menu/]);
   const car = await drawnVehicles(page);
   expect(car.map(v => v.type)).toEqual(['car']);
   await page.clock.runFor(1200);
