@@ -44,7 +44,7 @@ Sizes as before: 1366 × 768 and 1280 × 720 with a mouse, 1024 × 768 with touc
   | Help me fix it | If you don't pass: what to try, where it went wrong, why, and a slow Rewatch |
   | Pause and replay | Pause a test any time. Then replay it slowly, or step by step |
 
-- **AC-M30-07** `[Browser]` (revises AC-M23-64; decision 2). **The How hard? key** reads, in this order: Near its limit, Working hard, **Far from its limit** (was "Easy"), with today's colours and stripes. The strip doesn't scroll at any of the three sizes.
+- **AC-M30-07** `[Browser]` (revises AC-M23-65; decision 2). **The How hard? key** reads, in this order: Near its limit, Working hard, **Far from its limit** (was "Easy"), with today's colours and stripes. The strip doesn't scroll at any of the three sizes.
   - *Measured 2026-12-30:* the key is 262 × 81 px at all three sizes, on level 1's reference bridge with no piece picked; no scroll.
 - **AC-M30-08** `[Logic]` (decision 2). **The buckling card:** "The longer the piece, the less it can take" replaces "twice as long holds only a quarter as much". In its physics text, the sentences that say the load falls with the square of the length end instead: "The longer a strut is, the less compression it can carry before it bends."
 - **AC-M30-09** `[Logic]`. **Size.** At most **4,000 bytes** more than `main` when the build starts, and at most 650,000 in all. *Measured 2026-12-30* on the rough version: 3,093 bytes more than `main` 4627307 (635,694).
