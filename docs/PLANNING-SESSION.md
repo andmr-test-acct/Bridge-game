@@ -6,14 +6,14 @@ The main campaign's coordinator chat reads this first. It settles decisions with
 
 **Branch:** `claude/modest-pasteur-46ep1k`; push only there. If a session is given another branch, say so and ask.
 
-**`main`:** 46273074 (2026-12-30, sandbox #189): 635,694 bytes, limit 650,000 (about 14,300 left, shared with the sandbox).
+**`main`:** 65d916d (2026-12-30, #191 M30 merged with your yes): 639,389 bytes, limit 650,000 (about 10,600 left, shared with the sandbox).
 
 **The game is live (the user, 2026-12-27):** https://andmr-test-acct.github.io/Bridge-game/, for friends to play-test. `deploy.yml` publishes **on every merge to `main`**, so each merge reaches the testers. A serious problem they report is fixed straight away.
 
 **What's to be done, and in what order, is on the backlog board** ("The backlog" in `CLAUDE.md`). Don't list it here.
 
 ## In progress: how to resume
-**Help and Force Analysis redesign (B-098).** Chat session_017SqYsekQhYoYi5goXD1Fj7 reports you approved the wording on 2026-12-30: `docs/design/2026-12-help-and-forces-wording.md` on `claude/bold-archimedes-f3ne9j`, commit 09326a8 (it also reports your yes to the buckling physics sentence, and to the result lines: words, link and look). Not approved: criteria, dated revisions, tests, code, PRs. The support part of the pass line is a later slice inside B-098 (your choice; card B-099 was deleted, so the next new card is B-100). Order (your choice, as reported): the sandbox's B-077, new Help, support physics (keep each soft support's peak share in `simulation.ts`; own PR; existing results unchanged), then result lines and links. **Next here:** `docs/acceptance/M30-help.md` is **approved** (2026-12-30, the levels' Help). **Tests written** (b9e43cd: `tests/acceptance/m30/`, `tests/m30-updates/slice1.patch`, apply with `git apply --3way`); the redesign chat checked the criteria, and you agreed to drop "∝ 1/L²". **Building:** chat session_017SqYsftXtMSn2qy3fPwtvv on `claude/bridge-m30-build` (opened 2026-12-30, your yes; the sandbox agreed, its B-077 is PR #190). **Built** (2bc824d, 638,703 bytes) and reviewed here (its test changes are exactly the patch); CI not run. **You played it and it's good** (2026-12-30): PR open for the full checks; merge only on your yes. If `main` has moved then, re-measure AC-M30-09's base (635,694). You haven't answered whether to run the B-081 speed check.
+**Help and Force Analysis redesign (B-098).** **M30, the levels' new Help, is merged and live** (#191). Left, in order, none with criteria yet: support physics (keep each soft support's peak share in `simulation.ts`; own PR; existing results unchanged), result lines with "What does this mean?" links, plain words in All the forces, then Help in Create, Discover and Survive. Words and decisions: `docs/design/2026-12-help-and-forces-wording.md` on `claude/bold-archimedes-f3ne9j` (chat session_017SqYsekQhYoYi5goXD1Fj7). You haven't answered whether to run the B-081 speed check.
 
 M28, M29, B-096 and the small faults B-093 to B-095 are merged and live (`docs/history/2026-12-30-planning.md`).
 
