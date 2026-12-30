@@ -2,13 +2,14 @@
 
 **A copy, not the live list.** The live backlog is the board (link in `CLAUDE.md`, "The backlog"). Don't edit this page: change the board, then run `npm run backlog:copy`. Within a stage, the top row comes first.
 
-## Now (1)
+## Now (2)
 
 | Card | What | Category | Type | Owner | Size | Notes |
 |---|---|---|---|---|---|---|
 | B-098 | Rework Help, with a Force Analysis section | UI/UX | feature | Campaign | Large | The new Help and the support record are merged. The result lines and links (M32) are being built in their own chat; you play them before any merge. Then plain words in All the forces. Help in Create, Discover and Survive is the sandbox's. [Link](https://github.com/andmr-test-acct/Bridge-game/pull/192) |
+| B-099 | Help in Create, Discover and Survive | UI/UX | feature | Sandbox | Medium | Only Bridges of the world has the new Help. Add it to the other three parts: Create and Discover get the same Help without the campaign's entries, and Survive gets one page about the disasters. Words: section 6 of the Help redesign chat's design. Draft rules written on 30 December, being checked by the Help chat; then they need your yes. Build after the campaign's M32 is in. Waits for B-098. [Link](https://github.com/andmr-test-acct/Bridge-game/blob/claude/modest-babbage-mbzc29/docs/acceptance/S20-help-elsewhere.md) |
 
-## Waiting on you (13)
+## Waiting on you (12)
 
 | Card | What | Category | Type | Owner | Size | Notes |
 |---|---|---|---|---|---|---|
@@ -20,7 +21,6 @@
 | B-030 | M18d2: the ship channel, Cantilever and Suspension | Build | feature | Campaign | Medium | Merged on 29 December (pull request #182). Left: play Cantilever and Suspension on your laptop and iPad (AC-M18-44). Waits for B-029. [Link](https://github.com/andmr-test-acct/Bridge-game/pull/182) |
 | B-010 | Play-test Destroy it's new buttons (S11) | Survive | check | Sandbox |  | Check the row of buttons for picking a disaster and its strength: can you tell what's chosen at a glance, and does the row read well? AC-S11-07. Laptop and real iPad. |
 | B-006 | Real iPad checks for twelve campaign milestones | UI/UX | check | Campaign | Large | Play the levels on a real iPad. So far, touch has mostly been tested on a simulated one. M6, M7, M8, M9, M12, M13, M14, M18b3, M20a, M20b, M20c and M21. The list is in docs/BUILD-SESSION.md. One session on today's game may cover most of it. |
-| B-074 | Tornado | Survive | feature | Sandbox |  | A new disaster for Survive: a tornado for your bridge to stand up to. Merged on 30 December (pull requests #185 and #187), with your curved funnel. Waiting for your play-test: tests/acceptance/s17/manual.md (AC-S17-13). [Link](https://github.com/andmr-test-acct/Bridge-game/pull/187) |
 | B-005 | Play levels 9 and 10 yourself | Build | check | Campaign | Small | Play The canyon and Last crossing, the two hardest of the first ten levels, to check they're fair and fun. The checks still open from M11 and M14. |
 | B-078 | Redesign the opening screen: four sections and Continue | UI/UX | feature | Campaign |  | Merged and live on 29 December (pull request #178). Left: play it on your laptop and iPad (M27, AC-M27-13). [Link](https://github.com/andmr-test-acct/Bridge-game/pull/178) |
 | B-084 | Play-test the four small fixes (M24) | UI/UX | check | Campaign | Small | Merged without your play-test. Try Continue after changing a Sandbox bridge, the Moving around line in Help, and on the iPad the win panel on River crossing. AC-M24-10. Laptop and real iPad. [Link](https://github.com/andmr-test-acct/Bridge-game/pull/170) |
@@ -76,7 +76,7 @@
 | B-062 | Labels toggle for pieces and joints | UI/UX | idea |  |  | A switch that shows the name of every piece and joint on the bridge, so you can match them to what the panels say. |
 | B-068 | Pick a background | Create | feature |  |  | Let players choose the scenery behind their free build. From your vision. |
 
-## Inbox (not agreed yet) (5)
+## Inbox (not agreed yet) (4)
 
 | Card | What | Category | Type | Owner | Size | Notes |
 |---|---|---|---|---|---|---|
@@ -84,9 +84,8 @@
 | B-082 | Check how long the game takes to open on a real iPad | Architecture & engineering | check | Sandbox | Small | Time how long the game takes to open on a real iPad, inside the Claude app. You agreed this check on 25 December, for the first Sandbox play-test. |
 | B-091 | A concrete deck that resists bending | Architecture & engineering | idea | Campaign | Large | Every joint in the game is a free hinge, so box girder and beam bridges can't be built. A deck piece with stiff joints would add them, and give the Sea Link its real deck. Core physics: Force Analysis, replay and the Sandbox would need checking. The architect should study it first. The Sea Link uses a steel truss as a stand-in until then. [Link](https://github.com/andmr-test-acct/Bridge-game/blob/claude/modest-pasteur-46ep1k/docs/ideas/b091-concrete-deck.md) |
 | B-092 | The stress calculation can squeeze a cable and report Infinity% | Architecture & engineering | fault | Campaign | Medium | A cable only pulls, but the calculation can leave it squeezed and divide by zero. Seen on the tuned Brooklyn with one main-cable piece out. The real fix is in physics that Force Analysis, the levels and the Sandbox share. Discover shows a plain message meanwhile. [Link](https://github.com/andmr-test-acct/Bridge-game/blob/claude/modest-pasteur-46ep1k/docs/ideas/b092-cable-squeeze.md) |
-| B-099 | Help in Create, Discover and Survive | UI/UX | feature | Sandbox | Medium | Only Bridges of the world has the new Help. Add it to the other three parts: Create and Discover get the same Help without the campaign's entries, and Survive gets one page about the disasters. Words: section 6 of the Help redesign chat's design. Criteria first; build after the campaign's M32 is in. You agreed on 30 December that the sandbox chat does this. Waits for B-098. Suggestion: Next for the sandbox chat, once M32 is merged. |
 
-## Done (40)
+## Done (41)
 
 | Card | What | Category | Type | Owner | Size | Notes |
 |---|---|---|---|---|---|---|
@@ -122,10 +121,11 @@
 | B-031 | Snowstorm (S10) | Survive | feature | Sandbox | Large | Done and published: the snowstorm in Survive, with an avalanche at Extreme (PRs 180 and 181). Your manual play-test of the published game is still worth doing. [Link](https://github.com/andmr-test-acct/Bridge-game/pull/181) |
 | B-083 | Multiple scenarios in create | Create | idea | Sandbox | Medium | Let the player pick from a few different scenarios to build their bridge. This could just be one of the existing scenarios from the campaign. But we should have enough diversity to account for being able to use piers, cables, low anchors and long bridges. The current sandbox is relatively limited in what materials can be used [Link](https://github.com/andmr-test-acct/Bridge-game/pull/174) |
 | B-028 | Bring the acceptance status page up to date | Architecture & engineering | task | Campaign | Small | Done 29 December: the status page now shows M18c and the new toolbar as built and merged. It reaches main with the next campaign pull request. [Link](https://github.com/andmr-test-acct/Bridge-game/blob/claude/modest-pasteur-46ep1k/docs/acceptance/README.md) |
+| B-090 | More bridges for Discover: Leonel Viera, Golden Gate and others | Discover | feature | Campaign | Large | Merged on 30 December (pull request #184): the Golden Gate is Discover's fourth bridge, and Akashi Kaikyo is the Suspension level's card. Ideas for more bridges are noted in docs/ideas; add a card when you want one: Leonel Viera, Mumbai Coastal Road bow arch, Bay Bridge, Howrah, Chenab, Tower Bridge. Waits for B-065. [Link](https://github.com/andmr-test-acct/Bridge-game/pull/184) |
+| B-074 | Tornado | Survive | feature | Sandbox |  | A new disaster for Survive: a tornado for your bridge to stand up to. Merged on 30 December (pull requests #185 and #187), with your curved funnel. Waiting for your play-test: tests/acceptance/s17/manual.md (AC-S17-13). [Link](https://github.com/andmr-test-acct/Bridge-game/pull/187) |
 | B-086 | Keep game.ts from growing | Architecture & engineering | task | Campaign | Medium | Decided by you, 29 December: no split (it would add about 4,500 bytes for nothing players notice) and no line limit. New features go in their own file instead. The split design is kept if that code ever changes heavily. [Link](https://github.com/andmr-test-acct/Bridge-game/blob/claude/modest-pasteur-46ep1k/docs/architecture/2026-12-game-split.md) |
 | B-087 | Opening screen buttons cover the front bridge once every level is passed | UI/UX | fault | Campaign | Small | Fixed by the new opening screen (pull request #178, 29 December). [Link](https://github.com/andmr-test-acct/Bridge-game/pull/178) |
 | B-089 | Suggest a heavier vehicle when a bridge survives | Survive | feature | Sandbox | Small | When a bridge survives a disaster in Destroy it, the card only suggests a stronger disaster. Also suggest a heavier vehicle, for example a button that switches to the next one and runs the same disaster again. Checked on the five ready-made bridges: all survive Strong with the car and all fall with a truck. Waits for B-071. [Link](https://github.com/andmr-test-acct/Bridge-game/pull/177) |
-| B-090 | More bridges for Discover: Leonel Viera, Golden Gate and others | Discover | feature | Campaign | Large | Merged on 30 December (pull request #184): the Golden Gate is Discover's fourth bridge, and Akashi Kaikyo is the Suspension level's card. Ideas for more bridges are noted in docs/ideas; add a card when you want one: Leonel Viera, Mumbai Coastal Road bow arch, Bay Bridge, Howrah, Chenab, Tower Bridge. Waits for B-065. [Link](https://github.com/andmr-test-acct/Bridge-game/pull/184) |
 | B-093 | Draw the Sea Link's piers in its Sandbox copy | UI/UX | fault | Campaign | Small | Merged and published on 30 December (PR #188): a Sandbox copy of the Sea Link has its pier columns, and a copy of the Golden Gate has the pylon's column. Waits for B-065. [Link](https://github.com/andmr-test-acct/Bridge-game/pull/188) |
 | B-094 | Space doesn't open a Discover card | UI/UX | fault | Campaign | Small | Merged and published on 30 December (PR #188): Space presses the focused button on every screen but the build screen, where it still pans. [Link](https://github.com/andmr-test-acct/Bridge-game/pull/188) |
 | B-095 | Discover: Clear stays grayed out after canceling Export to Sandbox | Discover | fault | Campaign | Small | Merged and published on 30 December (PR #188): Clear comes back as soon as you cancel Export to Sandbox or Save a copy. [Link](https://github.com/andmr-test-acct/Bridge-game/pull/188) |
