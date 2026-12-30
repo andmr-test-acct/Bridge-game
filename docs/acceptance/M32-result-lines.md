@@ -6,14 +6,16 @@ Words and look: approved 2026-12-30, sections 2 and 3 of `docs/design/2026-12-he
 
 ## Decisions (you, 2026-12-30, all three as recommended)
 1. With one piece over, "Why" reads "By our estimate, 1 of your 23 pieces goes over its limit during the crossing."
-2. The support line shows only when the support's figure is higher than every piece's, as rounded. On a tie it's the piece line. On a tie, it's the piece.
+2. The support line shows only when the support's figure is higher than every piece's, as rounded. On a tie, it's the piece.
 3. The pass line shows also after you used hints or help.
+
+*Revised 2026-12-30, after the redesign chat's check (the user agreed to all): AC-M32-01, 04 (Marsh), 05, 06 and 08.*
 
 ## Not in this slice
 Lines or links in Create, Discover or Survive; plain words in All the forces.
 
 ## Criteria
-Levels only. Sizes as before: 1366 × 768 and 1280 × 720 with a mouse, 1024 × 768 with touch, in the test font. "Estimate" is Force Analysis's whole crossing. "Over" means above 100% in it, leaving out what broke.
+Levels only. Sizes as before: 1366 × 768 and 1280 × 720 with a mouse, 1024 × 768 with touch, in the test font. "Estimate" is Force Analysis's whole crossing. "Over" means above 100% in it, leaving out only what broke first.
 
 - **AC-M32-01** `[Logic]` + `[Browser]`. **After a failure,** one line under today's message:
 
@@ -32,12 +34,12 @@ Levels only. Sizes as before: 1366 × 768 and 1280 × 720 with a mouse, 1024 × 
 - **AC-M32-04** `[Logic]` + `[Browser]`. **After a pass,** one line:
   - "Hardest-working piece: 74% of its limit", from the test's own peaks, as they stood at the result.
   - "Hardest-working support: 88% of what it can hold", when a soft-ground support's figure (M31) is higher than every piece's.
-  - On the reference bridges that's the support on Soft ground (89%) and Marsh (85%), and the piece on Last crossing (89%) and Tied arch (87%).
+  - On the reference bridges that's the support on Soft ground (89%) and Marsh (86%), and the piece on Last crossing (89%) and Tied arch (87%).
   - It shows also after a pass with hints or help.
   - No line after "it cost too much": nothing broke.
-- **AC-M32-05** `[Browser]`. **It fits.** At the three sizes, nothing on the result scrolls, and the line takes one row. After a failure the panel is wider so it can, except while level 1's guide shows a card beside it. On River crossing on the iPad, the piers and price tags stay clear.
+- **AC-M32-05** `[Browser]`. **It fits.** At the three sizes, nothing on the result scrolls, and the line takes one row. After a failure the panel is wider so it can, except while level 1's guide shows a card beside it; after a failure it may be up to 830 px wide, and after a pass it stays at most 680. On River crossing, at all three sizes, a bought pier stays clear with 0 or 4 hints (AC-M24-03: at most 1 px covered) and the price tags stay clear. "Hints used" moves under the result's buttons to make room.
   - *Measured 2026-12-30 on the mock-up:* failed, 100 → 105 px by mouse and 115 → 121 by touch; passed, up to 128 px. The support line's width isn't measured yet.
-- **AC-M32-06** `[Browser]`. **"What does this mean?"** is a small link, with a touch area at least 44 px high. It opens Help on Reading the forces with that entry outlined. Close puts you back where you were.
+- **AC-M32-06** `[Browser]`. **"What does this mean?"** is a small link, with a touch area at least 44 px high. It opens Help on Reading the forces with that entry outlined (the Help button still opens How to build). Close puts you back where you were.
 
   | Where | Opens |
   |---|---|
@@ -55,4 +57,4 @@ Levels only. Sizes as before: 1366 × 768 and 1280 × 720 with a mouse, 1024 × 
 - **AC-M32-10** `[Manual]`. **You play it,** on the laptop and the iPad: fail and pass a few levels, one with soft ground, and follow the links. Watch: is the line understood, and does anyone use the link?
 
 ## Approved criteria this changes
-Dated notes, added 2026-12-30: AC-M23-33 (the links open Help on a result), AC-M23-45 (a second way into Force Analysis), AC-M23-46 (Why's new sentence), AC-M23-67 (the line is an estimate, says "probably", and opens the view labeled Estimate).
+Dated notes, added 2026-12-30: AC-M20-34 (the hints move under the buttons; wider after a failure), AC-M23-34 and AC-M30-01 (How to build is for the Help button; links open Reading the forces), AC-M23-36 and AC-M30-03 (no demos from a result), AC-M23-33 (the links open Help on a result), AC-M23-45 (a second way into Force Analysis), AC-M23-46 (Why's new sentence), AC-M23-67 (the line is an estimate, says "probably", and opens the view labeled Estimate).
