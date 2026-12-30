@@ -106,7 +106,8 @@ describe('AC-S17-03: the traffic', () => {
     const b = level('heavy-river');
     const events = quietEvents();
     events.traffic.repeat = true;
-    const sim = createSimulation(b.level, b.design, { events });
+    // Revised 2026-12-30: Heavy river defaults to the heavy truck, which Severe cannot pick up; choose the car.
+    const sim = createSimulation(b.level, b.design, { events, vehicles: [{ vehicle: VEHICLES.car }] });
     events.command(tornadoCall('severe'));
     for (let i = 0; i < 2400; i++) sim.step();
     expect(sim.vehicles.map((v) => v.state)).toEqual(['taken']);

@@ -67,14 +67,16 @@ describe('AC-S17-05: endings', () => {
   }, 30000);
 
   it('AC-S17-05: with a vehicle too heavy to take, it waits for it to cross', () => {
-    const run = press(newRun(level('heavy-river'), withVehicle('train')), 'severe');
+    // Revised 2026-12-30: Heavy river cannot carry the train even without wind; the heavy truck crosses and is not taken at Severe.
+    const run = press(newRun(level('heavy-river'), withVehicle('heavy-truck')), 'severe');
     expect(run.taken).toEqual([]);
     expect(run.sim.vehicles.every((v) => v.finished)).toBe(true);
     expect(run.frame).toBeGreaterThan(480);
   }, 30000);
 
   it('AC-S17-05: the closest call comes from the 8 s only', () => {
-    const run = call(newRun(level('heavy-river'), withVehicle('train')), 'severe');
+    // Revised 2026-12-30: the heavy truck holds so the all-piece peak and closest surviving piece are comparable.
+    const run = call(newRun(level('heavy-river'), withVehicle('heavy-truck')), 'severe');
     let peak = 0;
     let when = 0;
     let later = 0;
@@ -171,12 +173,13 @@ describe('AC-S17-05: carried off', () => {
     flown(run);
   }, 30000);
 
-  it.each([['a heavy truck at Severe', 4, 'heavy-truck', 'severe'], ['a car at Strong', 4, 'car', 'strong'], ['a car that falls before 1.5 s', 0, 'car', 'severe']] as const)(
+  it.each([['a heavy truck at Severe', 4, 'heavy-truck', 'severe'], ['a car at Strong', 4, 'car', 'strong'], ['a car that leaves the road before 1.5 s', 0, 'car', 'severe']] as const)(
     'AC-S17-05: %s falls as today', (_name, from, vehicle, strength) => {
       const run = press(newRun(gap(from), withVehicle(vehicle)), strength);
       expect(run.sim.vehicles[0].fallen, 'fixture check: it left the road').toBe(true);
       expect(run.taken).toEqual([]);
-      expect(run.ending).toBe('fell');
+      // Revised 2026-12-30: with the gap at zero the car hangs from the bank, so S4 calls it cut, not fell.
+      expect(run.ending).toBe(from === 0 ? 'cut' : 'fell');
     }, 30000);
 
   it('AC-S17-05: a taken car leaves the ending named by S4: held, not fell', () => {
