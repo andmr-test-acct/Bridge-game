@@ -20,6 +20,7 @@ For the sandbox coordinator (branch `claude/modest-babbage-mbzc29`). Updated 29 
 - **Campaign coordinator:** `session_017SqYsd4qf1s5vFGn4NshxF` (branch `claude/modest-pasteur-46ep1k`). Tell it when you open a PR. Its M18d2 shares `src/render/design-renderer.ts` and `src/testing/test-hook.ts` with the sandbox.
 - `src/game.ts` doesn't grow with new features (`CLAUDE.md`). The player-facing name of the Destroy section is "Survive".
 - Codex works from prompts in `docs/sandbox/` on this branch (`S15-*-prompt.md`). Claude build helpers get the same kind of brief (`S10-*-build-prompt.md`); the user asked for Sonnet for PR B's build.
+- **`main` is `7a8a3a8` (M28, PR #183), about 614,500 bytes.** It changed `ci.yml`, `tests/milestones.json` and `ci-workflow.test.ts`, which S17 also changes: merge `main` into `codex/sb-s17-build` before its PR.
 - **Every merge to `main` publishes the game** to the user's friends.
 
 ## Older reports
