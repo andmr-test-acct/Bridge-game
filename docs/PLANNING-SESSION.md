@@ -13,7 +13,7 @@ The main campaign's coordinator chat reads this first. It settles decisions with
 **What's to be done, and in what order, is on the backlog board** ("The backlog" in `CLAUDE.md`). Don't list it here.
 
 ## In progress: how to resume
-**M29, the Golden Gate and Akashi (B-090; card in Now).** Criteria **approved 2026-12-30** (`docs/acceptance/M29-golden-gate.md`). Next: the test-writer (part A, then B), then Codex builds (one branch, one PR); the sandbox coordinator was asked about the AC-S8-02 value. Art on `origin/codex/m29-art` (`golden-gate-towers.svg`, `akashi-card.svg`); the backdrop is `golden-gate.svg` from `origin/codex/b065-backdrops`.
+**M29, the Golden Gate and Akashi (B-090; card in Now).** Criteria **approved 2026-12-30** (`docs/acceptance/M29-golden-gate.md`). Tests written (`tests/acceptance/m29/`, patches in `tests/m29-updates/`); **next: Codex builds** with `docs/ideas/b090-golden-gate/codex-build-prompt.md`, then you play it. After it merges, drop AC-M29-11's growth check. Art on `origin/codex/m29-art` (`golden-gate-towers.svg`, `akashi-card.svg`); the backdrop is `golden-gate.svg` from `origin/codex/b065-backdrops`.
 
 **M28 (B-065):** merged 2026-12-30 (PR #183, main 7a8a3a8), live.
 
