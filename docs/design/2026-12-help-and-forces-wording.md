@@ -1,6 +1,6 @@
 # Help and Force Analysis: draft wording
 
-**Status: draft, 2026-12-30.** The user approved the direction (the decisions below) on 2026-12-30. **No wording, criteria, tests or code are approved.** The two coordinators review this first, then the user approves it.
+**Status: draft, 2026-12-30.** The user approved the direction (the decisions below) on 2026-12-30. **No wording, criteria, tests or code are approved.** Both coordinators have reviewed it. Next: the user approves it.
 
 Cards: B-098 (campaign), B-077 and B-097 (sandbox). Findings it answers: `docs/design/2026-12-help-review.md` on the campaign coordinator's branch.
 
@@ -155,7 +155,9 @@ No link where Help has no entry: a hole in the road, a steep road, a slack cable
 **Force Analysis's label (5).** "Disaster moment" as today. Anywhere else, All the forces included: **"Without the disaster"**, read out as "Estimate, without the disaster." It replaces "Estimate · leaves out disasters".
 - Close and reopen Force Analysis with the same bridge: Disaster moment again.
 - Back to Destroy it with the same bridge: the end card again.
-- Any change to the bridge ends both, even if you undo it. Edit's Shake it! starts a new run, as today.
+- Any change to the bridge ends both, even if you undo it. So does changing the vehicle. Save a copy doesn't.
+- Edit shows the bridge whole, though the kept run is damaged and may have snow.
+- Edit's Shake it! starts a new run, as today.
 - A break on the first frame still has no moment, with today's words.
 
 **The end card (7).** The disaster's name comes first:
@@ -166,13 +168,22 @@ No link where Help has no entry: a hole in the road, a steep road, a slack cable
 | After a different one | Severe monster, after a severe snowstorm. 14 of 35 pieces broke. … |
 | After several | Severe monster, after 3 other disasters. … |
 | The same again | Severe earthquake, 3 in a row. … |
+| The same, stronger, after damage | Extreme earthquake, after a severe earthquake. … |
 | It held | Severe monster, after a severe snowstorm · Road open. |
 
-**Why did it break? (7 and 8).**
-- When an earlier disaster broke something first, a line after the first sentence: "That was in the severe rock fall, before the severe earthquake."
-- The figures line, "Road member M5 failed in tension at 100% of its capacity (…)", becomes: "Severe rock fall, then severe earthquake. 14 of 35 pieces broke."
+An Extreme rock fall is always "an extreme meteor" and an Extreme snowstorm "an extreme avalanche", in every line here. The monster is always "monster".
 
-**Starting fresh (6).** When raising the strength starts fresh, the strip says "Fresh start · Extreme monster", so it's clear why the car jumped back. Not tested yet: that this rule fixes all 7 of the sandbox coordinator's order cases.
+**Why did it break? (7 and 8).**
+- When an earlier disaster broke something first, a line after the first sentence: "That was in the severe rock fall, before the severe earthquake." After repeats: "That was in the first of 3 severe earthquakes."
+- The figures line, "Road member M5 failed in tension at 100% of its capacity (…)", becomes the disasters, then today's tally sentence: "Severe rock fall, then severe earthquake. 14 of 35 pieces broke. 1 support came loose."
+
+**Starting fresh (6).** No new words: only the car jumps back, and the strip already names the disaster.
+- "Stronger" means stronger than every press since the bridge was whole, as AC-S10-03 does for snow.
+- It keeps the monster's or rocks' spot, from the main button too. Otherwise it isn't a fair test.
+- An earthquake can be pressed again while it's still shaking. A stronger press then also starts fresh, if nothing has broken. *(For the user to confirm.)*
+- By the rule, all 7 of the sandbox coordinator's order cases are covered. Not yet run as code.
+
+**Measured by the sandbox coordinator** (DejaVu Sans, on the real cards, 1024 × 768 touch and 1280 × 720): the end card grows from 144 to 165 px as its line takes two rows, and Why did it break? is 255 px. Both fit on screen without scrolling.
 
 ## 6. Help in the other sections (last)
 - **Create and Discover:** the same Help, without The goal, Stars and the badge, Bridges of the world, Hint, Help me fix it and Demos. Materials follow the toolbar, not campaign progress. Estimate or test? leaves out "From your test", which opens only through Help me fix it.
@@ -180,12 +191,14 @@ No link where Help has no entry: a hole in the road, a steep road, a slack cable
 
 | Entry | Words |
 |---|---|
-| Pick a disaster | Choose one, then how hard it hits: Strong, Severe or Extreme |
+| Pick a disaster | Choose one, then how hard it hits: Strong, Severe or Extreme. Then press the big button |
 | Aim or Random | Aim picks the spot for the monster and the rocks. Random surprises you |
-| Traffic | Vehicles keep crossing. Turn it off and an earthquake does much less |
+| Traffic | Without it, an earthquake does much less. Press Reset to change it |
 | Disasters add up | Damage and snow stay. Reset gives you a whole bridge |
-| Stronger, same disaster | If nothing has broken, it starts fresh, so the test is fair |
+| Stronger, same disaster | It starts fresh, unless something broke, you mixed disasters, or it's snow |
 | Why did it break? | What broke first, and why. See it shows the forces |
+
+"What does this mean?" has no link on Survive's label: this page has no entry for it.
 
 Not measured, and Create, Discover and Survive have no Help button today.
 
@@ -197,7 +210,7 @@ Each needs a dated revision and the user's yes.
 | Help | AC-M23-15, 34 to 37, 57; AC-M24-04; `tests/fixtures/m23/words.json` |
 | Result and links | AC-M23-33 (Help on a result), 45, 46, 67 |
 | All the forces | AC-M13-16, AC-M23-64, and from the coordinator's word search, not yet read one by one: AC-M4-15, 21; M5-08, 26 to 28; M9-11, 14, 15, 17; M11-09; M13-11, 18; M14-10, 11; M18-12, 23, 24; M19-14; M23-66, 72; S5-06; S9-05; S10-05; S17-04 |
-| Survive, 5 | AC-S4-08, AC-M23-67 |
+| Survive, 5 | AC-S4-08, AC-M23-67, AC-S10-03; check AC-S10-11 and AC-S17-10 |
 | Survive, 6 | AC-S4-07 |
 | Survive, 7 and 8 | AC-S4-07, AC-S4-08, AC-S13-01, AC-S13-02, AC-S3-06 |
 | Help elsewhere | AC-M23-33, AC-S4-08 |
@@ -205,11 +218,13 @@ Each needs a dated revision and the user's yes.
 ## Review log
 **Campaign, 2026-12-30:** all its changes are in. The main one: "Twice as long holds a quarter as much" was false for real pieces, because crushing caps short ones (`src/physics/static/capacity.ts`). Checked, from half the maximum length to the maximum: wood 90 to 62 kN, road 120 to 59, stone 200 to 197, steel 250 to 123. **The game's own card says the same thing today** (Why, "A long piece bends when it's squeezed", in `rules/buckling.ts`): "twice as long holds only a quarter as much". Proposed there: "The longer the piece, the less it can take." That's approved M9 wording, so it's the user's call.
 
-**Sandbox:** waiting.
+**Sandbox, 2026-12-30:** all its changes are in, and "Fresh start" is dropped.
 
 *The rough patch and pictures are from before the review.*
 
-## Questions for the reviewers
-**Campaign:** (a) Is the estimate right for the failed-result line, and is any line too close to a hint? (b) Are any lines here false for a level you know? (c) Which other criteria pin the All the forces words?
-
-**Sandbox:** (a) Do the end card and Why lines work for every disaster, the meteor and avalanche included, and at your narrowest width? (b) Is "Fresh start" needed? (c) Does any change, even one undone, ending the disaster's forces cause trouble?
+## For the user to decide
+1. The failed-result line uses the whole-crossing estimate (section 2).
+2. Force Analysis's key: "Strength to spare" for "Easy".
+3. The game's own Why card: drop "twice as long holds only a quarter as much".
+4. A stronger earthquake pressed while it's still shaking starts fresh.
+5. The rest of the wording here.
