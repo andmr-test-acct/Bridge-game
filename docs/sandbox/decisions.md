@@ -198,6 +198,7 @@ The project owner's decisions on the expanded sandbox, newest last. Kept by a Cl
 | 2026-12-30 | The user | **S17: a bridge that survives still counts as held when the tornado takes a vehicle** ("Your bridge held, but the car didn't!", naming the vehicle; confetti at Extreme as usual) |
 | 2026-12-30 | The user | **S17 strengths, as suggested:** Strong breaks nothing (0.5 kN/m), Severe brings down all five ready-made bridges (6), Extreme leaves only the strongest standing (17). To be measured again before building |
 | 2026-12-30 | The user | **S17: a cow flies past at Extreme** (a picture only; no words mention it) |
+| 2026-12-30 | The user | **S17 replay after a fall shows the whole moment** (from the lift or first break to the end of the flight; up to about 20 s to watch, with Skip) |
 
 ## Backlog and open questions
 
