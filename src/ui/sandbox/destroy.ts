@@ -8,7 +8,7 @@ import { vehicleWord } from '../../core/vehicles';
 import { copyEntries, copyDialog, showCopyForm, copyTitle } from './copy-form';
 import type { Game } from '../../game';
 import { READY, STARTER } from '../../sandbox/starter';
-import { DESTROY_WORDS as W, DISASTER_NAMES, STRENGTH_NAMES, STRENGTHS } from '../../learning/destroy-words';
+import { DESTROY_WORDS as W, DISASTER_NAMES, STRENGTH_NAMES, STRENGTHS, story } from '../../learning/destroy-words';
 import type { Camera } from '../../render/camera';
 import { monsterFace } from '../../render/monster';
 import { rockIcon } from '../../render/rocks';
@@ -317,7 +317,7 @@ export function mountDestroy(root: HTMLElement, game: Game, camera: Camera) {
     const actions = el('div', { class: 'destroy-actions' });
     actions.append(...buttons.filter((b) => !!b));
     actions.children[0].classList.add('primary');
-    const line = [held ? W.held(strength!, kind) : W.tally(run.tally), run.traffic ? '' : W.wasOff].join(' ').trim();
+    const line = [held ? W.held(run.presses) : `${story(run.presses)}. ${W.tally(run.tally)}`, run.traffic ? '' : W.wasOff].join(' ').trim();
     const title = held && taken ? W.takenEnding(ending === 'held-extreme', taken) : W.endings[ending!];
     const heading = el('h2', held ? { class: 'destroy-stamp' } : {}, title);
     // The face of the monster that came: this is where Rift's surprise lands.

@@ -14,8 +14,6 @@ test.use({ deviceScaleFactor: 1 });
 
 const AT_ONCE = "It broke at once, so there's no disaster moment to show. See it shows the estimate.";
 const moment = 'A bridge that is fine for ordinary traffic can still break when';
-const figure = (piece: string, mode: string, share: string, load: string, during: string, across: string) =>
-  `${piece} failed in ${mode} at ${share} of its capacity (${load}) during ${during}, when the car's front wheels were ${across} across.`;
 
 async function choosing(page: Page, kind: EventKind) {
   if (kind === 'quake') return;
@@ -40,26 +38,29 @@ const parts = (page: Page) => d(page, 'why-card').evaluate((el) => [...el.childr
 const CASES: [string, EventKind, EventStrength, string, string, string][] = [
   ['an earthquake', 'quake', 'severe', 'The road was stretched too far and snapped.',
     `The earthquake shook the ground under the supports while the bridge was carrying the car. ${moment} the ground moves.`,
-    figure('Road member M5', 'tension', '100%', '120.0 kN against 120.0 kN', 'the earthquake', '81%')],
+    'Severe earthquake'],
   ['a monster', 'monster', 'severe', 'The road was stretched too far and snapped.',
     `The monster thumped the road while the bridge was carrying the car. ${moment} it's hit this hard.`,
-    figure('Road member M2', 'tension', '100%', '120.2 kN against 120.0 kN', "the monster's visit", '34%')],
+    'Severe monster'],
   ['a rock fall', 'rock', 'severe', 'The road was stretched too far and snapped.',
     `Falling rocks hit the bridge while it was carrying the car. ${moment} it's hit this hard.`,
-    figure('Road member M2', 'tension', '100%', '120.4 kN against 120.0 kN', 'the rock fall', '25%')],
+    'Severe rock fall'],
   ['the meteor', 'rock', 'extreme', 'One of the upright pieces was squeezed too hard and gave way.',
     `A meteor hit the bridge while it was carrying the car. ${moment} it's hit this hard.`,
-    figure('Wood member M24', 'compression', '101%', '90.6 kN against 90.0 kN', 'the meteor strike', '32%')],
+    'Extreme meteor'],
 ];
 
 for (const [name, kind, strength, happened, because, figures] of CASES) {
   test(`AC-S13-01: after ${name}, the card says what happened, why, then the figures`, async ({ page }) => {
     await opened(page, kind, strength);
     const panel = d(page, 'why-card');
-    await expect(d(page, 'why-figures')).toHaveText(figures);
+    // Revised 2026-12-30 (S19, the user agreed): the figures are the disasters and the tally.
+    const said = new RegExp(`^${figures}\\. \\d+ of 24 pieces broke\\. .*came loose\\.$`);
+    await expect(d(page, 'why-figures')).toHaveText(said);
     const shown = await parts(page);
     expect(shown.map((p) => p.testid ?? p.tag)).toEqual(['h2', 'p', 'p', 'destroy-why-figures', 'destroy-see-it']);
-    expect(shown.slice(0, 4).map((p) => p.text)).toEqual(['Why did it break?', happened, because, figures]);
+    expect(shown.slice(0, 3).map((p) => p.text)).toEqual(['Why did it break?', happened, because]);
+    expect(shown[3].text).toMatch(said);
     for (let i = 1; i < shown.length; i++) expect(shown[i].top, `part ${i + 1} is below part ${i}`).toBeGreaterThanOrEqual(shown[i - 1].bottom - 0.5);
     expect(shown[3].size, 'the figures are in smaller text').toBeLessThan(Math.min(shown[1].size, shown[2].size));
     // Back returns to the end card, which keeps today's words; See it works as today.

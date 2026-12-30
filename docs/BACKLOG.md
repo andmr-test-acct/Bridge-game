@@ -2,12 +2,11 @@
 
 **A copy, not the live list.** The live backlog is the board (link in `CLAUDE.md`, "The backlog"). Don't edit this page: change the board, then run `npm run backlog:copy`. Within a stage, the top row comes first.
 
-## Now (2)
+## Now (1)
 
 | Card | What | Category | Type | Owner | Size | Notes |
 |---|---|---|---|---|---|---|
-| B-097 | Stronger tries start fresh, and the result cards say what came before | Survive | idea | Sandbox | Small | In Destroy it: a stronger try of the same disaster starts on a whole bridge if nothing has broken, so the order you try things no longer changes the result. The result cards name the disasters the bridge has been through, instead of a 100% figure. Rules (S19) approved and tests written; ready to build. [Link](https://github.com/andmr-test-acct/Bridge-game/blob/claude/modest-babbage-mbzc29/docs/acceptance/S19-stacked-disasters.md) |
-| B-098 | Rework Help, with a Force Analysis section | UI/UX | feature | Campaign | Large | The new Help and the support record (M31) are merged. Next: the result lines and links (M32), tests being written. Then plain words in All the forces. Help in Create, Discover and Survive is the sandbox's. [Link](https://github.com/andmr-test-acct/Bridge-game/pull/192) |
+| B-098 | Rework Help, with a Force Analysis section | UI/UX | feature | Campaign | Large | The new Help and the support record are merged. The result lines and links (M32) are being built in their own chat; you play them before any merge. Then plain words in All the forces. Help in Create, Discover and Survive is the sandbox's. [Link](https://github.com/andmr-test-acct/Bridge-game/pull/192) |
 
 ## Waiting on you (13)
 
@@ -86,7 +85,7 @@
 | B-091 | A concrete deck that resists bending | Architecture & engineering | idea | Campaign | Large | Every joint in the game is a free hinge, so box girder and beam bridges can't be built. A deck piece with stiff joints would add them, and give the Sea Link its real deck. Core physics: Force Analysis, replay and the Sandbox would need checking. The architect should study it first. The Sea Link uses a steel truss as a stand-in until then. [Link](https://github.com/andmr-test-acct/Bridge-game/blob/claude/modest-pasteur-46ep1k/docs/ideas/b091-concrete-deck.md) |
 | B-092 | The stress calculation can squeeze a cable and report Infinity% | Architecture & engineering | fault | Campaign | Medium | A cable only pulls, but the calculation can leave it squeezed and divide by zero. Seen on the tuned Brooklyn with one main-cable piece out. The real fix is in physics that Force Analysis, the levels and the Sandbox share. Discover shows a plain message meanwhile. [Link](https://github.com/andmr-test-acct/Bridge-game/blob/claude/modest-pasteur-46ep1k/docs/ideas/b092-cable-squeeze.md) |
 
-## Done (39)
+## Done (40)
 
 | Card | What | Category | Type | Owner | Size | Notes |
 |---|---|---|---|---|---|---|
@@ -129,3 +128,4 @@
 | B-093 | Draw the Sea Link's piers in its Sandbox copy | UI/UX | fault | Campaign | Small | Merged and published on 30 December (PR #188): a Sandbox copy of the Sea Link has its pier columns, and a copy of the Golden Gate has the pylon's column. Waits for B-065. [Link](https://github.com/andmr-test-acct/Bridge-game/pull/188) |
 | B-094 | Space doesn't open a Discover card | UI/UX | fault | Campaign | Small | Merged and published on 30 December (PR #188): Space presses the focused button on every screen but the build screen, where it still pans. [Link](https://github.com/andmr-test-acct/Bridge-game/pull/188) |
 | B-095 | Discover: Clear stays grayed out after canceling Export to Sandbox | Discover | fault | Campaign | Small | Merged and published on 30 December (PR #188): Clear comes back as soon as you cancel Export to Sandbox or Save a copy. [Link](https://github.com/andmr-test-acct/Bridge-game/pull/188) |
+| B-097 | Stronger tries start fresh, and the result cards say what came before | Survive | idea | Sandbox | Small | In Destroy it: a stronger try of the same disaster starts on a whole bridge if nothing has broken, so the order you try things no longer changes the result. The result cards name the disasters the bridge has been through, instead of a 100% figure. Merged in pull request #193. [Link](https://github.com/andmr-test-acct/Bridge-game/pull/193) |

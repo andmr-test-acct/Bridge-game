@@ -1,6 +1,7 @@
 // S17 PR A (AC-S17-04): the words say it was the tornado. The wording is "check in play-test"; these assert the criteria's
 // sentences. Contract: fixtures.ts, plus destroy-words.ts and the diagnosis files. A DisasterRun whose road is cut before the
 // first break gives the "off its bank" line through DestroyRoom.whyWords().
+// Revised 2026-12-30 (S19, the user agreed): whyWords().figures is the disasters and the tally; diagnose() still builds the sentence.
 import { describe, expect, it } from 'vitest';
 import type { EventCause, EventStrength } from '../../../src/core/event-plan';
 import { diagnose } from '../../../src/learning/diagnosis';
@@ -83,7 +84,7 @@ describe("AC-S17-04: Why did it break?, in S13's order", () => {
     expect(run.cutAt!, 'fixture check: before anything breaks').toBeLessThan(run.firstBreak!.frame);
     const words = whyWords(at.room);
     expect(words.lines).toEqual([run.firstBreak!.name, bank(false)]);
-    expect(words.figures).toBe(todaysCard(at).what);
+    expect(words.figures).toMatch(/^[^.]+\. \d+ of \d+ pieces broke\. .*came loose\.$/);
     everyday(words.lines);
   }, 30000);
 
@@ -94,8 +95,8 @@ describe("AC-S17-04: Why did it break?, in S13's order", () => {
     expect(run.firstBreak!.frame, 'fixture check: after it was picked up').toBeGreaterThan(run.taken[0].frame);
     const words = whyWords(at.room);
     expect(words.lines[1]).toBe(run.cutAt !== null && run.cutAt < run.firstBreak!.frame ? bank(false) : why(false));
-    expect(words.figures).toContain('with no vehicle on the bridge.');
-    expect(words.figures).not.toMatch(/wheels/);
+    expect(todaysCard(at).what).toContain('with no vehicle on the bridge.');
+    expect(todaysCard(at).what).not.toMatch(/wheels/);
     everyday(words.lines);
   }, 30000);
 
@@ -108,7 +109,7 @@ describe("AC-S17-04: Why did it break?, in S13's order", () => {
       expect(at.room.run.atBreak.unlanded).toBe('tornado');
       const words = whyWords(at.room);
       expect(words.lines).toEqual([at.room.run.firstBreak!.name, EARLY]);
-      expect(words.figures).toContain('during the tornado');
+      expect(todaysCard(at).what).toContain('during the tornado');
       everyday(words.lines);
     }, 30000);
   }

@@ -1,0 +1,383 @@
+diff --git a/tests/acceptance/s04/cards.spec.ts b/tests/acceptance/s04/cards.spec.ts
+index 50964c7..3c67b55 100644
+--- a/tests/acceptance/s04/cards.spec.ts
++++ b/tests/acceptance/s04/cards.spec.ts
+@@ -46,7 +46,7 @@ for (const [bridge, strength, traffic, ending, heading, actions] of [
+ }
+ 
+ for (const [initial, next] of [['strong', 'severe'], ['severe', 'extreme']] as const) {
+-  test(`AC-S4-07: Try ${next} ignores the first half second then continues from ${initial}`, async ({ page }) => {
++  test(`AC-S4-07: Try ${next} ignores the first half second, then starts fresh from ${initial} with nothing broken`, async ({ page }) => {
+     await scene(page, build.url(), 'crossing');
+     await card(page, initial);
+     const before = (await state(page))!.frame;
+@@ -57,7 +57,8 @@ for (const [initial, next] of [['strong', 'severe'], ['severe', 'extreme']] as c
+     await press(page, 'stronger');
+     await page.clock.runFor(60);
+     expect(await state(page)).toMatchObject({ strength: next, phase: 'shaking' });
+-    expect((await state(page))!.frame).toBeGreaterThan(before);
++    // Revised 2026-12-30 (S19, the user agreed): a stronger try on an unbroken bridge starts fresh.
++    expect((await state(page))!.frame).toBeLessThan(before);
+   });
+ }
+ 
+diff --git a/tests/acceptance/s04/edit.spec.ts b/tests/acceptance/s04/edit.spec.ts
+index db9e4bb..65bcb67 100644
+--- a/tests/acceptance/s04/edit.spec.ts
++++ b/tests/acceptance/s04/edit.spec.ts
+@@ -69,7 +69,8 @@ test('AC-S4-08: Why replaces the result with one event explanation and Back rest
+   await scene(page, build.url());
+   await why(page);
+   const panel = d(page, 'why-card');
+-  await expect(panel).toContainText(/during the earthquake.*car.*81%/i);
++  // Revised 2026-12-30 (S19, the user agreed): the figures name the disasters, not a piece.
++  await expect(d(page, 'why-figures')).toHaveText(/^Severe earthquake\. \d+ of 24 pieces broke\./);
+   await expect(panel).toContainText("The earthquake shook the ground under the supports while the bridge was carrying the car. A bridge that is fine for ordinary traffic can still break when the ground moves.");
+   await expect(panel).not.toContainText(/try this|hint|help me fix|own weight|taller|lighter/i);
+   await expect(panel.getByRole('list')).toHaveCount(0);
+diff --git a/tests/acceptance/s05/room.spec.ts b/tests/acceptance/s05/room.spec.ts
+index 4154827..d2abcec 100644
+--- a/tests/acceptance/s05/room.spec.ts
++++ b/tests/acceptance/s05/room.spec.ts
+@@ -235,7 +235,8 @@ for (const [traffic, reduced] of [[true, false], [false, false], [false, true]])
+ }
+ test('AC-S5-11: Why names the monster and See it shows the disaster moment without a fist', async ({ page }) => {
+   await start(page, build.url()); await why(page);
+-  await expect(d(page, 'why-card')).toContainText("during the monster's visit");
++  // Revised 2026-12-30 (S19, the user agreed): the figures name the disasters.
++  await expect(d(page, 'why-figures')).toContainText('Severe monster.');
+   await expect(d(page, 'why-card')).toContainText('The monster thumped the road');
+   await press(page, 'see-it');
+   expect((await forces(page))?.source).toBe('disaster');
+diff --git a/tests/acceptance/s09/cards.spec.ts b/tests/acceptance/s09/cards.spec.ts
+index 027b967..5604b52 100644
+--- a/tests/acceptance/s09/cards.spec.ts
++++ b/tests/acceptance/s09/cards.spec.ts
+@@ -73,8 +73,9 @@ for (const [traffic, reduced] of [[true, false], [false, false], [false, true]]
+ }
+ 
+ for (const [strength, during, why_] of [
+-  ['severe', 'during the rock fall', 'Falling rocks hit the bridge while it was carrying the car.'],
+-  ['extreme', 'during the meteor strike', 'A meteor hit the bridge while it was carrying the car.'],
++  // Revised 2026-12-30 (S19, the user agreed): the figures name the disaster.
++  ['severe', 'Severe rock fall.', 'Falling rocks hit the bridge while it was carrying the car.'],
++  ['extreme', 'Extreme meteor.', 'A meteor hit the bridge while it was carrying the car.'],
+ ] as const) {
+   test(`AC-S9-11: ${strengthName(strength)}: Why says what hit it, and See it opens the disaster moment`, async ({ page }) => {
+     await startRock(page, build.url());
+diff --git a/tests/acceptance/s10/avalanche.spec.ts b/tests/acceptance/s10/avalanche.spec.ts
+index 6d48d21..595e735 100644
+--- a/tests/acceptance/s10/avalanche.spec.ts
++++ b/tests/acceptance/s10/avalanche.spec.ts
+@@ -137,7 +137,8 @@ test('AC-S10-11: after Extreme the card says avalanche, with a heap for a face',
+   await step(page, 2);
+   expect(await read(page)).toMatchObject({ strength: 'extreme', look: 'avalanche' });
+   await step(page, 700);
+-  await expect(d(page, 'card')).toContainText('Extreme avalanche · Road open.');
++  // Revised 2026-12-30 (S19, the user agreed): the line names what came before.
++  await expect(d(page, 'card')).toContainText('Extreme avalanche, after a severe snowstorm · Road open.');
+   await expect(d(page, 'card')).toHaveAccessibleName('Avalanche result');
+   expect(await faceNow()).not.toBe(flake);
+ });
+diff --git a/tests/acceptance/s10/destroy-access.spec.ts b/tests/acceptance/s10/destroy-access.spec.ts
+index e42c545..a47929f 100644
+--- a/tests/acceptance/s10/destroy-access.spec.ts
++++ b/tests/acceptance/s10/destroy-access.spec.ts
+@@ -76,8 +76,8 @@ test('AC-S10-12: the live region announces the call, the first break and the end
+   expect(log.filter((s) => /Snowing/.test(s))).toHaveLength(1);
+   expect(log.filter((s) => /first break:/i.test(s))).toHaveLength(1);
+   expect(log.filter((s) => /down it came|pieces broke/i.test(s))).toHaveLength(1);
+-  // The road was cut, so no card line names it either.
+-  expect(log.filter((s) => /avalanche/i.test(s))).toHaveLength(0);
++  // Revised 2026-12-30 (S19, the user agreed): the card's line names the disaster, so the ending says it, once.
++  expect(log.filter((s) => /avalanche/i.test(s))).toEqual([expect.stringMatching(/down it came/i)]);
+ });
+ 
+ async function fits(page: Page, width: number, height: number) {
+diff --git a/tests/acceptance/s10/destroy-cards.spec.ts b/tests/acceptance/s10/destroy-cards.spec.ts
+index 2776685..5aa1785 100644
+--- a/tests/acceptance/s10/destroy-cards.spec.ts
++++ b/tests/acceptance/s10/destroy-cards.spec.ts
+@@ -73,7 +73,8 @@ test('AC-S10-11: Why did it break? says it was the snow, in S13\'s order, and Se
+   const words = d(page, 'why-card').locator('p');
+   await expect(words.nth(0)).toHaveText('The road was stretched too far and snapped.');
+   await expect(words.nth(1)).toHaveText("Snow piled up on every piece while the bridge was carrying the car. A bridge that is fine for ordinary traffic can still break when there's this much extra weight.");
+-  await expect(d(page, 'why-figures')).toContainText("during the snowstorm, when the car's front wheels were 50% across.");
++  // Revised 2026-12-30 (S19, the user agreed): the figures name the disasters.
++  await expect(d(page, 'why-figures')).toContainText('Severe snowstorm.');
+   await press(page, 'see-it');
+   expect(await page.evaluate(() => (window.__bridgeTest as unknown as { getForces(): { source: string } | null }).getForces()?.source)).toBe('disaster');
+ });
+diff --git a/tests/acceptance/s10/words.test.ts b/tests/acceptance/s10/words.test.ts
+index ea1be00..185ef51 100644
+--- a/tests/acceptance/s10/words.test.ts
++++ b/tests/acceptance/s10/words.test.ts
+@@ -1,4 +1,5 @@
+ // S10 PR A (AC-S10-05): the words say it was the snow. The wording is "check in play-test"; these assert the criteria's sentences.
++// Revised 2026-12-30 (S19, the user agreed): whyWords().figures is the disasters and the tally; diagnose() still builds the sentence.
+ import { describe, expect, it } from 'vitest';
+ import type { EventCause, EventStrength } from '../../../src/core/event-plan';
+ import { diagnose } from '../../../src/learning/diagnosis';
+@@ -99,8 +100,8 @@ describe("AC-S10-05: Why did it break?, in S13's order", () => {
+     const at = broken(destroyRoom({ site: 'starter' }), 'severe');
+     const words = whyWords(at.room);
+     expect(words.lines).toEqual([ROAD, why(true)]);
+-    expect(words.figures).toBe(todaysCard(at).what);
+-    expect(words.figures).toContain('during the snowstorm');
++    expect(words.figures).toMatch(/^[^.]+\. \d+ of \d+ pieces broke\. .*came loose\.$/);
++    expect(todaysCard(at).what).toContain('during the snowstorm');
+     everyday(words.lines);
+   }, 30000);
+ 
+@@ -112,7 +113,7 @@ describe("AC-S10-05: Why did it break?, in S13's order", () => {
+       expect(at.room.run.firstBreak!.frame).toBeGreaterThan(1);
+       const words = whyWords(at.room);
+       expect(words.lines).toEqual([at.room.run.firstBreak!.name, EARLY]);
+-      expect(words.figures).toContain('during the snowstorm');
++      expect(todaysCard(at).what).toContain('during the snowstorm');
+       everyday(words.lines);
+     }, 30000);
+   }
+@@ -138,7 +139,7 @@ describe("AC-S10-05: Why did it break?, in S13's order", () => {
+     const words = whyWords(broken(at, 'severe', 'monster').room);
+     expect(words.lines[1]).toBe(todaysCard(at).why);
+     expect(words.lines[1]).toContain('The monster thumped the road');
+-    expect(words.figures).toContain("during the monster's visit");
++    expect(todaysCard(at).what).toContain("during the monster's visit");
+     expect(words.lines.join(' ')).not.toMatch(/snow/i);
+   }, 30000);
+ });
+diff --git a/tests/acceptance/s13/why-words.test.ts b/tests/acceptance/s13/why-words.test.ts
+index a0395cc..6073dc1 100644
+--- a/tests/acceptance/s13/why-words.test.ts
++++ b/tests/acceptance/s13/why-words.test.ts
+@@ -4,6 +4,7 @@
+ //                                    the first-frame line when it applies); `figures` is diagnose()'s card.what.
+ // Every bridge and frame number here was probed on 2026-12-28 by running DisasterRun over these designs (`npm run probe`
+ // can't run disasters).
++// Revised 2026-12-30 (S19, the user agreed): whyWords().figures is the disasters and the tally; diagnose() still builds the sentence.
+ import { describe, expect, it } from 'vitest';
+ import { LANDINGS, METEOR_LANDS } from '../../../src/physics/events/rock';
+ import { THUMP_TIMES } from '../../../src/physics/events/monster';
+@@ -66,7 +67,8 @@ describe('everyday words', () => {
+       expect(today.what, 'fixture: today\'s sentence has the engineering figures').toMatch(/kN|%/);
+       const words = whyWords(at.room);
+       expect(words.lines).toEqual([first, today.why]);
+-      expect(words.figures).toBe(today.what);
++      // Revised 2026-12-30 (S19, the user agreed): the figures are the disasters and the tally; diagnose() still builds the sentence.
++      expect(words.figures).toMatch(/^[^.]+\. \d+ of \d+ pieces broke\. .*came loose\.$/);
+       everyday(words.lines);
+     });
+   }
+@@ -90,7 +92,10 @@ describe('everyday words', () => {
+       play(at);
+       expect(at.room.run.ending, 'fixture: the second finished it').toBe('fell');
+       expect(at.room.run.firstBreak).toBe(broke);
+-      expect(whyWords(at.room).lines).toEqual(before.lines);
++      // Revised 2026-12-30 (S19, the user agreed): a line now says which disaster broke it.
++      const named = { quake: 'earthquake', monster: 'monster' };
++      const which = `That was in the strong ${named[first]}, before the extreme ${named[second]}.`;
++      expect(whyWords(at.room).lines).toEqual([before.lines[0], which, before.lines[1]]);
+     });
+   }
+ });
+@@ -113,8 +118,9 @@ describe('a disaster that has not landed', () => {
+       const today = todaysCard(at);
+       const words = whyWords(at.room);
+       expect(words.lines).toEqual([ROAD, line]);
+-      expect(words.figures, 'the figures keep today\'s words').toBe(today.what);
+-      expect(words.figures).toContain(kind === 'monster' ? "during the monster's visit" : strength === 'extreme' ? 'during the meteor strike' : 'during the rock fall');
++      // Revised 2026-12-30 (S19, the user agreed): as above.
++      expect(words.figures).toMatch(/^[^.]+\. \d+ of \d+ pieces broke\. .*came loose\.$/);
++      expect(today.what).toContain(kind === 'monster' ? "during the monster's visit" : strength === 'extreme' ? 'during the meteor strike' : 'during the rock fall');
+       everyday(words.lines);
+     });
+   }
+@@ -179,7 +185,7 @@ describe('a disaster that has not landed', () => {
+       expect(at.room.run.firstBreak!.frame, 'fixture: broke at once').toBe(1);
+       const words = whyWords(at.room);
+       expect(words.lines).toEqual([at.room.run.firstBreak!.name, line, AT_ONCE]);
+-      expect(words.figures).toBe(todaysCard(at).what);
++      expect(words.figures).toMatch(/^[^.]+\. \d+ of \d+ pieces broke\. .*came loose\.$/);
+       everyday(words.lines);
+     });
+   }
+diff --git a/tests/acceptance/s13/why.spec.ts b/tests/acceptance/s13/why.spec.ts
+index 889519f..d78fd1b 100644
+--- a/tests/acceptance/s13/why.spec.ts
++++ b/tests/acceptance/s13/why.spec.ts
+@@ -14,8 +14,6 @@ test.use({ deviceScaleFactor: 1 });
+ 
+ const AT_ONCE = "It broke at once, so there's no disaster moment to show. See it shows the estimate.";
+ const moment = 'A bridge that is fine for ordinary traffic can still break when';
+-const figure = (piece: string, mode: string, share: string, load: string, during: string, across: string) =>
+-  `${piece} failed in ${mode} at ${share} of its capacity (${load}) during ${during}, when the car's front wheels were ${across} across.`;
+ 
+ async function choosing(page: Page, kind: EventKind) {
+   if (kind === 'quake') return;
+@@ -40,26 +38,29 @@ const parts = (page: Page) => d(page, 'why-card').evaluate((el) => [...el.childr
+ const CASES: [string, EventKind, EventStrength, string, string, string][] = [
+   ['an earthquake', 'quake', 'severe', 'The road was stretched too far and snapped.',
+     `The earthquake shook the ground under the supports while the bridge was carrying the car. ${moment} the ground moves.`,
+-    figure('Road member M5', 'tension', '100%', '120.0 kN against 120.0 kN', 'the earthquake', '81%')],
++    'Severe earthquake'],
+   ['a monster', 'monster', 'severe', 'The road was stretched too far and snapped.',
+     `The monster thumped the road while the bridge was carrying the car. ${moment} it's hit this hard.`,
+-    figure('Road member M2', 'tension', '100%', '120.2 kN against 120.0 kN', "the monster's visit", '34%')],
++    'Severe monster'],
+   ['a rock fall', 'rock', 'severe', 'The road was stretched too far and snapped.',
+     `Falling rocks hit the bridge while it was carrying the car. ${moment} it's hit this hard.`,
+-    figure('Road member M2', 'tension', '100%', '120.4 kN against 120.0 kN', 'the rock fall', '25%')],
++    'Severe rock fall'],
+   ['the meteor', 'rock', 'extreme', 'One of the upright pieces was squeezed too hard and gave way.',
+     `A meteor hit the bridge while it was carrying the car. ${moment} it's hit this hard.`,
+-    figure('Wood member M24', 'compression', '101%', '90.6 kN against 90.0 kN', 'the meteor strike', '32%')],
++    'Extreme meteor'],
+ ];
+ 
+ for (const [name, kind, strength, happened, because, figures] of CASES) {
+   test(`AC-S13-01: after ${name}, the card says what happened, why, then the figures`, async ({ page }) => {
+     await opened(page, kind, strength);
+     const panel = d(page, 'why-card');
+-    await expect(d(page, 'why-figures')).toHaveText(figures);
++    // Revised 2026-12-30 (S19, the user agreed): the figures are the disasters and the tally.
++    const said = new RegExp(`^${figures}\\. \\d+ of 24 pieces broke\\. .*came loose\\.$`);
++    await expect(d(page, 'why-figures')).toHaveText(said);
+     const shown = await parts(page);
+     expect(shown.map((p) => p.testid ?? p.tag)).toEqual(['h2', 'p', 'p', 'destroy-why-figures', 'destroy-see-it']);
+-    expect(shown.slice(0, 4).map((p) => p.text)).toEqual(['Why did it break?', happened, because, figures]);
++    expect(shown.slice(0, 3).map((p) => p.text)).toEqual(['Why did it break?', happened, because]);
++    expect(shown[3].text).toMatch(said);
+     for (let i = 1; i < shown.length; i++) expect(shown[i].top, `part ${i + 1} is below part ${i}`).toBeGreaterThanOrEqual(shown[i - 1].bottom - 0.5);
+     expect(shown[3].size, 'the figures are in smaller text').toBeLessThan(Math.min(shown[1].size, shown[2].size));
+     // Back returns to the end card, which keeps today's words; See it works as today.
+diff --git a/tests/acceptance/s17/cards.spec.ts b/tests/acceptance/s17/cards.spec.ts
+index d052e88..e7dc5c4 100644
+--- a/tests/acceptance/s17/cards.spec.ts
++++ b/tests/acceptance/s17/cards.spec.ts
+@@ -40,7 +40,7 @@ test('AC-S17-10: held with nothing taken: today\'s heading and buttons, the torn
+   expect(await read(page)).toMatchObject({ disaster: 'tornado', strength: 'severe', look: 'tornado' });
+ });
+ 
+-test('AC-S17-10: held but the car taken: its heading, "Watch it fly", then "Try Extreme" on the bridge as it stands', async ({ page }) => {
++test('AC-S17-10: held but the car taken: its heading, "Watch it fly", then "Try Extreme"', async ({ page }) => {
+   await startTornado(page, build.url(), 'heavy');
+   await drive(page, 'car'); // Revised 2026-12-30 (the user agreed): the saved Heavy river starts with the heavy truck.
+   await card(page, 'severe');
+@@ -53,10 +53,10 @@ test('AC-S17-10: held but the car taken: its heading, "Watch it fly", then "Try
+   await page.clock.runFor(900);
+   await press(page, 'skip');
+   await page.clock.runFor(550);
+-  const frame = (await read(page)).frame;
+   await press(page, 'stronger');
+   await step(page, 2);
+-  expect(await read(page)).toMatchObject({ disaster: 'tornado', strength: 'extreme', frame: frame + 2 });
++  // Revised 2026-12-30 (S19, the user agreed): nothing broke, so it starts fresh.
++  expect(await read(page)).toMatchObject({ disaster: 'tornado', strength: 'extreme', frame: 2 });
+ });
+ 
+ test('AC-S17-10: "Try a truck" calls the same tornado on a whole bridge with Traffic on', async ({ page }) => {
+@@ -125,7 +125,8 @@ test('AC-S17-10: Why did it break? says it was the tornado, in S13\'s order', as
+   await expect(words.nth(0)).toHaveText((await read(page)).firstBreak!.name);
+   await expect(words.nth(1)).toContainText('The tornado lifted the road');
+   await expect(words.nth(1)).toContainText('A bridge that is fine for ordinary traffic can still break when the wind lifts it this hard.');
+-  await expect(d(page, 'why-figures')).toContainText('the tornado');
++  // Revised 2026-12-30 (S19, the user agreed): the figures name the disasters.
++  await expect(d(page, 'why-figures')).toContainText('Severe tornado.');
+ });
+ 
+ test('AC-S17-10: Edit\'s "Twist it!" takes you back and calls a tornado at the chosen strength', async ({ page }) => {
+diff --git a/tests/acceptance/s17/words.test.ts b/tests/acceptance/s17/words.test.ts
+index 146f90f..72eb436 100644
+--- a/tests/acceptance/s17/words.test.ts
++++ b/tests/acceptance/s17/words.test.ts
+@@ -1,6 +1,7 @@
+ // S17 PR A (AC-S17-04): the words say it was the tornado. The wording is "check in play-test"; these assert the criteria's
+ // sentences. Contract: fixtures.ts, plus destroy-words.ts and the diagnosis files. A DisasterRun whose road is cut before the
+ // first break gives the "off its bank" line through DestroyRoom.whyWords().
++// Revised 2026-12-30 (S19, the user agreed): whyWords().figures is the disasters and the tally; diagnose() still builds the sentence.
+ import { describe, expect, it } from 'vitest';
+ import type { EventCause, EventStrength } from '../../../src/core/event-plan';
+ import { diagnose } from '../../../src/learning/diagnosis';
+@@ -83,7 +84,7 @@ describe("AC-S17-04: Why did it break?, in S13's order", () => {
+     expect(run.cutAt!, 'fixture check: before anything breaks').toBeLessThan(run.firstBreak!.frame);
+     const words = whyWords(at.room);
+     expect(words.lines).toEqual([run.firstBreak!.name, bank(false)]);
+-    expect(words.figures).toBe(todaysCard(at).what);
++    expect(words.figures).toMatch(/^[^.]+\. \d+ of \d+ pieces broke\. .*came loose\.$/);
+     everyday(words.lines);
+   }, 30000);
+ 
+@@ -94,8 +95,8 @@ describe("AC-S17-04: Why did it break?, in S13's order", () => {
+     expect(run.firstBreak!.frame, 'fixture check: after it was picked up').toBeGreaterThan(run.taken[0].frame);
+     const words = whyWords(at.room);
+     expect(words.lines[1]).toBe(run.cutAt !== null && run.cutAt < run.firstBreak!.frame ? bank(false) : why(false));
+-    expect(words.figures).toContain('with no vehicle on the bridge.');
+-    expect(words.figures).not.toMatch(/wheels/);
++    expect(todaysCard(at).what).toContain('with no vehicle on the bridge.');
++    expect(todaysCard(at).what).not.toMatch(/wheels/);
+     everyday(words.lines);
+   }, 30000);
+ 
+@@ -108,7 +109,7 @@ describe("AC-S17-04: Why did it break?, in S13's order", () => {
+       expect(at.room.run.atBreak.unlanded).toBe('tornado');
+       const words = whyWords(at.room);
+       expect(words.lines).toEqual([at.room.run.firstBreak!.name, EARLY]);
+-      expect(words.figures).toContain('during the tornado');
++      expect(todaysCard(at).what).toContain('during the tornado');
+       everyday(words.lines);
+     }, 30000);
+   }
+diff --git a/tests/acceptance/s18/card.spec.ts b/tests/acceptance/s18/card.spec.ts
+index 615538b..2d7cecb 100644
+--- a/tests/acceptance/s18/card.spec.ts
++++ b/tests/acceptance/s18/card.spec.ts
+@@ -70,7 +70,7 @@ test('AC-S18-01: lying snow is still there when you come back', async ({ page })
+   expect((await snow(page)).snow!.depth).toBe(depth);
+ });
+ 
+-test('AC-S18-01: a taken car stays taken, and the next try still works on the bridge as it stands', async ({ page }) => {
++test('AC-S18-01: a taken car stays taken, and the next try still works', async ({ page }) => {
+   await startTornado(page, build.url(), 'heavy');
+   await drive(page, 'car');
+   await card(page, 'severe');
+@@ -81,7 +81,8 @@ test('AC-S18-01: a taken car stays taken, and the next try still works on the br
+   expect(await snapshot(page)).toEqual(before);
+   await onCard(page, 'stronger');
+   await step(page, 2);
+-  expect(await state(page)).toMatchObject({ strength: 'extreme', frame: before.run.frame + 2 });
++  // Revised 2026-12-30 (S19, the user agreed): nothing broke, so the stronger try starts fresh.
++  expect(await state(page)).toMatchObject({ strength: 'extreme', frame: 2 });
+ });
+ 
+ test('AC-S18-01: no confetti plays again', async ({ page }) => {
+diff --git a/tests/unit/sandbox/destroy-room.test.ts b/tests/unit/sandbox/destroy-room.test.ts
+index 4c37841..33e3c71 100644
+--- a/tests/unit/sandbox/destroy-room.test.ts
++++ b/tests/unit/sandbox/destroy-room.test.ts
+@@ -104,7 +104,8 @@ describe('the run on show', () => {
+     expect(room.view, 'no still to step').toBe('card');
+   });
+ 
+-  it('after holding, watches the closest call, then shakes on harder from where it is', () => {
++  // Revised 2026-12-30 (S19, the user agreed): a stronger try on an unbroken bridge starts fresh.
++  it('after holding, watches the closest call, then shakes harder on a whole bridge', () => {
+     const { game } = open();
+     const room = finish(game, 'strong');
+     expect(room).toMatchObject({ view: 'card', mark: null });
+@@ -113,11 +114,11 @@ describe('the run on show', () => {
+     expect(room.clip).toMatchObject({ closest: true, moment: frame });
+     expect(room.mark).toEqual({ kind: 'member', ids: [piece] });
+     room.toCard();
+-    const before = room.run.frame;
+     room.shake('severe');
+-    room.step(1);
+-    expect(room.run.frame).toBe(before + 1);
+-    expect(room.run.phase).toBe('shaking');
++    const fresh = game.destroy!;
++    fresh.step(1);
++    expect(fresh.run.frame).toBe(1);
++    expect(fresh.run.phase).toBe('shaking');
+   });
+ 
+   it('keeps the frames of the closest call for its replay after the history has dropped them', () => {

@@ -73,8 +73,9 @@ for (const [traffic, reduced] of [[true, false], [false, false], [false, true]] 
 }
 
 for (const [strength, during, why_] of [
-  ['severe', 'during the rock fall', 'Falling rocks hit the bridge while it was carrying the car.'],
-  ['extreme', 'during the meteor strike', 'A meteor hit the bridge while it was carrying the car.'],
+  // Revised 2026-12-30 (S19, the user agreed): the figures name the disaster.
+  ['severe', 'Severe rock fall.', 'Falling rocks hit the bridge while it was carrying the car.'],
+  ['extreme', 'Extreme meteor.', 'A meteor hit the bridge while it was carrying the car.'],
 ] as const) {
   test(`AC-S9-11: ${strengthName(strength)}: Why says what hit it, and See it opens the disaster moment`, async ({ page }) => {
     await startRock(page, build.url());

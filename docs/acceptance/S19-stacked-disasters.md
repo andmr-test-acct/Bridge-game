@@ -92,6 +92,7 @@ Checked and unchanged: snow stacking (AC-S10-03), the heavier vehicle (S16, alre
 
 ## For the tests
 
-- Tried on a rough version, 2026-12-30, with S3 to S5, S10, S13, S14 and S16 to S18: the failures were the revisions above, plus two tests to update with no criterion change. S10-12's last check (the end card's line now says "avalanche" when it's read out), and S18's taken-car test (a stronger tornado now starts fresh).
-- One unit test expects the old "shakes on harder" (`tests/unit/sandbox/destroy-room.test.ts`).
-- S9's tests weren't run.
+- Tried on a rough version, 2026-12-30: S19's tests pass on it. The earlier tests that don't are the revisions above; their updates are in `tests/s19-updates/`.
+- Two of those updates need no criterion change: S10-12's last check (the end card's line now says "avalanche" when it's read out), and S18's taken-car test (a stronger tornado now starts fresh).
+- "New spot" is the **Random** button. After a hit that broke nothing it only moves the spot while Aim is on, so the test uses Aim.
+- "second", "third": tested with an earthquake pressed again while it shakes.

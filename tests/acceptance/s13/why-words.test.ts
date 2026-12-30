@@ -4,6 +4,7 @@
 //                                    the first-frame line when it applies); `figures` is diagnose()'s card.what.
 // Every bridge and frame number here was probed on 2026-12-28 by running DisasterRun over these designs (`npm run probe`
 // can't run disasters).
+// Revised 2026-12-30 (S19, the user agreed): whyWords().figures is the disasters and the tally; diagnose() still builds the sentence.
 import { describe, expect, it } from 'vitest';
 import { LANDINGS, METEOR_LANDS } from '../../../src/physics/events/rock';
 import { THUMP_TIMES } from '../../../src/physics/events/monster';
@@ -66,7 +67,8 @@ describe('everyday words', () => {
       expect(today.what, 'fixture: today\'s sentence has the engineering figures').toMatch(/kN|%/);
       const words = whyWords(at.room);
       expect(words.lines).toEqual([first, today.why]);
-      expect(words.figures).toBe(today.what);
+      // Revised 2026-12-30 (S19, the user agreed): the figures are the disasters and the tally; diagnose() still builds the sentence.
+      expect(words.figures).toMatch(/^[^.]+\. \d+ of \d+ pieces broke\. .*came loose\.$/);
       everyday(words.lines);
     });
   }
@@ -90,7 +92,10 @@ describe('everyday words', () => {
       play(at);
       expect(at.room.run.ending, 'fixture: the second finished it').toBe('fell');
       expect(at.room.run.firstBreak).toBe(broke);
-      expect(whyWords(at.room).lines).toEqual(before.lines);
+      // Revised 2026-12-30 (S19, the user agreed): a line now says which disaster broke it.
+      const named = { quake: 'earthquake', monster: 'monster' };
+      const which = `That was in the strong ${named[first]}, before the extreme ${named[second]}.`;
+      expect(whyWords(at.room).lines).toEqual([before.lines[0], which, before.lines[1]]);
     });
   }
 });
@@ -113,8 +118,9 @@ describe('a disaster that has not landed', () => {
       const today = todaysCard(at);
       const words = whyWords(at.room);
       expect(words.lines).toEqual([ROAD, line]);
-      expect(words.figures, 'the figures keep today\'s words').toBe(today.what);
-      expect(words.figures).toContain(kind === 'monster' ? "during the monster's visit" : strength === 'extreme' ? 'during the meteor strike' : 'during the rock fall');
+      // Revised 2026-12-30 (S19, the user agreed): as above.
+      expect(words.figures).toMatch(/^[^.]+\. \d+ of \d+ pieces broke\. .*came loose\.$/);
+      expect(today.what).toContain(kind === 'monster' ? "during the monster's visit" : strength === 'extreme' ? 'during the meteor strike' : 'during the rock fall');
       everyday(words.lines);
     });
   }
@@ -179,7 +185,7 @@ describe('a disaster that has not landed', () => {
       expect(at.room.run.firstBreak!.frame, 'fixture: broke at once').toBe(1);
       const words = whyWords(at.room);
       expect(words.lines).toEqual([at.room.run.firstBreak!.name, line, AT_ONCE]);
-      expect(words.figures).toBe(todaysCard(at).what);
+      expect(words.figures).toMatch(/^[^.]+\. \d+ of \d+ pieces broke\. .*came loose\.$/);
       everyday(words.lines);
     });
   }

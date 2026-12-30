@@ -76,8 +76,8 @@ test('AC-S10-12: the live region announces the call, the first break and the end
   expect(log.filter((s) => /Snowing/.test(s))).toHaveLength(1);
   expect(log.filter((s) => /first break:/i.test(s))).toHaveLength(1);
   expect(log.filter((s) => /down it came|pieces broke/i.test(s))).toHaveLength(1);
-  // The road was cut, so no card line names it either.
-  expect(log.filter((s) => /avalanche/i.test(s))).toHaveLength(0);
+  // Revised 2026-12-30 (S19, the user agreed): the card's line names the disaster, so the ending says it, once.
+  expect(log.filter((s) => /avalanche/i.test(s))).toEqual([expect.stringMatching(/down it came/i)]);
 });
 
 async function fits(page: Page, width: number, height: number) {

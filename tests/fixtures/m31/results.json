@@ -1,0 +1,952 @@
+[
+ {
+  "level": "first-crossing",
+  "kind": "reference",
+  "input": "733ddd74a3e7ec81",
+  "result": {
+   "fields": [
+    "broken",
+    "duration",
+    "failure",
+    "leftRoad",
+    "maxDeflection",
+    "outcome",
+    "peakUtilisation",
+    "reason"
+   ],
+   "outcome": "win",
+   "reason": "reached_goal",
+   "duration": 4.166666666666667,
+   "maxDeflection": 0.0020717821861246694,
+   "peakUtilisation": "b08ee92b8e3d872c",
+   "broken": "4f53cda18c2baa0c",
+   "failure": "74234e98afe7498f",
+   "rest": "fc102909f0a30b75"
+  }
+ },
+ {
+  "level": "first-crossing",
+  "kind": "wrong",
+  "input": "7b335010df6b7f53",
+  "result": {
+   "fields": [
+    "broken",
+    "duration",
+    "failure",
+    "leftRoad",
+    "maxDeflection",
+    "outcome",
+    "peakUtilisation",
+    "reason"
+   ],
+   "outcome": "lose",
+   "reason": "vehicle_fell",
+   "duration": 0.55,
+   "maxDeflection": 1.3343287998788436,
+   "peakUtilisation": "88b3d95a9ed2efd4",
+   "broken": "4f53cda18c2baa0c",
+   "failure": "74234e98afe7498f",
+   "rest": "bf605d9087580fe0"
+  }
+ },
+ {
+  "level": "wider-gap",
+  "kind": "reference",
+  "input": "344bdb6938865261",
+  "result": {
+   "fields": [
+    "broken",
+    "duration",
+    "failure",
+    "leftRoad",
+    "maxDeflection",
+    "outcome",
+    "peakUtilisation",
+    "reason"
+   ],
+   "outcome": "win",
+   "reason": "reached_goal",
+   "duration": 5.5,
+   "maxDeflection": 0.006965089986692219,
+   "peakUtilisation": "37c7ac09fb0c842f",
+   "broken": "4f53cda18c2baa0c",
+   "failure": "74234e98afe7498f",
+   "rest": "fc102909f0a30b75"
+  }
+ },
+ {
+  "level": "wider-gap",
+  "kind": "wrong",
+  "input": "79ce868b91df2267",
+  "result": {
+   "fields": [
+    "broken",
+    "duration",
+    "failure",
+    "leftRoad",
+    "maxDeflection",
+    "outcome",
+    "peakUtilisation",
+    "reason"
+   ],
+   "outcome": "lose",
+   "reason": "vehicle_fell",
+   "duration": 0.7,
+   "maxDeflection": 2.6722471711365543,
+   "peakUtilisation": "21a545db1ef2bdec",
+   "broken": "1065a6db563705c9",
+   "failure": "39ba63ab1e46cb7d",
+   "rest": "3618366e0447f961"
+  }
+ },
+ {
+  "level": "stronger-stuff",
+  "kind": "reference",
+  "input": "cade8811a03bfe5e",
+  "result": {
+   "fields": [
+    "broken",
+    "duration",
+    "failure",
+    "leftRoad",
+    "maxDeflection",
+    "outcome",
+    "peakUtilisation",
+    "reason"
+   ],
+   "outcome": "win",
+   "reason": "reached_goal",
+   "duration": 6.166666666666667,
+   "maxDeflection": 0.009831084957980345,
+   "peakUtilisation": "7fbe100afa9aa3f9",
+   "broken": "4f53cda18c2baa0c",
+   "failure": "74234e98afe7498f",
+   "rest": "fc102909f0a30b75"
+  }
+ },
+ {
+  "level": "stronger-stuff",
+  "kind": "wrong",
+  "input": "4cf690b89e88da9d",
+  "result": {
+   "fields": [
+    "broken",
+    "duration",
+    "failure",
+    "leftRoad",
+    "maxDeflection",
+    "outcome",
+    "peakUtilisation",
+    "reason"
+   ],
+   "outcome": "lose",
+   "reason": "vehicle_fell",
+   "duration": 1.9333333333333333,
+   "maxDeflection": 1.8368559061743115,
+   "peakUtilisation": "57574d6871f68696",
+   "broken": "44b723a4502c97e3",
+   "failure": "b022c8d0da5855a4",
+   "rest": "064b30b9dadb9974"
+  }
+ },
+ {
+  "level": "soft-ground",
+  "kind": "reference",
+  "input": "c56c9cc601b09fe6",
+  "result": {
+   "fields": [
+    "broken",
+    "duration",
+    "failure",
+    "leftRoad",
+    "maxDeflection",
+    "outcome",
+    "peakUtilisation",
+    "reason"
+   ],
+   "outcome": "win",
+   "reason": "reached_goal",
+   "duration": 4.666666666666667,
+   "maxDeflection": 0.0017659549955881316,
+   "peakUtilisation": "566a442c4abf6eb9",
+   "broken": "4f53cda18c2baa0c",
+   "failure": "74234e98afe7498f",
+   "rest": "fc102909f0a30b75"
+  }
+ },
+ {
+  "level": "soft-ground",
+  "kind": "wrong",
+  "input": "6aaace7b732692e4",
+  "result": {
+   "fields": [
+    "broken",
+    "duration",
+    "failure",
+    "leftRoad",
+    "maxDeflection",
+    "outcome",
+    "peakUtilisation",
+    "reason"
+   ],
+   "outcome": "lose",
+   "reason": "vehicle_fell",
+   "duration": 1.95,
+   "maxDeflection": 2.4531360039727366,
+   "peakUtilisation": "3ca362bb5f832d7d",
+   "broken": "5f9735ae6bc6525c",
+   "failure": "b0429f9022295753",
+   "rest": "6a2bd789d31fb143"
+  }
+ },
+ {
+  "level": "river-crossing",
+  "kind": "reference",
+  "input": "b014be7716040dae",
+  "result": {
+   "fields": [
+    "broken",
+    "duration",
+    "failure",
+    "leftRoad",
+    "maxDeflection",
+    "outcome",
+    "peakUtilisation",
+    "reason"
+   ],
+   "outcome": "win",
+   "reason": "reached_goal",
+   "duration": 7.333333333333333,
+   "maxDeflection": 0.006550082635436823,
+   "peakUtilisation": "9807a6aaff10a895",
+   "broken": "4f53cda18c2baa0c",
+   "failure": "74234e98afe7498f",
+   "rest": "fc102909f0a30b75"
+  }
+ },
+ {
+  "level": "river-crossing",
+  "kind": "wrong",
+  "input": "6783f5d2e6411778",
+  "result": {
+   "fields": [
+    "broken",
+    "duration",
+    "failure",
+    "leftRoad",
+    "maxDeflection",
+    "outcome",
+    "peakUtilisation",
+    "reason"
+   ],
+   "outcome": "lose",
+   "reason": "vehicle_fell",
+   "duration": 2.1166666666666667,
+   "maxDeflection": 1.7927392231187436,
+   "peakUtilisation": "874d98b4d2b95f7b",
+   "broken": "f813ae7a92a78b85",
+   "failure": "95eba921e51b3e8d",
+   "rest": "d53a34ab8a8c31ea"
+  }
+ },
+ {
+  "level": "cable-stays",
+  "kind": "reference",
+  "input": "bcdd5ebcda24b987",
+  "result": {
+   "fields": [
+    "broken",
+    "duration",
+    "failure",
+    "leftRoad",
+    "maxDeflection",
+    "outcome",
+    "peakUtilisation",
+    "reason"
+   ],
+   "outcome": "win",
+   "reason": "reached_goal",
+   "duration": 7.333333333333333,
+   "maxDeflection": 0.012723299399245928,
+   "peakUtilisation": "9431ef1e9f2e2ad6",
+   "broken": "4f53cda18c2baa0c",
+   "failure": "74234e98afe7498f",
+   "rest": "fc102909f0a30b75"
+  }
+ },
+ {
+  "level": "cable-stays",
+  "kind": "wrong",
+  "input": "ef0be4560b6ac9f7",
+  "result": {
+   "fields": [
+    "broken",
+    "duration",
+    "failure",
+    "leftRoad",
+    "maxDeflection",
+    "outcome",
+    "peakUtilisation",
+    "reason"
+   ],
+   "outcome": "lose",
+   "reason": "vehicle_fell",
+   "duration": 0.35,
+   "maxDeflection": 0.48378480187225115,
+   "peakUtilisation": "452ee80b5eefa78a",
+   "broken": "d090511c182a0830",
+   "failure": "e1a4bff75f449aa6",
+   "rest": "859fc7d0a183a89f"
+  }
+ },
+ {
+  "level": "marsh",
+  "kind": "reference",
+  "input": "5a82aa6959224112",
+  "result": {
+   "fields": [
+    "broken",
+    "duration",
+    "failure",
+    "leftRoad",
+    "maxDeflection",
+    "outcome",
+    "peakUtilisation",
+    "reason"
+   ],
+   "outcome": "win",
+   "reason": "reached_goal",
+   "duration": 7.333333333333333,
+   "maxDeflection": 0.007457260728842338,
+   "peakUtilisation": "db763c29128aba92",
+   "broken": "4f53cda18c2baa0c",
+   "failure": "74234e98afe7498f",
+   "rest": "fc102909f0a30b75"
+  }
+ },
+ {
+  "level": "marsh",
+  "kind": "wrong",
+  "input": "882fa3a3a5559d47",
+  "result": {
+   "fields": [
+    "broken",
+    "duration",
+    "failure",
+    "leftRoad",
+    "maxDeflection",
+    "outcome",
+    "peakUtilisation",
+    "reason"
+   ],
+   "outcome": "lose",
+   "reason": "vehicle_fell",
+   "duration": 0.5333333333333333,
+   "maxDeflection": 0.4141422876753833,
+   "peakUtilisation": "b5059e9313a786ce",
+   "broken": "664ddf5ea81b293d",
+   "failure": "46c8ed7904f1c558",
+   "rest": "933df7a1140ed037"
+  }
+ },
+ {
+  "level": "heavy-river",
+  "kind": "reference",
+  "input": "42967f4b6a9ce777",
+  "result": {
+   "fields": [
+    "broken",
+    "duration",
+    "failure",
+    "leftRoad",
+    "maxDeflection",
+    "outcome",
+    "peakUtilisation",
+    "reason"
+   ],
+   "outcome": "win",
+   "reason": "reached_goal",
+   "duration": 9.166666666666666,
+   "maxDeflection": 0.0045537012129566205,
+   "peakUtilisation": "1c224601d4a654cc",
+   "broken": "4f53cda18c2baa0c",
+   "failure": "74234e98afe7498f",
+   "rest": "fc102909f0a30b75"
+  }
+ },
+ {
+  "level": "heavy-river",
+  "kind": "wrong",
+  "input": "6cf146fdc487b123",
+  "result": {
+   "fields": [
+    "broken",
+    "duration",
+    "failure",
+    "leftRoad",
+    "maxDeflection",
+    "outcome",
+    "peakUtilisation",
+    "reason"
+   ],
+   "outcome": "lose",
+   "reason": "vehicle_fell",
+   "duration": 2.3333333333333335,
+   "maxDeflection": 2.3507601134677243,
+   "peakUtilisation": "963c3a5fc1c394b1",
+   "broken": "720b3f8287b4c161",
+   "failure": "7c49a07e8d10333c",
+   "rest": "9cb9ff74945b90ff"
+  }
+ },
+ {
+  "level": "the-canyon",
+  "kind": "reference",
+  "input": "67def62e94516146",
+  "result": {
+   "fields": [
+    "broken",
+    "duration",
+    "failure",
+    "leftRoad",
+    "maxDeflection",
+    "outcome",
+    "peakUtilisation",
+    "reason"
+   ],
+   "outcome": "win",
+   "reason": "reached_goal",
+   "duration": 10.516666666666666,
+   "maxDeflection": 0.011736166006990846,
+   "peakUtilisation": "6b44be820be17769",
+   "broken": "4f53cda18c2baa0c",
+   "failure": "74234e98afe7498f",
+   "rest": "fc102909f0a30b75"
+  }
+ },
+ {
+  "level": "the-canyon",
+  "kind": "wrong",
+  "input": "35880d4e608a0ec7",
+  "result": {
+   "fields": [
+    "broken",
+    "duration",
+    "failure",
+    "leftRoad",
+    "maxDeflection",
+    "outcome",
+    "peakUtilisation",
+    "reason"
+   ],
+   "outcome": "lose",
+   "reason": "vehicle_fell",
+   "duration": 0.7333333333333333,
+   "maxDeflection": 0.03082764785401526,
+   "peakUtilisation": "5c58732fbaf030a0",
+   "broken": "e35ef4e2a4f7b1b3",
+   "failure": "9c84f1391d132550",
+   "rest": "40eedc7df39a7979"
+  }
+ },
+ {
+  "level": "last-crossing",
+  "kind": "reference",
+  "input": "23d29a4b190c6c68",
+  "result": {
+   "fields": [
+    "broken",
+    "duration",
+    "failure",
+    "leftRoad",
+    "maxDeflection",
+    "outcome",
+    "peakUtilisation",
+    "reason"
+   ],
+   "outcome": "win",
+   "reason": "reached_goal",
+   "duration": 13.683333333333334,
+   "maxDeflection": 0.02015524351986161,
+   "peakUtilisation": "c4338a92c3cfdc86",
+   "broken": "4f53cda18c2baa0c",
+   "failure": "74234e98afe7498f",
+   "rest": "fc102909f0a30b75"
+  }
+ },
+ {
+  "level": "last-crossing",
+  "kind": "wrong",
+  "input": "dc36dbb0ae3340f5",
+  "result": {
+   "fields": [
+    "broken",
+    "duration",
+    "failure",
+    "leftRoad",
+    "maxDeflection",
+    "outcome",
+    "peakUtilisation",
+    "reason"
+   ],
+   "outcome": "lose",
+   "reason": "vehicle_fell",
+   "duration": 0.3333333333333333,
+   "maxDeflection": 0.6533581384851813,
+   "peakUtilisation": "e9bb33484d5030fc",
+   "broken": "f41295b25db67a22",
+   "failure": "b71becde629f1b0f",
+   "rest": "ab8c77e56d05ff15"
+  }
+ },
+ {
+  "level": "stone-arch",
+  "kind": "reference",
+  "input": "69fcc83fecd574af",
+  "result": {
+   "fields": [
+    "broken",
+    "duration",
+    "failure",
+    "leftRoad",
+    "maxDeflection",
+    "outcome",
+    "peakUtilisation",
+    "reason"
+   ],
+   "outcome": "win",
+   "reason": "reached_goal",
+   "duration": 5.5,
+   "maxDeflection": 0.004805951889433439,
+   "peakUtilisation": "52c0f3befbb9860f",
+   "broken": "4f53cda18c2baa0c",
+   "failure": "74234e98afe7498f",
+   "rest": "fc102909f0a30b75"
+  }
+ },
+ {
+  "level": "stone-arch",
+  "kind": "wrong",
+  "input": "3979e9e1a7d4cb4f",
+  "result": {
+   "fields": [
+    "broken",
+    "duration",
+    "failure",
+    "leftRoad",
+    "maxDeflection",
+    "outcome",
+    "peakUtilisation",
+    "reason"
+   ],
+   "outcome": "lose",
+   "reason": "vehicle_fell",
+   "duration": 0.5833333333333334,
+   "maxDeflection": 1.6359688570417026,
+   "peakUtilisation": "729428037e800823",
+   "broken": "2ced95bfe558aef5",
+   "failure": "9d4b3e3f37783cb4",
+   "rest": "c682ace5ac53e386"
+  }
+ },
+ {
+  "level": "covered-truss",
+  "kind": "reference",
+  "input": "0a190537b26167bd",
+  "result": {
+   "fields": [
+    "broken",
+    "duration",
+    "failure",
+    "leftRoad",
+    "maxDeflection",
+    "outcome",
+    "peakUtilisation",
+    "reason"
+   ],
+   "outcome": "win",
+   "reason": "reached_goal",
+   "duration": 7.333333333333333,
+   "maxDeflection": 0.01292355078910538,
+   "peakUtilisation": "7e422a2b2619ee46",
+   "broken": "4f53cda18c2baa0c",
+   "failure": "74234e98afe7498f",
+   "rest": "fc102909f0a30b75"
+  }
+ },
+ {
+  "level": "covered-truss",
+  "kind": "wrong",
+  "input": "8322da03cce80f2b",
+  "result": {
+   "fields": [
+    "broken",
+    "duration",
+    "failure",
+    "leftRoad",
+    "maxDeflection",
+    "outcome",
+    "peakUtilisation",
+    "reason"
+   ],
+   "outcome": "lose",
+   "reason": "vehicle_fell",
+   "duration": 3.3666666666666667,
+   "maxDeflection": 8.884279325523554,
+   "peakUtilisation": "e380af8661a6c6b6",
+   "broken": "917216fcac1fe2e7",
+   "failure": "99524ed8de1fcf64",
+   "rest": "d9d6f26be33a418b"
+  }
+ },
+ {
+  "level": "stone-viaduct",
+  "kind": "reference",
+  "input": "53e2e174515ae427",
+  "result": {
+   "fields": [
+    "broken",
+    "duration",
+    "failure",
+    "leftRoad",
+    "maxDeflection",
+    "outcome",
+    "peakUtilisation",
+    "reason"
+   ],
+   "outcome": "win",
+   "reason": "reached_goal",
+   "duration": 9.516666666666666,
+   "maxDeflection": 0.0035112381713661212,
+   "peakUtilisation": "e86a8487a9580bb6",
+   "broken": "4f53cda18c2baa0c",
+   "failure": "74234e98afe7498f",
+   "rest": "fc102909f0a30b75"
+  }
+ },
+ {
+  "level": "stone-viaduct",
+  "kind": "wrong",
+  "input": "53b6f7e3e68a626c",
+  "result": {
+   "fields": [
+    "broken",
+    "duration",
+    "failure",
+    "leftRoad",
+    "maxDeflection",
+    "outcome",
+    "peakUtilisation",
+    "reason"
+   ],
+   "outcome": "lose",
+   "reason": "vehicle_fell",
+   "duration": 0.5,
+   "maxDeflection": 1.2423158514669768,
+   "peakUtilisation": "914a5917f3e984e9",
+   "broken": "10cdf5bde9f0ab9d",
+   "failure": "31487ed9bc008bfb",
+   "rest": "0c2a3786a6e1a383"
+  }
+ },
+ {
+  "level": "tied-arch",
+  "kind": "reference",
+  "input": "f0e38b9c81ac0058",
+  "result": {
+   "fields": [
+    "broken",
+    "duration",
+    "failure",
+    "leftRoad",
+    "maxDeflection",
+    "outcome",
+    "peakUtilisation",
+    "reason"
+   ],
+   "outcome": "win",
+   "reason": "reached_goal",
+   "duration": 8.666666666666666,
+   "maxDeflection": 0.005977254396441025,
+   "peakUtilisation": "8a408e6e8e80d4a5",
+   "broken": "4f53cda18c2baa0c",
+   "failure": "74234e98afe7498f",
+   "rest": "fc102909f0a30b75"
+  }
+ },
+ {
+  "level": "tied-arch",
+  "kind": "wrong",
+  "input": "68c6e53bc4fa8170",
+  "result": {
+   "fields": [
+    "broken",
+    "duration",
+    "failure",
+    "leftRoad",
+    "maxDeflection",
+    "outcome",
+    "peakUtilisation",
+    "reason"
+   ],
+   "outcome": "lose",
+   "reason": "vehicle_fell",
+   "duration": 2.2,
+   "maxDeflection": 0.013015155094074308,
+   "peakUtilisation": "43cf97fc42d74261",
+   "broken": "4fb4058477257b94",
+   "failure": "de8e9aea65b9a889",
+   "rest": "e7528cc48dfd888b"
+  }
+ },
+ {
+  "level": "railway-truss",
+  "kind": "reference",
+  "input": "c5ed046a319e239f",
+  "result": {
+   "fields": [
+    "broken",
+    "duration",
+    "failure",
+    "leftRoad",
+    "maxDeflection",
+    "outcome",
+    "peakUtilisation",
+    "reason"
+   ],
+   "outcome": "win",
+   "reason": "reached_goal",
+   "duration": 18.666666666666668,
+   "maxDeflection": 0.00791218798620463,
+   "peakUtilisation": "e18d932c8808ed6a",
+   "broken": "4f53cda18c2baa0c",
+   "failure": "74234e98afe7498f",
+   "rest": "fc102909f0a30b75"
+  }
+ },
+ {
+  "level": "railway-truss",
+  "kind": "wrong",
+  "input": "082001c886bc2505",
+  "result": {
+   "fields": [
+    "broken",
+    "duration",
+    "failure",
+    "leftRoad",
+    "maxDeflection",
+    "outcome",
+    "peakUtilisation",
+    "reason"
+   ],
+   "outcome": "lose",
+   "reason": "vehicle_fell",
+   "duration": 1.4,
+   "maxDeflection": 0.01275434871118837,
+   "peakUtilisation": "1e46ffdc3f517e5c",
+   "broken": "98a523780ad35bad",
+   "failure": "1ab90d7c13dbd579",
+   "rest": "d7ce9cfe6dd18def"
+  }
+ },
+ {
+  "level": "steel-arch",
+  "kind": "reference",
+  "input": "acfb3ed467e44cfa",
+  "result": {
+   "fields": [
+    "broken",
+    "duration",
+    "failure",
+    "leftRoad",
+    "maxDeflection",
+    "outcome",
+    "peakUtilisation",
+    "reason"
+   ],
+   "outcome": "win",
+   "reason": "reached_goal",
+   "duration": 10.5,
+   "maxDeflection": 0.004125223442469953,
+   "peakUtilisation": "55d155ecc40a692f",
+   "broken": "4f53cda18c2baa0c",
+   "failure": "74234e98afe7498f",
+   "rest": "fc102909f0a30b75"
+  }
+ },
+ {
+  "level": "steel-arch",
+  "kind": "wrong",
+  "input": "32394d572df6575b",
+  "result": {
+   "fields": [
+    "broken",
+    "duration",
+    "failure",
+    "leftRoad",
+    "maxDeflection",
+    "outcome",
+    "peakUtilisation",
+    "reason"
+   ],
+   "outcome": "lose",
+   "reason": "vehicle_fell",
+   "duration": 0.65,
+   "maxDeflection": 1.8017215925854282,
+   "peakUtilisation": "7ffb8f162964cabd",
+   "broken": "c062dcbbbe69739d",
+   "failure": "326073c01eab6348",
+   "rest": "7343f9eb99337d06"
+  }
+ },
+ {
+  "level": "cable-stayed",
+  "kind": "reference",
+  "input": "604803828e5e2c55",
+  "result": {
+   "fields": [
+    "broken",
+    "duration",
+    "failure",
+    "leftRoad",
+    "maxDeflection",
+    "outcome",
+    "peakUtilisation",
+    "reason"
+   ],
+   "outcome": "win",
+   "reason": "reached_goal",
+   "duration": 13.183333333333334,
+   "maxDeflection": 0.005321848961485058,
+   "peakUtilisation": "fdb66f5df33198ac",
+   "broken": "4f53cda18c2baa0c",
+   "failure": "74234e98afe7498f",
+   "rest": "fc102909f0a30b75"
+  }
+ },
+ {
+  "level": "cable-stayed",
+  "kind": "wrong",
+  "input": "b95ef4ca898a1332",
+  "result": {
+   "fields": [
+    "broken",
+    "duration",
+    "failure",
+    "leftRoad",
+    "maxDeflection",
+    "outcome",
+    "peakUtilisation",
+    "reason"
+   ],
+   "outcome": "lose",
+   "reason": "vehicle_fell",
+   "duration": 0.3333333333333333,
+   "maxDeflection": 0.5801340491331605,
+   "peakUtilisation": "49b540b0fcae8fc0",
+   "broken": "82fc275c15570e6f",
+   "failure": "50fabe374983fb08",
+   "rest": "9106d82977ee2c85"
+  }
+ },
+ {
+  "level": "cantilever",
+  "kind": "reference",
+  "input": "64981e2192197435",
+  "result": {
+   "fields": [
+    "broken",
+    "duration",
+    "failure",
+    "leftRoad",
+    "maxDeflection",
+    "outcome",
+    "peakUtilisation",
+    "reason"
+   ],
+   "outcome": "win",
+   "reason": "reached_goal",
+   "duration": 13.166666666666666,
+   "maxDeflection": 0.002382521120582755,
+   "peakUtilisation": "96180e33efe985c4",
+   "broken": "4f53cda18c2baa0c",
+   "failure": "74234e98afe7498f",
+   "rest": "fc102909f0a30b75"
+  }
+ },
+ {
+  "level": "cantilever",
+  "kind": "wrong",
+  "input": "42ea0d8eec391716",
+  "result": {
+   "fields": [
+    "broken",
+    "duration",
+    "failure",
+    "leftRoad",
+    "maxDeflection",
+    "outcome",
+    "peakUtilisation",
+    "reason"
+   ],
+   "outcome": "lose",
+   "reason": "vehicle_fell",
+   "duration": 0.3333333333333333,
+   "maxDeflection": 0.5801340491331605,
+   "peakUtilisation": "49b540b0fcae8fc0",
+   "broken": "82fc275c15570e6f",
+   "failure": "50fabe374983fb08",
+   "rest": "9106d82977ee2c85"
+  }
+ },
+ {
+  "level": "suspension",
+  "kind": "reference",
+  "input": "ff692b4c0be7c652",
+  "result": {
+   "fields": [
+    "broken",
+    "duration",
+    "failure",
+    "leftRoad",
+    "maxDeflection",
+    "outcome",
+    "peakUtilisation",
+    "reason"
+   ],
+   "outcome": "win",
+   "reason": "reached_goal",
+   "duration": 13.183333333333334,
+   "maxDeflection": 0.005802970756924493,
+   "peakUtilisation": "6d91be56419a7b3b",
+   "broken": "4f53cda18c2baa0c",
+   "failure": "74234e98afe7498f",
+   "rest": "fc102909f0a30b75"
+  }
+ },
+ {
+  "level": "suspension",
+  "kind": "wrong",
+  "input": "b265314fa84ff30c",
+  "result": {
+   "fields": [
+    "broken",
+    "duration",
+    "failure",
+    "leftRoad",
+    "maxDeflection",
+    "outcome",
+    "peakUtilisation",
+    "reason"
+   ],
+   "outcome": "lose",
+   "reason": "stalled",
+   "duration": 8.65,
+   "maxDeflection": 0.6853593035955782,
+   "peakUtilisation": "accab7820ff611bb",
+   "broken": "4f53cda18c2baa0c",
+   "failure": "74234e98afe7498f",
+   "rest": "fc102909f0a30b75"
+  }
+ }
+]

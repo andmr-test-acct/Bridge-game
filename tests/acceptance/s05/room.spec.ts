@@ -235,7 +235,8 @@ for (const [traffic, reduced] of [[true, false], [false, false], [false, true]])
 }
 test('AC-S5-11: Why names the monster and See it shows the disaster moment without a fist', async ({ page }) => {
   await start(page, build.url()); await why(page);
-  await expect(d(page, 'why-card')).toContainText("during the monster's visit");
+  // Revised 2026-12-30 (S19, the user agreed): the figures name the disasters.
+  await expect(d(page, 'why-figures')).toContainText('Severe monster.');
   await expect(d(page, 'why-card')).toContainText('The monster thumped the road');
   await press(page, 'see-it');
   expect((await forces(page))?.source).toBe('disaster');
