@@ -31,7 +31,7 @@ You agreed with the Help redesign chat's answers to the seven questions.
 | Without Edit's Help | 647,197 | 2,234 |
 
 - The links and the count sentence (4 and 6) are free: M32 already has them, and this only stops hiding them.
-- Left after all of S20: **2,327 bytes**, for the campaign's All the forces (the campaign expects about 2,000; not measured).
+- Left after all of S20: **2,327 bytes**, for the campaign's All the forces (the campaign expects about 2,000; not measured). *2026-12-30: you said not to worry about it; its size is sorted out later.*
 - No tab and no page scrolls at the three sizes. The sheet is 522 px at 1024 × 768 and 508 px at the other two in Create, Discover and Edit, and 496 px in Destroy it.
 
 ## Criteria
