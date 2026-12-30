@@ -2,14 +2,13 @@
 
 **A copy, not the live list.** The live backlog is the board (link in `CLAUDE.md`, "The backlog"). Don't edit this page: change the board, then run `npm run backlog:copy`. Within a stage, the top row comes first.
 
-## Now (2)
+## Now (1)
 
 | Card | What | Category | Type | Owner | Size | Notes |
 |---|---|---|---|---|---|---|
 | B-074 | Tornado | Survive | feature | Sandbox |  | A new disaster for Survive: a tornado for your bridge to stand up to. Your vision calls it Typhoon; you meant a tornado. Slice S17: criteria approved and tests written on 30 December. Codex built most of the first part (how the tornado behaves); a Claude chat is finishing it. [Link](https://github.com/andmr-test-acct/Bridge-game/blob/claude/modest-babbage-mbzc29/docs/acceptance/S17-tornado.md) |
-| B-090 | More bridges for Discover: Leonel Viera, Golden Gate and others | Discover | feature | Campaign | Large | M29: Golden Gate in Discover, and Akashi Kaikyo takes over the Suspension level's card and drawing, merged together. You approved the criteria on 30 December and the tests are written. Next: you give Codex the build prompt, then play it. Later ideas: Leonel Viera, Mumbai Coastal Road bow arch, Bay Bridge, Howrah, Chenab, Tower Bridge. Waits for B-065. [Link](https://github.com/andmr-test-acct/Bridge-game/blob/claude/modest-pasteur-46ep1k/docs/ideas/b065-discover-bridges/notes.md) |
 
-## Waiting on you (12)
+## Waiting on you (13)
 
 | Card | What | Category | Type | Owner | Size | Notes |
 |---|---|---|---|---|---|---|
@@ -25,6 +24,7 @@
 | B-078 | Redesign the opening screen: four sections and Continue | UI/UX | feature | Campaign |  | Merged and live on 29 December (pull request #178). Left: play it on your laptop and iPad (M27, AC-M27-13). [Link](https://github.com/andmr-test-acct/Bridge-game/pull/178) |
 | B-084 | Play-test the four small fixes (M24) | UI/UX | check | Campaign | Small | Merged without your play-test. Try Continue after changing a Sandbox bridge, the Moving around line in Help, and on the iPad the win panel on River crossing. AC-M24-10. Laptop and real iPad. [Link](https://github.com/andmr-test-acct/Bridge-game/pull/170) |
 | B-085 | Quick check of the smaller game file (M25) | Architecture & engineering | check | Campaign | Small | Play a few levels and open a Sandbox bridge: nothing should look or behave differently. AC-M25-12. [Link](https://github.com/andmr-test-acct/Bridge-game/pull/171) |
+| B-090 | More bridges for Discover: Leonel Viera, Golden Gate and others | Discover | feature | Campaign | Large | M29: Golden Gate in Discover, and Akashi Kaikyo takes over the Suspension level's card and drawing, merged together. Built and checked on 30 December (branch claude/bridge-m29-build). Waiting for you to play it; then the pull request, with your yes. Later ideas: Leonel Viera, Mumbai Coastal Road bow arch, Bay Bridge, Howrah, Chenab, Tower Bridge. Waits for B-065. [Link](https://github.com/andmr-test-acct/Bridge-game/blob/claude/modest-pasteur-46ep1k/docs/ideas/b065-discover-bridges/notes.md) |
 
 ## Next (1)
 
@@ -70,7 +70,7 @@
 | B-054 | Richer piers | Build | idea |  | Large | More freedom with piers. Today you buy them at set places in the river; this could let you build them anywhere on the riverbed. |
 | B-055 | Procedural levels and a daily challenge | Build | idea |  | Large | Levels made by the game itself, with a fresh one to try each day. |
 | B-056 | Save export and import | Architecture & engineering | idea |  |  | Save your progress to a file and load it again, so you can move it to another device or browser. |
-| B-080 | Player profiles | Architecture & engineering | idea |  |  | Probably separate progress for each person sharing a device; the original note only gives the name. From the "Later" row of the planning handoff. |
+| B-080 | Player profiles | Architecture & engineering | idea |  | Medium | Separate progress for each person sharing a device, saved only in the browser. FINDINGS (2026-12-30, from reading the code; nothing built or tested) Verdict: fairly easy, one medium slice. No changes to physics, levels or save format. How: wrap the storage object made at start-up (src/app.ts, about line 99) so each profile's keys get a prefix. The wrapper must also list only that profile's keys (Create scans them). First profile keeps today's keys, so no migration. Switching reloads the page. Work: the wrapper; src/ui/sandbox/remixes.ts (lines 246, 310) uses localStorage directly; screens to pick, add, rename and delete (most of the work, check fit on laptop and iPad); blocked or full storage; deleting; two tabs. Limits: no sync between devices; clearing browser data removes all; anyone can pick any profile; storage allowance is shared. Size: rough guess 5,000 to 8,000 bytes. The game was about 615,000 of 650,000, and M29 expects about 10,000 more. OPEN DECISIONS (recommended, not yet agreed) 1. Separate per player: everything, Create saves too. 2. Up to 4 players. 3. A small name button on the opening screen, no prompt at every launch. 4. No passwords or PINs. Next step: acceptance criteria from a planning chat. |
 | B-057 | Watch the last test from Build | UI/UX | idea |  |  | Today you can only replay a test from its result panel. This adds a button to watch it again after you've gone back to building. |
 | B-058 | Scrub back during a live test | UI/UX | idea |  |  | Drag back in time while a test is still running, like rewinding live TV. Today you can only do that once it has finished. |
 | B-059 | More designs for each vehicle type | UI/UX | idea |  |  | Several looks and colours for each car and truck, just for variety. They'd weigh and drive the same. |
