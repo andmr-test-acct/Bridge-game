@@ -1,0 +1,122 @@
+diff --git a/src/learning/result-forces.ts b/src/learning/result-forces.ts
+new file mode 100644
+index 0000000..b148c26
+--- /dev/null
++++ b/src/learning/result-forces.ts
+@@ -0,0 +1,18 @@
++// The result's one line about forces (mock-up): after a failure from the whole-crossing estimate, after a pass from the test's own peak. DOM-free.
++import type { Design } from '../core/design';
++import type { LevelSpec } from '../core/level';
++import type { SimResult } from '../physics/dynamic/simulation';
++import { analyseDesign } from '../physics/static/analyse';
++
++export function resultForces(level: LevelSpec, design: Design, r: SimResult): string {
++  if (r.outcome === 'win') return `Hardest-working piece: ${Math.round(Math.max(0, ...Object.values(r.peakUtilisation)) * 100)}% of its limit`;
++  const f = r.failure;
++  if (!f?.memberId && !f?.anchorId) return '';
++  const a = analyseDesign(level, design, { loadCase: 'envelope' });
++  if (!a.stable) return '';
++  const pieces = Object.entries(a.members).some(([id, m]) => id !== f.memberId && m.utilisation > 1);
++  const supports = Object.entries(a.reactions).some(([id, q]) => id !== f.anchorId && (q.utilisation ?? 0) > 1);
++  if (pieces) return `${f.memberId ? 'Other' : 'Some'} pieces would probably have broken later.`;
++  if (supports) return 'Another support would probably have given way later.';
++  return f.memberId ? 'That was probably the only weak spot.' : 'The support was probably the only weak spot.';
++}
+diff --git a/src/ui/layout-dom.ts b/src/ui/layout-dom.ts
+index 2c6a78f..8dfdda9 100644
+--- a/src/ui/layout-dom.ts
++++ b/src/ui/layout-dom.ts
+@@ -121,6 +121,8 @@ export function mountLayout(root: HTMLElement, game: Game, onChange: () => void)
+     // The bottom band: Force Analysis's strip, the result panel, the replay bar or Help me fix it.
+     const band = layoutRects(viewport, base).regions.find((r) => r.id === 'bottom-band')!.rect;
+     const resultOn = building && shown(result);
++    // After a failure with a line about forces there's no card beside it but the guide's: wider, so that its sentence fits on one line.
++    const resultMax = result?.querySelector('.failure-banner:not([hidden]) + .result-forces:not([hidden])') && !shown(q('[data-testid="guide-card"]')) ? 830 : RESULT_MAX_W;
+     const replayOn = building && shown(replay);
+     const fixOn = building && shown(fix);
+     let bandH = 0;
+@@ -136,7 +138,7 @@ export function mountLayout(root: HTMLElement, game: Game, onChange: () => void)
+     const scrolls = [forces, result, replay, fix].map((e) => [e, e?.scrollTop ?? 0] as const);
+     const heights: number[] = [];
+     if (forcesOn) heights.push(measure(forces!, restW));
+-    if (resultOn) heights.push(measure(result!, Math.min(RESULT_MAX_W, restW)));
++    if (resultOn) heights.push(measure(result!, Math.min(resultMax, restW)));
+     if (replayOn) heights.push(measure(replay!, restW));
+     if (fixOn) heights.push(measure(fix!, restW));
+     if (heights.length) bandH = Math.max(...heights) + 2 * INSET;
+@@ -164,7 +166,7 @@ export function mountLayout(root: HTMLElement, game: Game, onChange: () => void)
+       e.style.maxHeight = `${maxH}px`;
+     };
+     if (forcesOn) put(forces!, restX, restW);
+-    if (resultOn) put(result!, restX, Math.min(RESULT_MAX_W, restW));
++    if (resultOn) put(result!, restX, Math.min(resultMax, restW));
+     if (replayOn) put(replay!, restX, restW);
+     if (fixOn) {
+       // Along the bottom; with The physics open it grows upwards, to half the screen at most, and scrolls inside (AC-M23-41).
+@@ -225,7 +227,7 @@ export function mountLayout(root: HTMLElement, game: Game, onChange: () => void)
+       guide.classList.toggle('beside', resultOn);
+       atTop(guide);
+       if (resultOn) {
+-        guide.style.left = `${restX + Math.min(RESULT_MAX_W, restW) + INSET}px`;
++        guide.style.left = `${restX + Math.min(resultMax, restW) + INSET}px`;
+         guide.style.right = guide.style.bottom = `${INSET}px`;
+         guide.style.top = 'auto';
+       } else {
+diff --git a/src/ui/screens.ts b/src/ui/screens.ts
+index e8b5d1b..5c995c6 100644
+--- a/src/ui/screens.ts
++++ b/src/ui/screens.ts
+@@ -1,6 +1,7 @@
+ // The game-loop screens (M6): main menu, level select, the result panel over the
+ // frozen scene, and the "can't save" notice. DOM. Test IDs are part of the M6
+ // contract (docs/acceptance/M06-game-loop.md).
++import { resultForces } from '../learning/result-forces';
+ import { inSandbox, unscored, type Game } from '../game';
+ import { mountBridgeView } from './discover/bridge-view';
+ import { mountChooser } from './discover/chooser';
+@@ -123,7 +124,9 @@ export function mountScreens(root: HTMLElement, game: Game, camera: Camera, clos
+   const left = el('div', { class: 'result-left' });
+   const right = el('div', { class: 'result-right' });
+   left.append(title, packLabelEl, score, bestLine, engineerLine, hintsLine, thresholds, packOpened);
+-  right.append(banner, actions, assistedNote);
++  const forces = el('p', { 'data-testid': 'result-forces', class: 'result-forces' });
++  let forcesFor: unknown = null;
++  right.append(banner, forces, actions, assistedNote);
+   panel.append(left, right);
+ 
+   const notice = el('div', { class: 'storage-notice', 'data-testid': 'storage-notice', role: 'status' });
+@@ -223,6 +226,21 @@ export function mountScreens(root: HTMLElement, game: Game, camera: Camera, clos
+       setText(thresholds, game.goalLine);
+       banner.hidden = !r.banner;
+       setText(banner, r.banner ?? '');
++      if (forcesFor !== r) {
++        forcesFor = r;
++        setText(forces, (globalThis as { __noForces?: boolean }).__noForces || !game.test || unscored(game.place) || !(r.passed || r.outcome === 'lose') ? '' : resultForces(game.level, game.test.design, game.test.sim.result()));
++        forces.hidden = !forces.textContent;
++        if (forces.textContent!.endsWith('later.')) {
++          const see = button('result-see-forces', 'See which in Force Analysis', () => {
++            game.leaveResult('back');
++            game.analysis.setView('hard');
++            game.analysis.setOpen(true); // the estimate: the whole crossing, not the moment it broke
++          });
++          forces.append(' ', see);
++        }
++        if (r.passed) thresholds.before(forces);
++        else banner.after(forces);
++      }
+       next.hidden = !r.canGoNext;
+       if (r.canGoNext) setLabel(next, `Next level: ${game.nextLevelName}`);
+       placeActions(r.passed && !!r.card, game.bookAtEnd);
+diff --git a/src/ui/styles.css b/src/ui/styles.css
+index 76f5e46..4c4702f 100644
+--- a/src/ui/styles.css
++++ b/src/ui/styles.css
+@@ -2386,3 +2386,8 @@
+   border-radius: 8px;
+   background: var(--panel);
+ }
++
++/* The result's line about forces (mock-up). */
++#ui .result-forces { margin: 2px 0; font-size: 13px; line-height: 1.3; }
++#ui .result-panel .result-forces button { position: relative; min-height: 0; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; color: var(--grape); font: inherit; font-weight: 700; text-decoration: underline; }
++#ui .result-forces button::after { content: ''; position: absolute; inset: -14px -6px; }

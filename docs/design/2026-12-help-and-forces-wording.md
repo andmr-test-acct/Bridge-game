@@ -1,6 +1,6 @@
 # Help and Force Analysis: the wording
 
-**Status: wording approved by the user, 2026-12-30** (all five decisions at the end), after both coordinators' reviews. **Not approved yet:** the criteria and their dated revisions, the tests, any code, and how the result lines look (section 2: not mocked up).
+**Status: wording approved by the user, 2026-12-30** (all five decisions at the end), after both coordinators' reviews. **Not approved yet:** the criteria and their dated revisions, the tests, any code, and section 2's reworded lines and their look (mocked up, waiting for the user).
 
 Cards: B-098 (campaign), B-077 and B-097 (sandbox). Findings it answers: `docs/design/2026-12-help-review.md` on the campaign coordinator's branch.
 
@@ -84,15 +84,21 @@ Not included: arrows, + and −, and Space with a drag. Moving around already gi
 - Pictures: `help-and-forces/1-how-to-build-ipad.webp`, `2-reading-the-forces-ipad.webp`, `3-buttons-laptop.webp`. The new pictures are rough. In the rough version the G key is by View's name.
 
 ## 2. The result (decisions 1 and 2)
-**After a failure,** one line under today's sentence. It states a fact and gives no advice.
+*Reworded 2026-12-30 with the user, from the mock-up: "other pieces are too weak" was hard to understand, because it doesn't say which. The user liked "would have broken later", with a way into Force Analysis to see which. The exact words and the look below still need the user's yes.*
+
+**After a failure,** one line under today's sentence:
 
 | What the estimate shows | Line |
 |---|---|
-| A piece broke, and other pieces are over their limit | By our estimate, other pieces are too weak for the whole crossing too. |
-| A piece broke, and no other is over | By our estimate, no other piece goes over its limit. |
-| A support gave way, and no piece is over | By our estimate, no piece goes over its limit. |
-| A support gave way, and some pieces are over | By our estimate, some pieces are too weak for the whole crossing too. |
+| A piece broke, and other pieces are over their limit | Other pieces would probably have broken later. **See which in Force Analysis** |
+| A support gave way, and some pieces are over | Some pieces would probably have broken later. **See which in Force Analysis** |
+| No piece is over, but another support is | Another support would probably have given way later. |
+| A piece broke, and nothing else is over | That was probably the only weak spot. |
+| A support gave way, and nothing else is over | The support was probably the only weak spot. |
 | Nothing broke, or the bridge can move | No line |
+
+- **The link** goes to Build with Force Analysis open on How hard?, on the **Estimate** (the whole crossing), not on the moment it broke. There the stressed pieces are striped red. It marks nothing on the result itself.
+- "Probably" is there because it's an estimate (AC-M23-67).
 
 **This changes how the line was first described to the user.** The first idea counted pieces near their limit at the moment of the first break. Measured, that misleads: at that moment the rest usually look fine, even when the bridge is weak all over. The worst-case estimate tells them apart. "Over" is above 100%, leaving out the piece that broke. The levels' wrong attempts, 2026-12-30:
 
@@ -107,13 +113,26 @@ Not included: arrows, + and −, and Space with a drag. Moving around already gi
 | Marsh | Support | 0 of 31 | 0 of 31 |
 | Last crossing | Support | 0 of 55 | 10 of 55 |
 
-- Cable stays' wrong attempt can move in the estimate, so it gets no line. No wrong attempt gives "no other piece goes over its limit": the tests need a bridge for it.
-- AC-M23-67 says the test's moment and the estimate are never mixed. The line says "By our estimate" for that reason.
-- **Why** in Help me fix it gets the count: "By our estimate, 4 of your other 22 pieces would also go over their limit." None are marked on the bridge.
+- Cable stays' wrong attempt can move in the estimate, so it gets no line. No wrong attempt gives "That was probably the only weak spot", or the line about another support: the tests need a bridge for it.
+- AC-M23-67 says the test's moment and the estimate are never mixed. The line says "probably" for that reason, and the link opens the view labeled Estimate.
+- **Why** in Help me fix it gets the count, without "other": "By our estimate, 5 of your 23 pieces go over their limit during the crossing." None are marked on the bridge there.
 
-**After a pass:** "Your hardest-working piece reached 70% of its limit." From the test's own peak. If a support was closer to its limit: "Your hardest-working support reached 88% of what it can hold." The levels' reference bridges peak between 36% and 89%.
+**After a pass:** "Hardest-working piece: 74% of its limit", from the test's own peak. It's shorter than the approved sentence, which made the panel cover River crossing's pier. The levels' reference bridges peak between 36% and 89%.
+- **Not in the mock-up:** the line for a support that was closer to its limit than any piece. The test records peaks for pieces only, so it needs a small addition to the shared physics. Without it, a bridge whose support nearly gave way would show only its piece's figure.
 
-**Not measured:** where these lines go. The failure sentence can already take two lines beside its buttons (iPad, 1024 × 768), so this needs a mock-up before the user approves the look.
+**The mock-up** (`help-and-forces/rough-result-lines.patch` on `main` 4627307; pictures 4 and 5). Panel heights in DejaVu Sans, today and with the line:
+
+| Case | 1366 × 768 and 1280 × 720 | 1024 × 768, touch |
+|---|---|---|
+| Failed: Wider gap, Soft ground, River crossing | 100 → 105 px | 115 → 121 px |
+| Passed with the badge, Wider gap | 90 → 111 px | 109 → 111 px |
+| Passed, engineer's-cost line, River crossing | 107 → 128 px | 109 → 128 px |
+| Passed, Steel arch | 106 → 127 px | 109 → 127 px |
+
+- Nothing scrolls, and River crossing's piers and price tags stay clear on the iPad.
+- After a failure the panel is 830 px wide, not 680, so the sentence takes one line. It stays 680 px while level 1's guide shows a card beside it, and after a pass, when other cards go there. The guide case isn't tested.
+- The link's words are 17 px high. The build must give it a 44 px touch area without covering the buttons below it.
+- Not checked: hints used, a pass with help, a real iPad.
 
 ## 3. "What does this mean?" (decision 4)
 A small link. Help opens on Reading the forces with that entry outlined. Close puts you back where you were.
@@ -225,6 +244,6 @@ Each needs a dated revision and the user's yes.
 ## Decided by the user on the wording, 2026-12-30 (yes to all five)
 1. The failed-result line uses the whole-crossing estimate (section 2).
 2. Force Analysis's How hard? key: "Far from its limit" for "Easy", with red first. Measure its width before building.
-3. The game's own Why card (`rules/buckling.ts`): "The longer the piece, the less it can take" for "twice as long holds only a quarter as much". Its physics text says the same thing ("a strut twice as long carries only a quarter as much") and needs a matching change, with the user's yes.
+3. The game's own Why card (`rules/buckling.ts`): "The longer the piece, the less it can take" for "twice as long holds only a quarter as much". Its physics text, "falls with the square of its length … a strut twice as long carries only a quarter as much", ends instead: "The longer a strut is, the less compression it can carry before it bends." (the user, 2026-12-30).
 4. A stronger earthquake pressed while the first is still shaking starts fresh, if nothing has broken.
 5. The rest of the wording here.
