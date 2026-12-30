@@ -214,6 +214,8 @@ An Extreme rock fall is always "an extreme meteor" and an Extreme snowstorm "an 
 **Measured by the sandbox coordinator** (DejaVu Sans, on the real cards, 1024 × 768 touch and 1280 × 720): the end card grows from 144 to 165 px as its line takes two rows, and Why did it break? is 255 px. Both fit on screen without scrolling.
 
 ## 6. Help in the other sections (last)
+*Correction, 2026-12-30 (found by the sandbox chat; draft criteria in `docs/acceptance/S20-help-elsewhere.md` on its branch): Help me fix it is offered in Create and Discover after a test that didn't pass. So its entry and "From your test" should stay there, not be left out as written below. "Press Reset to change it" is true only once a disaster has started. Both changes need the user's yes.*
+
 - **Create and Discover:** the same Help, without The goal, Stars and the badge, Bridges of the world, Hint, Help me fix it and Demos. Materials follow the toolbar, not campaign progress. Estimate or test? leaves out "From your test", which opens only through Help me fix it.
 - **Survive:** one page:
 
