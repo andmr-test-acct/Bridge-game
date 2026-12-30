@@ -2392,6 +2392,7 @@
 #ui .result-panel .result-forces button { border: 0; background: none; box-shadow: none; color: var(--grape); font-size: 13px; font-weight: 700; text-decoration: underline; }
 #ui .help-link { min-height: 44px; min-width: 44px; margin: -6px 0; padding: 0 4px; white-space: nowrap; }
 #ui .forces-col { display: flex; flex-direction: column; align-items: center; }
+#ui .help-link.mark { border: 2px solid; border-radius: 50%; padding: 0; font-size: 22px; text-decoration: none; }
 #ui .help [data-marked] { outline: 3px solid var(--grape); outline-offset: 5px; scroll-margin: 9px; }
 #ui .result-forces { margin: 2px 0; font-size: 13px; }
 /* The link's touch area grows upwards: downwards it would cover the buttons. */

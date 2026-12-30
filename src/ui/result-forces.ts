@@ -8,7 +8,7 @@ export function mountResultForces(game: Game, banner: HTMLElement, thresholds: H
   const line = el('p', { 'data-testid': 'result-forces', class: 'result-forces' });
   let shown: unknown = null;
   const see = () => {
-    game.leaveResult('back');
+    game.leaveWithTip();
     // The estimate of the whole crossing, not the moment it broke.
     game.analysis.setLoadCase('envelope');
     game.openMoment(null);
