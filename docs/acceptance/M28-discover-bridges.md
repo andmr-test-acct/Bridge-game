@@ -1,6 +1,6 @@
 # M28: Discover, the Brooklyn Bridge and the Sea Link
 
-**Status:** full criteria, **draft for your approval** (pass 2, 2026-12-30). Backlog card B-065. Nothing is built.
+**Status:** **Approved 2026-12-30** (decisions recorded). Backlog card B-065. Tests next; nothing is built.
 
 **Goal:** Discover shows three bridges you can open and change, each in front of its own city: Sydney, Brooklyn and the Bandra-Worli Sea Link.
 
@@ -15,7 +15,7 @@
 6. The About words are approved.
 7. **a.** A Sea Link copy in the Sandbox has nothing drawn under its two pier anchors. Left for now: B-093.
 
-**Approved M26 rules this changes** (you agreed to these, 2026-12-30; the criteria as a whole aren't approved yet):
+**Approved M26 rules this changes** (agreed 2026-12-30):
 - AC-M26-03: the cards are Sydney, Brooklyn, Sea Link.
 - AC-M26-04: no card says "Coming soon" until B-090.
 - AC-M26-12: the stress line can also be decision 3's words.

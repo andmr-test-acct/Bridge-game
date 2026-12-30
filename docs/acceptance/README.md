@@ -33,6 +33,7 @@ There is one file per milestone. Each criterion traces back to a section of [REQ
 | M25 A smaller game file (B-023) | [M25-rules-and-size.md](M25-rules-and-size.md) | **Merged 2026-12-29** (PR #171, 06c8faa; AC-M25-09 to 11); your check (AC-M25-12) is still owed (B-085). Building rules (B-026) put off |
 | M26 Discover, with the Sydney Harbour Bridge (B-064) | [M26-discover-sydney.md](M26-discover-sydney.md) | **Merged 2026-12-29** (PR #173, 6fb4422; signed off by you; AC-M26-01 to 21). The opening screen is left for B-078 |
 | M27 Lay road on the real bridges (B-020) and the new opening screen (B-078) | [M27-opening-and-lay-road.md](M27-opening-and-lay-road.md) | 2026-12-29. Slice A (Lay road, Stone arch walkthrough) merged (PR #175) and tried. Slice B (the opening screen) merged (PR #178, main 9ccc86c7); your play is owed (AC-M27-13) |
+| M28 Discover: Brooklyn Bridge and the Sea Link (B-065) | [M28-discover-bridges.md](M28-discover-bridges.md) | **Approved 2026-12-30** (AC-M28-01 to 15); tests next |
 | M27+ Post-MVP | Criteria will be written when each feature is planned | — |
 
 Milestone numbers are IDs, not build order. The build order is in REQUIREMENTS §16.
