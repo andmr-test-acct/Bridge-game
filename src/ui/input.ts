@@ -46,6 +46,8 @@ export class CameraInput {
     private readonly keys: EventTarget,
     private readonly camera: Camera,
     private readonly onChange: () => void,
+    /** Whether Space pans here; where it doesn't, it presses the focused button (B-094). */
+    private readonly pans: () => boolean = () => true,
   ) {
     this.listen(target, 'pointerdown', (e) => this.onPointerDown(e as PointerLike));
     this.listen(target, 'pointermove', (e) => this.onPointerMove(e as PointerLike));
@@ -82,7 +84,7 @@ export class CameraInput {
     if (e.code !== 'Space') return;
     this.spaceHeld = down;
     // Stop Space from scrolling or "clicking" a focused button while used for panning.
-    if (down) e.preventDefault();
+    if (down && this.pans()) e.preventDefault();
   }
 
   private onPointerDown(e: PointerLike): void {

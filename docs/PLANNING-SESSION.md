@@ -6,7 +6,7 @@ The main campaign's coordinator chat reads this first. It settles decisions with
 
 **Branch:** `claude/modest-pasteur-46ep1k`; push only there. If a session is given another branch, say so and ask.
 
-**`main`:** 81172e4 (2026-12-30, #184 merged with your yes): about 625,800 bytes, limit 650,000.
+**`main`:** 9368797 (2026-12-30, #186 merged with your yes): about 626,700 bytes, limit 650,000.
 
 **The game is live (the user, 2026-12-27):** https://andmr-test-acct.github.io/Bridge-game/, for friends to play-test. `deploy.yml` publishes **on every merge to `main`**, so each merge reaches the testers. A serious problem they report is fixed straight away.
 
@@ -15,7 +15,9 @@ The main campaign's coordinator chat reads this first. It settles decisions with
 ## In progress: how to resume
 **M29 (B-090):** merged 2026-12-30 (PR #184, main 81172e4), live; card done. The sandbox coordinator was told (their #185 merges `main` first).
 
-**B-096, notes on Discover's About panels (card in Waiting):** built and tested on this branch (new "How it works" lines and "Try this" lists, fits without scrolling; M26, M28, M29 words and tests revised). **Waiting for your yes to open the PR** (then merge needs a yes too).
+**B-096:** merged 2026-12-30 (PR #186), live; card done.
+
+**Small faults B-093, B-094, B-095 (cards in Waiting):** fixed on this branch (`tests/unit/ui/small-faults.test.ts`), coverage and M26 to M29, S7, S12 acceptance pass, 630,787 bytes. Sandbox coordinator asked to review. **Waiting for your yes to open the PR.** `main` includes S17 (#185).
 
 **M28 (B-065):** merged 2026-12-30 (PR #183, main 7a8a3a8), live.
 

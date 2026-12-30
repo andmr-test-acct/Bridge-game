@@ -2,9 +2,11 @@
 // The drawing faces left. Mirroring turns it round at the target.
 // The body and resting arm go behind the bridge, the striking arm and the ring in front.
 import type { MonsterLook } from '../core/event-plan';
+import type { TerrainBank } from '../core/scene';
 import type { Game } from '../game';
 import { MONSTER_SECONDS, THUMP_SECONDS, THUMP_TIMES } from '../physics/events/monster';
 import type { Camera } from './camera';
+import { drawnBanks } from './scene-of-interest';
 
 export const MONSTER_COLOURS = {
   rumble: { body: '#724D80', light: '#D6A9E8' },
@@ -212,14 +214,26 @@ function artist(c: C) {
 }
 const roadY = ({ start, end }: Road, x: number) => start.y! + ((end.y! - start.y!) * (x - start.x)) / (end.x - start.x);
 
-/** Below the road, the body shows only in the gap, so near a bank it stands behind it. */
-function clipToGap(ctx: C, camera: Camera, { start, end }: Road) {
+/** Below the road, the body shows only in the gap, so near a bank it stands behind it, down the bank's own outline. */
+function clipToGap(ctx: C, camera: Camera, { start, end }: Road, banks: TerrainBank[]) {
   const a = camera.worldToScreen({ x: start.x, y: start.y! }), b = camera.worldToScreen({ x: end.x, y: end.y! });
   const far = 1e5;
   ctx.beginPath();
   ctx.moveTo(-far, -far);
   for (const [x, y] of [[far, -far], [far, b.y], [b.x, b.y], [b.x, far], [a.x, far], [a.x, a.y], [-far, a.y]]) ctx.lineTo(x, y);
   ctx.clip();
+  // Where a wall slopes into the gap. Rock above the road doesn't hide it, so each point is capped at the road.
+  ctx.beginPath();
+  ctx.rect(-far, -far, 2 * far, 2 * far);
+  for (const { polygon } of banks) {
+    polygon.forEach((p, i) => {
+      const q = camera.worldToScreen({ x: p.x, y: Math.min(p.y, start.y!) });
+      if (i) ctx.lineTo(q.x, q.y);
+      else ctx.moveTo(q.x, q.y);
+    });
+    ctx.closePath();
+  }
+  ctx.clip('evenodd');
 }
 
 /** The monster on Destroy it's frame on show, if it's there: its body, or in `front` its striking arm. */
@@ -231,7 +245,7 @@ export function drawMonster(ctx: C, camera: Camera, game: Game, reduceMotion: bo
   const side = facing === 'left' ? 1 : -1;
   const at = camera.worldToScreen({ x, y: roadY(road, x) });
   ctx.save();
-  if (!front) clipToGap(ctx, camera, road);
+  if (!front) clipToGap(ctx, camera, road, drawnBanks(game.level));
   ctx.translate(at.x, at.y);
   ctx.scale(side * camera.zoom, camera.zoom);
   ctx.translate(0, (1 - up) * DEPTH);
