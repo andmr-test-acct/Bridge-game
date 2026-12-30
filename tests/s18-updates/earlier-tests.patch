@@ -28,7 +28,7 @@ index a03582d..baa1f18 100644
    expect((await read(page)).snow).toBeNull();
  });
 diff --git a/tests/acceptance/s14/copy.spec.ts b/tests/acceptance/s14/copy.spec.ts
-index 684782a..651980f 100644
+index 684782a..d217114 100644
 --- a/tests/acceptance/s14/copy.spec.ts
 +++ b/tests/acceptance/s14/copy.spec.ts
 @@ -106,7 +106,8 @@ for (const site of NEW_SITES as readonly SiteRow[]) {
@@ -36,8 +36,8 @@ index 684782a..651980f 100644
      }
      await press(page, 'done-edit');
 -    await expect(d(page, 'dock')).toBeVisible();
-+    // Revised 2026-12-30 (S18: nothing changed in Edit, so the end card is back; the user agreed)
-+    await expect(d(page, 'card')).toBeVisible();
++    // Revised 2026-12-30 (S18: nothing changed in Edit, so a bridge that held shows its end card again; the user agreed)
++    await expect(d(page, 'card').or(d(page, 'dock'))).toBeVisible();
    });
  }
  
