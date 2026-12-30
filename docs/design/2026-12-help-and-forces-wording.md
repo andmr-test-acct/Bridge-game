@@ -119,7 +119,7 @@ Not included: arrows, + and −, and Space with a drag. Moving around already gi
 
 **After a pass:** "Hardest-working piece: 74% of its limit", from the test's own peak. It's shorter than the approved sentence, which made the panel cover River crossing's pier. The levels' reference bridges peak between 36% and 89%.
 - **A separate slice (the user, 2026-12-30): supports on a pass.** When a support came closer to its limit than any piece, the line is about the support. The test records peaks for pieces only, so this needs a small addition to the shared physics. The campaign chat builds it, in its own pull request, after the new Help and before the result lines (the user, 2026-12-30). It's part of B-098, with no card of its own. Only soft ground supports have a limit, so only levels with soft ground can show this line.
-  - Words, shortened to match the piece's line and not yet shown to the user: "Hardest-working support: 88% of what it can hold". Not measured.
+  - Words (the user, 2026-12-30): "Hardest-working support: 88% of what it can hold". Not measured yet: check that it fits before building.
 
 **The mock-up** (`help-and-forces/rough-result-lines.patch` on `main` 4627307; pictures 4 and 5). Panel heights in DejaVu Sans, today and with the line:
 
