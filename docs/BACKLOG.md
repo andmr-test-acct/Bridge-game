@@ -7,7 +7,7 @@
 | Card | What | Category | Type | Owner | Size | Notes |
 |---|---|---|---|---|---|---|
 | B-074 | Tornado | Survive | feature | Sandbox |  | A new disaster for Survive: a tornado for your bridge to stand up to. Your vision calls it Typhoon; you meant a tornado. You approved its trial on 24 December (trial 7, branch claude/weather-research): a spinning funnel from the far side that can carry off the vehicle. Requirements started 29 December (slice S17). The lift strengths are not agreed. [Link](https://github.com/andmr-test-acct/Bridge-game/blob/claude/modest-babbage-mbzc29/docs/acceptance/S17-tornado.md) |
-| B-065 | Add the Sea Link and the Brooklyn Bridge to Discover | Discover | feature | Campaign | Large | You approved the M28 criteria on 30 December. The tests are being written, then the build. The Sandbox copy's piers are B-093; other bridges are B-090. Waits for B-064. [Link](https://github.com/andmr-test-acct/Bridge-game/blob/claude/modest-pasteur-46ep1k/docs/acceptance/M28-discover-bridges.md) |
+| B-065 | Add the Sea Link and the Brooklyn Bridge to Discover | Discover | feature | Campaign | Large | The M28 criteria are approved and the tests written (30 December). Next: Codex builds it, then you play it. The Sandbox copy's piers are B-093; other bridges are B-090. Waits for B-064. [Link](https://github.com/andmr-test-acct/Bridge-game/blob/claude/modest-pasteur-46ep1k/docs/acceptance/M28-discover-bridges.md) |
 
 ## Waiting on you (12)
 
@@ -80,7 +80,7 @@
 | B-068 | Pick a background | Create | feature |  |  | Let players choose the scenery behind their free build. From your vision. |
 | B-090 | More bridges for Discover: Leonel Viera, Golden Gate and others | Discover | feature | Campaign | Large | Golden Gate first, after B-065 (you liked these on 30 December): equal spans, with one tower near shore and one out in the water; the fort arch under the San Francisco end; a different length and design from the level. Give the Suspension level's card and drawing to Akashi Kaikyo. Other ideas: Leonel Viera (thin steel version, car and truck only), Mumbai Coastal Road bow arch, Bay Bridge, Howrah, Chenab; Tower Bridge needs a road that lifts. Waits for B-065. Suggestion: Move to Next, to follow B-065. [Link](https://github.com/andmr-test-acct/Bridge-game/blob/claude/modest-pasteur-46ep1k/docs/ideas/b065-discover-bridges/notes.md) |
 
-## Inbox (not agreed yet) (5)
+## Inbox (not agreed yet) (6)
 
 | Card | What | Category | Type | Owner | Size | Notes |
 |---|---|---|---|---|---|---|
@@ -89,6 +89,7 @@
 | B-091 | A concrete deck that resists bending | Architecture & engineering | idea | Campaign | Large | Every joint in the game is a free hinge, so box girder and beam bridges can't be built. A deck piece with stiff joints would add them, and give the Sea Link its real deck. Core physics: Force Analysis, replay and the Sandbox would need checking. The architect should study it first. The Sea Link uses a steel truss as a stand-in until then. [Link](https://github.com/andmr-test-acct/Bridge-game/blob/claude/modest-pasteur-46ep1k/docs/ideas/b091-concrete-deck.md) |
 | B-092 | The stress calculation can squeeze a cable and report Infinity% | Architecture & engineering | fault | Campaign | Medium | A cable only pulls, but the calculation can leave it squeezed and divide by zero. Seen on the tuned Brooklyn with one main-cable piece out. The real fix is in physics that Force Analysis, the levels and the Sandbox share. Discover shows a plain message meanwhile. [Link](https://github.com/andmr-test-acct/Bridge-game/blob/claude/modest-pasteur-46ep1k/docs/ideas/b092-cable-squeeze.md) |
 | B-093 | Draw the Sea Link's piers in its Sandbox copy | UI/UX | fault | Campaign | Small | Export the Sea Link from Discover and open the copy in the Sandbox: its two piers have no columns under them, so they seem to float. It holds the same; only the picture is wrong. Draw the columns there too. The sandbox coordinator reviews it (shared drawing). Waits for B-065. |
+| B-094 | Space doesn't open a Discover card | UI/UX | fault | Campaign | Small | On Discover's choice screen, move to a bridge card with the keyboard: Enter opens it, but Space does nothing. Found while writing the M28 tests. |
 
 ## Done (30)
 
