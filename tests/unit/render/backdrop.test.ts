@@ -9,10 +9,11 @@ const camera = new Camera({ zoom: 50, center: { x: 0, y: 0 }, viewport: { width:
 describe('Discover backdrop', () => {
   it('aligns the expanded image frames to the road anchor, including after panning and zooming', () => {
     expect(backdropRect(camera, 'brooklyn')).toEqual([-700, -1100, 4000, 2100]);
-    expect(backdropRect(camera, 'sea-link')).toEqual([-700, -1100, 3800, 2100]);
+    expect(backdropRect(camera, 'sea-link')).toEqual([-750, -1000, 3800, 2100]);
     expect(backdropRect(camera, 'stone')).toEqual([800, -30, 1000, 615]);
     const moved = new Camera({ zoom: 25, center: { x: 16, y: -4 }, viewport: camera.viewport });
     expect(backdropRect(moved, 'brooklyn')).toEqual([-500, -450, 2000, 1050]);
+    expect(backdropRect(moved, 'sea-link')).toEqual([-525, -400, 1900, 1050]);
     expect(backdropRect(moved, 'stone')).toEqual([250, 85, 500, 307.5]);
   });
   it('preserves Sydney and suppresses the generated sun, clouds and props for the new cities', () => {

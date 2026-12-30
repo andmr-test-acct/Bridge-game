@@ -112,7 +112,7 @@ test('AC-M26-11: the heavy truck crosses, and the result shows your cost and hig
   await toBridge(page);
   await expect(byTestId(page, 'vehicle-picker')).toHaveValue('heavy-truck');
   expect(await byTestId(page, 'vehicle-picker').locator('option').evaluateAll((os) => os.filter((o) => !(o as HTMLOptionElement).hidden).map((o) => (o as HTMLOptionElement).value)))
-    .toEqual(['car', 'truck', 'heavy-truck']);
+    .toEqual(['car', 'truck', 'heavy-truck', 'monster-truck', 'truck-convoy']); // M28 revision: every choice but the train
   const result = await runTest(page);
   expect(result.outcome).toBe('win');
   await expect(byTestId(page, 'result-cost')).toContainText('$29,942');

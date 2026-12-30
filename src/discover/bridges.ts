@@ -48,7 +48,7 @@ export const BRIDGES: DiscoverBridge[] = [
     place: 'Sydney, Australia',
     level: parseLevelSpec(sydney.level),
     design: unpack(sydney.joints, sydney.members),
-    vehicles: ['car', 'truck', 'heavy-truck'],
+    vehicles: ['car', 'truck', 'heavy-truck', 'monster-truck', 'truck-convoy'],
     about: [
       ['Where', 'Sydney, Australia'],
       ['Built', '1923 to 1932'],
@@ -61,7 +61,7 @@ export const BRIDGES: DiscoverBridge[] = [
   {
     id: 'brooklyn', name: brooklyn.level.name, place: 'New York, USA',
     level: parseLevelSpec(brooklyn.level), design: unpack(brooklyn.joints, brooklyn.members),
-    vehicles: ['car', 'truck', 'heavy-truck'],
+    vehicles: ['car', 'truck', 'heavy-truck', 'monster-truck', 'truck-convoy'],
     about: [
       ['Where', 'New York, USA'],
       ['Built', '1870 to 1883'],
@@ -74,7 +74,7 @@ export const BRIDGES: DiscoverBridge[] = [
   {
     id: 'sea-link', name: seaLink.level.name, place: 'Mumbai, India',
     level: parseLevelSpec(seaLink.level), design: unpack(seaLink.joints, seaLink.members),
-    vehicles: ['car', 'truck', 'heavy-truck'],
+    vehicles: ['car', 'truck', 'heavy-truck', 'monster-truck', 'truck-convoy'],
     about: [
       ['Where', 'Mumbai, India'],
       ['Built', '2000 to 2009'],

@@ -34,17 +34,18 @@ function imageOf(art: Art): HTMLImageElement | undefined {
   if (img.complete && img.naturalWidth) return img;
 }
 
-/** Drawing coordinates to screen, with 50 units per metre and (400, 700) on the left road anchor. */
+/** Drawing coordinates to screen, with 50 units per metre; Mumbai uses its own left road anchor. */
 export function backdropRect(camera: Camera, art: Art): Frame {
   const [x, y, w, h] = frames[art];
-  const p = camera.worldToScreen({ x: (x - 400) / 50, y: (700 - y) / 50 });
+  const [left, road] = art === 'sea-link' ? [450, 600] : [400, 700];
+  const p = camera.worldToScreen({ x: (x - left) / 50, y: (road - y) / 50 });
   return [p.x, p.y, w * camera.zoom / 50, h * camera.zoom / 50];
 }
 
 export function drawCity(ctx: CanvasRenderingContext2D, camera: Camera, city: City): void {
   const [x, y, w, h] = backdropRect(camera, city);
   const { width, height } = camera.viewport;
-  const shore = camera.worldToScreen({ x: 0, y: -3.6 }).y;
+  const shore = camera.worldToScreen({ x: 0, y: city === 'sea-link' ? -5.6 : -3.6 }).y;
   // Full canvas fallback, and the colors above and below the drawing even at the widest zoom.
   ctx.fillStyle = city === 'brooklyn' ? '#508ac2' : '#786493';
   ctx.fillRect(0, 0, width, height);

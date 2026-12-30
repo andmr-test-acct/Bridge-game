@@ -3,7 +3,7 @@ import { drawGivenTowers } from './given-towers';
 import type { SceneFloor } from './scenery';
 
 // Drawing only, not towers that restrict building. The feet meet at the middle tower's visible foot.
-const PIERS = [4, 24].map(x => ({ id: `pier-${x}`, x, width: 0.5, topY: -3, bottomY: -6 }));
+const PIERS = [4, 24].map(x => ({ id: `pier-${x}`, x, width: 0.5, topY: -1.5, bottomY: -6 }));
 
 export function drawSeaLinkPiers(ctx: CanvasRenderingContext2D, camera: Camera, floor: SceneFloor): void {
   drawGivenTowers(ctx, camera, PIERS, floor);
