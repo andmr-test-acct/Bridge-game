@@ -88,6 +88,7 @@ export class Discover {
   /** The result's second line: the piece under most strain with your vehicle, as Force Analysis works it out. */
   stressLine(): string {
     const worst = analyseDesign(this.game.vehicleLevel, this.game.editor.design, { loadCase: 'envelope' }).critical;
-    return worst ? `Highest stress ${Math.round(worst.utilisation * 100)}%` : '';
+    const percent = (worst?.utilisation ?? NaN) * 100;
+    return Number.isFinite(percent) ? `Highest stress ${Math.round(percent)}%` : "Highest stress: can't be worked out for this shape";
   }
 }

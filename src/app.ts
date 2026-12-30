@@ -11,6 +11,7 @@ import { backingSize } from './render/canvas-size';
 import { drawDesign } from './render/design-renderer';
 import { tagBoxOf } from './render/structure';
 import { buildSceneryLayers, drawScenery } from './render/scenery-draw';
+import { onBackdropReady } from './render/backdrop';
 import { groundCamera } from './render/ground-shift';
 import { FrameRecorder, type FrameStatsInfo } from './render/frame-stats';
 import { cacheStep, INITIAL_CACHE_RULE, REBUILD_AFTER_MS, layersOf, type CacheRule, type SceneryLayers } from './render/scenery-cache';
@@ -524,6 +525,7 @@ export function startApp(canvas: HTMLCanvasElement, opts: AppOptions = {}): App 
   };
   // Clouds and water move on the wall clock, so the canvas redraws every frame unless motion is off or the clock is fixed.
   const offMotion = onReducedMotionChange(() => (dirty = true));
+  const offBackdrop = onBackdropReady(() => { cacheRule = INITIAL_CACHE_RULE; dirty = true; });
 
   const onTouch = () => game.touch();
   window.addEventListener('pointerdown', onTouch, true);
@@ -618,6 +620,7 @@ export function startApp(canvas: HTMLCanvasElement, opts: AppOptions = {}): App 
       builderInput.dispose();
       offGame();
       offMotion();
+      offBackdrop();
       opts.ui?.removeEventListener('fit-view', onFitView);
       layoutCtl?.dispose();
       toolbar?.dispose();
