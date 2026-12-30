@@ -263,3 +263,13 @@ Each needs a dated revision and the user's yes.
 2. The shorter pass line, "Hardest-working piece: 74% of its limit".
 3. The look: a small plain line under the red message, and a wider panel after a failure.
 4. The physics addition for supports on a pass, as a separate slice. The campaign chat builds it after the new Help and before the result lines.
+
+## Who does what's left (the user, 2026-12-30)
+Slices 1 (the disaster's forces and end card stay, #190) and 2 (the new Help, #191) are live.
+
+| Chat | Now | After that |
+|---|---|---|
+| Campaign | Support physics (M31), then the result lines and links (M32) | All the forces in plain words |
+| Sandbox | Stacked disasters and their card wording | Help in Create, Discover and Survive |
+
+This replaces the order in decision 9 for what's left: stacked disasters no longer wait for the result lines. Suggested to both chats: build Help in the other sections after M32 merges, because both change the Help panel.
