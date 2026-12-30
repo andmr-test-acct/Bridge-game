@@ -44,6 +44,8 @@ export interface Context {
   lead: { id: string; name: string };
   /** For a run with events (S3): ' during the earthquake', ' after the earthquake stopped' or ' before the earthquake began', or the same of another disaster; '' for an ordinary run. */
   during: string;
+  /** The road was cut before the first break (a tornado run's words, AC-S17-04). */
+  offBank: boolean;
   /** The failure position as Force Analysis's slider value; null under self-weight or with no failure. */
   s: number | null;
   geometry(id: string): MemberGeometry | undefined;
@@ -67,6 +69,7 @@ function duringEvent({ kind, strength, acting, before }: EventCause): string {
   if (kind === 'rock') return strength === 'extreme'
     ? acting ? ' during the meteor strike' : before ? ' before the meteor came' : ' after the meteor strike'
     : acting ? ' during the rock fall' : before ? ' before the rocks came' : ' after the rock fall ended';
+  if (kind === 'tornado') return acting ? ' during the tornado' : before ? ' before the tornado came' : ' after the tornado had passed';
   if (kind === 'snow') return acting ? ' during the snowstorm' : before ? ' before the snow came' : ' under the snow left on the bridge';
   return acting ? ' during the earthquake' : before ? ' before the earthquake began' : ' after the earthquake stopped';
 }
@@ -117,6 +120,7 @@ export function buildContext(input: DiagnosisInput): Context {
     vehicleName: vehicleWord,
     lead,
     during: result.event ? duringEvent(result.event) : '',
+    offBank: !!input.offBank,
     s,
     geometry: (id) => geometries.get(id),
     coverage: () => {

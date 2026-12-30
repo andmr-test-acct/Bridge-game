@@ -16,6 +16,7 @@
 //     body can't pass through the rock (AC-M5-25), so it tips over an edge rather
 //     than sinking through the bank.
 import { CONVOY_GAP, wheelbase, type Vehicle } from '../../core/vehicles';
+import { LETS_GO } from '../events/tornado';
 import { Terrain } from './terrain';
 import { atan2, cos, hypot, sin } from '../../core/trig';
 
@@ -82,7 +83,7 @@ export interface WheelLoad {
   weight: number;
 }
 
-export type VehicleState = 'driving' | 'finished' | 'hanging' | 'falling';
+export type VehicleState = 'driving' | 'finished' | 'hanging' | 'falling' | 'taken';
 
 /** How a vehicle that has left the road moves: tipping about a wheel, or dropping. */
 interface OffRoad {
@@ -138,6 +139,8 @@ export class DrivenVehicle {
   /** Furthest front-axle position that counted as progress, and when (for stalling). */
   progressX: number;
   progressTime = 0;
+  private lastLoads: WheelLoad[] = [];
+  private takenFor = 0;
   private off: OffRoad | null = null;
   private body: Body | null = null;
 
@@ -174,6 +177,11 @@ export class DrivenVehicle {
    * loads its wheels put on road members.
    */
   step(h: number, road: Road, gravity: number, maxFront = Infinity, terrain: Terrain = NO_TERRAIN): WheelLoad[] {
+    if (this.state === 'taken') {
+      this.takenFor += h;
+      const share = Math.max(0, 1 - this.takenFor / LETS_GO);
+      return share > 0 ? this.lastLoads.map((w) => ({ ...w, weight: w.weight * share })) : [];
+    }
     if (this.state === 'falling') {
       this.fall(h, gravity, terrain);
       return [];
@@ -214,6 +222,7 @@ export class DrivenVehicle {
       if (s!.segment >= 0) loads.push({ segment: s!.segment, t: s!.t, weight: weight * axles[i].share });
     });
     if (this.rear >= road.goalX) this.state = 'finished';
+    this.lastLoads = loads;
     return loads;
   }
 
@@ -437,7 +446,7 @@ function nearest(candidates: Surface[], y: number): Surface | null {
  * from one left hanging, and drives on after one that has fallen.
  */
 export function furthestFront(behind: DrivenVehicle, ahead: DrivenVehicle | null): number {
-  if (!ahead || ahead.finished) return Infinity;
+  if (!ahead || ahead.finished || ahead.state === 'taken') return Infinity;
   if (behind.spec.id === 'wagon' && ahead.still) return -Infinity;
   if (ahead.state === 'hanging') return ahead.rear - CONVOY_GAP;
   return ahead.fallen ? Infinity : ahead.rear - 1;

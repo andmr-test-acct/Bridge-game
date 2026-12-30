@@ -138,6 +138,7 @@ Each is a `DisasterRun` from the first press to its ending, with one storm. **Ca
   - **Fit:** S11's fit check (AC-S11-05) holds with Snowstorm chosen, and the chooser fits with four entries.
     - *Probed 2026-12-29 (DejaVu Sans, Chromium):* with "Let it snow!" the row's buttons span 634 px at 1024 × 768 and 1180 × 820, and 703 px at 1280 × 720, 1280 × 800 and 1366 × 768. It's one row, 60 px tall, as with the earthquake. The four-entry chooser is 460 × 148 px and doesn't scroll.
     - *Revised 2026-12-29 (build: at 460 px wide, "Earthquake" (81 px) and "Snowstorm" (80 px) were clipped in their 76 px buttons, and AC-S5-12 failed; DejaVu Sans, 1024 × 768): the chooser is now 500 px wide.*
+  - *Revised 2026-12-30 (S17, the tornado; agreed by the user)*: from the S17 build, the chooser lists five disasters, with Tornado last, and is 620 px wide ([AC-S17-07](S17-tornado.md)).
 
 - **AC-S10-09** `[Logic]` + `[Browser]` **The snow is drawn.**
   - **Caps** lie along the top of every unbroken piece except cables, thinner the steeper the piece is, and none on a nearly upright one. They follow the piece as it bends or falls. The piece's stress color stays visible below its cap.
@@ -176,6 +177,7 @@ Each is a `DisasterRun` from the first press to its ending, with one storm. **Ca
   - The canvas's label is "Bridge in the snow" *(check in play-test)*.
   - The strip announces the call, the first break and the ending, once each. The avalanche isn't announced: the card says it.
   - At 1024 × 768 and 1180 × 820 (touch, DPR 2), and 1280 × 720, 1280 × 800 and 1366 × 768, nothing overlaps, is cut off or scrolls sideways. iPad portrait may need panning but mustn't break.
+  - *Revised 2026-12-30 (S17, the tornado; agreed by the user)*: from the S17 build, in the chooser Tab moves Earthquake, Monster, Rock fall, Snowstorm, Tornado, Cancel ([AC-S17-11](S17-tornado.md)).
 
 ### Size, and you
 

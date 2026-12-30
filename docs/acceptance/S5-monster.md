@@ -141,6 +141,8 @@ In Destroy it you open the **Disaster** chooser, pick the monster, and call it. 
   - The same bridge, disaster, strength, spot, traffic and presses give identical frames and the same ending, every time, in Node, Chromium and WebKit.
   - *Probed 2026-12-26* (s5-probe): S4's rule alone would end Wider gap's reference at Extreme (cut at 1.67 s, last break 2.10 s) at about 3.6 s, before the third thump (3.6 to 3.9 s). The starter at Severe ends at about 5.3 s by S4's rule, so 5.5 s here. Heavy river at Extreme, traffic off, breaks nothing: **held-extreme**.
   - *Not probed:* **damaged.** Round 2 marked some Marsh spots "damaged", but the road was cut later (s5-probe: a support came loose at 1.7 to 3.7 s, and the road was cut at 4.9 to 8.4 s, after round 2's 8 s window ended or close to it). The test writer finds a fixture; if none exists, that sub-check is a risk to raise, as in AC-S4-04.
+  - *Revised 2026-12-30 (S10, the snowstorm; agreed by the user)*: no disaster can be called during a storm's 8 s, unless the run has ended. Held-extreme counts with traffic off for snow too ([AC-S10-07](S10-snowstorm.md)).
+  - *Revised 2026-12-30 (S17, the tornado; agreed by the user)*: from the S17 build, no disaster can be called during a tornado's 8 s either, and held-extreme counts with traffic off for a tornado too ([AC-S17-05](S17-tornado.md)). Edit's button still always takes a call.
 
 - **AC-S5-08** `[Browser]` **The chooser and the dock.**
   - **The dock:** S4's label "Earthquake" becomes the **Disaster** button (`destroy-disaster`): the chosen disaster's icon and name, with the accessible name "Disaster: Earthquake" or "Disaster: Monster". Then, for the monster only, **Aim** and either the slider or **New spot** (AC-S5-09). Then Strong, Severe and Extreme, the big button, Traffic, Edit and Put it back.
@@ -154,6 +156,8 @@ In Destroy it you open the **Disaster** chooser, pick the monster, and call it. 
     - *Measured 2026-12-26* (the round 3 trial on `codex/sb-prototype`, DejaVu Sans confirmed through Chromium's font report; script [s5-dock-fit.cjs](../design/sandbox-disasters/monster/src/s5-dock-fit.cjs)): at 1024 × 768 with Aim on and "Call the monster!", one row; the last button ends at 1,006 px, so **18 px spare**. Every target is at least 44 px high and 49 px wide. With Aim off it ends at 935 px. At 1180, 1280 and 1366 there's 96 px or more spare. New spot wasn't in the trial; it takes the slider's place (130 px), so it should fit.
     - **Fallback** if the build's dock is wider than the trial's: below 1100 px wide, the big button reads "Call it!" (as in Edit's toolbar), with the accessible name "Call it! Call the monster", which saves about 70 px. If that isn't enough, the slider narrows to no less than 96 px.
   - *Revised 2026-12-27 (play-test; [S11-destroy-buttons.md](S11-destroy-buttons.md); the user agreed; applies from the S11 build):* the dock's order is AC-S11-01's, and the Aim and Random pair replaces "Aim, then the slider or New spot".
+  - *Revised 2026-12-30 (S10, the snowstorm; agreed by the user)*: the chooser lists four disasters, with Snowstorm last ([AC-S10-08](S10-snowstorm.md)).
+  - *Revised 2026-12-30 (S17, the tornado; agreed by the user)*: from the S17 build, the chooser lists five disasters, with Tornado last, and is 620 px wide ([AC-S17-07](S17-tornado.md)).
 
 - **AC-S5-09** `[Browser]` **Aim, the ring and New spot** *(check in play-test)*.
   - **The ring** (a ring and a cross) marks `spot.at` on the road whenever `spot.shown` is true (AC-S5-04's rules). It's never shown before the first call on a bridge.
@@ -195,6 +199,9 @@ In Destroy it you open the **Disaster** chooser, pick the monster, and call it. 
   - **Layouts:** iPad landscape 1024 × 768 and 1180 × 820 at DPR 2, and laptop 1280 × 800, 1366 × 768 and 1280 × 720, with the wide font: the chooser fits without scrolling, and nothing overlaps, is clipped or scrolls sideways. The bridge, its supports and the vehicle stay in view between the strip and the dock, for the starter and a saved Wider gap remix. iPad portrait may need panning but mustn't break.
   - *Revised 2026-12-26 (S7a: in the keyboard order Save a copy comes between the bridge’s name and Menu; applies from the S7a build, whose tests are in `tests/s7a-updates/`; the user agreed)*
   - *Revised 2026-12-27 (play-test; [S11-destroy-buttons.md](S11-destroy-buttons.md); the user agreed; applies from the S11 build):* the keyboard order follows the dock's new visible order (AC-S11-05).
+  - *Revised 2026-12-30 (S10, the snowstorm; agreed by the user)*: the chooser's Tab order gains Snowstorm, just before Cancel ([AC-S10-12](S10-snowstorm.md)).
+  - *Revised 2026-12-30 (S17, the tornado; agreed by the user)*: from the S17 build, the chooser's Tab order gains Tornado, just before Cancel ([AC-S17-11](S17-tornado.md)).
+  - *Revised 2026-12-30 (S17, the tornado; agreed by the user)*: from the S17 build, the strip also announces, once, that the tornado took a vehicle ([AC-S17-11](S17-tornado.md)).
 
 ### Size, and you
 

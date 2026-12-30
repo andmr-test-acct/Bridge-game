@@ -1,6 +1,6 @@
 // A disaster, as plain data (S3): what happens, how strong, when and with which seed. JSON-safe, so a level, a challenge
 // or a saved session can hold one, and the same plan always gives the same run. DOM-free.
-export type EventKind = 'quake' | 'monster' | 'rock' | 'snow';
+export type EventKind = 'quake' | 'monster' | 'rock' | 'snow' | 'tornado';
 export type EventStrength = 'strong' | 'severe' | 'extreme';
 
 /** Rumble the ape or, at Extreme, Rift the reptile (S5). */
@@ -29,6 +29,7 @@ export interface EventMoment {
   /** Only during a rock-fall visit (S9); hit is seconds since first contact. */
   rocks?: { since: number; aim: number; meteor: boolean; bodies: { x: number; y: number; spin: number; hit: number | null }[] };
   /** From the first snow call on (S10): seconds since the call while it's snowing, and the snow lying there (physics/events/snow.ts). */
+  tornado?: { since: number; x: number; strength: EventStrength };
   snow?: { since: number | null; pile: number; laid: number; road: number; front: number };
 }
 
@@ -49,7 +50,7 @@ export function parseEventPlan(raw: unknown): { ok: true; plan: EventPlan } | { 
   const { version, kind, strength, startFrame, seed, aim } = (raw ?? {}) as Record<keyof EventPlan, unknown>;
   const no = (what: string) => ({ ok: false as const, reason: `Unknown or missing ${what}` });
   if (version !== 1) return no('version');
-  if (kind !== 'quake' && kind !== 'monster' && kind !== 'rock' && kind !== 'snow') return no('kind');
+  if (kind !== 'quake' && kind !== 'monster' && kind !== 'rock' && kind !== 'snow' && kind !== 'tornado') return no('kind');
   if (strength !== 'strong' && strength !== 'severe' && strength !== 'extreme') return no('strength');
   if (!whole(startFrame)) return no('start frame');
   if (!whole(seed)) return no('seed');
