@@ -9,6 +9,8 @@ import { gap, partBoxes } from '../m20/support/opening';
 const build = useTestBuild();
 const SPLASH = 'Discover flips the script. Here are famous bridges, already built and simplified. See how each one works, then change it and find out if you can do better.';
 
+// M28 revision: there are three cards, so Sydney's is found by its name.
+const sydney = (page: Page) => byTestId(page, 'discover-card').filter({ hasText: 'Sydney Harbour Bridge' });
 async function toChooser(page: Page) {
   await openApp(page, build.url());
   await byTestId(page, 'menu-discover').click();
@@ -16,7 +18,7 @@ async function toChooser(page: Page) {
 }
 async function toBridge(page: Page) {
   await toChooser(page);
-  await byTestId(page, 'discover-card').click();
+  await sydney(page).click(); // M28 revision
   await expect.poll(() => screen(page)).toBe('build');
 }
 const members = async (page: Page) => (await design(page)).members.length;
@@ -39,7 +41,7 @@ test('AC-M26-01: Discover is on the opening screen for a new player, and the scr
   }
 });
 
-test('AC-M26-02: the splash shows every time, over three cards; two are only "Coming soon" (with AC-M26-03, AC-M26-04, AC-M26-07)', async ({ page }) => {
+test('AC-M26-02: the splash shows every time, over the three bridges (with AC-M26-03, AC-M26-04, AC-M26-07)', async ({ page }) => {
   await openApp(page, build.url());
   for (const close of ['button', 'Escape']) {
     await byTestId(page, 'menu-discover').click();
@@ -47,18 +49,19 @@ test('AC-M26-02: the splash shows every time, over three cards; two are only "Co
     await expect(splash).toContainText('Discover');
     await expect(splash).toContainText(SPLASH);
     await expect(byTestId(page, 'discover-splash-close')).toHaveText('Choose a bridge');
-    await expect(byTestId(page, 'discover-card').click({ timeout: 1000 })).rejects.toThrow();
+    await expect(sydney(page).click({ timeout: 1000 })).rejects.toThrow(); // M28 revision
     if (close === 'button') await byTestId(page, 'discover-splash-close').click();
     else await page.keyboard.press('Escape');
     await expect(splash).toBeHidden();
-    const soon = byTestId(page, 'discover-soon');
-    await expect(byTestId(page, 'discover-card')).toContainText('Sydney Harbour Bridge');
-    await expect(byTestId(page, 'discover-card')).toContainText('Sydney, Australia');
-    await expect(soon).toHaveCount(2);
-    await expect(soon.nth(0)).toContainText('Brooklyn Bridge');
-    await expect(soon.nth(1)).toContainText('Leonel Viera Bridge');
-    await expect(soon.nth(0)).toContainText('Coming soon');
-    expect(await soon.evaluateAll((es) => es.every((e) => e.tagName !== 'BUTTON' && (e as HTMLElement).tabIndex < 0))).toBe(true);
+    // M28 revision (AC-M26-03 and 04): Sydney, Brooklyn and the Sea Link; nothing is "Coming soon".
+    const cards = byTestId(page, 'discover-card');
+    await expect(cards).toHaveCount(3);
+    await expect(cards.nth(0)).toContainText('Sydney Harbour Bridge');
+    await expect(cards.nth(0)).toContainText('Sydney, Australia');
+    await expect(cards.nth(1)).toContainText('Brooklyn Bridge');
+    await expect(cards.nth(2)).toContainText('Bandra-Worli Sea Link');
+    await expect(byTestId(page, 'discover-soon')).toHaveCount(0);
+    await expect(byTestId(page, 'discover-screen')).not.toContainText('Coming soon');
     await byTestId(page, 'discover-back').click();
     await expect.poll(() => screen(page)).toBe('menu');
   }
@@ -76,7 +79,7 @@ test('AC-M26-05: Sydney opens built, with every material, no budget or help, and
   for (const m of ['road', 'wood', 'steel', 'cable']) await expect(byTestId(page, `material-${m}`)).toBeEnabled();
   await expect(byTestId(page, 'levels-button')).toContainText('Bridges');
   await byTestId(page, 'levels-button').click();
-  await expect(byTestId(page, 'discover-card')).toBeVisible();
+  await expect(sydney(page)).toBeVisible(); // M28 revision
   await expect(byTestId(page, 'discover-splash')).toBeHidden();
 });
 
@@ -109,7 +112,7 @@ test('AC-M26-11: the heavy truck crosses, and the result shows your cost and hig
   await toBridge(page);
   await expect(byTestId(page, 'vehicle-picker')).toHaveValue('heavy-truck');
   expect(await byTestId(page, 'vehicle-picker').locator('option').evaluateAll((os) => os.filter((o) => !(o as HTMLOptionElement).hidden).map((o) => (o as HTMLOptionElement).value)))
-    .toEqual(['car', 'truck', 'heavy-truck']);
+    .toEqual(['car', 'truck', 'heavy-truck', 'monster-truck', 'truck-convoy']); // M28 revision: every choice but the train
   const result = await runTest(page);
   expect(result.outcome).toBe('win');
   await expect(byTestId(page, 'result-cost')).toContainText('$29,942');
@@ -117,7 +120,7 @@ test('AC-M26-11: the heavy truck crosses, and the result shows your cost and hig
   for (const id of ['result-stars', 'result-next', 'result-thresholds']) await expect(byTestId(page, id)).toBeHidden();
   await expect(byTestId(page, 'result-levels')).toHaveText('Bridges');
   await byTestId(page, 'result-levels').click();
-  await expect(byTestId(page, 'discover-card')).toBeVisible();
+  await expect(sydney(page)).toBeVisible(); // M28 revision
 });
 
 test('AC-M26-13: Restore original brings the bridge back, after a reload too', async ({ page }) => {
@@ -129,7 +132,7 @@ test('AC-M26-13: Restore original brings the bridge back, after a reload too', a
   await page.reload();
   await byTestId(page, 'menu-discover').click();
   await byTestId(page, 'discover-splash-close').click();
-  await byTestId(page, 'discover-card').click();
+  await sydney(page).click(); // M28 revision
   expect(await members(page)).toBe(left);
   await byTestId(page, 'discover-restore').click();
   expect(await members(page)).toBe(98);
