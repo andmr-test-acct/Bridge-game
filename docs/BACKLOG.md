@@ -6,7 +6,7 @@
 
 | Card | What | Category | Type | Owner | Size | Notes |
 |---|---|---|---|---|---|---|
-| B-098 | Rework Help, with a Force Analysis section | UI/UX | feature | Campaign | Large | The Help redesign chat reports that you approved its plan on 30 December (direction only). It writes the wording; the campaign and sandbox chats check it before you see it. No criteria, tests or code yet. [Link](https://github.com/andmr-test-acct/Bridge-game/blob/claude/modest-pasteur-46ep1k/docs/design/2026-12-help-review.md) |
+| B-098 | Rework Help, with a Force Analysis section | UI/UX | feature | Campaign | Large | The redesign chat reports that you approved the wording on 30 December. Order: the sandbox's B-077 first, then Help with its new tab, then the result lines and links. Next here: draft rules (criteria) for the Help part, for you to approve. Nothing is built. [Link](https://github.com/andmr-test-acct/Bridge-game/blob/claude/bold-archimedes-f3ne9j/docs/design/2026-12-help-and-forces-wording.md) |
 
 ## Waiting on you (14)
 
