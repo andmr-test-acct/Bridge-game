@@ -232,7 +232,7 @@ Each needs a dated revision and the user's yes.
 | Part | Criteria |
 |---|---|
 | Help | AC-M23-15, 34 to 37, 57; AC-M24-04; `tests/fixtures/m23/words.json` |
-| The buckling card | AC-M9-10 and AC-M13-19: both require "∝ 1/L²" in its physics text, which the new words remove. Found 2026-12-30 in the check of M30; waiting for the user's yes |
+| The buckling card | AC-M9-10 and AC-M13-19: both require "∝ 1/L²" in its physics text, which the new words remove. The user agreed to drop the formula and revise both, 2026-12-30. The card's last sentence, about wood, stays |
 | Result and links | AC-M23-33 (Help on a result), 45, 46, 67 |
 | All the forces | AC-M13-16, AC-M23-64, and from the coordinator's word search, not yet read one by one: AC-M4-15, 21; M5-08, 26 to 28; M9-11, 14, 15, 17; M11-09; M13-11, 18; M14-10, 11; M18-12, 23, 24; M19-14; M23-66, 72; S5-06; S9-05; S10-05; S17-04 |
 | Survive, 5 | AC-S4-08, AC-M23-67, AC-S10-03; check AC-S10-11 and AC-S17-10 |
