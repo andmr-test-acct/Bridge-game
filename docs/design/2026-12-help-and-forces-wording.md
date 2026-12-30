@@ -135,7 +135,11 @@ Not included: arrows, + and −, and Space with a drag. Moving around already gi
 - Nothing scrolls, and River crossing's piers and price tags stay clear on the iPad.
 - After a failure the panel is 830 px wide, not 680, so the sentence takes one line. It stays 680 px while level 1's guide shows a card beside it, and after a pass, when other cards go there. The guide case isn't tested.
 - The link's words are 17 px high. The build must give it a 44 px touch area without covering the buttons below it.
-- Not checked: hints used, a pass with help, a real iPad.
+- **With 4 hints used, the pass line breaks AC-M24-03** (found 2026-12-30 in the check of M32): on the iPad the panel covers 6 to 8 px of River crossing's bought pier, and the limit is 1. All six laptop cases pass, and so does the iPad with no hints.
+  - **Proposed, waiting for the user's yes:** move "Hints used: 4 of 4" from the left column to under the buttons (`help-and-forces/6-pass-with-hints-ipad.webp`). Then all six iPad cases pass, and so do 1280 × 720's three with 4 hints. It revises AC-M20-34, which puts the hints on the left.
+  - Not rerun with that change: 1366 × 768, and 1280 × 720 without hints. The M17 and M20 panel tests ran out of time, so they gave no result.
+- After a failure, 830 px also goes past AC-M20-34's limit of 680, so that needs a dated revision.
+- Not checked: a pass with help, a real iPad.
 
 ## 3. "What does this mean?" (decision 4)
 A small link. Help opens on Reading the forces with that entry outlined. Close puts you back where you were.
