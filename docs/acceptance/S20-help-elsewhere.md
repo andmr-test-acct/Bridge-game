@@ -60,7 +60,7 @@ Sizes: 1366 × 768 and 1280 × 720 with a mouse, 1024 × 768 with touch, in the 
 
 ### Size and play
 
-- **AC-S20-12** `[Logic]`. **Size.** At most **3,000 bytes** over `main` when the build starts, and at most 650,000 in all. *A guess, not measured.* `main` is about 640,990 before M32, which may add up to 3,500.
+- **AC-S20-12** `[Logic]`. **Size.** At most **3,000 bytes** over `main` when the build starts, and at most 650,000 in all. *A guess, not measured.* `main` is 640,988 before M32, which may add up to 3,500.
 - **AC-S20-13** `[Manual]`. **You play it,** on the laptop and the iPad: open Help in a Create site, on a famous bridge, in Destroy it and in its Edit.
 
 ## Approved criteria this changes (each needs your yes)
