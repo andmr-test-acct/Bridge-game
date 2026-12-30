@@ -7,7 +7,7 @@
 | Card | What | Category | Type | Owner | Size | Notes |
 |---|---|---|---|---|---|---|
 | B-077 | Keep the disaster's picture and result card until you change the bridge | UI/UX | feature | Sandbox | Small | After a disaster, going to Edit and back throws away the result card, and the disaster's picture goes when you close Force Analysis. With this, both stay until you change the bridge, and the other label reads "Without the disaster". Rules approved (S18); the Help redesign chat is checking them before the tests are written. [Link](https://github.com/andmr-test-acct/Bridge-game/blob/claude/modest-babbage-mbzc29/docs/acceptance/S18-keep-disaster.md) |
-| B-098 | Rework Help, with a Force Analysis section | UI/UX | feature | Campaign | Large | You approved the criteria for the levels' Help on 30 December. The redesign chat is checking them; then tests. Order after the sandbox's B-077: new Help, then recording how close supports came to their limit, then result lines and links. Nothing is built. [Link](https://github.com/andmr-test-acct/Bridge-game/blob/claude/modest-pasteur-46ep1k/docs/acceptance/M30-help.md) |
+| B-098 | Rework Help, with a Force Analysis section | UI/UX | feature | Campaign | Large | Criteria approved and tests written on 30 December for the levels' Help. Next: the build, after the sandbox's B-077. Then recording how close supports came to their limit, then result lines and links. [Link](https://github.com/andmr-test-acct/Bridge-game/blob/claude/modest-pasteur-46ep1k/docs/acceptance/M30-help.md) |
 
 ## Waiting on you (13)
 
