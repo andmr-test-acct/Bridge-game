@@ -37,5 +37,5 @@ export function resultLine(level: LevelSpec, design: Design, run: { result: SimR
   if (!over) return null;
   if (over.pieces) return line(`${f.memberId ? 'Other' : 'Some'} pieces would probably have broken later.`, true);
   if (over.supports) return line('Another support would probably have given way later.');
-  return line(f.memberId ? 'That was probably the only weak spot.' : 'The support was probably the only weak spot.');
+  return line(`${f.memberId ? 'That' : 'The support'} was probably the only weak spot.`);
 }

@@ -124,7 +124,7 @@ export function mountLayout(root: HTMLElement, game: Game, onChange: () => void)
     const band = layoutRects(viewport, base).regions.find((r) => r.id === 'bottom-band')!.rect;
     const resultOn = building && shown(result);
     // Not while the guide's card is beside it.
-    const resultMax = result?.querySelector('.failure-banner + .result-forces:not([hidden])') && !q('.guide-card:not([hidden])') ? RESULT_WIDE_W : RESULT_MAX_W;
+    const resultMax = result?.querySelector('.failure-banner+.result-forces:not([hidden])') && !q('.guide-card:not([hidden])') ? RESULT_WIDE_W : RESULT_MAX_W;
     const replayOn = building && shown(replay);
     const fixOn = building && shown(fix);
     let bandH = 0;

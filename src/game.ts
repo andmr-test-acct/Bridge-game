@@ -1063,7 +1063,7 @@ export class Game {
     if (!t || !result || result.passed) return null;
     if (this.fixCache?.[0] !== result) {
       const vehicles = t.sim.vehicles.map((v) => ({ id: v.id, state: v.state }));
-      this.fixCache = [result, fixFor({ level: this.vehicleLevel, design: t.design, result: t.sim.result(), vehicles, line: result.banner ?? '', again: this.losses > 1, hints: this.hintsAvailable, seen: this.hintsRevealed() })];
+      this.fixCache = [result, fixFor({ level: this.vehicleLevel, design: t.design, result: t.sim.result(), vehicles, line: result.banner ?? '', again: this.losses > 1, hints: this.hintsAvailable, seen: this.hintsRevealed(), unscored: unscored(this.place) })];
     }
     return this.fixCache[1];
   }
