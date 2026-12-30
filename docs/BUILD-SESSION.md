@@ -1,5 +1,12 @@
 # Build sessions: how the work is split
 
+## Next build (2026-12-30): M30, the new Help in the levels (B-098), on `claude/bridge-m30-build`
+- **Start from** `claude/modest-pasteur-46ep1k` (it has the criteria and tests; `main` 4627307 is merged in). Criteria: `docs/acceptance/M30-help.md`, AC-M30-01 to 09 (10 is your play-test).
+- **Tests:** `tests/acceptance/m30/` (the header of `words.test.ts` is the contract). Apply `tests/m30-updates/slice1.patch` with `git apply --3way`. M30 is `planned` in `tests/milestones.json`.
+- **Starting point only:** `docs/design/help-and-forces/rough-help.patch` on `claude/bold-archimedes-f3ne9j`. Some words there are older: the criteria win. Make the tabs one height on the iPad size.
+- **Size:** AC-M30-09 counts growth over `main` when the build starts (tests pin 635,694). If `main` moves first (PR #190, +686), count only M30's own growth and record it.
+- **No PR or merge** without the user's yes. The campaign coordinator (session_017SqYsfUbDNRs31sU8Zpae7) reviews.
+
 ## M18d2 review fixes (2026-12-29), on `claude/bridge-m18d2-build`, no PR
 - Outlined Forth and Golden Gate card drawings, the two approved wording fixes, both new levels' S8 digests.
 - Faster drawing for AC-M18-43 (no design copy per frame, crossings searched only in new frames, fewer canvas calls). `drawMember` expects no line dash and restores only alpha and line cap. The local 8 ms mean is not reliably met: figures are in the report to the campaign coordinator.
