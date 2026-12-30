@@ -6,9 +6,9 @@
 
 | Card | What | Category | Type | Owner | Size | Notes |
 |---|---|---|---|---|---|---|
-| B-098 | Rework Help, with a Force Analysis section | UI/UX | feature | Campaign | Large | You played the new Help and it's good. Pull request #191 is running the full checks; it merges only on your yes. Then recording how close supports came to their limit, then result lines and links. [Link](https://github.com/andmr-test-acct/Bridge-game/pull/191) |
+| B-077 | Keep the disaster's picture and result card until you change the bridge | UI/UX | feature | Sandbox | Small | After a disaster, going to Edit and back used to throw away the result card, and the disaster's picture went when you closed Force Analysis. Now both stay until you change the bridge, and the other label reads "Without the disaster". Built and tested, not yet published. Waiting for your yes to open the pull request. [Link](https://github.com/andmr-test-acct/Bridge-game/blob/claude/modest-babbage-mbzc29/docs/acceptance/S18-keep-disaster.md) |
 
-## Waiting on you (13)
+## Waiting on you (14)
 
 | Card | What | Category | Type | Owner | Size | Notes |
 |---|---|---|---|---|---|---|
@@ -25,6 +25,7 @@
 | B-078 | Redesign the opening screen: four sections and Continue | UI/UX | feature | Campaign |  | Merged and live on 29 December (pull request #178). Left: play it on your laptop and iPad (M27, AC-M27-13). [Link](https://github.com/andmr-test-acct/Bridge-game/pull/178) |
 | B-084 | Play-test the four small fixes (M24) | UI/UX | check | Campaign | Small | Merged without your play-test. Try Continue after changing a Sandbox bridge, the Moving around line in Help, and on the iPad the win panel on River crossing. AC-M24-10. Laptop and real iPad. [Link](https://github.com/andmr-test-acct/Bridge-game/pull/170) |
 | B-085 | Quick check of the smaller game file (M25) | Architecture & engineering | check | Campaign | Small | Play a few levels and open a Sandbox bridge: nothing should look or behave differently. AC-M25-12. [Link](https://github.com/andmr-test-acct/Bridge-game/pull/171) |
+| B-098 | Rework Help, with a Force Analysis section | UI/UX | feature | Campaign | Large | The levels' new Help is built and reviewed; not merged. Waiting for your play-test (AC-M30-10) with the file from the build chat. Then recording how close supports came to their limit, then result lines and links. [Link](https://github.com/andmr-test-acct/Bridge-game/blob/claude/modest-pasteur-46ep1k/docs/acceptance/M30-help.md) |
 
 ## Next (2)
 
@@ -86,7 +87,7 @@
 | B-091 | A concrete deck that resists bending | Architecture & engineering | idea | Campaign | Large | Every joint in the game is a free hinge, so box girder and beam bridges can't be built. A deck piece with stiff joints would add them, and give the Sea Link its real deck. Core physics: Force Analysis, replay and the Sandbox would need checking. The architect should study it first. The Sea Link uses a steel truss as a stand-in until then. [Link](https://github.com/andmr-test-acct/Bridge-game/blob/claude/modest-pasteur-46ep1k/docs/ideas/b091-concrete-deck.md) |
 | B-092 | The stress calculation can squeeze a cable and report Infinity% | Architecture & engineering | fault | Campaign | Medium | A cable only pulls, but the calculation can leave it squeezed and divide by zero. Seen on the tuned Brooklyn with one main-cable piece out. The real fix is in physics that Force Analysis, the levels and the Sandbox share. Discover shows a plain message meanwhile. [Link](https://github.com/andmr-test-acct/Bridge-game/blob/claude/modest-pasteur-46ep1k/docs/ideas/b092-cable-squeeze.md) |
 
-## Done (39)
+## Done (38)
 
 | Card | What | Category | Type | Owner | Size | Notes |
 |---|---|---|---|---|---|---|
@@ -111,7 +112,6 @@
 | B-016 | "Back to Destroy it" partly under "Hide" on Heavy river | Survive | fault | Sandbox | Small | On the Heavy river level, two buttons overlap, so one is partly hidden and harder to press. Seen at 1024 px on 26 December; not checked since. [Link](https://github.com/andmr-test-acct/Bridge-game/pull/169) |
 | B-009 | Play-test rock fall and the meteor (S9) | Survive | check | Sandbox |  | Drop rocks and a meteor on a bridge. Check that aiming is easy and that the damage looks believable. AC-S9-14. Laptop and real iPad. |
 | B-036 | Monster Rift: one leg overlaps the bank at the outer aims | Survive | fault | Sandbox | Small | Aim a monster at either end of the starter bridge and its leg was drawn over the river bank. Fixed and published on 30 December (pull request #189). [Link](https://github.com/andmr-test-acct/Bridge-game/pull/189) |
-| B-077 | Keep the disaster's picture and result card until you change the bridge | UI/UX | feature | Sandbox | Small | In Destroy it, the result card and the disaster's picture now stay until you change the bridge, and the other label reads "Without the disaster". Published 30 December. [Link](https://github.com/andmr-test-acct/Bridge-game/pull/190) |
 | B-008 | Play-test the monsters, redrawn ones included (S5) | Survive | check | Sandbox |  | Send the two monsters, Rumble and Rift, to hit a bridge. Check that they look right and that the result makes sense. AC-S5-14. Laptop and real iPad. |
 | B-034 | Tune each disaster's strengths across all levels' bridges | Survive | task | Sandbox |  | Measured on 24 bridges on 30 December. You kept the disasters' different strengths, so nothing in the game changed. The two smaller oddities are on card B-097. [Link](https://github.com/andmr-test-acct/Bridge-game/blob/claude/modest-babbage-mbzc29/docs/sandbox/reviews/b034-strengths.md) |
 | B-096 | Discover: show insights and things to try on each bridge's card | Discover | feature | Campaign | Small | Merged on 30 December (pull request #186): each Discover bridge's About panel has a clearer 'How it works' line and a 'Try this' list, and the Sea Link says its wide spans let boats and ferries pass. Waits for B-090. [Link](https://github.com/andmr-test-acct/Bridge-game/pull/186) |

@@ -200,7 +200,7 @@ Each level is a JSON file. It holds the terrain, anchors, build area, budget, al
 - **Fallback:** if no rule matches, a general card explains the failure type using the member's own numbers.
 - **Card layout:**
   - **What happened** gives the facts.
-  - **Why** explains the concept in 2–4 sentences, including the key relationship, for example *buckling capacity ∝ 1/L²*.
+  - **Why** explains the concept in 2–4 sentences, including the key relationship, for example *the longer a strut is, the less compression it can carry before it bends*.
   - **How to think about fixing it** gives options and trade-offs, not a finished answer.
   - **See it** opens Force Analysis on the failed member or joint, with its free body diagram showing.
 

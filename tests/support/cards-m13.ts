@@ -49,7 +49,8 @@ export type CardRow =
 
 /** Each row: the rule and variant it must get, and its plain lead, word for word (AC-M13-19). */
 export const PLAIN: Record<CardRow, { rule: string; variant: string | null; why: string }> = {
-  buckling: { rule: 'buckling', variant: null, why: "A long piece that's being squeezed bends sideways and gives way, like a ruler pressed from both ends. The longer the piece, the less it can take: twice as long holds only a quarter as much." },
+  // M30 revision (AC-M30-08).
+  buckling: { rule: 'buckling', variant: null, why: "A long piece that's being squeezed bends sideways and gives way, like a ruler pressed from both ends. The longer the piece, the less it can take." },
   'bottom-chord-tension': { rule: 'bottom-chord-tension', variant: null, why: "The bottom of your bridge was stretched until it snapped. A bridge sags most in the middle, so that's where its bottom edge is stretched hardest. A taller bridge is stretched much less, because its top and bottom are further apart." },
   'deck-overload': { rule: 'deck-overload', variant: null, why: 'The road was helping to hold the bridge up, and it was stretched or squeezed harder than it can take. The longer the stretch between supports, and the flatter the bridge beside it, the harder the road has to work.' },
   mechanism: { rule: 'mechanism', variant: null, why: "Part of your bridge can fold, like a square picture frame that can be pushed into a diamond. Triangles can't fold, so a bridge needs triangles everywhere it has to keep its shape." },

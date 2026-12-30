@@ -40,22 +40,25 @@
     ],
     "demoButtons": {"skip": "Skip", "back": "Back", "again": "Play again", "done": "Start building", "next": "Next"},
     "offer": {"title": "Want a nudge?", "text": "Press Hint. There are four, and the first two never affect your stars.", "close": "Not now"},
-    "help": {"button": "Help", "build": "How to build", "materials": "Materials", "buttons": "What the buttons do", "demos": "Demos", "play": "Play", "close": "Close", "later": "Still to come"},
+    "help": {"button": "Help", "build": "How to build", "materials": "Materials", "buttons": "What the buttons do", "forces": "Reading the forces", "demos": "Demos", "play": "Play", "close": "Close", "later": "Still to come"},
     "build": [
+      ["first-crossing", "The goal", "Get all the traffic across without going over budget"],
+      ["first-crossing", "Stars and the badge", "Spend less to earn more stars. Match our engineer's cost for the badge"],
       ["first-crossing", "Road first", "Lay it from bank to bank, then hold it up"],
       ["first-crossing", "Triangles", "They can't fold. Join their tops too"],
       ["wider-gap", "Build taller", "Over a longer gap, a taller bridge is stronger"],
       ["wider-gap", "Mirror", "Builds both sides at once"],
       ["stronger-stuff", "Change a piece", "Press Select, tap a piece, then a material. Undo puts it back"],
       ["soft-ground", "Building below", "Prop the road from lower supports"],
-      ["river-crossing", "Piers", "If you want one, tap its price tag. Build up from it. Erase sells it back"]
+      ["river-crossing", "Piers", "If you want one, tap its price tag. Build up from it. Erase sells it back"],
+      ["cable-stayed", "Bridges of the world", "Some start with towers in place. Keep the ship channel clear"]
     ],
     "materials": [
-      ["first-crossing", "Road", "The only one wheels can roll on"],
-      ["first-crossing", "Wood", "Light and cheap"],
-      ["stronger-stuff", "Steel", "Much stronger than wood, at three times the price and weight. You can mix them"],
-      ["cable-stays", "Cable", "Pulls, but never pushes"],
-      ["stone-arch", "Stone", "Strong when it's squeezed"]
+      ["first-crossing", "Road", "The only one wheels can roll on. Up to 2 m a piece"],
+      ["first-crossing", "Wood", "Light and cheap. Up to 2 m a piece"],
+      ["stronger-stuff", "Steel", "Much stronger than wood, at three times the price and weight. Up to 4 m a piece"],
+      ["cable-stays", "Cable", "Pulls, but never pushes. Up to 10 m a piece"],
+      ["stone-arch", "Stone", "Strong when it's squeezed, weak when it's stretched. Up to 2 m a piece"]
     ],
     "demos": [
       ["first", "Your first bridge", "Road, triangles, and join their tops"],
@@ -76,15 +79,17 @@
         "Build": "Choose where a piece starts, then where it ends",
         "Lay road": "Lays the whole road in one go",
         "Mirror": "Builds both sides at once",
-        "Select": "Tap a piece to change its material, or drag a joint to move it"
+        "Select": "Tap a piece to change its material, or drag a joint to move it",
+        "Cancel": "Stops the piece you are placing"
       },
       "Put things right": {"Undo": "Takes back the last thing you did", "Redo": "Brings it back again", "Erase": "Removes the piece you choose", "Clear": "Starts the bridge again. Undo brings it back"},
       "Check, and get help": {
         "Test": "Sends the traffic across",
-        "Force Analysis": "Shows which pieces work hardest, before you test",
+        "Force Analysis": "Shows which pieces work hardest, before or after a test",
         "Hint": "Four hints. The first two never affect your stars",
-        "Speed": "Runs the test in slow motion",
-        "View": "Shows the whole scene, or changes the grid"
+        "Normal or Slow-mo": "The test's speed. Tap it to change",
+        "View": "Shows the whole scene, or changes the grid",
+        "Levels": "Goes back to the levels. Your bridge is kept"
       }
     }
   },

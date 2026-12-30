@@ -13,7 +13,7 @@ export const FORCES_WORDS = {
   estimate: 'Estimate',
   /** In Destroy it's Edit, where no disaster moment shows (S4, S18): the tag, and how it's read out. */
   leavesOut: ['Without the disaster', 'Estimate, without the disaster.'],
-  hardKey: [['ok', 'Easy', '#43a047'], ['warn', 'Working hard', '#fbc02d'], ['near', 'Near its limit', 'var(--near) #e53935']],
+  hardKey: [['near', 'Near its limit', 'var(--near) #e53935'], ['warn', 'Working hard', '#fbc02d'], ['ok', 'Far from its limit', '#43a047']],
   pullKey: [['compression', 'Squeezed', '#c5362f'], ['tension', 'Stretched', '#3f78bb'], ['slack', 'Loose', 'repeating-linear-gradient(90deg,#9e9e9e 0 5px,#0000 0 9px)'], ['near', 'Near its limit', 'var(--near) #a50f15', 'var(--near) #084594']],
 };
 

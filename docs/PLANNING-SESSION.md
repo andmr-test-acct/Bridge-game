@@ -6,20 +6,16 @@ The main campaign's coordinator chat reads this first. It settles decisions with
 
 **Branch:** `claude/modest-pasteur-46ep1k`; push only there. If a session is given another branch, say so and ask.
 
-**`main`:** 9368797 (2026-12-30, #186 merged with your yes): about 626,700 bytes, limit 650,000.
+**`main`:** 46273074 (2026-12-30, sandbox #189): 635,694 bytes, limit 650,000 (about 14,300 left, shared with the sandbox).
 
 **The game is live (the user, 2026-12-27):** https://andmr-test-acct.github.io/Bridge-game/, for friends to play-test. `deploy.yml` publishes **on every merge to `main`**, so each merge reaches the testers. A serious problem they report is fixed straight away.
 
 **What's to be done, and in what order, is on the backlog board** ("The backlog" in `CLAUDE.md`). Don't list it here.
 
 ## In progress: how to resume
-**M29 (B-090):** merged 2026-12-30 (PR #184, main 81172e4), live; card done. The sandbox coordinator was told (their #185 merges `main` first).
+**Help and Force Analysis redesign (B-098).** Chat session_017SqYsekQhYoYi5goXD1Fj7 reports you approved the wording on 2026-12-30: `docs/design/2026-12-help-and-forces-wording.md` on `claude/bold-archimedes-f3ne9j`, commit 09326a8 (it also reports your yes to the buckling physics sentence, and to the result lines: words, link and look). Not approved: criteria, dated revisions, tests, code, PRs. The support part of the pass line is a later slice inside B-098 (your choice; card B-099 was deleted, so the next new card is B-100). Order (your choice, as reported): the sandbox's B-077, new Help, support physics (keep each soft support's peak share in `simulation.ts`; own PR; existing results unchanged), then result lines and links. **Next here:** `docs/acceptance/M30-help.md` is **approved** (2026-12-30, the levels' Help). **Tests written** (b9e43cd: `tests/acceptance/m30/`, `tests/m30-updates/slice1.patch`, apply with `git apply --3way`); the redesign chat checked the criteria, and you agreed to drop "∝ 1/L²". **Building:** chat session_017SqYsftXtMSn2qy3fPwtvv on `claude/bridge-m30-build` (opened 2026-12-30, your yes; the sandbox agreed, its B-077 is PR #190). **Built** (2bc824d, 638,703 bytes) and reviewed here (its test changes are exactly the patch); CI not run. **You played it and it's good** (2026-12-30): PR open for the full checks; merge only on your yes. If `main` has moved then, re-measure AC-M30-09's base (635,694). You haven't answered whether to run the B-081 speed check.
 
-**B-096:** merged 2026-12-30 (PR #186), live; card done.
-
-**Small faults B-093, B-094, B-095 (cards in Waiting):** fixed on this branch (`tests/unit/ui/small-faults.test.ts`), coverage and M26 to M29, S7, S12 acceptance pass, 630,787 bytes. Sandbox coordinator asked to review. **Waiting for your yes to open the PR.** `main` includes S17 (#185).
-
-**M28 (B-065):** merged 2026-12-30 (PR #183, main 7a8a3a8), live.
+M28, M29, B-096 and the small faults B-093 to B-095 are merged and live (`docs/history/2026-12-30-planning.md`).
 
 **M27 (B-020, B-078):** both slices merged; slice B is PR #178 (main 9ccc86c7), about 571,700 bytes (limit 580,000), coverage 80.3% (floor 80%). Only your play of the new opening screen is owed (AC-M27-13, B-078). Details: `docs/history/M27-opening.md`. The build chat (session_017SqYseHUTd92fGcrf2oEHn) is finished. The room inside Survive keeps the name "Destroy it".
 
@@ -37,6 +33,9 @@ The main campaign's coordinator chat reads this first. It settles decisions with
 
 **M24, four small fixes:** merged 2026-12-28 (PR #170, main 771f2a0, 562,577 bytes). Only your play-test is owed (B-084, AC-M24-10).
 
+## Other chats
+"Game reviewer feedback": session_017SqYsdxBMVTEK1qbBzJyUz. Tell it, and the sandbox coordinator, your session ID when you take over.
+
 ## Decisions in force
 - **PRs and merges need the user's yes, each time.** Merge only when every check has passed and `behind_by` is 0.
 - **Size:** cutting was to wait until after S9 or S10; you started it early (B-023, 2026-12-28). Raising the limit to finish them is fine, but confirm each raise with the user (2026-12-26). Only the newest slice has its own size limit; a merged one checks the overall limit (`tests/support/size.ts`).
@@ -45,7 +44,7 @@ The main campaign's coordinator chat reads this first. It settles decisions with
 - **Save tokens (the user, 2026-12-26):** the two coordinator chats write to each other only for a decision or review, a merge to `main`, or a measured figure that breaks the overall limit; no heads-ups or acknowledgements. Read shared-file changes once, at the final head. Start a fresh chat at each natural break.
 
 ## The sandbox lane
-Coordinator: session_017SqYsd1gu4ydpbbEQenC8p (took over 2026-12-29), branch `claude/modest-babbage-mbzc29` (`docs/sandbox/STATUS.md` there). It leads the disasters, and its criteria are approved in that chat. **We review** anything touching shared physics, replay, Force Analysis, the toolbar or the result panel. Merges take turns.
+Coordinator: session_017SqYseJg8z2hTkeAdzVsSb (took over 2026-12-30), branch `claude/modest-babbage-mbzc29` (`docs/sandbox/STATUS.md` there). It leads the disasters, and its criteria are approved in that chat. **We review** anything touching shared physics, replay, Force Analysis, the toolbar or the result panel. Merges take turns.
 - **Conditions for S5 PR B's shared files:** nothing drawn or changed outside Destroy it; a tap to aim never pans or edits.
 
 ## Build order (current)

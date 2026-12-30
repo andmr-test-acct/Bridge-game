@@ -62,7 +62,8 @@ describe('AC-M13-19: cards lead with plain words', () => {
 
   it('AC-M13-19: AC-M9-10’s key phrases are in The physics now', () => {
     const want: [CardRow, string][] = [
-      ['buckling', '∝ 1/L²'],
+      // M30 revision (AC-M30-08): the formula is gone.
+      ['buckling', 'The longer a strut is'],
       ['bottom-chord-tension', '÷ depth'],
       ['deck-overload', '÷ depth'],
       ['deck-overload', 'span'],

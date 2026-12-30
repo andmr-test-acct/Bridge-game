@@ -21,7 +21,8 @@ import { FIXES, say, SLICE_2, WORDS } from './support/words';
 const build = useTestBuild();
 const HELP = SLICE_2.help;
 const items = (page: Page) => byTestId(page, 'help-item').evaluateAll((all) => all.map((e) => (e as HTMLElement).innerText.replace(/\s+/g, ' ').trim()));
-const TABS = ['build', 'materials', 'buttons', 'demos'] as const;
+// M30 revision (AC-M30-01): Reading the forces takes Demos' place; Demos is an entry in How to build (AC-M30-03).
+const TABS = ['build', 'materials', 'buttons', 'forces'] as const;
 const openTab = async (page: Page) => Promise.all(TABS.map((t) => byTestId(page, `help-${t}`).getAttribute('aria-pressed')));
 
 for (const view of [LAPTOP, LAPTOP_SMALL, IPAD_VIEW] as readonly View[]) {
@@ -56,7 +57,7 @@ for (const view of [LAPTOP, LAPTOP_SMALL, IPAD_VIEW] as readonly View[]) {
       await openLevelAs(page, build.url(), view, 'stone-arch', { levels: all, seen: 'stone-arch' });
       await press(page, view, 'help-button');
       const sheet = byTestId(page, 'help');
-      for (const id of [...TABS, 'close'] as const) await expect(byTestId(page, `help-${id}`)).toHaveText(HELP[id]);
+      for (const id of [...TABS, 'close'] as const) await expect(byTestId(page, `help-${id}`)).toHaveText((HELP as Record<string, string>)[id]);
       expect((await sheet.locator('button').evaluateAll((all) => all.map((e) => e.getAttribute('data-testid')))).slice(0, 4), 'in this order').toEqual(TABS.map((t) => `help-${t}`));
       const first = await box(page, 'help');
       for (const [i, tab] of TABS.entries()) {
@@ -117,8 +118,7 @@ test.describe('laptop', () => {
     await byTestId(page, 'guide-start').click();
     await byTestId(page, 'help-button').click();
     for (const g of guides) await expect(g).toBeHidden();
-    await byTestId(page, 'help-demos').click();
-    await byTestId(page, 'help-play-first').click();
+    await byTestId(page, 'help-play-first').click(); // M30 revision (AC-M30-03): on How to build
     await expect(byTestId(page, 'demo')).toBeVisible();
     for (const g of guides) await expect(g).toBeHidden();
     await byTestId(page, 'demo-skip').click();
@@ -127,11 +127,12 @@ test.describe('laptop', () => {
 
   test('AC-M23-35: How to build and Materials grow level by level, each ending in one "Still to come" while there’s more', async ({ page }) => {
     for (const [id, tips, stuff] of [
-      ['first-crossing', 2, 2],
-      ['wider-gap', 4, 2],
-      ['stronger-stuff', 5, 3],
-      [RIVER, 7, 3],
-      ['stone-arch', 7, 5],
+      // M30 revision (AC-M30-02): The goal and Stars and the badge from the start; Bridges of the world is still to come here.
+      ['first-crossing', 4, 2],
+      ['wider-gap', 6, 2],
+      ['stronger-stuff', 7, 3],
+      [RIVER, 9, 3],
+      ['stone-arch', 9, 5],
     ] as const) {
       await openLevelAs(page, build.url(), LAPTOP, id, { seen: `demo,${id}` });
       await byTestId(page, 'help-button').click();
@@ -140,8 +141,12 @@ test.describe('laptop', () => {
         const list = await items(page);
         const more = met < all.length;
         // Revised 2026-12-28 (M24, AC-M24-04; the user agreed): How to build ends with "Moving around", before "Still to come".
-        const extra = tab === 'build' ? 1 : 0;
-        if (extra) expect(list[met], `${id}: ${tab}`).toBe(`Moving around ${MOVING_TIP.mouse}`);
+        // M30 revision (AC-M30-02): the Demos entry comes before Moving around.
+        const extra = tab === 'build' ? 2 : 0;
+        if (extra) {
+          expect(list[met], `${id}: ${tab}`).toMatch(/^Demos /);
+          expect(list[met + 1], `${id}: ${tab}`).toBe(`Moving around ${MOVING_TIP.mouse}`);
+        }
         expect(list, `${id}: ${tab}`).toHaveLength(met + extra + (more ? 1 : 0));
         list.slice(0, met).forEach((text, i) => {
           const [, title, line] = all[i];
@@ -149,7 +154,9 @@ test.describe('laptop', () => {
           expect(text.includes(WORDS.unlocked), `${title}: only steel, cable and stone say "Unlocked"`).toBe(['Steel', 'Cable', 'Stone'].includes(title));
         });
         if (more) expect(list[met + extra], `${id}: the next one`).toBe(HELP.later);
-        expect(await byTestId(page, 'help-item').locator('svg').count(), `${id}: each with its picture`).toBe(met + extra);
+        // M30 revision: whether the Demos entry has a picture isn't fixed.
+        const others = byTestId(page, 'help-item').filter({ hasNot: byTestId(page, 'help-play-first') });
+        expect(await others.locator('svg').count(), `${id}: each with its picture`).toBe(met + extra - (tab === 'build' ? 1 : 0));
         const text = await words(page, 'help');
         for (const [, , line] of all.slice(met)) expect(text, `${id}: nothing is given away`).not.toContain(say(line, false));
       }
@@ -157,17 +164,17 @@ test.describe('laptop', () => {
     }
   });
 
+  // M30 revision (AC-M30-03): Demos is one entry in How to build, with a button named for each.
   test('AC-M23-36: Demos lists both, on every level; Play closes Help and plays that one, and you’re back where you were', async ({ page }) => {
     for (const id of ['first-crossing', 'stone-arch']) {
       await openLevelAs(page, build.url(), LAPTOP, id, { seen: id });
-      for (const [kind, title, line] of SLICE_2.demos) {
+      for (const [kind, title] of SLICE_2.demos) {
         await byTestId(page, 'help-button').click();
-        await byTestId(page, 'help-demos').click();
-        expect(await items(page), id).toEqual(SLICE_2.demos.map(([, t, l]) => `${t} ${l} ${HELP.play}`));
+        for (const [k, t] of SLICE_2.demos) await expect(byTestId(page, `help-play-${k}`), id).toHaveText(t);
         await byTestId(page, `help-play-${kind}`).click();
         await expect(byTestId(page, 'help')).toBeHidden();
         await expect(byTestId(page, 'demo')).toBeVisible();
-        expect(await words(page, 'demo'), `${id}: ${line}`).toContain(title);
+        expect(await words(page, 'demo'), id).toContain(title);
         await byTestId(page, 'demo-skip').click();
         await expect(byTestId(page, 'demo')).toBeHidden();
         expect(await page.evaluate(() => window.__bridgeTest!.getLevel().id)).toBe(id);
@@ -177,8 +184,7 @@ test.describe('laptop', () => {
 
   const playFirst = async (page: Page, view: View) => {
     await press(page, view, 'help-button');
-    await press(page, view, 'help-demos');
-    await press(page, view, 'help-play-first');
+    await press(page, view, 'help-play-first'); // M30 revision (AC-M30-03)
     await expect(byTestId(page, 'demo')).toBeVisible();
   };
   const picture = (page: Page) => byTestId(page, 'demo').locator('canvas').evaluate((c) => (c as HTMLCanvasElement).toDataURL());
@@ -265,8 +271,7 @@ test.describe('laptop', () => {
     await expect(byTestId(page, 'sim-bar'), 'no test was started').toBeHidden();
 
     await byTestId(page, 'help-button').click();
-    await byTestId(page, 'help-demos').click();
-    await byTestId(page, 'help-play-faster').click();
+    await byTestId(page, 'help-play-faster').click(); // M30 revision (AC-M30-03)
     await expect(byTestId(page, 'demo')).toBeVisible();
     await expect(sheet).toBeHidden();
     await page.clock.runFor(3_000);
@@ -276,23 +281,26 @@ test.describe('laptop', () => {
     expect(await page.evaluate(() => window.__bridgeTest!.getLevel().id)).toBe(RIVER);
   });
 
-  test('AC-M23-15: Help explains every button in the toolbar except the materials, Levels, Cancel and Help itself', async ({ page }) => {
+  // M30 revision (AC-M30-05): Levels and Cancel are explained too, and "Speed" is "Normal or Slow-mo".
+  test('AC-M23-15: Help explains every button in the toolbar except the materials and Help itself', async ({ page }) => {
     const names = Object.values(SLICE_2.buttons).flatMap((c) => Object.keys(c));
     const met = new Set<string>();
     for (const id of ['first-crossing', RIVER, 'stone-arch']) {
       await openLevelAs(page, build.url(), LAPTOP, id, { seen: id });
       const buttons = await page.locator('.toolbar button').evaluateAll((all) => all.map((e) => [e.getAttribute('data-testid') ?? '', (e.getAttribute('aria-label') ?? e.textContent!).trim().replace(/(Hint)(?=\d)/, '$1 ')]));
-      const others = buttons.filter(([test]) => !/^material-|^(levels-button|cancel-placement|help-button)$/.test(test));
+      const others = buttons.filter(([test]) => !/^material-|^help-button$/.test(test));
       expect(others.length, 'fixture check').toBeGreaterThan(10);
       for (const [test, label] of others) {
         // M23 revision (AC-M23-78): the dial's name is "Speed: Normal", for a screen reader. "Hint 4 left" and "View grid 0.5 m" start with their names.
-        const name = names.find((n) => new RegExp(`^${n}(?![A-Za-z])`).test(label));
+        const said = label.replace(/^Speed:.*/, 'Normal or Slow-mo');
+        const name = names.find((n) => new RegExp(`^${n}(?![A-Za-z])`).test(said));
         expect(name, `${id}: Help says nothing about ${test}, "${label}"`).toBeDefined();
         met.add(name!);
       }
       await byTestId(page, 'help-button').click();
       await byTestId(page, 'help-buttons').click();
-      expect((await items(page)).map((t) => t.split(':')[0]).sort()).toEqual([...names].sort());
+      // M30 revision: with a mouse a key follows the name, and there's a row for the other keys.
+      expect((await items(page)).map((t) => t.split(':')[0].replace(/ \(.*\)$/, '')).filter((n) => n !== 'Other keys').sort()).toEqual([...names].sort());
     }
     expect([...met].sort(), 'and it explains nothing that isn’t there').toEqual([...names].sort());
   });
@@ -304,8 +312,7 @@ test.describe(IPAD_VIEW.name, () => {
   test('AC-M23-37: by touch the first demo says "Tap"', async ({ page }) => {
     await openLevelAs(page, build.url(), IPAD_VIEW, RIVER, { seen: RIVER });
     await press(page, IPAD_VIEW, 'help-button');
-    await press(page, IPAD_VIEW, 'help-demos');
-    await press(page, IPAD_VIEW, 'help-play-first');
+    await press(page, IPAD_VIEW, 'help-play-first'); // M30 revision (AC-M30-03)
     for (const [i, text] of SLICE_2.firstByTouch.entries()) {
       if (i) await press(page, IPAD_VIEW, 'demo-next');
       await wait(page, 300);
