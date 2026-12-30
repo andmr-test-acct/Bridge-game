@@ -110,5 +110,7 @@ The test-writer lists any other old test that expects no Help (known: the M26, M
 - **Long saved names.** With Help in, a 40-character name is cut off at 1280 x 720, and one long word pushes Test off the screen (1280 and 1024). What fixed both: on saved bridges, a 120 px cost slot at 1200 to 1365 px wide (not on an unsaved Create site), and `min-width: 0` on the toolbar's title.
 - The same cost slot keeps famous bridges' names clear with "Discover" shown (your choice, 2026-12-30).
 - **The links** ("What does this mean?" and "?") make the Force Analysis strip 2 px taller than Edit's, which has none (AC-S4-08, AC-S18-04). What fixed it: `margin-block: -7px` on those two links.
-- **Size (rough, on M32 at e44f8aa, 644,955 bytes):** 647,920 (+2,965), only 35 bytes inside AC-S20-12's 3,000.
+- **iPad, unsaved Create site.** Help would push the name, View and the cost 42 px left of where a level has them (AC-M20-19, AC-S12-01). What fixed it: below 1200 px, an 80 px Save a copy button and a 64 px cost slot.
+- **Size (rough, on M32 at e44f8aa, 644,955 bytes):** 648,057 (+3,102) with all these fixes, **102 bytes over AC-S20-12's 3,000**. Trim in the build; if it still doesn't fit, ask the user.
+- **M32's own failures on e44f8aa** (not S20's): 6 tests in M14 `chrome-buttons` and `chrome-fit`. The campaign was told.
 
