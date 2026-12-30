@@ -15,13 +15,19 @@ const CARDS = [
   ['Bandra-Worli Sea Link', 'Mumbai, India'], ['Golden Gate Bridge', 'San Francisco, USA'],
 ] as const;
 const GATE = 'Golden Gate Bridge';
+// Revised 2026-12-30 (B-096: your notes and things to try).
 const ABOUT = [
   'Where: San Francisco, USA',
   'Built: 1933 to 1937',
   'Type: suspension bridge. The road hangs from long cables draped over two tall towers.',
-  'How it works: the hangers pass the load up to the main cables. A steel truss under the road spreads each vehicle over several hangers.',
+  'How it works: the road hangs from upright “hangers” on two big curved cables over the towers. A stiff steel frame (a “truss”) shares each vehicle’s weight between hangers.',
   'Why the arch: an old fort stands at the San Francisco end. The arch carries the road over it, so the fort could stay.',
-  'Simplified: far smaller, with 14 hangers instead of 250 pairs. Take out the middle cable and its hangers: here, a car still crosses, but a truck falls.',
+  'Try this:',
+  'Simplified: far smaller, with 14 hangers instead of 250 pairs.',
+];
+const TRIES = [
+  'Take out the middle cable and the hangers under it. A car crosses, but a truck falls.',
+  'Take out just one hanger near the middle. Even a car falls.',
 ];
 
 const card = (page: Page, name: string) => byTestId(page, 'discover-card').filter({ hasText: name });
@@ -120,6 +126,8 @@ test('AC-M29-07: it opens built with its About words, the view shows it all, and
     await card(page, GATE).click();
     await expect(panel.locator('h2')).toHaveText(GATE);
     await expect(panel.locator('p')).toHaveText(ABOUT);
+    await expect(panel.locator('li')).toHaveText(TRIES);
+    expect(await panel.evaluate((e) => e.scrollHeight - e.clientHeight), `${size.width}: no scrolling`).toBeLessThanOrEqual(1);
     const box = (await panel.boundingBox())!;
     expect(box.width, `${size.width}: width`).toBeLessThanOrEqual(340);
     expect(box.x + box.width).toBeLessThanOrEqual(size.width);
