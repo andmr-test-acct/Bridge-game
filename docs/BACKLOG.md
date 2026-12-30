@@ -8,7 +8,7 @@
 |---|---|---|---|---|---|---|
 | B-074 | Tornado | Survive | feature | Sandbox |  | A new disaster for Survive: a tornado for your bridge to stand up to. Your vision calls it Typhoon; you meant a tornado. Slice S17: the first part (how the tornado behaves) is in pull request #185, not merged yet. The second part (the button and the drawing) comes next. [Link](https://github.com/andmr-test-acct/Bridge-game/pull/185) |
 
-## Waiting on you (13)
+## Waiting on you (12)
 
 | Card | What | Category | Type | Owner | Size | Notes |
 |---|---|---|---|---|---|---|
@@ -19,7 +19,6 @@
 | B-029 | M18d1: given towers and Cable-stayed | Build | feature | Campaign | Medium | Merged on 29 December (pull request #179). Left: play Cable-stayed on your laptop and iPad (AC-M18-37). [Link](https://github.com/andmr-test-acct/Bridge-game/pull/179) |
 | B-030 | M18d2: the ship channel, Cantilever and Suspension | Build | feature | Campaign | Medium | Merged on 29 December (pull request #182). Left: play Cantilever and Suspension on your laptop and iPad (AC-M18-44). Waits for B-029. [Link](https://github.com/andmr-test-acct/Bridge-game/pull/182) |
 | B-010 | Play-test Destroy it's new buttons (S11) | Survive | check | Sandbox |  | Check the row of buttons for picking a disaster and its strength: can you tell what's chosen at a glance, and does the row read well? AC-S11-07. Laptop and real iPad. |
-| B-096 | Discover: show insights and things to try on each bridge's card | Discover | feature | Campaign | Small | Your idea, 30 December: insights and things to try in each Discover bridge's About panel. Built and tested on 30 December, with your boats and ferries line on the Sea Link. Waiting for your yes to open the pull request. Waits for B-090. |
 | B-006 | Real iPad checks for twelve campaign milestones | UI/UX | check | Campaign | Large | Play the levels on a real iPad. So far, touch has mostly been tested on a simulated one. M6, M7, M8, M9, M12, M13, M14, M18b3, M20a, M20b, M20c and M21. The list is in docs/BUILD-SESSION.md. One session on today's game may cover most of it. |
 | B-005 | Play levels 9 and 10 yourself | Build | check | Campaign | Small | Play The canyon and Last crossing, the two hardest of the first ten levels, to check they're fair and fun. The checks still open from M11 and M14. |
 | B-078 | Redesign the opening screen: four sections and Continue | UI/UX | feature | Campaign |  | Merged and live on 29 December (pull request #178). Left: play it on your laptop and iPad (M27, AC-M27-13). [Link](https://github.com/andmr-test-acct/Bridge-game/pull/178) |
@@ -91,7 +90,7 @@
 | B-094 | Space doesn't open a Discover card | UI/UX | fault | Campaign | Small | On Discover's choice screen, move to a bridge card with the keyboard: Enter opens it, but Space does nothing. Found while writing the M28 tests. |
 | B-095 | Discover: Clear stays grayed out after canceling Export to Sandbox | Discover | fault | Campaign | Small | In Discover, press Export to Sandbox and then Cancel: the Clear button stays disabled. Seen once, on Sydney, in a test build while the M29 tests were written. Not yet checked on the live game. |
 
-## Done (32)
+## Done (33)
 
 | Card | What | Category | Type | Owner | Size | Notes |
 |---|---|---|---|---|---|---|
@@ -116,6 +115,7 @@
 | B-016 | "Back to Destroy it" partly under "Hide" on Heavy river | Survive | fault | Sandbox | Small | On the Heavy river level, two buttons overlap, so one is partly hidden and harder to press. Seen at 1024 px on 26 December; not checked since. [Link](https://github.com/andmr-test-acct/Bridge-game/pull/169) |
 | B-009 | Play-test rock fall and the meteor (S9) | Survive | check | Sandbox |  | Drop rocks and a meteor on a bridge. Check that aiming is easy and that the damage looks believable. AC-S9-14. Laptop and real iPad. |
 | B-008 | Play-test the monsters, redrawn ones included (S5) | Survive | check | Sandbox |  | Send the two monsters, Rumble and Rift, to hit a bridge. Check that they look right and that the result makes sense. AC-S5-14. Laptop and real iPad. |
+| B-096 | Discover: show insights and things to try on each bridge's card | Discover | feature | Campaign | Small | Merged on 30 December (pull request #186): each Discover bridge's About panel has a clearer 'How it works' line and a 'Try this' list, and the Sea Link says its wide spans let boats and ferries pass. Waits for B-090. [Link](https://github.com/andmr-test-acct/Bridge-game/pull/186) |
 | B-007 | Play-test Destroy it (S4) | Survive | check | Sandbox |  | Set earthquakes of different strengths on a bridge, and check that it's fun and clear what happened. This was the first version of Destroy it. AC-S4-11. Laptop and real iPad. |
 | B-071 | A set of ready-made bridges to destroy | Survive | feature | Sandbox | Medium | Several different bridges ready to use in Destroy it, so players can start the fun without building first. From your vision. There is one starter bridge today. [Link](https://github.com/andmr-test-acct/Bridge-game/pull/176) |
 | B-020 | Lay road and a Stone arch introduction for the real bridges | UI/UX | feature | Campaign |  | Done 29 December (M27, slice A, merged): Lay road on the six real bridges, and the three-step introduction on Stone arch. You tried Stone arch and Covered truss and both work. [Link](https://github.com/andmr-test-acct/Bridge-game/pull/175) |
