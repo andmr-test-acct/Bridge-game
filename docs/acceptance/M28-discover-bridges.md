@@ -15,7 +15,7 @@
 6. The About words are approved.
 7. **a.** A Sea Link copy in the Sandbox has nothing drawn under its two pier anchors. Left for now: B-093.
 
-**Changes after your play-test** (agreed 2026-12-30): the Mumbai drawing sits 2 m lower, so the tops of the Gateway of India and the Taj hotel's dome show. The Sea Link's pier anchors move up from 3 m to 1.5 m below the road. Brooklyn's ferry is 40% bigger.
+**Changes after your play-test** (agreed 2026-12-30): the Mumbai drawing sits 2 m lower and 1 m to the left, so the tops of the Gateway of India and the Taj hotel's dome show. The Sea Link's pier anchors move up from 3 m to 1.5 m below the road. Brooklyn's ferry is 40% bigger.
 
 **Approved M26 rules this changes** (agreed 2026-12-30):
 - AC-M26-03: the cards are Sydney, Brooklyn, Sea Link.
@@ -47,13 +47,13 @@
 **Backdrops** (a new file, `src/render/backdrop.ts`; nothing in `src/game.ts`)
 - The three SVG files are copied to `src/render/backdrops/`, byte for byte, and put in the build as text. There are no network requests.
 - `Scenery.backdrop?: 'sydney' | 'brooklyn' | 'sea-link'` replaces `harbour`; the test hook's `getScenery()` shows it. Other levels don't have the key.
-- **Scale, the same in all three files:** 50 drawing units are 1 m. Drawing x = 400 is the left bank's edge (x = 0 m); drawing y = 700 is the road (0 m). So x m = (x − 400) / 50, and height m = (700 − y) / 50. *Revised 2026-12-30 (your play-test): `sea-link.svg` is drawn 2 m lower, so its height m = (600 − y) / 50. The file itself doesn't change.*
+- **Scale, the same in all three files:** 50 drawing units are 1 m. Drawing x = 400 is the left bank's edge (x = 0 m); drawing y = 700 is the road (0 m). So x m = (x − 400) / 50, and height m = (700 − y) / 50. *Revised 2026-12-30 (your play-test): `sea-link.svg` is drawn 2 m lower, so its height m = (600 − y) / 50, and 1 m further left, so its x m = (x − 450) / 50. The file itself doesn't change.*
 - **The drawings are bigger than their frames.** The `viewBox` shows part of them; the rest continues to the sides and up. The game widens the frame when it draws, or the edges would be cut off:
 
 | File | Bytes | Draw this area | In meters |
 |---|---|---|---|
 | `brooklyn.svg` | 3,549 | x −800 to 3200, y −800 to 1300 | x −24 to 56, height 30 to −12 |
-| `sea-link.svg` | 5,479 | x −800 to 3000, y −800 to 1300 | x −24 to 52, height 28 to −14 |
+| `sea-link.svg` | 5,479 | x −800 to 3000, y −800 to 1300 | x −25 to 51, height 28 to −14 |
 | `brooklyn-towers.svg` | 1,163 | x 700 to 1700, y 270 to 885 | towers at x = 7 and 25, top 8.5, foot −3.6 |
 
 - **`brooklyn-towers.svg` is a separate layer**, with a clear background. It is drawn over the backdrop and the banks, behind every piece, and **replaces** the game's gray columns for Brooklyn (they would show through its arches). The PNG files are previews only and never ship.
@@ -109,7 +109,7 @@
   - Sydney looks as it does today.
 - **AC-M28-11** `[Logic]` + `[Browser]`. **The drawings are used as they are, and line up.**
   - `[Logic]` The three files in `src/render/backdrops/` are the same, byte for byte, as those in `docs/design/b065/`.
-  - They are placed by the scale in Conventions, within 0.1 m, and stay there as you pan and zoom. *Revised 2026-12-30 (your play-test): the Sea Link's drawing is 2 m lower, and the ferry in `brooklyn.svg` is scaled 1.4 about drawing point (1432, 1009), in `docs/design/b065/` too.*
+  - They are placed by the scale in Conventions, within 0.1 m, and stay there as you pan and zoom. *Revised 2026-12-30 (your play-test): the Sea Link's drawing is 2 m lower and 1 m left, and the ferry in `brooklyn.svg` is scaled 1.4 about drawing point (1432, 1009), in `docs/design/b065/` too.*
   - Brooklyn's stone towers stand at x = 7 and 25, with the cables' anchors on them, and you can see through their arches. No gray column shows.
   - The Sea Link's tower stays the game's pale concrete column: there is no drawing for it.
 - **AC-M28-12** `[Browser]`. **Scenery stays scenery.**
