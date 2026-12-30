@@ -1,13 +1,13 @@
 # M32: a line about forces on the result, and "What does this mean?" (B-098, third slice)
 
-**Status: draft, 2026-12-30. Not approved. No tests or code.** Built after M31.
+**Status: approved by you, 2026-12-30.** Built after M31.
 
 Words and look: approved 2026-12-30, sections 2 and 3 of `docs/design/2026-12-help-and-forces-wording.md` on `claude/bold-archimedes-f3ne9j`, with the mock-up `help-and-forces/rough-result-lines.patch`.
 
-## Questions for you
-1. When only one piece is over, "Why" reads **"By our estimate, 1 of your 23 pieces goes over its limit during the crossing."** (new words). *Recommended: yes.*
-2. The support line shows only when the support's figure is **higher** than every piece's. On a tie, it's the piece. *Recommended: yes.*
-3. The pass line shows also after you used hints or help. *Recommended: yes.*
+## Decisions (you, 2026-12-30, all three as recommended)
+1. With one piece over, "Why" reads "By our estimate, 1 of your 23 pieces goes over its limit during the crossing."
+2. The support line shows only when the support's figure is higher than every piece's, as rounded. On a tie it's the piece line. On a tie, it's the piece.
+3. The pass line shows also after you used hints or help.
 
 ## Not in this slice
 Lines or links in Create, Discover or Survive; plain words in All the forces.
@@ -28,11 +28,12 @@ Levels only. Sizes as before: 1366 × 768 and 1280 × 720 with a mouse, 1024 × 
 
   The line never says which piece, and nothing is marked on the bridge for it.
 - **AC-M32-02** `[Browser]`. **See which in Force Analysis** goes to Build with Force Analysis open on **How hard?**, on the **Estimate**, not the moment it broke. Its touch area is at least 44 px high and covers no other button.
-- **AC-M32-03** `[Logic]` + `[Browser]`. **Why,** in Help me fix it, adds "By our estimate, 5 of your 23 pieces go over their limit during the crossing." (the numbers are your bridge's). It counts every piece over, the broken one included. With none over, or a bridge that can move, there's no sentence.
+- **AC-M32-03** `[Logic]` + `[Browser]`. **Why,** in Help me fix it, adds "By our estimate, 5 of your 23 pieces go over their limit during the crossing." (the numbers are your bridge's). It counts every piece over, the broken one included. With one over, it reads "1 of your 23 pieces goes over its limit". With none over, or a bridge that can move, there's no sentence.
 - **AC-M32-04** `[Logic]` + `[Browser]`. **After a pass,** one line:
   - "Hardest-working piece: 74% of its limit", from the test's own peaks, as they stood at the result.
   - "Hardest-working support: 88% of what it can hold", when a soft-ground support's figure (M31) is higher than every piece's.
   - On the reference bridges that's the support on Soft ground (89%) and Marsh (85%), and the piece on Last crossing (89%) and Tied arch (87%).
+  - It shows also after a pass with hints or help.
   - No line after "it cost too much": nothing broke.
 - **AC-M32-05** `[Browser]`. **It fits.** At the three sizes, nothing on the result scrolls, and the line takes one row. After a failure the panel is wider so it can, except while level 1's guide shows a card beside it. On River crossing on the iPad, the piers and price tags stay clear.
   - *Measured 2026-12-30 on the mock-up:* failed, 100 → 105 px by mouse and 115 → 121 by touch; passed, up to 128 px. The support line's width isn't measured yet.
@@ -54,4 +55,4 @@ Levels only. Sizes as before: 1366 × 768 and 1280 × 720 with a mouse, 1024 × 
 - **AC-M32-10** `[Manual]`. **You play it,** on the laptop and the iPad: fail and pass a few levels, one with soft ground, and follow the links. Watch: is the line understood, and does anyone use the link?
 
 ## Approved criteria this changes
-Dated notes on approval: AC-M23-33 (the links open Help on a result), AC-M23-45 (a second way into Force Analysis), AC-M23-46 (Why's new sentence), AC-M23-67 (the line is an estimate, says "probably", and opens the view labeled Estimate).
+Dated notes, added 2026-12-30: AC-M23-33 (the links open Help on a result), AC-M23-45 (a second way into Force Analysis), AC-M23-46 (Why's new sentence), AC-M23-67 (the line is an estimate, says "probably", and opens the view labeled Estimate).

@@ -1,6 +1,6 @@
 # M31: how close each soft-ground support came (B-098, second slice)
 
-**Status: draft, 2026-12-30. Not approved. No tests or code.**
+**Status: approved by you, 2026-12-30.**
 
 A small physics addition, in its own pull request, before M32. You see nothing new in the game yet. M32 uses it for "Hardest-working support" (you decided the order on 2026-12-30).
 

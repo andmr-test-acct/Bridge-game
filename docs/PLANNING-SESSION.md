@@ -13,7 +13,7 @@ The main campaign's coordinator chat reads this first. It settles decisions with
 **What's to be done, and in what order, is on the backlog board** ("The backlog" in `CLAUDE.md`). Don't list it here.
 
 ## In progress: how to resume
-**Help and Force Analysis redesign (B-098).** **M30, the levels' new Help, is merged and live** (#191). M31 and M32 criteria drafted 2026-12-30, **waiting for your yes** (3 questions in M32). Left, in order: support physics (keep each soft support's peak share in `simulation.ts`; own PR; existing results unchanged), result lines with "What does this mean?" links, plain words in All the forces, then Help in Create, Discover and Survive. Words and decisions: `docs/design/2026-12-help-and-forces-wording.md` on `claude/bold-archimedes-f3ne9j` (chat session_017SqYsekQhYoYi5goXD1Fj7). You haven't answered whether to run the B-081 speed check.
+**Help and Force Analysis redesign (B-098).** **M30, the levels' new Help, is merged and live** (#191). **M31 and M32 approved** (2026-12-30); M31 tests being written, then its build (check with the sandbox first: `simulation.ts`), then M32. Left, in order: support physics (keep each soft support's peak share in `simulation.ts`; own PR; existing results unchanged), result lines with "What does this mean?" links, plain words in All the forces, then Help in Create, Discover and Survive. Words and decisions: `docs/design/2026-12-help-and-forces-wording.md` on `claude/bold-archimedes-f3ne9j` (chat session_017SqYsekQhYoYi5goXD1Fj7). You haven't answered whether to run the B-081 speed check.
 
 M28, M29, B-096 and the small faults B-093 to B-095 are merged and live (`docs/history/2026-12-30-planning.md`).
 

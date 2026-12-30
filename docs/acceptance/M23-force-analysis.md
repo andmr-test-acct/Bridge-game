@@ -54,6 +54,7 @@ Sizes as in M23: 1366 × 768 and 1280 × 720 with a mouse, 1024 × 768 with touc
   - Colours and limits don't change, so a piece is striped exactly when it's red in the test.
 
 - **AC-M23-67** `[Logic]` + `[Browser]`. **You always know where the picture comes from.**
+  - *Revised 2026-12-30 (M32; the user agreed), [M32-result-lines.md](M32-result-lines.md), from its build:* the result's line is an estimate: it says "probably", and its link opens the view labeled Estimate (AC-M32-01, 02).
   - *Revised 2026-12-25 (M23, the toolbar H+ Light; the user agreed), [M23-toolbar.md](M23-toolbar.md), from the build of that slice:* the piece you pick has a purple outline with a white edge, not dark orange (AC-M23-81). Until then it stays as written.
   - **From your test** (a solid tag): after Open Force Analysis from Help me fix it, until you change the bridge. It's the moment on Where: every piece has the colour it had there, stretched or squeezed as it was in the test, and the vehicle stands where it was.
   - **Estimate** (a tag with a dashed edge): every other time. It's the worst case over the whole crossing, as today.
