@@ -46,7 +46,9 @@ Help has one line: "Shows which pieces work hardest, before you test".
 - **S2.** The estimate is an ordinary crossing with no disaster. All the forces can only estimate.
 - **S3.** The disaster itself (monster, rocks, snow, tornado) isn't drawn in Force Analysis.
 - **S4.** A break on the first frame has no disaster moment. The "Why did it break?" card says so.
-- **S5 (B-097, not Help):** the breaking figure reads about 100% at Severe and Extreme, and the order you try strengths in can change whether a bridge falls. The board says you chose to leave these.
+- **S5 (B-097, not Help; open, not being fixed yet).** Two things can make a player distrust a disaster:
+  1. A harder hit doesn't look harder. "Why did it break?" ends with how loaded the first piece was ("at 100% of its capacity"). A piece snaps as soon as it reaches 100%, so Severe and Extreme read the same.
+  2. The order you try things can change the result. One well-propped bridge falls to the monster or earthquake if you go straight to Extreme, but stands if you try Severe first and then Extreme, because the car has moved in between.
 
 B-036 (the monster over a sloping bank, pull request #189) has nothing to do with Force Analysis or Help.
 
