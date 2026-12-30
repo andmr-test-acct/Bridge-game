@@ -320,11 +320,7 @@ export function sceneryFacts(level: LevelSpec): SceneryFacts {
   if (level.id === 'discover-sydney') facts.backdrop = 'sydney';
   if (level.id === 'discover-brooklyn') facts.backdrop = 'brooklyn';
   if (level.id === 'discover-sea-link') facts.backdrop = 'sea-link';
-  if (level.id === 'discover-golden-gate') {
-    facts.backdrop = 'golden-gate';
-    // Falling things reach the drawing's water, 5.6 m below the road, not the usual line 0.4 m under the build area.
-    facts.floor = { ...facts.floor, lineY: -5.6, depth: -5.6 - facts.floor.y };
-  }
+  if (level.id === 'discover-golden-gate') facts.backdrop = 'golden-gate';
   if (facts.backdrop) facts.props = [];
   factsCache.set(level, facts);
   return facts;
@@ -347,7 +343,10 @@ export function sceneryOf(level: LevelSpec, camera: Camera, opts: SceneryOpts): 
   const m = moodOf(level);
   const mood = MOODS[m.id];
   const facts = sceneryFacts(level);
-  const floor = facts.floor;
+  // These two drawings' water is 5.6 m below the road. While a bridge is tested or replayed, falling things reach it;
+  // the rest of the time the usual line stays, which trims the anchor plates at the widest zoom.
+  const falling = (opts.look === 'test' || opts.look === 'replay') && (facts.backdrop === 'sea-link' || facts.backdrop === 'golden-gate');
+  const floor = falling ? { ...facts.floor, lineY: -5.6, depth: -5.6 - facts.floor.y } : facts.floor;
   const city = facts.backdrop && facts.backdrop !== 'sydney';
   const canyon = mood.floor.kind === 'canyon';
   const road = roadLevel(level);

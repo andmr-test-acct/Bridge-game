@@ -67,12 +67,17 @@ describe('Discover backdrop', () => {
   });
 });
 
-describe('the Golden Gate’s water', () => {
-  it('hides falling things, and splashes, at the drawn waterline, 5.6 m below the road', () => {
-    const bridge = BRIDGES.find((b) => b.id === 'golden-gate')!;
-    const s = sceneryOf(bridge.level, camera, { look: 'build', clock: 0, reducedMotion: false, gridSize: 0.5, coarsePointer: false });
-    expect(s.floor.lineY).toBe(-5.6);
-    expect(s.floor.clipY).toBe(camera.worldToScreen({ x: 0, y: -5.6 }).y);
-    expect(s.floor.y + s.floor.depth).toBeCloseTo(-5.6);
+describe('the water of the Sea Link and the Golden Gate', () => {
+  const floorOn = (id: string, look: 'build' | 'test' | 'replay') =>
+    sceneryOf(BRIDGES.find((b) => b.id === id)!.level, camera, { look, clock: 0, reducedMotion: false, gridSize: 0.5, coarsePointer: false }).floor;
+
+  it.each(['sea-link', 'golden-gate'])('%s: in a test or replay, falling things are hidden, and splash, at the drawn waterline, 5.6 m below the road', (id) => {
+    for (const look of ['test', 'replay'] as const) {
+      const floor = floorOn(id, look);
+      expect(floor.lineY).toBe(-5.6);
+      expect(floor.clipY).toBe(camera.worldToScreen({ x: 0, y: -5.6 }).y);
+      expect(floor.y + floor.depth).toBeCloseTo(-5.6);
+    }
+    expect(floorOn(id, 'build').lineY).toBe(-4.4);
   });
 });
