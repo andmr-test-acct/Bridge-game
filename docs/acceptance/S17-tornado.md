@@ -22,16 +22,9 @@ You choose **Tornado** and press **Twist it!** A dark funnel comes in from the f
    - The train is never taken. Strong takes nothing.
 4. **If the bridge survives, it still counts as held:** "Your bridge held, but the car didn't!" There's confetti at Extreme, as usual.
 5. **A cow flies past at Extreme.** It's only a picture, and no words mention it.
-6. **After a fall, the replay shows the whole moment,** from the start of the trouble to the end of the vehicle's flight.
+6. **After a fall, the replay shows the whole moment,** from the start of the trouble to the end of the vehicle's flight, even at 16 to 27 s to watch.
 7. **Two PRs,** with up to 7,000 bytes for both together.
-
-## One new question
-
-**When your bridge held but the tornado took the car, what should the card's "Watch" button show?**
-- (a) **The car flying off (recommended).** The button reads "Watch it fly". It's the best moment of that run.
-- (b) The piece that came closest to breaking, as after every other disaster.
-
-The criteria are written for (a).
+8. **After a held run that lost a vehicle,** the card's button is "Watch it fly".
 
 ## Taken as settled (say if any is wrong)
 
@@ -47,7 +40,7 @@ The criteria are written for (a).
 - **A vehicle is safe on the bank.** It's taken only while its middle is over the bridge.
 - **A convoy:** each truck is taken when the funnel reaches it. If one is left, the run waits for it to cross.
 - **The ending:** with nothing left on the road, the card comes about 9 s after you press.
-- **The held card's buttons stay as they are,** with "Try a truck" and the rest. Only the heading changes, and "Watch" as in the question above.
+- **The held card's buttons stay as they are,** with "Try a truck" and the rest. Only the heading changes, and "Watch", which becomes "Watch it fly".
 - **With traffic off,** there's nothing to take, and the card is today's.
 
 ## Conventions (the interfaces the tests rely on)
@@ -178,7 +171,7 @@ Each is a `DisasterRun` from the first press to its ending, with one tornado. **
   - The first break's frame keeps its cause and its tornado, whatever its age (AC-S3-08).
   - **After a fall, the replay** starts 0.8 s before the first of these: a vehicle was picked up, the road was cut, or the first piece broke. It runs to 2 s after the first break or the end of the last flight, whichever is later. As a safety limit it's never longer than 7 s of the run. Every other disaster keeps S4's window exactly.
     - *Probed 2026-12-30, with the car:* the ready-made bridges need 4.0 to 6.7 s of the run, which is 16 to 27 s to watch at the replay's quarter speed. Low rider at Severe is the longest: the car is picked up at 2.68 s and nothing breaks until 6.62 s. No other ready-made bridge needs more than 5.6 s (22 s to watch). Skip works as today.
-  - **After a held run in which a vehicle was taken,** "Watch it fly" plays from 0.8 s before the first was picked up to the end of the last flight (the new question).
+  - **After a held run in which a vehicle was taken,** "Watch it fly" plays from 0.8 s before the first was picked up to the end of the last flight.
   - In a run with no tornado, frames have no `tornado` key and are the same as before this slice.
 
 ### Destroy it (PR B)
@@ -219,7 +212,7 @@ Each is a `DisasterRun` from the first press to its ending, with one tornado. **
   - **The held heading,** when a vehicle was taken, is "Your bridge held, but the car didn't!" After Extreme it's "It held at Extreme, but the car didn't!" It names the vehicle: "the truck", "the heavy truck", "the monster truck", "one truck" of a convoy, or "the trucks" for both. If nothing was taken, the headings are today's *(check in play-test)*.
     - *Probed 2026-12-30 (DejaVu Sans, 22 px bold):* the longest, "It held at Extreme, but the monster truck didn't!", is 604 px. The card has 720 px inside, less about 56 for the face, so it's one line from 1024 px wide.
   - **The held line** is "Severe tornado · Road open." The damaged, cut and fell cards keep S4's words, whether or not a vehicle was taken.
-  - **The held card's buttons** are today's, in today's order, with "Try a truck" and the rest (S16). When a vehicle was taken, "Watch the closest call" becomes **"Watch it fly"** (the new question).
+  - **The held card's buttons** are today's, in today's order, with "Try a truck" and the rest (S16). When a vehicle was taken, "Watch the closest call" becomes **"Watch it fly"**.
   - **The face** (`destroy-card-face`) is the funnel, hidden from screen readers. The card's name is "Tornado result".
   - **"Try Severe" and "Try Extreme"** call a stronger tornado on the bridge as it stands.
   - **"Try a truck"** and the rest (S16) call the same tornado on a whole bridge, with Traffic on.
