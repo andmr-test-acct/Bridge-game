@@ -6,8 +6,8 @@
 
 | Card | What | Category | Type | Owner | Size | Notes |
 |---|---|---|---|---|---|---|
-| B-074 | Tornado | Survive | feature | Sandbox |  | A new disaster for Survive: a tornado for your bridge to stand up to. Your vision calls it Typhoon; you meant a tornado. Slice S17: criteria approved and tests written on 30 December. Codex is building the first part, how the tornado behaves. [Link](https://github.com/andmr-test-acct/Bridge-game/blob/claude/modest-babbage-mbzc29/docs/acceptance/S17-tornado.md) |
-| B-090 | More bridges for Discover: Leonel Viera, Golden Gate and others | Discover | feature | Campaign | Large | M29: Golden Gate in Discover, and Akashi Kaikyo takes over the Suspension level's card and drawing, merged together. You made all the decisions on 30 December and Codex drew the towers and the Akashi card. The full criteria are being written; next you approve them. Later ideas: Leonel Viera, Mumbai Coastal Road bow arch, Bay Bridge, Howrah, Chenab, Tower Bridge. Waits for B-065. [Link](https://github.com/andmr-test-acct/Bridge-game/blob/claude/modest-pasteur-46ep1k/docs/ideas/b065-discover-bridges/notes.md) |
+| B-074 | Tornado | Survive | feature | Sandbox |  | A new disaster for Survive: a tornado for your bridge to stand up to. Your vision calls it Typhoon; you meant a tornado. Slice S17: criteria approved and tests written on 30 December. Codex built most of the first part (how the tornado behaves); a Claude chat is finishing it. [Link](https://github.com/andmr-test-acct/Bridge-game/blob/claude/modest-babbage-mbzc29/docs/acceptance/S17-tornado.md) |
+| B-090 | More bridges for Discover: Leonel Viera, Golden Gate and others | Discover | feature | Campaign | Large | M29: Golden Gate in Discover, and Akashi Kaikyo takes over the Suspension level's card and drawing, merged together. You approved the criteria on 30 December and the tests are written. Next: you give Codex the build prompt, then play it. Later ideas: Leonel Viera, Mumbai Coastal Road bow arch, Bay Bridge, Howrah, Chenab, Tower Bridge. Waits for B-065. [Link](https://github.com/andmr-test-acct/Bridge-game/blob/claude/modest-pasteur-46ep1k/docs/ideas/b065-discover-bridges/notes.md) |
 
 ## Waiting on you (12)
 
@@ -79,7 +79,7 @@
 | B-062 | Labels toggle for pieces and joints | UI/UX | idea |  |  | A switch that shows the name of every piece and joint on the bridge, so you can match them to what the panels say. |
 | B-068 | Pick a background | Create | feature |  |  | Let players choose the scenery behind their free build. From your vision. |
 
-## Inbox (not agreed yet) (6)
+## Inbox (not agreed yet) (7)
 
 | Card | What | Category | Type | Owner | Size | Notes |
 |---|---|---|---|---|---|---|
@@ -89,6 +89,7 @@
 | B-092 | The stress calculation can squeeze a cable and report Infinity% | Architecture & engineering | fault | Campaign | Medium | A cable only pulls, but the calculation can leave it squeezed and divide by zero. Seen on the tuned Brooklyn with one main-cable piece out. The real fix is in physics that Force Analysis, the levels and the Sandbox share. Discover shows a plain message meanwhile. [Link](https://github.com/andmr-test-acct/Bridge-game/blob/claude/modest-pasteur-46ep1k/docs/ideas/b092-cable-squeeze.md) |
 | B-093 | Draw the Sea Link's piers in its Sandbox copy | UI/UX | fault | Campaign | Small | Export the Sea Link from Discover and open the copy in the Sandbox: its two piers have no columns under them, so they seem to float. It holds the same; only the picture is wrong. Draw the columns there too. The same for the Golden Gate's pylon (M29). The sandbox coordinator reviews it (shared drawing). Waits for B-065. |
 | B-094 | Space doesn't open a Discover card | UI/UX | fault | Campaign | Small | On Discover's choice screen, move to a bridge card with the keyboard: Enter opens it, but Space does nothing. Found while writing the M28 tests. |
+| B-095 | Discover: Clear stays grayed out after canceling Export to Sandbox | Build | fault | Campaign | Small | In Discover, press Export to Sandbox and then Cancel: the Clear button stays disabled. Seen once, on Sydney, in a test build while the M29 tests were written. Not yet checked on the live game. |
 
 ## Done (31)
 
