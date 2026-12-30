@@ -67,6 +67,7 @@ function duringEvent({ kind, strength, acting, before }: EventCause): string {
   if (kind === 'rock') return strength === 'extreme'
     ? acting ? ' during the meteor strike' : before ? ' before the meteor came' : ' after the meteor strike'
     : acting ? ' during the rock fall' : before ? ' before the rocks came' : ' after the rock fall ended';
+  if (kind === 'tornado') return acting ? ' during the tornado' : before ? ' before the tornado came' : ' after the tornado had passed';
   if (kind === 'snow') return acting ? ' during the snowstorm' : before ? ' before the snow came' : ' under the snow left on the bridge';
   return acting ? ' during the earthquake' : before ? ' before the earthquake began' : ' after the earthquake stopped';
 }

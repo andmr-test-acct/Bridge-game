@@ -12,7 +12,7 @@ import { VEHICLE_CHOICES, vehicleWord, type VehicleChoice } from '../../core/veh
 import { ReplayPlayer, REPLAY_SLOW_MOTION } from '../../replay/player';
 import type { ReplayFrame } from '../../replay/frame';
 import { TestSession } from '../test-session';
-import { COLLAPSE_FRAMES, DisasterRun, LEAD_FRAMES } from './disaster-run';
+import { COLLAPSE_FRAMES, DisasterRun, FLIGHT_SECONDS, LEAD_FRAMES } from './disaster-run';
 
 /** Real time beyond this in one frame is dropped, as in a test. */
 const MAX_FRAME_SECONDS = 0.25;
@@ -223,7 +223,13 @@ export class DestroyRoom {
     const closest = run.ending !== 'fell' && run.ending !== 'cut';
     if (closest && !run.closest) return;
     const moment = (closest ? run.closest : run.firstBreak)?.frame ?? Math.max(0, run.frame - COLLAPSE_FRAMES);
-    const frames = run.clip(moment - LEAD_FRAMES, moment + (closest ? LEAD_FRAMES : COLLAPSE_FRAMES));
+    let from = moment - LEAD_FRAMES, to = moment + (closest ? LEAD_FRAMES : COLLAPSE_FRAMES);
+    if (run.lastKind === 'tornado' && (!closest || run.taken.length)) {
+      const flights = run.taken.map((t) => t.frame);
+      from = Math.max(0, Math.min(...flights, ...(closest ? [] : [run.firstBreak?.frame ?? Infinity, run.cutAt ?? Infinity])) - LEAD_FRAMES);
+      to = Math.min(from + 420, run.frame, Math.max(...flights.map((f) => f + FLIGHT_SECONDS * 60), ...(closest ? [] : [(run.firstBreak?.frame ?? moment) + COLLAPSE_FRAMES])));
+    }
+    const frames = run.clip(from, to);
     if (!frames.length) return this.show('card');
     this.view = 'replay';
     this.clip = { frames, moment, closest, began: performance.now(), still: this.game.reducedMotion() ? 1 : null };
@@ -249,7 +255,7 @@ export class DestroyRoom {
     const { game, run } = this;
     const { sim, atBreak } = run;
     const { card } = diagnose({ level: game.vehicleLevel, design: game.editor.design, result: sim.result(), vehicles: sim.vehicles });
-    const lines = [run.firstBreak!.name, atBreak.early ? W.early : atBreak.early ? W.early : atBreak.unlanded ? W.before[atBreak.unlanded] : card.why];
+    const lines = [run.firstBreak!.name, atBreak.early ? W.early : atBreak.unlanded ? W.before[atBreak.unlanded] : sim.result().event?.kind === 'tornado' && run.cutAt !== null && run.cutAt < run.firstBreak!.frame ? card.why.replace('lifted the road', 'lifted the road off its bank') : card.why];
     if (this.instant) lines.push(atBreak.called ? W.instantCalled : W.instant);
     return { lines, figures: card.what };
   }

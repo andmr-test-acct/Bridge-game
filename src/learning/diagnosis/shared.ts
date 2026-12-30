@@ -81,6 +81,8 @@ export function eventWhy({ result, lead }: Context): string {
   const [did, how] =
     result.event?.kind === 'monster'
       ? ['The monster thumped the road', "it's hit this hard"]
+      : result.event?.kind === 'tornado'
+      ? ['The tornado lifted the road', 'the wind lifts it this hard']
       : result.event?.kind === 'snow'
       ? ['Snow piled up on every piece', "there's this much extra weight"]
       : ['The earthquake shook the ground under the supports', 'the ground moves'];
