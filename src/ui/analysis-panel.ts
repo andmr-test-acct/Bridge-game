@@ -2,8 +2,9 @@
 // member hover tooltip and soil-anchor labels. Test IDs are part of the M4 test
 // contract (docs/acceptance/M04-force-analysis.md).
 import { MATERIALS } from '../core/materials';
-import type { Game } from '../game';
+import { unscored, type Game } from '../game';
 import type { LoadCase } from '../physics/static/analyse';
+import { HELP_LINK } from '../game/help-link';
 import type { Camera } from '../render/camera';
 import { setText } from './set-text';
 import { button, el } from './dom';
@@ -115,7 +116,11 @@ export function mountAnalysisPanel(root: HTMLElement, game: Game, camera: Camera
   const close = iconise(button('forces-close', W.close, () => view().setOpen(false)));
   const head = el('div', { class: 'forces-head' });
   const source = el('span', { class: 'forces-source', 'data-testid': 'forces-source' });
-  head.append(el('b', {}, W.name), ...tabs, el('i'), source, close);
+  // "What does this mean?" for the view, and for the label; in levels only (M32).
+  let viewEntry = '';
+  const viewHelp = button('forces-help', HELP_LINK, () => game.helpLink.open(viewEntry), 'help-link');
+  const sourceHelp = button('forces-source-help', HELP_LINK, () => game.helpLink.open('Estimate or test?'), 'help-link');
+  head.append(el('b', {}, W.name), ...tabs, el('i'), source, sourceHelp, close);
   const said = el('div', { class: 'sr', 'aria-live': 'polite' });
   const title = el('h2', { 'data-testid': 'forces-title' });
   const words = el('p', { 'data-testid': 'forces-text' });
@@ -128,7 +133,12 @@ export function mountAnalysisPanel(root: HTMLElement, game: Game, camera: Camera
   const pointer = gauge.lastElementChild as HTMLElement;
   const key = el('div', { class: 'forces-key', 'data-testid': 'forces-key' });
   const simple = el('div', { class: 'forces-body' });
-  simple.append(lines, gauge, key);
+  // The view's link goes under its scale, or under the key when there's no scale: the header has no room for it.
+  const middle = el('div', { class: 'forces-col' });
+  middle.append(gauge);
+  const side = el('div', { class: 'forces-col' });
+  side.append(key);
+  simple.append(lines, middle, side);
   const all = el('div', { class: 'forces-all' });
   strip.append(head, simple, all, said);
   root.append(strip);
@@ -153,6 +163,10 @@ export function mountAnalysisPanel(root: HTMLElement, game: Game, camera: Camera
     simple.hidden = full;
     all.hidden = !detailed;
     source.hidden = f.moving;
+    const levels = !unscored(game.place) && !game.destroy;
+    viewEntry = f.moving ? 'This bridge can move' : f.view === 'hard' ? 'How hard?' : f.view === 'pull' ? 'Stretched or squeezed?' : '';
+    viewHelp.hidden = !levels || !viewEntry;
+    sourceHelp.hidden = !levels || f.moving;
     const recorded = f.source === 'test' || f.source === 'disaster';
     source.style.borderStyle = recorded ? 'solid' : 'dashed';
     const leavesOut = !!game.destroy && !recorded;
@@ -169,6 +183,9 @@ export function mountAnalysisPanel(root: HTMLElement, game: Game, camera: Camera
     if (words.innerHTML !== f.text) words.innerHTML = f.text;
     const hard = f.view === 'hard';
     gauge.hidden = !hard || f.moving;
+    middle.hidden = gauge.hidden;
+    const under = gauge.hidden ? side : middle;
+    if (viewHelp.parentElement !== under) under.append(viewHelp);
     pointer.hidden = f.share === null;
     pointer.style.left = `${Math.min(1.1, f.share ?? 0) * 90.9}%`;
     key.hidden = f.moving;

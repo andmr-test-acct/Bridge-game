@@ -22,6 +22,7 @@ import { finishes, GUIDE_LEVEL, guideStep, type GuideStep, type LastResult } fro
 import { BELOW_LEVEL, forPointer, introOf, unlockAfter, WORDS, type Intro, type DemoKind } from './learning/intros';
 import { guideParts, referenceOf } from './learning/solution';
 import { whyFacts, type WhyFacts } from './learning/why';
+import { HelpLink } from './game/help-link';
 import { failureLine } from './scoring/banner';
 import { bestText } from './scoring/best';
 import { BADGE_EARNED, engineerText, hasBadge } from './scoring/engineer';
@@ -226,6 +227,7 @@ export class Game {
   private found: Vec2 | null = null;
   /** Help is open. */
   helpOpen = false;
+  readonly helpLink: HelpLink = new HelpLink(this);
   /** The demo asked for, from Help. */
   private demoAsked: DemoKind | null = null;
   /** A hint is offered, and shows when nothing else does. */
@@ -907,7 +909,7 @@ export class Game {
 
   /** Open or close Help. Opening it closes a card or an offer for good. */
   setHelp(open: boolean): void {
-    if (open === this.helpOpen || (open && (this.screen !== 'build' || this.test || unscored(this.place) || this.modalOpen))) return;
+    if (open === this.helpOpen || (open && (this.screen !== 'build' || (this.test && !this.helpLink.entry) || unscored(this.place) || this.modalOpen))) return;
     if (this.introShown) this.dropIntro();
     this.offered = false;
     this.demoAsked = null;

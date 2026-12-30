@@ -26,7 +26,7 @@ test('AC-M13-19: Why shows the plain lead; The physics is closed, and opens to W
   await failFixture(page, build.url(), 'long-wood-strut');
   await openFix(page);
   await byTestId(page, 'fix-why').click();
-  await expect(byTestId(page, 'fix-text')).toHaveText(PLAIN.buckling.why);
+  await expect(byTestId(page, 'fix-text')).toContainText(PLAIN.buckling.why); // M32 revision (AC-M32-03): the estimate's count may follow
   const toggle = byTestId(page, 'fix-more');
   await expect(toggle).toHaveAttribute('aria-expanded', 'false');
   await expect(byTestId(page, 'fix-physics')).toBeHidden();
