@@ -13,7 +13,7 @@ The main campaign's coordinator chat reads this first. It settles decisions with
 **What's to be done, and in what order, is on the backlog board** ("The backlog" in `CLAUDE.md`). Don't list it here.
 
 ## In progress: how to resume
-**B-065, Sea Link and Brooklyn for Discover (M28; card in Now).** Criteria **approved 2026-12-30** (`docs/acceptance/M28-discover-bridges.md`). Next: the test-writer (slice A, AC-M28-01 to 09; then slice B, 10 to 15), then the build. Two slices on one branch, one PR and one merge. The M26 test changes are a patch (M26 is done).
+**B-065, Sea Link and Brooklyn for Discover (M28; card in Now).** Criteria **approved 2026-12-30** (`docs/acceptance/M28-discover-bridges.md`). Slice A tests are written (`tests/acceptance/m28/`; the M26 changes are `tests/m28-updates/sliceA.patch`). Next: slice B tests (10 to 15), then the build, which adds M28 to `tests/milestones.json`. Two slices on one branch, one PR and one merge. The M26 test changes are a patch (M26 is done).
 
 **M27 (B-020, B-078):** both slices merged; slice B is PR #178 (main 9ccc86c7), about 571,700 bytes (limit 580,000), coverage 80.3% (floor 80%). Only your play of the new opening screen is owed (AC-M27-13, B-078). Details: `docs/history/M27-opening.md`. The build chat (session_017SqYseHUTd92fGcrf2oEHn) is finished. The room inside Survive keeps the name "Destroy it".
 
