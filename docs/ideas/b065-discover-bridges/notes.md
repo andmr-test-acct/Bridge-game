@@ -2,7 +2,7 @@
 
 2026-12-30. Exploring with the user; no criteria yet.
 
-**Picked (the user, 2026-12-30):** the Sea Link with two piers and cables in the middle (last section).
+**Decided (the user, 2026-12-30):** build the Sea Link (two piers, cables in the middle) and Brooklyn. The Sea Link takes Leonel Viera's space for now. Leonel Viera, Golden Gate and the rest are B-090.
 
 ## Can the game build them? (judged from materials and rules, not test-built unless said)
 - Probably or yes: Mumbai Coastal Road bow arch (tied arch), Bay Bridge west, Brooklyn, Howrah, Chenab, Bandra-Worli Sea Link.

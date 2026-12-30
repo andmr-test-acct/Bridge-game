@@ -7,7 +7,7 @@
 | Card | What | Category | Type | Owner | Size | Notes |
 |---|---|---|---|---|---|---|
 | B-074 | Tornado | Survive | feature | Sandbox |  | A new disaster for Survive: a tornado for your bridge to stand up to. Your vision calls it Typhoon; you meant a tornado. You approved its trial on 24 December (trial 7, branch claude/weather-research): a spinning funnel from the far side that can carry off the vehicle. Requirements started 29 December (slice S17). The lift strengths are not agreed. [Link](https://github.com/andmr-test-acct/Bridge-game/blob/claude/modest-babbage-mbzc29/docs/acceptance/S17-tornado.md) |
-| B-065 | A collection of famous bridges, such as Tower Bridge and Brooklyn Bridge | Discover | feature | Campaign | Large | Choosing which bridges to add. Picked so far (30 December): Bandra-Worli Sea Link, the version with a pier at each end and cables in the middle. Golden Gate is left out for now. Tower Bridge's lifting road needs new physics. Waits for B-064. [Link](https://github.com/andmr-test-acct/Bridge-game/blob/claude/modest-pasteur-46ep1k/docs/ideas/b065-discover-bridges/notes.md) |
+| B-065 | Add the Sea Link and the Brooklyn Bridge to Discover | Discover | feature | Campaign | Large | Decided on 30 December: build the Bandra-Worli Sea Link (a pier at each end, cables in the middle) and the Brooklyn Bridge. The Sea Link takes Leonel Viera's space for now. Both have test versions that stand. Criteria come next. Other bridges are B-090. Waits for B-064. [Link](https://github.com/andmr-test-acct/Bridge-game/blob/claude/modest-pasteur-46ep1k/docs/ideas/b065-discover-bridges/notes.md) |
 
 ## Waiting on you (12)
 
@@ -32,7 +32,7 @@
 |---|---|---|---|---|---|---|
 | B-019 | "Try it in the sandbox" from the campaign's win screen (S7b) | Create | feature | Sandbox | Medium | A button on the win screen that takes the bridge you've just passed with into the Sandbox, to play with freely. It's the first direct link between two of your sections. Planned after the play-test; no criteria yet. |
 
-## Later (42)
+## Later (43)
 
 | Card | What | Category | Type | Owner | Size | Notes |
 |---|---|---|---|---|---|---|
@@ -78,6 +78,7 @@
 | B-061 | Extra visual effects | UI/UX | idea |  |  | Small touches of polish, such as dust behind the wheels, birds, and a slight shake when a bridge collapses. |
 | B-062 | Labels toggle for pieces and joints | UI/UX | idea |  |  | A switch that shows the name of every piece and joint on the bridge, so you can match them to what the panels say. |
 | B-068 | Pick a background | Create | feature |  |  | Let players choose the scenery behind their free build. From your vision. |
+| B-090 | More bridges for Discover: Leonel Viera, Golden Gate and others | Discover | feature | Campaign | Large | After the Sea Link and Brooklyn (B-065). Ideas: Leonel Viera (a thin steel version stands for car and truck only), Golden Gate (close to the Suspension level), Mumbai Coastal Road bow arch, Bay Bridge, Howrah, Chenab. Tower Bridge needs a road that lifts. Waits for B-065. [Link](https://github.com/andmr-test-acct/Bridge-game/blob/claude/modest-pasteur-46ep1k/docs/ideas/b065-discover-bridges/notes.md) |
 
 ## Inbox (not agreed yet) (2)
 
