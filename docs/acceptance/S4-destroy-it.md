@@ -73,6 +73,7 @@ You open Destroy it from today's Sandbox screen, the starter bridge stands ready
     - Extreme: the road (M2) snapped at 1.44 s.
     - Extreme with traffic off: nothing broke.
   - *Revised 2026-12-29 ([S14-more-sites.md](S14-more-sites.md); the user agreed; applies from the S14 build):* the starter's site has Stone (also in this file's Conventions). The bridge doesn't change.
+  - *Revised 2026-12-30 (S17, the tornado; agreed by the user)*: from the S17 build, a press may also call a tornado. Once a tornado has taken a vehicle, no new vehicles set off until the next call of any disaster ([AC-S17-03](S17-tornado.md)).
 
 - **AC-S4-04** `[Logic]` **How a shake ends.** `ending` is set once, and the run stops stepping then:
   - **fell:** the road no longer joins the two banks, and the vehicle or part of the road fell into the gap.
@@ -89,6 +90,7 @@ You open Destroy it from today's Sandbox screen, the starter bridge stands ready
     - First crossing's reference at Strong, Severe and Extreme: **held / held / held-extreme**, closest call 39%, 43% and 47%; crossings finish at 4.17 s and 9.03 s at Extreme.
     - Wider gap's reference at Extreme, car waiting: held (99%). With looping traffic it held only 41 of 150 in the trial: don't promise it.
     - Not probed: **damaged** (the only known case, Marsh at Extreme, was 1 run in 150 with looping traffic). The test uses a hand-made fixture, to be found by the test writer; if none can be found, that sub-check is a risk to raise.
+  - *Revised 2026-12-30 (S17, the tornado; agreed by the user)*: from the S17 build, these endings also apply to a tornado, with two changes ([AC-S17-05](S17-tornado.md)). The run waits for a taken vehicle's flight to finish, even past the 5 s after the cut. If the road holds, a taken vehicle ends the wait for a crossing: the run waits only for vehicles still on their way.
 
 - **AC-S4-05** `[Browser]` **The screen while it shakes.** Three bands that never overlap: the top bar, a status strip (`destroy-status`, `role=status`) and the bottom dock (`destroy-dock`). The camera fits the bridge, its supports and the vehicle between the strip and the dock.
   - **The dock:** the label "Earthquake" (not a button), then Strong, Severe and Extreme as a group with one shown chosen (`aria-pressed`), **Shake it!** (the only purple action), Traffic on/off, Edit and Put it back.
@@ -107,6 +109,7 @@ You open Destroy it from today's Sandbox screen, the starter bridge stands ready
   - The strip announces the first break and the ending once each, not every frame. It never covers the bridge or the vehicle.
   - Stripes over 90% follow the main lane's decision for the test view (AC-M23-66).
   - *Revised 2026-12-27 (play-test; [S11-destroy-buttons.md](S11-destroy-buttons.md); the user agreed; applies from the S11 build):* the dock's order, groups and look are AC-S11-01 and 04, and "Put it back" reads "Reset" (AC-S11-03).
+  - *Revised 2026-12-30 (S17, the tornado; agreed by the user)*: from the S17 build, the screen also serves the tornado, with its own button and strip words ([AC-S17-07](S17-tornado.md)).
 
 ### Endings
 
@@ -116,6 +119,7 @@ You open Destroy it from today's Sandbox screen, the starter bridge stands ready
   - **With Reduce Motion:** three stills instead of motion: just before, the moment (outlined), and after. "Next still" (`destroy-next-still`) steps through them, with "Still 1 of 3". Skip still works. There's no camera jolt, and the ground offset is drawn as S3 records it (AC-S3-09).
   - Replays use the same frames each time: the same frame shows the same picture.
   - **Other replays are untouched:** campaign, free-build and ordinary sandbox replays keep their frames exactly, with no new keys. The slow-motion replay here uses its own Skip and strip line, and adds nothing to the normal replay bar (`replay-bar`: no new button, mark or label).
+  - *Revised 2026-12-30 (S17, the tornado; agreed by the user)*: from the S17 build, after a tornado the replay shows the whole moment, with its own start and end ([AC-S17-06](S17-tornado.md)). Every other disaster keeps the window above.
 
 - **AC-S4-07** `[Browser]` + `[Logic]` **The end cards, the held ending and paper confetti.** One card (`destroy-card`, a labelled region with a heading), over the scene with the top bar still showing *(headings and buttons: check in play-test)*:
 
@@ -141,6 +145,7 @@ You open Destroy it from today's Sandbox screen, the starter bridge stands ready
   - *Revised 2026-12-27 (play-test; [S11-destroy-buttons.md](S11-destroy-buttons.md); the user agreed; applies from the S11 build):* the cards' "Put it back" button reads "Reset"; it does the same.
   - *Revised 2026-12-29 ([S15-ready-bridges.md](S15-ready-bridges.md); the user agreed; applies from the S15 build):* "if this is the starter" becomes "if this is a ready-made bridge".
   - *Revised 2026-12-29 ([S16-heavier-vehicle.md](S16-heavier-vehicle.md); the user agreed; applies from the S16 build):* the held and held-extreme cards also offer the next heavier vehicle, after the main button.
+  - *Revised 2026-12-30 (S17, the tornado; agreed by the user)*: from the S17 build, the cards also serve the tornado ([AC-S17-10](S17-tornado.md)). When it took a vehicle and the bridge held, the heading names the vehicle ("Your bridge held, but the car didn't!"), and "Watch the closest call" becomes "Watch it fly".
 
 ### Looking closer
 
@@ -178,6 +183,7 @@ You open Destroy it from today's Sandbox screen, the starter bridge stands ready
       - *Revised 2026-12-28 ([S13-plain-words.md](S13-plain-words.md); the user agreed; applies from the S13 build):* after a monster or rock call, the first-frame line has its own words (AC-S13-03).
     - Fixture to be found by the test writer: a saved bridge that breaks on the first frame after the press. *Not probed*: a risk if none exists. Then the case is checked in `[Logic]` against the tag rule alone.
   - Ordinary Force Analysis (campaign, free build, saved remixes in Build) is unchanged: no "Disaster moment", no new words, the same last-view saving.
+  - *Revised 2026-12-30 (S17, the tornado; agreed by the user)*: from the S17 build, all this also applies to a tornado. With Tornado chosen, Edit's button reads "Twist it!" ([AC-S17-10](S17-tornado.md)).
 
 ### For everyone, and size
 

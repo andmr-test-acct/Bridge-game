@@ -61,6 +61,7 @@
   - **When it broke on the first frame** after a monster or rock call, the next line reads "It broke at once, so there's no disaster moment to show. See it shows the estimate." Today's says "as the shaking began". The earthquake keeps today's line and today's explanation.
   - The figures keep today's words, including "during the monster's visit" or "during the meteor strike" *(check in play-test: does that jar?)*.
   - *Probed 2026-12-28 (same script):* the starter at Extreme. With the monster truck the road snaps at frame 49, for the monster and the meteor alike. With the train it's frame 56. The first thump is at frame 96. With the car it's frame 100 for the monster and 97 for the meteor, so today's explanation stays.
+  - *Revised 2026-12-30 (S17, the tornado; agreed by the user)*: from the S17 build, when the first piece breaks less than 1.5 s after a tornado is called, the line is "It broke before the tornado reached the bridge." This also holds when another disaster came before ([AC-S17-04](S17-tornado.md)).
 
 - **AC-S13-04** `[Browser]` **The card fits, and works for everyone.** At 1024 × 768 and 1180 × 820 (touch), and 1280 × 720, 1280 × 800 and 1366 × 768, with the tests' wide font, for the starter's earthquake and for the longest card (a first-frame break):
   - The whole card shows without scrolling, and it stays clear of the top bar.
