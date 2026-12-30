@@ -8,7 +8,7 @@ import { MATERIALS } from '../../core/materials';
 import { atan2, hypot } from '../../core/trig';
 import { choiceVehicles, vehicleWord, type VehicleChoice } from '../../core/vehicles';
 import { createSimulation, levelRoad, type Simulation } from '../../physics/dynamic/simulation';
-import { createEvents, type SimEvents } from '../../physics/events/engine';
+import { createEvents, type SimEvents, KINDS } from '../../physics/events/engine';
 import { MONSTER_SECONDS, THUMP_TIMES } from '../../physics/events/monster';
 import { ROCK_SECONDS } from '../../physics/events/rock';
 import { PATH, TAKES, TORNADO_SECONDS } from '../../physics/events/tornado';
@@ -17,6 +17,7 @@ import { EventHistory } from '../../replay/event-history';
 import type { ReplayFrame } from '../../replay/frame';
 import { monsterSpot, nextSpot } from '../../sandbox/monster-spot';
 import { failureLine } from '../../scoring/banner';
+import { STRENGTHS, type Press } from '../../learning/destroy-words';
 
 export type Phase = 'ready' | 'shaking' | 'settling' | 'ended';
 export type Ending = 'fell' | 'cut' | 'damaged' | 'held' | 'held-extreme';
@@ -150,6 +151,24 @@ export class DisasterRun {
   /** Would a call now be taken? */
   get ready(): boolean {
     return !(this.cut !== null && this.phase === 'ended') && !this.visiting && this.frame - this.pressed >= PRESS_GAP;
+  }
+
+  /** Every press since the bridge was whole. */
+  get presses(): Press[] {
+    return this.events.commands.map(({ command }) => ({ kind: KINDS[command.type], strength: command.strength }));
+  }
+
+  /** Raising the same disaster on a bridge with nothing broken starts fresh, but never snow. */
+  startsFresh(strength: EventStrength): boolean {
+    const { presses, disaster } = this;
+    const { broken, loose } = this.tally;
+    return presses.length > 0 && disaster !== 'snow' && !broken && !loose
+      && presses.every((p) => p.kind === disaster && STRENGTHS.indexOf(strength) > STRENGTHS.indexOf(p.strength));
+  }
+
+  /** Which press the first break came in, counted from 0. */
+  get brokeIn(): number {
+    return this.events.commands.filter((c) => c.frame < this.firstBreak!.frame).length - 1;
   }
 
   choose(disaster: EventKind): void {

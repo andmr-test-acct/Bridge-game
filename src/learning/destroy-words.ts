@@ -7,6 +7,38 @@ export const DISASTER_NAMES: Record<EventKind, string> = { quake: 'Earthquake', 
 /** "Severe earthquake", "Severe monster". */
 const what = (s: EventStrength, kind: EventKind) => `${STRENGTH_NAMES[s]} ${kind === 'rock' && s === 'extreme' ? 'meteor' : DISASTER_NAMES[kind].toLowerCase()}`;
 
+// S19: the cards name the disasters since the bridge was whole.
+export interface Press { kind: EventKind; strength: EventStrength }
+/** "severe earthquake", "extreme avalanche". */
+const one = ({ kind, strength }: Press) => (kind === 'snow' && strength === 'extreme' ? 'extreme avalanche' : what(strength, kind).toLowerCase());
+const many = (p: Press) => one(p) + (p.kind === 'tornado' ? 'es' : 's');
+const a = (p: Press) => (p.strength === 'extreme' ? 'an' : 'a');
+const capital = (s: string) => s[0].toUpperCase() + s.slice(1);
+const alike = (p: Press[]) => p.every((b) => one(b) === one(p[0]));
+const nth = (n: number) => ['first', 'second', 'third'][n - 1] ?? n + (n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] ?? 'th');
+/** The end card: the last disaster, and what came before it. */
+export function story(p: Press[]): string {
+  const before = p.length - 1, name = capital(one(p[before]));
+  if (!before) return name;
+  if (alike(p)) return `${name}, ${p.length} in a row`;
+  return `${name}, after ${before === 1 ? `${a(p[0])} ${one(p[0])}` : `${before} other disasters`}`;
+}
+/** Why did it break?: which disaster broke something first (`i`, from 0), when it wasn't the last. */
+export function brokeLine(p: Press[], i: number): string | null {
+  const last = p[p.length - 1], name = one(p[i]);
+  if (i === p.length - 1) return null;
+  if (alike(p)) return `That was in the ${nth(i + 1)} of ${p.length} ${many(last)}.`;
+  if (name === one(last)) return `That was in an earlier ${name}.`;
+  return `That was in ${p.filter((b) => one(b) === name).length > 1 ? a(p[i]) : 'the'} ${name}, before the ${one(last)}.`;
+}
+/** Why did it break?: the disasters in order, short. */
+export function order(p: Press[]): string {
+  const first = capital(one(p[0]));
+  if (p.length === 1) return first;
+  if (alike(p)) return `${p.length} ${many(p[0])}`;
+  return `${first}, then ${p.length === 2 ? one(p[1]) : `${p.length - 1} more disasters`}`;
+}
+
 export const DESTROY_WORDS = {
   name: 'Destroy it',
   scene: 'Bridge in the earthquake',
@@ -75,7 +107,7 @@ export const DESTROY_WORDS = {
   },
   tally: ({ broken, pieces, loose }: { broken: number; pieces: number; loose: number }) =>
     `${broken} of ${pieces} pieces broke. ${loose ? `${loose} support${loose > 1 ? 's' : ''}` : 'No supports'} came loose.`,
-  held: (s: EventStrength, kind: EventKind) => `${kind === 'snow' && s === 'extreme' ? 'Extreme avalanche' : what(s, kind)} · Road open.`,
+  held: (p: Press[]) => `${story(p)} · Road open.`,
   wasOff: 'Traffic was off.',
   watch: 'Watch again',
   watchClosest: 'Watch the closest call',
