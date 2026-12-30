@@ -215,3 +215,21 @@ test.describe('laptop: every way in to Create', () => {
     await closeHelp(page, LAPTOP);
   });
 });
+
+test.describe('saved bridges with long names', () => {
+  for (const view of VIEWS)
+    test.describe(view.name, () => {
+      test.use({ ...contextOf(view), deviceScaleFactor: 1 });
+
+      for (const [what, name] of [['a long name', 'My stone arch with forty characters in i'], ['one long word', 'W'.repeat(40)]])
+        test(`AC-S20-01: ${view.name}: a saved bridge with ${what}: nothing overlaps or leaves the screen`, async ({ page }) => {
+          await boot(page, build.url(), seed([{ name }]), cleared);
+          await list(page);
+          await page.getByRole('group', { name: /\bs1\b/ }).getByRole('button', { name: /^Open/ }).click();
+          await expect(byTestId(page, 'help-button')).toBeVisible();
+          expect(await overlaps(page, '.toolbar')).toEqual([]);
+          const cut = await byTestId(page, 'level-title').locator('.name').evaluate((e) => e.scrollHeight > e.clientHeight + 1);
+          if (what === 'a long name') expect(cut, 'the whole name shows, on two lines').toBe(false);
+        });
+    });
+});

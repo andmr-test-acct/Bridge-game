@@ -105,3 +105,10 @@ Sizes: 1366 × 768 and 1280 × 720 with a mouse, 1024 × 768 with touch, in the 
 | AC-M32-03 | Why's count sentence in the levels | Also in Create and Discover |
 
 The test-writer lists any other old test that expects no Help (known: the M26, M28 and M29 Discover tests).
+
+## Notes for the build (found by running the tests on a rough version, 2026-12-30)
+- **Long saved names.** With Help in, a 40-character name is cut off at 1280 x 720, and one long word pushes Test off the screen (1280 and 1024). What fixed both: on saved bridges, a 120 px cost slot at 1200 to 1365 px wide (not on an unsaved Create site), and `min-width: 0` on the toolbar's title.
+- The same cost slot also keeps famous bridges' names clear of the second row with "Discover" shown. **Open question for the user:** use it in place of hiding the word.
+- **The links** ("What does this mean?" and "?") make the Force Analysis strip 2 px taller than Edit's, which has none (AC-S4-08, AC-S18-04). What fixed it: `margin-block: -7px` on those two links.
+- **Size (rough, on M32 at e44f8aa, 644,955 bytes):** with the cost slot alone 647,920 (+2,965); with the hidden word as well 648,123 (+3,168, over AC-S20-12's 3,000).
+
