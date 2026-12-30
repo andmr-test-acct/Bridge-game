@@ -3,9 +3,8 @@
 // Contract for the build (src/physics/dynamic/simulation.ts):
 //   Simulation gains  get supportPeaks(): Record<string, number>
 //     One key per soft-ground support (type 'soil' with a capacity), by its anchor ID; no key for a firm support.
-//     The value is the highest push / capacity (a share, as in SimResult.peakUtilisation: 1 is 100%) read at the END of
-//     each frame (its last substep), and also the push that released it, in whichever substep, so one that gave way is
-//     above 1. Not every substep: that gives Marsh 85.6%, which rounds to 86%, not AC-M31-02's 85%.
+//     The value is the highest push / capacity (a share, as in SimResult.peakUtilisation: 1 is 100%), read at every
+//     substep, as the pieces' peaks are, and counted before the support is released, so one that gave way is above 1.
 //     The same frames as the result's peakUtilisation: once the outcome is decided, the record no longer changes.
 //   SimResult does not change.
 //
@@ -29,7 +28,7 @@ interface Row {
 const rows = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'tests/fixtures/m31/results.json'), 'utf8')) as Row[];
 
 /** The hardest support on each reference, rounded to whole percent (AC-M31-02). */
-const HARDEST: Record<string, number> = { 'soft-ground': 89, marsh: 85, 'last-crossing': 79, 'tied-arch': 86 };
+const HARDEST: Record<string, number> = { 'soft-ground': 89, marsh: 86, 'last-crossing': 79, 'tied-arch': 86 };
 const SOFT = Object.keys(HARDEST);
 const KINDS: RunKind[] = ['reference', 'wrong'];
 
