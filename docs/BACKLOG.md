@@ -2,14 +2,13 @@
 
 **A copy, not the live list.** The live backlog is the board (link in `CLAUDE.md`, "The backlog"). Don't edit this page: change the board, then run `npm run backlog:copy`. Within a stage, the top row comes first.
 
-## Now (2)
+## Now (1)
 
 | Card | What | Category | Type | Owner | Size | Notes |
 |---|---|---|---|---|---|---|
 | B-077 | Keep the disaster's picture and result card until you change the bridge | UI/UX | feature | Sandbox | Small | After a disaster, going to Edit and back used to throw away the result card, and the disaster's picture went when you closed Force Analysis. Now both stay until you change the bridge, and the other label reads "Without the disaster". Built and tested, not yet published. Waiting for your yes to open the pull request. [Link](https://github.com/andmr-test-acct/Bridge-game/blob/claude/modest-babbage-mbzc29/docs/acceptance/S18-keep-disaster.md) |
-| B-098 | Rework Help, with a Force Analysis section | UI/UX | feature | Campaign | Large | The levels' new Help is being built (chat "Build M30: the new Help", opened 30 December). You play it before any merge. Then recording how close supports came to their limit, then result lines and links. [Link](https://github.com/andmr-test-acct/Bridge-game/blob/claude/modest-pasteur-46ep1k/docs/acceptance/M30-help.md) |
 
-## Waiting on you (13)
+## Waiting on you (14)
 
 | Card | What | Category | Type | Owner | Size | Notes |
 |---|---|---|---|---|---|---|
@@ -26,6 +25,7 @@
 | B-078 | Redesign the opening screen: four sections and Continue | UI/UX | feature | Campaign |  | Merged and live on 29 December (pull request #178). Left: play it on your laptop and iPad (M27, AC-M27-13). [Link](https://github.com/andmr-test-acct/Bridge-game/pull/178) |
 | B-084 | Play-test the four small fixes (M24) | UI/UX | check | Campaign | Small | Merged without your play-test. Try Continue after changing a Sandbox bridge, the Moving around line in Help, and on the iPad the win panel on River crossing. AC-M24-10. Laptop and real iPad. [Link](https://github.com/andmr-test-acct/Bridge-game/pull/170) |
 | B-085 | Quick check of the smaller game file (M25) | Architecture & engineering | check | Campaign | Small | Play a few levels and open a Sandbox bridge: nothing should look or behave differently. AC-M25-12. [Link](https://github.com/andmr-test-acct/Bridge-game/pull/171) |
+| B-098 | Rework Help, with a Force Analysis section | UI/UX | feature | Campaign | Large | The levels' new Help is built and reviewed; not merged. Waiting for your play-test (AC-M30-10) with the file from the build chat. Then recording how close supports came to their limit, then result lines and links. [Link](https://github.com/andmr-test-acct/Bridge-game/blob/claude/modest-pasteur-46ep1k/docs/acceptance/M30-help.md) |
 
 ## Next (2)
 
