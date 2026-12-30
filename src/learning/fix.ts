@@ -42,6 +42,8 @@ export interface FixInput extends DiagnosisInput {
   hints: boolean;
   /** How many of them you've seen. */
   seen?: number;
+  /** Create or Discover: no estimate's count and no link to Help, which doesn't open there (M32 is for levels). */
+  unscored?: boolean;
 }
 
 const step = ([title, text]: readonly [string, string], more: string | null = null): StepWords => ({ title, text, more });
@@ -129,13 +131,13 @@ export function fixFor(input: FixInput): Fix {
     steps: {
       try: tryThis,
       where: step(where, d.seeIt.kind === 'analysis' ? W.more.forces : null),
-      why: step([d.card.title, d.card.why + counted(input)], W.more.physics),
+      why: step([d.card.title, input.unscored ? d.card.why : d.card.why + counted(input)], W.more.physics),
       rewatch: step([failure?.memberId || failure?.anchorId ? W.rewatch.broke : W.rewatch.happened, W.rewatch.text], W.more.again),
     },
     note: first ? null : { title: tryThis.title, text: tryThis.text },
     marks,
     physics: { what: d.card.what, text: d.card.physics },
     seeIt: d.seeIt,
-    help: helpFor(d.rule, row, failure?.mode),
+    help: input.unscored ? null : helpFor(d.rule, row, failure?.mode),
   };
 }
