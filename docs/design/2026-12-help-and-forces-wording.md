@@ -59,12 +59,14 @@ Not included: arrows, + and −, and Space with a drag. Moving around already gi
 | Entry | Words |
 |---|---|
 | Stretched or squeezed? | Blue is stretched, red is squeezed. Neither is bad |
-| How hard? | Green is easy, yellow is working hard, striped red is near its limit |
+| How hard? | Green has strength to spare. Yellow is working hard. Striped red is near its limit |
 | Long pieces bend | Squeeze a long piece and it bends. Twice as long holds a quarter as much |
 | Estimate or test? | Estimate is a normal crossing. From your test is just before the first break |
 | This bridge can move | Ringed joints are free to swing. Triangles hold them still |
 | Help me fix it | After a failed test: what to try, where it broke, why, and a slow Rewatch |
 | Pause and replay | Pause a test any time. Then replay it slowly, or step by step |
+
+*Changed 2026-12-30 (the user: "green is easy" doesn't make sense).* The key in Force Analysis's How hard? view says "Easy" too. Proposed there: **Strength to spare** (`hardKey` in `src/learning/forces.ts`; needs a dated revision, and its width measured). The pictures were taken before this change.
 
 **Measured** in a rough version on `main` 4627307 (`help-and-forces/rough-help.patch`), in the tests' font (DejaVu Sans), everything unlocked, on Suspension:
 
