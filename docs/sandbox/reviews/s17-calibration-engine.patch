@@ -1,0 +1,217 @@
+diff -ruN base/src/core/event-plan.ts w2/src/core/event-plan.ts
+--- base/src/core/event-plan.ts	2026-12-29 20:51:39.000000000 +0000
++++ w2/src/core/event-plan.ts	2026-12-30 06:36:14.844870547 +0000
+@@ -1,6 +1,6 @@
+ // A disaster, as plain data (S3): what happens, how strong, when and with which seed. JSON-safe, so a level, a challenge
+ // or a saved session can hold one, and the same plan always gives the same run. DOM-free.
+-export type EventKind = 'quake' | 'monster' | 'rock' | 'snow';
++export type EventKind = 'quake' | 'monster' | 'rock' | 'snow' | 'tornado';
+ export type EventStrength = 'strong' | 'severe' | 'extreme';
+ 
+ /** Rumble the ape or, at Extreme, Rift the reptile (S5). */
+diff -ruN base/src/physics/dynamic/simulation.ts w2/src/physics/dynamic/simulation.ts
+--- base/src/physics/dynamic/simulation.ts	2026-12-29 20:51:39.000000000 +0000
++++ w2/src/physics/dynamic/simulation.ts	2026-12-30 06:36:14.845543055 +0000
+@@ -17,6 +17,7 @@
+ import { MATERIALS, type MaterialId, type MaterialTable } from '../../core/materials';
+ import { VEHICLES, isVehicleId, type Vehicle } from '../../core/vehicles';
+ import { GRAVITY } from '../constants';
++import { T, centre, under } from '../events/tornado';
+ import type { SimEvents } from '../events/engine';
+ import type { LoadModifier, ModifierNode } from '../loads/modifiers';
+ import { modelFromDesign } from '../static/analyse';
+@@ -565,6 +566,25 @@
+           lay(i, snow.laid * span + snow.road * covered);
+         }
+       }
++      const wind = this.events.wind(t);
++      if (wind) {
++        const c = centre(wind.since, this.road.start.x, this.road.end.x);
++        for (let i = 0; i < this.ma.length; i++) {
++          if (this.broken[i] && !T.brokenToo) continue;
++          if (this.cable[i]) continue;
++          const share = this.roadMembers.includes(i) ? 1 : T.web;
++          if (!share) continue;
++          const a = this.ma[i], b = this.mb[i], xa = px[a], xb = px[b];
++          const [len, at] = under(Math.min(xa, xb), Math.max(xa, xb), c);
++          if (!len) continue;
++          const u = (at - xa) / (xb - xa);
++          const vyM = vy[a] * (1 - u) + vy[b] * u, vxM = vx[a] * (1 - u) + vx[b] * u;
++          const f = wind.lift * KN * share * len;
++          const up = f * Math.min(1, Math.max(0, 1 - vyM / T.limit));
++          const side = -((at - c) / T.half) * T.pull * f * Math.max(0, 1 - Math.abs(vxM) / T.limit);
++          fy[a] += up * (1 - u); fy[b] += up * u; fx[a] += side * (1 - u); fx[b] += side * u;
++        }
++      }
+       // Rocks and meteors (S9): they hit the highest unbroken piece under them, whatever it is.
+       const top = (x: number, below: number) => {
+         let best: { segment: number; u: number; y: number } | null = null;
+@@ -592,6 +612,16 @@
+       }
+     }
+ 
++    // Grab
++    const gw = this.events?.wind(t);
++    if (gw && T.takes && gw.since >= T.at && gw.since <= T.at + T.seconds) {
++      const c = centre(gw.since, this.road.start.x, this.road.end.x);
++      for (const d of this.drivers) {
++        if (d.state !== 'driving' || !T.takes.includes(d.spec.id)) continue;
++        const w = d.wheels(), mid = (w[0].x + w[w.length - 1].x) / 2;
++        if (mid > this.road.start.x && mid < this.road.end.x && Math.abs(mid - c) < T.reach) { d.state = 'taken'; (this as any).grabs ??= []; (this as any).grabs.push({ t, id: d.spec.id, x: mid, c }); }
++      }
++    }
+     // Vehicles: drive, then press on the road under their wheels.
+     let onBridge = false;
+     for (let v = 0; v < this.drivers.length; v++) {
+@@ -800,7 +830,8 @@
+ 
+   /** Once every vehicle has crossed, the same ones set off again after a short gap. */
+   private repeatTraffic(time: number): void {
+-    if (!this.drivers.length || !this.drivers.every((d) => d.finished)) return;
++    if (!this.drivers.length || !this.drivers.every((d) => d.finished || d.state === 'taken')) return;
++    if (this.drivers.some((d) => d.state === 'taken') && (this.events!.commands.at(-1)?.frame ?? 0) / 60 <= (this as any).grabs.at(-1).t) return;
+     this.nextCrossing ??= this.frame + REPEAT_FRAMES;
+     if (this.frame < this.nextCrossing) return;
+     this.nextCrossing = null;
+diff -ruN base/src/physics/dynamic/vehicles.ts w2/src/physics/dynamic/vehicles.ts
+--- base/src/physics/dynamic/vehicles.ts	2026-12-29 20:51:39.000000000 +0000
++++ w2/src/physics/dynamic/vehicles.ts	2026-12-30 06:36:14.845574181 +0000
+@@ -82,7 +82,7 @@
+   weight: number;
+ }
+ 
+-export type VehicleState = 'driving' | 'finished' | 'hanging' | 'falling';
++export type VehicleState = 'driving' | 'finished' | 'hanging' | 'falling' | 'taken';
+ 
+ /** How a vehicle that has left the road moves: tipping about a wheel, or dropping. */
+ interface OffRoad {
+@@ -174,6 +174,14 @@
+    * loads its wheels put on road members.
+    */
+   step(h: number, road: Road, gravity: number, maxFront = Infinity, terrain: Terrain = NO_TERRAIN): WheelLoad[] {
++    if (this.state === 'taken') {
++      const me = this as any; me.gone = (me.gone ?? 0) + h;
++      const keep = 1 - me.gone / (globalThis as any).FADE;
++      if (!(keep > 0)) return [];
++      const out: WheelLoad[] = [];
++      this.spec.axles.forEach((a, i) => { const q = nearest(road.surfaces(this.front - a.offset), this.wheelY[i]); if (q && q.segment >= 0) out.push({ segment: q.segment, t: q.t, weight: this.spec.mass * gravity * a.share * keep }); });
++      return out;
++    }
+     if (this.state === 'falling') {
+       this.fall(h, gravity, terrain);
+       return [];
+@@ -437,7 +445,7 @@
+  * from one left hanging, and drives on after one that has fallen.
+  */
+ export function furthestFront(behind: DrivenVehicle, ahead: DrivenVehicle | null): number {
+-  if (!ahead || ahead.finished) return Infinity;
++  if (!ahead || ahead.finished || ahead.state === 'taken') return Infinity;
+   if (behind.spec.id === 'wagon' && ahead.still) return -Infinity;
+   if (ahead.state === 'hanging') return ahead.rear - CONVOY_GAP;
+   return ahead.fallen ? Infinity : ahead.rear - 1;
+diff -ruN base/src/physics/events/engine.ts w2/src/physics/events/engine.ts
+--- base/src/physics/events/engine.ts	2026-12-29 20:51:39.000000000 +0000
++++ w2/src/physics/events/engine.ts	2026-12-30 06:36:14.845592898 +0000
+@@ -6,10 +6,11 @@
+ import { MONSTER_SECONDS, thumpLoads } from './monster';
+ import { launch, ROCK_SECONDS, stepBodies, type Body, type BodyLoad, type TopAt } from './rock';
+ import { quake, QUAKE_SECONDS, type Shake } from './quake';
++import { T } from './tornado';
+ import { SNOW, SNOW_SECONDS, storm, type Snow } from './snow';
+ 
+ /** `aim`: the disaster's spot (m along x). */
+-export type EventCommand = { type: 'shake' | 'snow'; strength: EventStrength } | { type: 'thump'; strength: EventStrength; aim: number } | { type: 'rocks'; strength: EventStrength; aim: number };
++export type EventCommand = { type: 'shake' | 'snow' | 'tornado'; strength: EventStrength } | { type: 'thump'; strength: EventStrength; aim: number } | { type: 'rocks'; strength: EventStrength; aim: number };
+ 
+ export interface SimEvents {
+   /** The simulation is about to step this frame: start what is due. */
+@@ -23,6 +24,7 @@
+   contact(t: number, h: number, top: TopAt): BodyLoad[];
+   /** The snow on the bridge at time t (s); null until the first snow call (S10). */
+   snow(t: number): Snow | null;
++  wind(t: number): { since: number; lift: number } | null;
+   /** What a replay's frame records of the ground, and of the monster, at time t. */
+   moment(t: number): EventMoment;
+   /** What to record on a failure or a result at time t. */
+@@ -39,7 +41,7 @@
+ /** So that a visit ends on its own frame, whatever the rounding of its start. */
+ const EPS = 1e-9;
+ /** What each call sets off. */
+-const KINDS = { shake: 'quake', thump: 'monster', rocks: 'rock', snow: 'snow' } as const;
++const KINDS = { shake: 'quake', thump: 'monster', rocks: 'rock', snow: 'snow', tornado: 'tornado' } as const;
+ 
+ export function createEvents(plan: EventPlan): SimEvents {
+   const queue: EventCommand[] = [];
+@@ -80,7 +82,8 @@
+   const visiting = (t: number) => kind === 'monster' && aim !== null && t >= start && t - start < MONSTER_SECONDS - EPS;
+   const falling = (t: number) => bodies.length > 0 && t >= start && t - start < ROCK_SECONDS - EPS;
+   const snowing = (t: number) => kind === 'snow' && snowfall !== null && t >= began && t - began < SNOW_SECONDS - EPS;
+-  const acting = (t: number) => shaking(t) || visiting(t) || falling(t) || snowing(t);
++  const windy = (t: number) => kind === 'tornado' && start >= 0 && commands.length > 0 && t >= start && t - start < T.visit - EPS;
++  const acting = (t: number) => windy(t) || shaking(t) || visiting(t) || falling(t) || snowing(t);
+ 
+   const ground = (t: number) => (shaking(t) ? shake!.ground(t - start) : STILL);
+ 
+@@ -96,6 +99,7 @@
+     get bodies() { return bodies; },
+     contact: (t, h, top) => falling(t) ? stepBodies(bodies, t - start, h, top) : [],
+     snow,
++    wind: (t) => (windy(t) ? { since: t - start, lift: T[strength] } : null),
+     push: (t) => (visiting(t) ? thumpLoads(strength, aim!, t - start) : []),
+     moment: (t) => {
+       const { ax, ay } = ground(t);
+diff -ruN base/src/physics/events/tornado.ts w2/src/physics/events/tornado.ts
+--- base/src/physics/events/tornado.ts	1970-01-01 00:00:00.000000000 +0000
++++ w2/src/physics/events/tornado.ts	2026-12-30 06:36:14.845602445 +0000
+@@ -0,0 +1,12 @@
++
++export const T: any = { strong: 4, severe: 12, extreme: 20, half: 3, web: 0.15, at: 1.5, seconds: 5.5, visit: 8, limit: 12, pull: 0.5, reach: 2.2, takes: null };
++/** centre x at `since`, its leading edge at the road's right end at T.at, trailing edge off the left end after T.seconds. */
++export const centre = (since: number, x0: number, x1: number) => x1 + T.half - ((since - T.at) / T.seconds) * (x1 - x0 + 2 * T.half);
++/** integral of (1-d^2) dx over [a,b], and its centroid */
++export function under(a: number, b: number, c: number): [number, number] {
++  const lo = Math.max(-1, (a - c) / T.half), hi = Math.min(1, (b - c) / T.half);
++  if (hi <= lo) return [0, 0];
++  const I = (d: number) => d - (d * d * d) / 3, M = (d: number) => (d * d) / 2 - (d * d * d * d) / 4;
++  const i = I(hi) - I(lo);
++  return [i * T.half, c + (T.half * (M(hi) - M(lo))) / i];
++}
+diff -ruN base/src/ui/sandbox/disaster-run.ts w2/src/ui/sandbox/disaster-run.ts
+--- base/src/ui/sandbox/disaster-run.ts	2026-12-29 20:51:39.000000000 +0000
++++ w2/src/ui/sandbox/disaster-run.ts	2026-12-30 06:36:14.846837901 +0000
+@@ -23,7 +23,7 @@
+ /** Presses this close to the last one don't count (frames). */
+ const PRESS_GAP = 60;
+ /** No call is taken until the monster has gone, the rocks have fallen or it has stopped snowing (frames). */
+-const VISIT_FRAMES = { monster: MONSTER_SECONDS * 60, rock: ROCK_SECONDS * 60, snow: SNOW_SECONDS * 60 };
++const VISIT_FRAMES = { monster: MONSTER_SECONDS * 60, rock: ROCK_SECONDS * 60, snow: SNOW_SECONDS * 60, tornado: 480 };
+ /** With no traffic, it has held this long after the shaking stops. */
+ const HELD_FRAMES = 60;
+ /** With traffic, a vehicle has this long after the shaking stops to cross. */
+@@ -129,7 +129,7 @@
+   /** The last disaster, even when the next choice is different. */
+   get lastKind(): EventKind {
+     const { look } = this;
+-    return look === 'rocks' || look === 'meteor' ? 'rock' : look === 'snow' || look === 'avalanche' ? 'snow' : look ? 'monster' : 'quake';
++    return look === 'rocks' || look === 'meteor' ? 'rock' : look === 'snow' || look === 'avalanche' ? 'snow' : (look as string) === 'tornado' ? 'tornado' : look ? 'monster' : 'quake';
+   }
+ 
+   /** The call that produced a recorded frame, even in an earlier first-break replay. */
+@@ -160,6 +160,7 @@
+   /** Sets off the chosen disaster on the bridge as it stands, damage and all, also after it has held. `keep` holds the spot. */
+   call(strength: EventStrength, keep = false): void {
+     if (!this.ready) return;
++    if (this.disaster === 'tornado') { this.forget(); this.pressed = this.frame; this.strength = strength; this.phase = 'shaking'; this.ending = this.stopped = null; this.look = 'tornado' as any; this.events.command({ type: 'tornado', strength }); return; }
+     const { disaster } = this;
+     const snow = disaster === 'snow';
+     const aimed = disaster !== 'quake' && !snow;
+@@ -256,7 +257,8 @@
+       if ((snow || !this.visiting) && (frame - Math.max(this.cut, this.broke) > QUIET_FRAMES || frame - this.cut >= FALL_FRAMES)) this.end(this.fell() ? 'fell' : 'cut');
+     } else if (this.stopped !== null) {
+       const since = frame - this.stopped;
+-      if (this.traffic ? crossed : since >= HELD_FRAMES) {
++      const tk = sim.vehicles.some((v) => (v.state as string) === 'taken');
++      if (this.traffic && tk ? since >= HELD_FRAMES && sim.vehicles.every((v) => (v.state as string) === 'taken' || v.finished) : this.traffic ? crossed : since >= HELD_FRAMES) {
+         const { broken, loose } = this.tally;
+         // The monster hits an empty road just as hard, and snow weighs the same, so their Extreme counts with traffic off; a quake's doesn't.
+         this.end(broken || loose ? 'damaged' : this.strength === 'extreme' && (this.look || this.traffic) ? 'held-extreme' : 'held');
