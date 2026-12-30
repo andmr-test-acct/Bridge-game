@@ -1,5 +1,6 @@
 // What the scenery behind the bridge shows in one frame (M14c, AC-M14-19 to 24). DOM-free: `sceneryOf` says what
 // `drawScenery` draws, as `drawnStructure` does for the bridge (M14a), so the tests and the hook read the same numbers.
+import type { Backdrop } from './backdrop';
 import type { Bounds, Vec2 } from '../core/geometry';
 import { mix } from '../core/colour';
 import { riverbedYAt, type LevelSpec, type Tower, type ShipChannel } from '../core/level';
@@ -96,8 +97,8 @@ export interface Scenery {
   banks: { index: number; ground: Ground; soilAnchors: string[]; fill: string; cap: string; outline: { colour: string; width: number } }[];
   farWall: null | { box: Bounds; colour: string };
   floor: SceneFloor & { clipY: number };
-  /** Sydney's backdrop (M26), in place of the ridges and the gorge. */
-  harbour?: true;
+  /** Discover city backdrop, in place of ridges and the gorge. */
+  backdrop?: Backdrop;
   haze: null | { top: number; bottom: number; colour: string; alpha: number };
   towers?: Tower[];
   shipChannel?: ShipChannel;
@@ -290,7 +291,7 @@ export interface SceneryFacts {
   /** The floor without `clipY`, which depends on the camera. */
   floor: Floor;
   props: Prop[];
-  harbour?: true;
+  backdrop?: Backdrop;
 }
 
 const factsCache = new WeakMap<LevelSpec, SceneryFacts>();
@@ -316,10 +317,10 @@ export function sceneryFacts(level: LevelSpec): SceneryFacts {
     floor,
     props: propsOf(level, mood, floor),
   };
-  if (level.id === 'discover-sydney') {
-    facts.harbour = true;
-    facts.props = [];
-  }
+  if (level.id === 'discover-sydney') facts.backdrop = 'sydney';
+  if (level.id === 'discover-brooklyn') facts.backdrop = 'brooklyn';
+  if (level.id === 'discover-sea-link') facts.backdrop = 'sea-link';
+  if (facts.backdrop) facts.props = [];
   factsCache.set(level, facts);
   return facts;
 }
@@ -342,6 +343,7 @@ export function sceneryOf(level: LevelSpec, camera: Camera, opts: SceneryOpts): 
   const mood = MOODS[m.id];
   const facts = sceneryFacts(level);
   const floor = facts.floor;
+  const city = facts.backdrop && facts.backdrop !== 'sydney';
   const canyon = mood.floor.kind === 'canyon';
   const road = roadLevel(level);
   const originX = camera.worldToScreen({ x: 0, y: 0 }).x;
@@ -352,8 +354,8 @@ export function sceneryOf(level: LevelSpec, camera: Camera, opts: SceneryOpts): 
     mood: m,
     look: opts.look,
     sky: { stops: [mood.sky[0], mood.sky[1], mood.sky[2]], horizonY: camera.worldToScreen({ x: 0, y: road + (canyon ? 3 : 0) }).y },
-    sun: mood.sun ? { at: opts.sunAt ?? { x: width * (mood.sun.side === 'left' ? 0.12 : 0.88), y: height * 0.22 }, radius: SUN_RADIUS, colour: mood.sun.colour, side: mood.sun.side } : null,
-    clouds: cloudsOf(mood, width, height, clock),
+    sun: !city && mood.sun ? { at: opts.sunAt ?? { x: width * (mood.sun.side === 'left' ? 0.12 : 0.88), y: height * 0.22 }, radius: SUN_RADIUS, colour: mood.sun.colour, side: mood.sun.side } : null,
+    clouds: city ? [] : cloudsOf(mood, width, height, clock),
     parallax: { far: 0.3 * originX, near: 0.6 * originX },
     banks: facts.banks,
     farWall: facts.farWall,
@@ -362,7 +364,7 @@ export function sceneryOf(level: LevelSpec, camera: Camera, opts: SceneryOpts): 
     props: facts.props,
     ...(level.towers && { towers: level.towers }),
     ...(level.shipChannel && { shipChannel: level.shipChannel }),
-    ...(facts.harbour && { harbour: true as const }),
+    ...(facts.backdrop && { backdrop: facts.backdrop }),
     wash: opts.look === 'fa' || opts.look === 'compare' ? FA_WASH : 0,
     grid: plan
       ? {

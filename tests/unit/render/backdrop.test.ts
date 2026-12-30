@@ -1,0 +1,65 @@
+import { describe, expect, it, vi } from 'vitest';
+import { backdropRect, drawBrooklynTowers, drawCity, onBackdropReady } from '../../../src/render/backdrop';
+import { Camera } from '../../../src/render/camera';
+import { BRIDGES } from '../../../src/discover/bridges';
+import { sceneryOf } from '../../../src/render/scenery';
+
+const camera = new Camera({ zoom: 50, center: { x: 0, y: 0 }, viewport: { width: 1000, height: 800 } });
+
+describe('Discover backdrop', () => {
+  it('aligns the expanded image frames to the road anchor, including after panning and zooming', () => {
+    expect(backdropRect(camera, 'brooklyn')).toEqual([-700, -1100, 4000, 2100]);
+    expect(backdropRect(camera, 'sea-link')).toEqual([-700, -1100, 3800, 2100]);
+    expect(backdropRect(camera, 'stone')).toEqual([800, -30, 1000, 615]);
+    const moved = new Camera({ zoom: 25, center: { x: 16, y: -4 }, viewport: camera.viewport });
+    expect(backdropRect(moved, 'brooklyn')).toEqual([-500, -450, 2000, 1050]);
+    expect(backdropRect(moved, 'stone')).toEqual([250, 85, 500, 307.5]);
+  });
+  it('preserves Sydney and suppresses the generated sun, clouds and props for the new cities', () => {
+    for (const bridge of BRIDGES) {
+      const s = sceneryOf(bridge.level, camera, { look: 'build', clock: 0, reducedMotion: false, gridSize: 0.5, coarsePointer: false });
+      expect(s.backdrop).toBe(bridge.id);
+      expect(s.props).toEqual([]);
+      if (bridge.id !== 'sydney') {
+        expect(s.sun).toBeNull();
+        expect(s.clouds).toEqual([]);
+      }
+    }
+  });
+  it('fills the entire view even if images are unavailable and extends both sides of a loaded city', () => {
+    const ctx = { fillStyle: '', fillRect: vi.fn(), drawImage: vi.fn() };
+    const c = ctx as unknown as CanvasRenderingContext2D;
+    const wide = new Camera({ zoom: 5, center: { x: 16, y: -4 }, viewport: camera.viewport });
+    drawCity(c, wide, 'brooklyn');
+    expect(ctx.fillRect).toHaveBeenCalledWith(0, 0, 1000, 800);
+    expect(ctx.drawImage).not.toHaveBeenCalled();
+    expect(drawBrooklynTowers(c, wide)).toBe(false);
+    const made: FakeImage[] = [];
+    class FakeImage {
+      complete = false;
+      naturalWidth = 4000;
+      naturalHeight = 2100;
+      onload = () => {};
+      src = '';
+      constructor() { made.push(this); }
+    }
+    vi.stubGlobal('Image', FakeImage);
+    const ready = vi.fn();
+    const off = onBackdropReady(ready);
+    try {
+      drawCity(c, wide, 'brooklyn');
+      expect(made).toHaveLength(1);
+      expect(decodeURIComponent(made[0].src)).toContain('viewBox="-800 -800 4000 2100"');
+      made[0].complete = true;
+      made[0].onload();
+      expect(ready).toHaveBeenCalledOnce();
+      drawCity(c, wide, 'brooklyn');
+      expect(ctx.drawImage).toHaveBeenCalledTimes(3);
+      expect(ctx.drawImage).toHaveBeenLastCalledWith(made[0], ...backdropRect(wide, 'brooklyn'));
+      expect(made).toHaveLength(1);
+    } finally {
+      off();
+      vi.unstubAllGlobals();
+    }
+  });
+});
