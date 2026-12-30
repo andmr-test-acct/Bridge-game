@@ -89,7 +89,8 @@ test('AC-M26-08: the About panel opens with the bridge, closes, and comes back (
     await page.setViewportSize(size);
     await toBridge(page);
     const panel = byTestId(page, 'discover-about');
-    for (const words of ['Sydney Harbour Bridge', 'Sydney, Australia', '1923 to 1932', 'steel through arch', 'it was cheaper than the cantilever and suspension designs', 'Its stone towers are scenery here and carry nothing']) {
+    for (const words of ['Sydney Harbour Bridge', 'Sydney, Australia', '1923 to 1932', 'steel through arch', 'it was cheaper than the cantilever and suspension designs', 'so nothing has to hold up the middle from below', 'Take out the slanting braces inside the arch. It folds and falls.', 'Take out the cables the road hangs from. The road falls.', // Revised 2026-12-30 (B-096)
+       'Its stone towers are scenery here and carry nothing']) {
       await expect(panel).toContainText(words);
     }
     const box = (await panel.boundingBox())!;

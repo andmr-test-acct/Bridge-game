@@ -188,9 +188,13 @@ Looks chosen for you; say if you'd rather not `(check in play-test)`:
 > **Where:** San Francisco, USA
 > **Built:** 1933 to 1937
 > **Type:** suspension bridge. The road hangs from long cables draped over two tall towers.
-> **How it works:** the hangers pass the load up to the main cables. A steel truss under the road spreads each vehicle over several hangers.
+> **How it works:** the road hangs from upright “hangers” on two big curved cables over the towers. A stiff steel frame (a “truss”) shares each vehicle’s weight between hangers.
 > **Why the arch:** an old fort stands at the San Francisco end. The arch carries the road over it, so the fort could stay.
-> Simplified: far smaller, with 14 hangers instead of 250 pairs. Take out the middle cable and its hangers: here, a car still crosses, but a truck falls.
+> Simplified: far smaller, with 14 hangers instead of 250 pairs.
+
+*Revised 2026-12-30 (B-096, your request): new "How it works" words, and under them a "Try this" list:*
+- Take out the middle cable and the hangers under it. A car crosses, but a truck falls.
+- Take out just one hanger near the middle. Even a car falls.
 
 *(New: "and its hangers".)*
 

@@ -17,24 +17,34 @@ const BRIDGES = [
   {
     name: 'Brooklyn Bridge', cost: '$31,194', pieces: 98, stress: 42, edges: [0, 32], towerTops: [[7, 8.5], [25, 8.5]],
     note: 'Simplified: far smaller, with far fewer cables and pieces. Here, it does fall without its truss.',
+    // Revised 2026-12-30 (B-096: your notes and things to try).
     about: [
       'Where: New York, USA',
       'Built: 1870 to 1883',
-      'Type: suspension bridge with stays. Stays are sloping cables from the towers to the road.',
-      'How it works: three parts share the load: the main cables with their hangers, the stays, and a stiff steel truss along the road.',
-      'Why all three: its designer, John Roebling, said that if one part failed, the bridge would sag but not fall. Take out the stays and see.',
+      'Type: suspension bridge with stays. Stays are straight diagonal cables from the towers to the road.',
+      'How it works: the road is held by two big curved cables, straight diagonal cables (“stays”) and a stiff steel frame (a “truss”).',
+      'Why all three: its designer, John Roebling, said that if one part failed, the bridge would sag but not fall.',
+    ],
+    tries: [
+      'Take out the diagonal cables. With the heavy truck it still crosses, but stress jumps from 42% to 92%.',
+      'Take out the steel frame along the road. Even a car falls.',
     ],
   },
   {
     name: 'Bandra-Worli Sea Link', cost: '$17,021', pieces: 66, stress: 54, // Revised 2026-12-30 (play-test)
    edges: [0, 28], towerTops: [[14, 7]],
     note: 'Simplified: far smaller, with 6 cables instead of 264. The steel under the road stands in for a concrete box.',
+    // Revised 2026-12-30 (B-096: your notes and things to try).
     about: [
       'Where: Mumbai, India',
       'Built: 2000 to 2009',
       'Type: cable-stayed. Cables run straight from a tower to the road.',
-      'How it works: the cables on each side of the tower hold up the road and balance each other. Near the ends, the road stands on piers.',
-      'Why cables: they let the road cross two 250 m gaps with only one tower between them.',
+      'How it works: one tower serves both gaps, because the cables on each side balance each other.',
+      'Why cables: they let the road cross two 250 m gaps with only one tower between them, so boats and ferries can pass safely underneath.',
+    ],
+    tries: [
+      'Take out the cables on one side only. A car and a truck cross, but the heavy truck falls.',
+      'Take out the middle cable on each side. With the heavy truck it still crosses, but stress rises from 54% to 90%.',
     ],
   },
 ] as const;
@@ -119,7 +129,9 @@ for (const b of BRIDGES) {
       await page.setViewportSize(size);
       await toBridge(page, b.name);
       await expect(panel.locator('h2')).toHaveText(b.name);
-      await expect(panel.locator('p')).toHaveText([...b.about, b.note]);
+      await expect(panel.locator('p')).toHaveText([...b.about, 'Try this:', b.note]);
+      await expect(panel.locator('li')).toHaveText([...b.tries]);
+      expect(await panel.evaluate((e) => e.scrollHeight - e.clientHeight), `${size.width}: no scrolling`).toBeLessThanOrEqual(1);
       const box = (await panel.boundingBox())!;
       expect(box.width, `${size.width}: width`).toBeLessThanOrEqual(340);
       expect(box.x + box.width).toBeGreaterThan(size.width - 40);

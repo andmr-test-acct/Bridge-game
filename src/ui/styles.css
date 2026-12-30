@@ -2356,6 +2356,13 @@
 #ui .discover-about p {
   margin: 6px 0;
 }
+#ui .discover-tries {
+  margin: 0;
+  padding-left: 18px;
+}
+#ui .discover-tries li {
+  margin: 3px 0;
+}
 #ui .discover-note {
   opacity: 0.8;
 }
