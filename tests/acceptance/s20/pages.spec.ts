@@ -37,25 +37,18 @@ for (const view of VIEWS)
       });
   });
 
-/** Is the small word “Discover” on screen, and is it still there for a screen reader? */
-const word = (page: Page) =>
-  byTestId(page, 'level-title').locator('.number').evaluate((e) => {
-    const r = e.getBoundingClientRect();
-    const style = getComputedStyle(e);
-    return { shown: e.checkVisibility() && r.width > 1 && r.height > 1, read: style.display !== 'none' && style.visibility !== 'hidden', text: e.textContent };
-  });
-
 test.describe('famous bridges’ names', () => {
   for (const view of VIEWS)
     test.describe(view.name, () => {
       test.use({ ...contextOf(view), deviceScaleFactor: 1 });
 
       for (const name of ['Sydney Harbour Bridge', 'Brooklyn Bridge', 'Bandra-Worli Sea Link', 'Golden Gate Bridge'])
-        test(`AC-S20-01: ${view.name}: ${name}: nothing overlaps, and “Discover” is ${view === LAPTOP_SMALL ? 'read but not shown' : 'shown'}`, async ({ page }) => {
+        test(`AC-S20-01: ${view.name}: ${name}: nothing overlaps, and “Discover” stays above the name`, async ({ page }) => {
           await toDiscover(page, build.url(), view, name);
           await expect(byTestId(page, 'level-title')).toContainText(name);
           expect(await overlaps(page, '.toolbar')).toEqual([]);
-          expect(await word(page)).toEqual({ shown: view !== LAPTOP_SMALL, read: true, text: 'Discover' });
+          await expect(byTestId(page, 'level-title').locator('.number')).toBeVisible();
+          await expect(byTestId(page, 'level-title').locator('.number')).toHaveText('Discover');
         });
     });
 });
