@@ -1,6 +1,6 @@
-# Help and Force Analysis: draft wording
+# Help and Force Analysis: the wording
 
-**Status: draft, 2026-12-30.** The user approved the direction (the decisions below) on 2026-12-30. **No wording, criteria, tests or code are approved.** Both coordinators have reviewed it. Next: the user approves it.
+**Status: wording approved by the user, 2026-12-30** (all five decisions at the end), after both coordinators' reviews. **Not approved yet:** the criteria and their dated revisions, the tests, any code, and how the result lines look (section 2: not mocked up).
 
 Cards: B-098 (campaign), B-077 and B-097 (sandbox). Findings it answers: `docs/design/2026-12-help-review.md` on the campaign coordinator's branch.
 
@@ -68,7 +68,7 @@ Not included: arrows, + and −, and Space with a drag. Moving around already gi
 | Help me fix it | If you don't pass: what to try, where it went wrong, why, and a slow Rewatch |
 | Pause and replay | Pause a test any time. Then replay it slowly, or step by step |
 
-*Changed 2026-12-30 (the user): red first, then yellow, then green, and the words for green. It fits at all three sizes.* The key in Force Analysis's How hard? view says "Easy" for green. Proposed there, to match: **Far from its limit**, with red first (`hardKey` in `src/learning/forces.ts`; needs a dated revision, and its width measured).
+*Changed 2026-12-30 (the user): red first, then yellow, then green, and the words for green. It fits at all three sizes.* The key in Force Analysis's How hard? view says "Easy" for green. It becomes **Far from its limit**, with red first (the user, 2026-12-30; `hardKey` in `src/learning/forces.ts`; needs a dated revision, and its width measured).
 
 **Measured** in a rough version on `main` 4627307 (`help-and-forces/rough-help.patch`), in the tests' font (DejaVu Sans), everything unlocked, on Suspension:
 
@@ -180,7 +180,7 @@ An Extreme rock fall is always "an extreme meteor" and an Extreme snowstorm "an 
 **Starting fresh (6).** No new words: only the car jumps back, and the strip already names the disaster.
 - "Stronger" means stronger than every press since the bridge was whole, as AC-S10-03 does for snow.
 - It keeps the monster's or rocks' spot, from the main button too. Otherwise it isn't a fair test.
-- An earthquake can be pressed again while it's still shaking. A stronger press then also starts fresh, if nothing has broken. *(For the user to confirm.)*
+- An earthquake can be pressed again while it's still shaking. A stronger press then also starts fresh, if nothing has broken.
 - By the rule, all 7 of the sandbox coordinator's order cases are covered. Not yet run as code.
 
 **Measured by the sandbox coordinator** (DejaVu Sans, on the real cards, 1024 × 768 touch and 1280 × 720): the end card grows from 144 to 165 px as its line takes two rows, and Why did it break? is 255 px. Both fit on screen without scrolling.
@@ -216,15 +216,15 @@ Each needs a dated revision and the user's yes.
 | Help elsewhere | AC-M23-33, AC-S4-08 |
 
 ## Review log
-**Campaign, 2026-12-30:** all its changes are in. The main one: "Twice as long holds a quarter as much" was false for real pieces, because crushing caps short ones (`src/physics/static/capacity.ts`). Checked, from half the maximum length to the maximum: wood 90 to 62 kN, road 120 to 59, stone 200 to 197, steel 250 to 123. **The game's own card says the same thing today** (Why, "A long piece bends when it's squeezed", in `rules/buckling.ts`): "twice as long holds only a quarter as much". Proposed there: "The longer the piece, the less it can take." That's approved M9 wording, so it's the user's call.
+**Campaign, 2026-12-30:** all its changes are in. The main one: "Twice as long holds a quarter as much" was false for real pieces, because crushing caps short ones (`src/physics/static/capacity.ts`). Checked, from half the maximum length to the maximum: wood 90 to 62 kN, road 120 to 59, stone 200 to 197, steel 250 to 123. **The game's own card says the same thing today** (Why, "A long piece bends when it's squeezed", in `rules/buckling.ts`): "twice as long holds only a quarter as much". Proposed there: "The longer the piece, the less it can take." The user agreed, 2026-12-30.
 
 **Sandbox, 2026-12-30:** all its changes are in, and "Fresh start" is dropped.
 
 *The rough patch has the reviewed words for Reading the forces only, and so does picture 2. The rest is from before the review.*
 
-## For the user to decide
+## Decided by the user on the wording, 2026-12-30 (yes to all five)
 1. The failed-result line uses the whole-crossing estimate (section 2).
-2. Force Analysis's key: "Far from its limit" for "Easy", with red first.
-3. The game's own Why card: drop "twice as long holds only a quarter as much".
-4. A stronger earthquake pressed while it's still shaking starts fresh.
+2. Force Analysis's How hard? key: "Far from its limit" for "Easy", with red first. Measure its width before building.
+3. The game's own Why card (`rules/buckling.ts`): "The longer the piece, the less it can take" for "twice as long holds only a quarter as much". Its physics text says the same thing ("a strut twice as long carries only a quarter as much") and needs a matching change, with the user's yes.
+4. A stronger earthquake pressed while the first is still shaking starts fresh, if nothing has broken.
 5. The rest of the wording here.
