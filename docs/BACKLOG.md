@@ -2,9 +2,12 @@
 
 **A copy, not the live list.** The live backlog is the board (link in `CLAUDE.md`, "The backlog"). Don't edit this page: change the board, then run `npm run backlog:copy`. Within a stage, the top row comes first.
 
-## Now (0)
+## Now (2)
 
-Nothing here.
+| Card | What | Category | Type | Owner | Size | Notes |
+|---|---|---|---|---|---|---|
+| B-036 | Monster Rift: one leg overlaps the bank at the outer aims | Survive | fault | Sandbox | Small | When you aim Rift, one of the monsters, at either end of the bridge, one leg is drawn slightly over the river bank. It only affects how it looks. |
+| B-077 | Explain when Force Analysis switches from the disaster to an estimate | UI/UX | feature | Sandbox | Small | After a disaster, Force Analysis can show the forces from the disaster itself, or a simpler estimate. It swaps between them without saying why; this adds a short explanation. From the UX review. |
 
 ## Waiting on you (16)
 
@@ -27,12 +30,10 @@ Nothing here.
 | B-094 | Space doesn't open a Discover card | UI/UX | fault | Campaign | Small | Fixed and tested on 30 December. The cause was wider than Discover: Space pressed no button on any menu or choice screen. It still pans on the build screen. Waiting for your yes to open the pull request. [Link](https://github.com/andmr-test-acct/Bridge-game/pull/188) |
 | B-095 | Discover: Clear stays grayed out after canceling Export to Sandbox | Discover | fault | Campaign | Small | Fixed and tested on 30 December: Clear comes back as soon as you cancel. The same fix covers free build's Save a copy. Waiting for your yes to open the pull request. [Link](https://github.com/andmr-test-acct/Bridge-game/pull/188) |
 
-## Next (3)
+## Next (1)
 
 | Card | What | Category | Type | Owner | Size | Notes |
 |---|---|---|---|---|---|---|
-| B-036 | Monster Rift: one leg overlaps the bank at the outer aims | Survive | fault | Sandbox | Small | When you aim Rift, one of the monsters, at either end of the bridge, one leg is drawn slightly over the river bank. It only affects how it looks. |
-| B-077 | Explain when Force Analysis switches from the disaster to an estimate | UI/UX | feature | Sandbox | Small | After a disaster, Force Analysis can show the forces from the disaster itself, or a simpler estimate. It swaps between them without saying why; this adds a short explanation. From the UX review. |
 | B-081 | Repeat the long-span speed check, on a real tablet too | Architecture & engineering | task | Campaign | Small | Check that the game still runs smoothly with very long bridges, once the next big level is in. Due after M18d1. The first check: docs/ideas/2026-12-long-span-baseline.md. Waits for B-029. |
 
 ## Later (39)
