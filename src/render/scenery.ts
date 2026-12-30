@@ -320,7 +320,11 @@ export function sceneryFacts(level: LevelSpec): SceneryFacts {
   if (level.id === 'discover-sydney') facts.backdrop = 'sydney';
   if (level.id === 'discover-brooklyn') facts.backdrop = 'brooklyn';
   if (level.id === 'discover-sea-link') facts.backdrop = 'sea-link';
-  if (level.id === 'discover-golden-gate') facts.backdrop = 'golden-gate';
+  if (level.id === 'discover-golden-gate') {
+    facts.backdrop = 'golden-gate';
+    // Falling things reach the drawing's water, 5.6 m below the road, not the usual line 0.4 m under the build area.
+    facts.floor = { ...facts.floor, lineY: -5.6, depth: -5.6 - facts.floor.y };
+  }
   if (facts.backdrop) facts.props = [];
   factsCache.set(level, facts);
   return facts;

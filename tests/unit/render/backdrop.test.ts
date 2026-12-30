@@ -66,3 +66,13 @@ describe('Discover backdrop', () => {
     }
   });
 });
+
+describe('the Golden Gate’s water', () => {
+  it('hides falling things, and splashes, at the drawn waterline, 5.6 m below the road', () => {
+    const bridge = BRIDGES.find((b) => b.id === 'golden-gate')!;
+    const s = sceneryOf(bridge.level, camera, { look: 'build', clock: 0, reducedMotion: false, gridSize: 0.5, coarsePointer: false });
+    expect(s.floor.lineY).toBe(-5.6);
+    expect(s.floor.clipY).toBe(camera.worldToScreen({ x: 0, y: -5.6 }).y);
+    expect(s.floor.y + s.floor.depth).toBeCloseTo(-5.6);
+  });
+});

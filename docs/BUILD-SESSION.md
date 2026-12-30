@@ -243,4 +243,5 @@ None of these blocks a build. The user does them, the iPad ones when they have a
 ## M29, the Golden Gate and Akashi (2026-12-30), on `claude/bridge-m29-build`; no PR; the campaign coordinator reviews it
 - **Built:** AC-M29-01 to 11 (card B-090). Part A is the Akashi card; part B is the fourth Discover bridge. Both test patches in `tests/m29-updates/` are applied.
 - **Code:** `src/render/backdrop.ts` now lists each drawing's area and origin in `places`, and each city's sky and waterline in `cities`. The card's picture is `src/discover/golden-gate-card.svg`.
+- **Play-test fix (2026-12-30):** falling things vanished at 4.4 m below the road; they now reach the drawn water at 5.6 m (`src/render/scenery.ts`). Sea Link has the same gap (M28): asked the user.
 - **Owed:** AC-M29-12, the user's play-test (laptop and iPad).
