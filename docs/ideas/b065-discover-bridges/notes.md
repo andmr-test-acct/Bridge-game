@@ -28,3 +28,11 @@ Tower at x = 8, cables on the left and middle, a pier at x = 16 with three steel
 28 m: tower in the middle, three cables each side, a three-prop pier near each end.
 
 *Probed 2026-12-30:* `npm run probe -- --level-file docs/ideas/b065-discover-bridges/sea-link-two-piers-level.json --design docs/ideas/b065-discover-bridges/sea-link-two-piers-design.json` → cost $8,595; static stable; heavy truck crosses, highest static use 79%.
+
+## Leonel Viera: cable under the road (you asked, 2026-12-30)
+- Posts only, no diagonals (sags 0.5 to 3 m, 20 m): falls every time; the road breaks in tension as the shape shifts.
+- With crossed cables between the posts it stands: 20 m flat road, sag 1 m takes a truck, sag 2 or 3 m takes a heavy truck.
+- A dipping road (0.8 m) over a 2 m cable, 19 m: heavy truck crosses.
+- But it reads as an upside-down suspension bridge, not a thin ribbon.
+
+*Probed 2026-12-30:* `npm run probe -- --level-file docs/ideas/b065-discover-bridges/ribbon-braced-level.json --design docs/ideas/b065-discover-bridges/ribbon-braced-design.json` → cost $9,131; static stable; heavy truck crosses.
