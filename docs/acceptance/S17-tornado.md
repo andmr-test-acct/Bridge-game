@@ -23,7 +23,7 @@ You choose **Tornado** and press **Twist it!** A dark funnel comes in from the f
 4. **If the bridge survives, it still counts as held:** "Your bridge held, but the car didn't!" There's confetti at Extreme, as usual.
 5. **A cow flies past at Extreme.** It's only a picture, and no words mention it.
 6. **After a fall, the replay shows the whole moment,** from the start of the trouble to the end of the vehicle's flight, even at 16 to 25 s to watch. *Revised 2026-12-30 (measured on the build; the throwaway gave 16 to 27 s).*
-7. **Two PRs,** with up to 7,000 bytes for both together.
+7. **Two PRs,** with up to 8,500 bytes for both together. *Revised 2026-12-30 (the user agreed to raise the combined size share from 7,000 bytes).*
 8. **After a held run that lost a vehicle,** the card's button is "Watch it fly".
 
 ## Taken as settled (you agreed, 2026-12-30)
@@ -228,7 +228,7 @@ Each is a `DisasterRun` from the first press to its ending, with one tornado. **
 
 ### Size, and you
 
-- **AC-S17-12** `[Build]` **Size.** PR A and PR B together add at most **7,000 bytes**, each measured over its own merge base with `main` (`compare-size.sh`, both byte counts recorded). The file stays within the overall limit in `tests/support/size.ts`.
+- **AC-S17-12** `[Build]` **Size.** PR A and PR B together add at most **8,500 bytes**, each measured over its own merge base with `main` (`compare-size.sh`, both byte counts recorded). The file stays within the overall limit in `tests/support/size.ts`. *Revised 2026-12-30 (the user agreed to raise the combined size share from 7,000 bytes).*
   - *Probed 2026-12-30:* the throwaway engine, with vehicles picked up, added 1,880 bytes, with no words or drawing. *An estimate for the rest, not measured:* words, cards and run about 1,300; the funnel, sky and rubbish about 2,500; the flight about 900; the cow about 300.
   - *Probed 2026-12-30:* `main` is 595,992 bytes. With all of S17's share that is about 603,000 of 650,000.
   - **If it goes over,** cut the dust first, then the leaves. The cow, funnel, arrows, sky and flight stay, because you asked for them: dropping one needs your yes.

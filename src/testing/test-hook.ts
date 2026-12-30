@@ -1,3 +1,4 @@
+import { tornadoPose } from '../render/tornado';
 // Test hook (window.__bridgeTest). Only compiled into test builds and the dev
 // server: main.ts installs it behind the __BRIDGE_TEST_HOOK__ build constant, so
 // production builds drop this module entirely (AC-M2-14).
@@ -213,6 +214,7 @@ type DestroyState = Pick<DisasterRun, 'phase' | 'strength' | 'traffic' | 'frame'
   monster: ({ look: MonsterLook } & ReturnType<typeof monsterPose>) | null;
   rocks: ReturnType<typeof rockPose>;
   snow: ReturnType<typeof snowPose>;
+  tornado: ReturnType<typeof tornadoPose>;
   replaying: boolean;
   still: number | null;
   cardButtons: string[];
@@ -381,7 +383,7 @@ export function createTestHook(app: HookTarget): TestHook {
       const visit = room.view === 'edit' ? undefined : app.game.replay?.player.current().event?.monster;
       const monster = visit ? { look: visit.look, ...monsterPose(visit.since, visit.aim, span, app.game.reducedMotion()) } : null;
       const cardButtons = [...document.querySelectorAll('[data-testid=destroy-card] button')].map((b) => b.textContent ?? '');
-      return { phase, strength: phase === 'ready' ? room.chosen : strength, traffic, frame, firstBreak, ending, tally, closest, history: { frames: history.frames, firstBreak: history.firstBreak } as DisasterRun['history'], bridge: room.bridge, edited: room.edited, replaying: room.view === 'replay', still: room.clip?.still ?? null, cardButtons, disaster, spot, look, monster, rocks: rockPose(app.game), snow: snowPose(app.game) };
+      return { phase, strength: phase === 'ready' ? room.chosen : strength, traffic, frame, firstBreak, ending, tally, closest, history: { frames: history.frames, firstBreak: history.firstBreak } as DisasterRun['history'], bridge: room.bridge, edited: room.edited, replaying: room.view === 'replay', still: room.clip?.still ?? null, cardButtons, disaster, spot, look, monster, rocks: rockPose(app.game), snow: snowPose(app.game), tornado: tornadoPose(app.game) };
     },
     stepDestroy: (frames) => {
       app.game.destroy?.step(frames);

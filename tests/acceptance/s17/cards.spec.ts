@@ -42,6 +42,7 @@ test('AC-S17-10: held with nothing taken: today\'s heading and buttons, the torn
 
 test('AC-S17-10: held but the car taken: its heading, "Watch it fly", then "Try Extreme" on the bridge as it stands', async ({ page }) => {
   await startTornado(page, build.url(), 'heavy');
+  await drive(page, 'car'); // Revised 2026-12-30 (the user agreed): the saved Heavy river starts with the heavy truck.
   await card(page, 'severe');
   await expect(heading(page)).toHaveText("Your bridge held, but the car didn't!");
   await expect(d(page, 'card')).toContainText('Severe tornado · Road open.');
@@ -98,6 +99,7 @@ test('AC-S17-10: a fallen bridge keeps S4\'s card and "Watch again", whether or 
 /** A held-extreme tornado on the saved Heavy river. */
 async function heldExtreme(page: Page, traffic: boolean) {
   await startTornado(page, build.url(), 'heavy');
+  await drive(page, 'car'); // Revised 2026-12-30 (the user agreed): the saved Heavy river starts with the heavy truck.
   await card(page, 'extreme', traffic);
   expect(await read(page)).toMatchObject({ disaster: 'tornado', strength: 'extreme', ending: 'held-extreme', traffic });
 }

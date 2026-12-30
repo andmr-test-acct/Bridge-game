@@ -162,6 +162,8 @@ test('AC-S5-12: keyboard follows visible order in both directions including slid
   await page.keyboard.press('Tab'); await expect(d(page, 'pick-rock')).toBeFocused();
   // S10 revision (2026-12-29: the chooser's fourth entry, Snowstorm, comes between Rock fall and Cancel; the user agreed)
   await page.keyboard.press('Tab'); await expect(d(page, 'pick-snow')).toBeFocused();
+  // S17 revision (2026-12-30: the chooser's fifth entry, Tornado, comes after Snowstorm; the user agreed)
+  await page.keyboard.press('Tab'); await expect(d(page, 'pick-tornado')).toBeFocused();
   await page.keyboard.press('Tab'); await expect(d(page, 'disasters').getByRole('button', { name: 'Cancel' })).toBeFocused();
 });
 test('AC-S5-12: the live region announces call, first break and end once each', async ({ page }) => {
