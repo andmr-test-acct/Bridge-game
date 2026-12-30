@@ -19,10 +19,10 @@ For the sandbox coordinator (branch `claude/modest-babbage-mbzc29`). Updated 30 
 - **B-034 is closed** (2026-12-30): the disasters keep their different strengths ([b034-strengths.md](reviews/b034-strengths.md)); the two oddities not explored are on card B-097.
 - **B-097 added to this chat** (2026-12-30, the user): after B-077 and B-036. Moved to `next` (two cards are already in `now`). Its two points: the breaking figure reads about 100% at Severe and Extreme; the order of presses can decide whether a bridge falls. They were left as they are when B-034 closed, so ask what the user wants before looking.
 - **B-077:** the user found the three reason labels confusing (2026-12-30). Offered instead: one label, "Without the disaster", in every case.
-- **Bring `main` in before the next PR:** #188 (campaign, B-093 to B-095) merged 2026-12-30 (`24cd995b`), touching `src/game.ts`, `src/app.ts`, `src/ui/input.ts` and two render files. A new campaign coordinator chat will take over soon and send its ID.
+- **Bring `main` in before the next PR:** #188 (campaign, B-093 to B-095) merged 2026-12-30 (`24cd995b`), touching `src/game.ts`, `src/app.ts`, `src/ui/input.ts` and two render files. The new campaign coordinator took over the same day.
 - Waiting on the user (no action): play-tests B-010, B-011, B-012.
 - **How the user likes messages:** plain words, short, **one question at a time**, numbered options with a recommendation. Say what you would notice in the game, not how the code works.
-- **Campaign coordinator:** `session_017SqYsd4qf1s5vFGn4NshxF` (branch `claude/modest-pasteur-46ep1k`). Tell it when you open a PR. Its M18d2 shares `src/render/design-renderer.ts` and `src/testing/test-hook.ts` with the sandbox.
+- **Campaign coordinator:** `session_017SqYsfUbDNRs31sU8Zpae7` (branch `claude/modest-pasteur-46ep1k`). Tell it when you open a PR. Its M18d2 shares `src/render/design-renderer.ts` and `src/testing/test-hook.ts` with the sandbox.
 - `src/game.ts` doesn't grow with new features (`CLAUDE.md`). The player-facing name of the Destroy section is "Survive".
 - Codex works from prompts in `docs/sandbox/` on this branch (`S15-*-prompt.md`). Claude build helpers get the same kind of brief (`S10-*-build-prompt.md`); the user asked for Sonnet for PR B's build.
 - **Every merge to `main` publishes the game** to the user's friends.
