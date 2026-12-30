@@ -28,6 +28,8 @@ This slice adds earthquakes to the simulation, and replay and drawing of them. *
   - It returns a clear refusal, without throwing, for an unknown version, kind or strength, and for a missing, negative, fractional or non-numeric start frame or seed.
   - The types live in `core`, so a later campaign level or Survive it challenge can use the same plan.
   - *Revised 2026-12-27 (rock fall, [S9-rock-fall.md](S9-rock-fall.md), approved by the user; from the S9 PR A build):* `kind` may be `'rock'`, with a required `aim`. Every quake and monster plan and refusal is unchanged, and `'meteor'` is still refused.
+  - *Revised 2026-12-30 (S10, the snowstorm; agreed by the user)*: `kind` may be `'snow'`, with no `aim`.
+  - *Revised 2026-12-30 (S17, the tornado; agreed by the user)*: from the S17 build, `kind` may be `'tornado'`, with no `aim`. Every other plan and refusal is unchanged.
 
 - **AC-S3-03** `[Logic]` **The same shake every time.** The same plan, seed and list of commands always give the same run.
   - Checkpoints match exactly in Node, Chromium and WebKit, from a new fixture, `tests/fixtures/determinism/hashes-events.json`. It holds the starter and First crossing's reference design at each strength, with fixed seeds.
@@ -47,6 +49,8 @@ This slice adds earthquakes to the simulation, and replay and drawing of them. *
   - `SimResult` carries the same cause even when no piece broke, for example when the vehicle left the road or the run timed out. Then `acting` is judged at the outcome's own time.
   - Static analysis (Force Analysis's solver) is never given events.
   - *Revised 2026-12-27 (rock fall, [S9-rock-fall.md](S9-rock-fall.md), approved by the user; from the S9 PR A build):* `acting` covers rock fall's 5.5 s, and `cause.kind` may be `'rock'`.
+  - *Revised 2026-12-30 (S10, the snowstorm; agreed by the user)*: `cause.kind` may be `'snow'`, and `acting` covers the storm's 8 s.
+  - *Revised 2026-12-30 (S17, the tornado; agreed by the user)*: from the S17 build, `cause.kind` may be `'tornado'`, and `acting` covers the tornado's 8 s.
 
 - **AC-S3-06** `[Logic]` **Messages say what happened, and never blame the bridge's own weight.** For a run with events, the "What happened" sentence adds when it happened, after today's figures:
   - shaking, with the vehicle on the bridge: "…during the earthquake, when the car's front wheels were 40% across."
@@ -65,6 +69,8 @@ This slice adds earthquakes to the simulation, and replay and drawing of them. *
   - See it's target carries `disaster: true` (shown in S4).
   - Ordinary runs keep exactly today's words.
   - *Revised 2026-12-27 (rock fall, [S9-rock-fall.md](S9-rock-fall.md), approved by the user; from the S9 PR A build):* rock fall and the meteor have their own words and explanation (AC-S9-05). Every quake, monster and ordinary sentence is unchanged.
+  - *Revised 2026-12-30 (S10, the snowstorm; agreed by the user)*: the snowstorm has its own words and explanation ([AC-S10-05](S10-snowstorm.md)).
+  - *Revised 2026-12-30 (S17, the tornado; agreed by the user)*: from the S17 build, the tornado has its own words and explanation ([AC-S17-04](S17-tornado.md)). Every other sentence is unchanged.
 
 - **AC-S3-07** `[Logic]` **Kept in its place.**
   - `src/physics/events/` and `src/core/event-plan.ts` are DOM-free.
@@ -78,6 +84,8 @@ This slice adds earthquakes to the simulation, and replay and drawing of them. *
   - A long session keeps only its last 20 s (1,200 frames), and the oldest frames go first. **The first break's frame, with its forces, is always kept, whatever its age,** so "From your test" and the disaster moment still work.
   - An ordinary run's replay frames have no `event` key and are identical to today's.
   - *Revised 2026-12-27 (rock fall, [S9-rock-fall.md](S9-rock-fall.md), approved by the user; from the S9 PR A build):* `ReplayFrame.event` gains the optional `rocks` fields. Quake, monster and ordinary frames are unchanged, byte for byte.
+  - *Revised 2026-12-30 (S10, the snowstorm; agreed by the user)*: `ReplayFrame.event` gains the optional `snow` field ([AC-S10-06](S10-snowstorm.md)).
+  - *Revised 2026-12-30 (S17, the tornado; agreed by the user)*: from the S17 build, `ReplayFrame.event` gains the optional `tornado` field ([AC-S17-06](S17-tornado.md)). Frames of runs with no tornado are unchanged.
 
 - **AC-S3-09** `[Browser]` **A disaster is drawn.** In a replay of an earthquake run, the ground, supports and road ends are drawn moved by the recorded offset at each frame, and stepping or scrubbing shows the same picture for the same frame. Ordinary test and replay drawing is unchanged: same canvas pixels at the same frames as before this slice. With Reduce Motion, the offset is still drawn, but no extra shake is added to the camera. Each support is drawn where the simulation has it on that frame, plus the offset. *Revised 2026-12-26 (supports drawn where the simulation has them, after a break drags a roller; found in the PR B build; the user agreed).*
 

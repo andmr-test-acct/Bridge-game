@@ -160,6 +160,8 @@ All on S3's engine with the design's spot rule: `aim = monsterSpot(road, s)` and
   - **Fit:** S5's fit check (AC-S5-08) holds with rock fall chosen: one row, every target at least 44 × 44 px, at 1024 × 768 (touch, DPR 2) and 1280 × 720, with S1's wide test font, Aim off and on, New spot showing, and "Drop the rocks!" and "More rocks".
     - *Not measured:* the design pictured the dock at 1024 × 768 with "More rocks" and Aim off ([04-rock-landing-ipad.jpg](../design/sandbox-disasters/rockfall/04-rock-landing-ipad.jpg)); "Drop the rocks!" is shorter than "Call the monster!" and "Rock fall" a little longer than "Monster", against S5's 18 px spare. **Fallback** as S5's: below 1100 px wide the big button reads "Drop it!", with the accessible name "Drop it! Drop the rocks".
   - *Revised 2026-12-27 (play-test; [S11-destroy-buttons.md](S11-destroy-buttons.md); the user agreed; applies from the S11 build):* rock fall uses S11's dock: its order, groups, look, down arrow, Aim and Random, and "Reset" for "Put it back".
+  - *Revised 2026-12-30 (S10, the snowstorm; agreed by the user)*: the chooser lists four disasters, with Snowstorm last ([AC-S10-08](S10-snowstorm.md)).
+  - *Revised 2026-12-30 (S17, the tornado; agreed by the user)*: from the S17 build, the chooser lists five disasters, with Tornado last, and is 620 px wide ([AC-S17-07](S17-tornado.md)).
 
 - **AC-S9-09** `[Browser]` **The warning, the ring and Aim** *(check in play-test)*.
   - **As soon as you press**, the ring (S5's `RING`) marks the spot, and each coming rock has a **shadow** on the piece it will hit, darkening as it falls, and a **dashed path** up its line (pink, the trail colour, for the meteor). The hook's `rocks.warning` is true from the press until the last body has landed (1.6 s or 3.1 s after the press).
@@ -196,6 +198,8 @@ All on S3's engine with the design's spot rule: `aim = monsterSpot(road, s)` and
   - The canvas's label is "Bridge and the rock fall" with rock fall chosen *(check in play-test)*.
   - The status strip announces the press, the first break and the ending once each; the rocks aren't announced one by one.
   - **Layouts:** iPad landscape 1024 × 768 and 1180 × 820 at DPR 2, laptop 1280 × 800, 1366 × 768 and 1280 × 720, with the wide font: nothing overlaps, is clipped or scrolls sideways, and a falling rock's path from 5 m above the highest piece stays in view on the starter (the top band may cut the dashed path's start, not the rock once it is within 2 m of landing). iPad portrait may need panning but mustn't break.
+  - *Revised 2026-12-30 (S10, the snowstorm; agreed by the user)*: in the chooser, Tab moves Earthquake, Monster, Rock fall, Snowstorm, Cancel ([AC-S10-12](S10-snowstorm.md)).
+  - *Revised 2026-12-30 (S17, the tornado; agreed by the user)*: from the S17 build, in the chooser Tab moves Earthquake, Monster, Rock fall, Snowstorm, Tornado, Cancel ([AC-S17-11](S17-tornado.md)).
 
 ### Size, and you
 
