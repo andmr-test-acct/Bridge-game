@@ -1,6 +1,6 @@
 # S17: the tornado
 
-**Draft for approval, revised 2026-12-30 with your answers. The criteria and the dated notes at the end still need your yes.** Backlog card B-074. Written against `main` at `c3bab24` (S10 and M18d2 are in; single file 595,992 bytes). It builds on [S3](S3-disaster-engine.md), [S4](S4-destroy-it.md), [S5](S5-monster.md), [S9](S9-rock-fall.md), [S10](S10-snowstorm.md), [S11](S11-destroy-buttons.md), [S13](S13-plain-words.md) and [S16](S16-heavier-vehicle.md). What they say about Destroy it (shown to players as "Survive") applies here unless this file says otherwise.
+**Approved by you, 2026-12-30:** the criteria, the points taken as settled and the dated notes to earlier criteria listed at the end. Backlog card B-074. Written against `main` at `c3bab24` (S10 and M18d2 are in; single file 595,992 bytes). It builds on [S3](S3-disaster-engine.md), [S4](S4-destroy-it.md), [S5](S5-monster.md), [S9](S9-rock-fall.md), [S10](S10-snowstorm.md), [S11](S11-destroy-buttons.md), [S13](S13-plain-words.md) and [S16](S16-heavier-vehicle.md). What they say about Destroy it (shown to players as "Survive") applies here unless this file says otherwise.
 
 You choose **Tornado** and press **Twist it!** A dark funnel comes in from the far bank, against the traffic. It lifts the road as it passes. Cables go slack and light bridges fold upward. From Severe up it also carries off vehicles, even from a road that's still standing. Nothing is scored.
 
@@ -26,7 +26,7 @@ You choose **Tornado** and press **Twist it!** A dark funnel comes in from the f
 7. **Two PRs,** with up to 7,000 bytes for both together.
 8. **After a held run that lost a vehicle,** the card's button is "Watch it fly".
 
-## Taken as settled (say if any is wrong)
+## Taken as settled (you agreed, 2026-12-30)
 
 **From the first draft:**
 - The look is trial 7's, which you approved on 2026-12-24. There's no new picture round: you judge it in the play-test.
@@ -250,7 +250,7 @@ Each is a `DisasterRun` from the first press to its ending, with one tornado. **
 
 ## Changes to approved criteria and tests
 
-**These need your agreement, with the criteria.** Each gets a dated note. IDs don't change.
+**You agreed these, 2026-12-30.** Each gets a dated note. IDs don't change.
 
 | Criterion | What changes |
 |---|---|

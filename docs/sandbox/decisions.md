@@ -202,6 +202,7 @@ The project owner's decisions on the expanded sandbox, newest last. Kept by a Cl
 | 2026-12-30 | The user | **S17 is two PRs (engine, then screen and drawing), with a share of up to 7,000 bytes together** (was 6,500 in the draft) |
 | 2026-12-30 | The user | **S17 replay: keep the whole moment**, though it takes 16 to 27 s to watch (not "up to 20" as first said) |
 | 2026-12-30 | The user | **S17: after a held run that lost a vehicle, the card's button is "Watch it fly"** |
+| 2026-12-30 | The user | **S17 criteria approved**, with the settled points and the dated notes to earlier criteria. The tests are next, by the **test writer agent** |
 
 ## Backlog and open questions
 
