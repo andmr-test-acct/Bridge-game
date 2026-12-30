@@ -15,11 +15,12 @@
 6. The About words are approved.
 7. **a.** A Sea Link copy in the Sandbox has nothing drawn under its two pier anchors. Left for now: B-093.
 
-**Changes after your play-test** (agreed 2026-12-30): the Mumbai drawing sits 2 m lower and 1 m to the left, so the tops of the Gateway of India and the Taj hotel's dome show. The Sea Link's pier anchors move up from 3 m to 1.5 m below the road. Brooklyn's ferry is 40% bigger.
+**Changes after your play-test** (agreed 2026-12-30): the Mumbai drawing sits 2 m lower and 1 m to the left, so the tops of the Gateway of India and the Taj hotel's dome show. The Sea Link's pier anchors move up from 3 m to 1.5 m below the road. Brooklyn's ferry is 40% bigger. All three Discover bridges offer every vehicle choice except the train.
 
 **Approved M26 rules this changes** (agreed 2026-12-30):
 - AC-M26-03: the cards are Sydney, Brooklyn, Sea Link.
 - AC-M26-04: no card says "Coming soon" until B-090.
+- AC-M26-11: five vehicle choices, not three.
 - AC-M26-12: the stress line can also be decision 3's words.
 
 ## Scope and slices
@@ -77,6 +78,8 @@
   - Brooklyn with no truss: the car falls too.
   - Tests check crosses or falls, the percentage where the table gives one, and the card's title where it names one.
 - **AC-M28-04** `[Browser]`. **Each opens already built**, with "Discover", its name and its cost in the top bar, the heavy truck chosen and all four materials.
+  - *Revised 2026-12-30 (your play-test):* all three bridges offer car, truck, heavy truck, monster truck and two trucks (convoy), and no train. Each whole bridge carries all five. Highest stress with the monster truck and the convoy: Sydney 64% and 58%, Brooklyn 46% and 29%, Sea Link 61% and 40%.
+  - *Probed 2026-12-30:* a script with the same simulation and analysis. With the monster truck, not the heavy truck, these fall: Brooklyn without stays; the Sea Link without T3 and T5, or without its truss.
   - The About panel has the approved words below, word for word. It fits without scrolling at the four sizes in AC-M28-01, at most 340 px wide, clear of the toolbar and Test.
   - With the panel closed, both banks' edges and the tower tops are on screen at all four sizes.
   - AC-M26-05 to 10 and 12 hold for both.
