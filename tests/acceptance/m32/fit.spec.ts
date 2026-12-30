@@ -72,6 +72,14 @@ for (const view of [LAPTOP, LAPTOP_SMALL, IPAD_VIEW])
         } else await expect(byTestId(page, 'result-hints')).toBeHidden();
       });
 
+    test(`AC-M32-05: ${view.name}: after a pass with help and 4 hints, "Hints used" stays on the left, and nothing scrolls`, async ({ page }) => {
+      expect(await toResultOn(page, build.url(), view, RIVER, { ...reference(RIVER), origin: 'solution' }, 4), 'fixture check').toMatchObject({ passed: true, assisted: true });
+      await fits(page, view, 680);
+      await expect(byTestId(page, 'result-assisted'), 'fixture check: the note about help').toBeVisible();
+      await expect(byTestId(page, 'result-hints')).toHaveText('Hints used: 4 of 4');
+      expect(right(await box(page, 'result-hints')), 'left of the buttons').toBeLessThanOrEqual((await box(page, 'result-back')).x);
+    });
+
     test(`AC-M32-05: ${view.name}: level 1, while the guide’s card is beside the result, the panel stays at most 680 px`, async ({ page }) => {
       keepGuide(page);
       await openApp(page, build.url());
