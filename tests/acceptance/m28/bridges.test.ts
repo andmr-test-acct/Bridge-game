@@ -10,7 +10,7 @@ import { describe, expect, it } from 'vitest';
 import { serializeDesign, type Design } from '../../../src/core/design';
 import { DEFAULT_LEVEL, insideTower } from '../../../src/core/level';
 import { validateLevel } from '../../../src/core/level-schema';
-import { VEHICLES } from '../../../src/core/vehicles';
+import { choiceVehicles, VEHICLES, type VehicleChoice } from '../../../src/core/vehicles';
 import { BRIDGES, COMING_SOON } from '../../../src/discover/bridges';
 import { Game } from '../../../src/game';
 import { diagnose } from '../../../src/learning/diagnosis';
@@ -24,6 +24,8 @@ import { memory } from '../m24/support/continue';
 
 const CANT = "Highest stress: can't be worked out for this shape";
 const NEW = ['brooklyn', 'sea-link'] as const;
+/** Every choice except the train, in this order. // Revised 2026-12-30 (play-test) */
+const CHOICES: VehicleChoice[] = ['car', 'truck', 'heavy-truck', 'monster-truck', 'truck-convoy'];
 type Id = 'sydney' | (typeof NEW)[number];
 type VehicleId = 'car' | 'truck' | 'heavy-truck';
 
@@ -86,7 +88,7 @@ describe('M28 slice A', () => {
   });
 
   it('AC-M28-02: both new bridges are legal, at the probed cost', () => {
-    for (const [id, grid, cost, size] of [['brooklyn', 0.25, 31_194, 98], ['sea-link', 0.5, 18_135, 66]] as const) {
+    for (const [id, grid, cost, size] of [['brooklyn', 0.25, 31_194, 98], ['sea-link', 0.5, 17_021, 66]] as const) { // Revised 2026-12-30 (play-test)
       const file = JSON.parse(fs.readFileSync(`src/discover/${id}.json`, 'utf8')) as { level: unknown };
       // A Discover level has no stars (nor has Sydney's), so give it some for the validator.
       expect(validateLevel({ ...(file.level as object), stars: { two: 2_000_000, three: 1_000_000 } }), id).toEqual([]);
@@ -100,18 +102,38 @@ describe('M28 slice A', () => {
         expect(insideTower(level, j), `${id} ${j.id} outside the towers`).toBeNull();
       }
       expect(Math.round(costOf(level, design)), id).toBe(cost);
-      expect(bridge(id).vehicles).toEqual(['car', 'truck', 'heavy-truck']);
+      expect(bridge(id).vehicles, id).toEqual(CHOICES); // Revised 2026-12-30 (play-test)
       expect(level.vehicles).toEqual(['heavy-truck']);
     }
   });
 
   it('AC-M28-02: the car, truck and heavy truck all cross, at the probed stresses', () => {
-    for (const [id, peaks] of [['brooklyn', [14, 26, 42]], ['sea-link', [20, 37, 58]]] as const) {
+    for (const [id, peaks] of [['brooklyn', [14, 26, 42]], ['sea-link', [19, 35, 54]]] as const) { // Revised 2026-12-30 (play-test)
       (['car', 'truck', 'heavy-truck'] as const).forEach((vehicle, i) => {
         const { design } = bridge(id);
         expect(stress(id, design, vehicle), `${id} ${vehicle}`).toBe(peaks[i]);
         expect(run(id, design, vehicle).result.outcome, `${id} ${vehicle}`).toBe('win');
       });
+    }
+  });
+
+  it('AC-M28-04: all three bridges offer every vehicle but the train, start on the heavy truck and cross with each', () => { // Revised 2026-12-30 (play-test)
+    const { game } = start();
+    for (const [id, monster, convoy] of [['sydney', 64, 58], ['brooklyn', 46, 29], ['sea-link', 61, 40]] as const) {
+      expect(bridge(id).vehicles, id).toEqual(CHOICES);
+      open(game, id);
+      expect(game.vehicleChoice, id).toBe('heavy-truck');
+      for (const choice of CHOICES) {
+        const ids = choiceVehicles(choice);
+        const level = { ...bridge(id).level, vehicles: ids };
+        const sim = createSimulation(level, bridge(id).design, { vehicles: ids.map((v) => ({ vehicle: VEHICLES[v] })) });
+        expect(sim.runUntilDone(60 * 60).outcome, `${id} ${choice}`).toBe('win');
+      }
+      for (const [choice, peak] of [['monster-truck', monster], ['truck-convoy', convoy]] as const) {
+        game.setVehicleChoice(choice);
+        expect(game.famous.stressLine(), `${id} ${choice}`).toBe(`Highest stress ${peak}%`);
+      }
+      game.setVehicleChoice('heavy-truck');
     }
   });
 
@@ -128,12 +150,12 @@ describe('M28 slice A', () => {
       ['no cables, hangers left', cables, 72, 'falls', "Squares fold, triangles don't"],
     ],
     'sea-link': [
-      ['the middle pair of cables out', (m) => cables(m) && endsAt(m, /^T4$/), 64, 86],
-      ['the top and bottom pairs out', (m) => cables(m) && endsAt(m, /^T[35]$/), 62, 'falls'],
+      ['the middle pair of cables out', (m) => cables(m) && endsAt(m, /^T4$/), 64, 90], // Revised 2026-12-30 (play-test)
+      ['the top and bottom pairs out', (m) => cables(m) && endsAt(m, /^T[35]$/), 62, 97], // Revised 2026-12-30 (play-test): it now crosses
       ['no cables', cables, 60, 'falls', "A long piece bends when it's squeezed"],
       ['cables on the left only', any(between('T5', 'R20'), between('T4', 'R18'), between('T3', 'R16')), 63, 'falls', "A long piece bends when it's squeezed"],
       ["one pier's props out", (m) => pierProps(m) && endsAt(m, /^Q$/), 63, 77],
-      ['no truss', seaTruss, 26, 79],
+      ['no truss', seaTruss, 26, 89], // Revised 2026-12-30 (play-test)
       ['no steel at all', (m) => m.material === 'steel', 20, 'falls', 'Road pieces swing where they join'],
     ],
   };
@@ -157,16 +179,16 @@ describe('M28 slice A', () => {
     });
   }
 
-  it('AC-M28-03: without cables the Sea Link still carries the car at 45%; without its truss Brooklyn drops the car too', () => {
+  it('AC-M28-03: without cables the Sea Link still carries the car at 53%; without its truss Brooklyn drops the car too', () => {
     const sea = without(bridge('sea-link').design, cables);
     expect(run('sea-link', sea, 'car').result.outcome).toBe('win');
-    expect(stress('sea-link', sea, 'car')).toBe(45);
+    expect(stress('sea-link', sea, 'car')).toBe(53); // Revised 2026-12-30 (play-test)
     expect(run('brooklyn', without(bridge('brooklyn').design, brooklynTruss), 'car').result.outcome).toBe('lose');
   });
 
   it('AC-M28-05: the stress line gives a number for each whole bridge', () => {
     const { game } = start();
-    for (const [id, peak] of [['sydney', 60], ['brooklyn', 42], ['sea-link', 58]] as const) {
+    for (const [id, peak] of [['sydney', 60], ['brooklyn', 42], ['sea-link', 54]] as const) { // Revised 2026-12-30 (play-test)
       open(game, id);
       expect(game.famous.stressLine(), id).toBe(`Highest stress ${peak}%`);
     }
@@ -266,8 +288,9 @@ describe('M28 slice A', () => {
       open(game, 'sea-link');
       expect(bridge('sea-link').level.towers?.map((t) => t.x), 'the only tower is the middle one').toEqual([14]);
       const before = game.editor.design.members.length;
-      // From the pier's anchor straight down, through where the column is drawn.
-      const added = game.editor.addMember({ x, y: -3 }, { x, y: -4 }, 'steel');
+      // From the pier's anchor straight down, through where the column is drawn. // Revised 2026-12-30 (play-test): the anchor is at -1.5, not -3.
+      expect(bridge('sea-link').level.anchors.filter((a) => a.x === x).map((a) => a.y)).toEqual([-1.5]);
+      const added = game.editor.addMember({ x, y: -1.5 }, { x, y: -2.5 }, 'steel');
       expect(added.ok, `x = ${x}`).toBe(true);
       expect(game.editor.design.members.length).toBe(before + 1);
     }

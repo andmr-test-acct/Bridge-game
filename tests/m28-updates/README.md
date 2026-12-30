@@ -14,3 +14,14 @@ Changes are marked "M28 revision".
 
 AC-M26-12's revision needs no test change: the whole Sydney bridge still shows "Highest stress 60%". The new words are
 covered by AC-M28-05.
+
+## Play-test: more vehicles (2026-12-30)
+
+All three bridges offer every vehicle choice except the train (revises AC-M28-04 and AC-M26-11). Apply after
+`sliceA.patch`:
+
+    git apply --3way tests/m28-updates/vehicles.patch
+
+| File (under tests/) | For | What changes |
+|---|---|---|
+| acceptance/m26/discover.spec.ts | AC-M26-11 | The picker offers car, truck, heavy truck, monster truck and convoy |

@@ -3,7 +3,8 @@
 // - getScenery().backdrop: 'sydney' | 'brooklyn' | 'sea-link' on a Discover bridge, absent elsewhere; `harbour` is gone.
 //   On Brooklyn and the Sea Link, getScenery().sun is null and `clouds` and `props` are empty.
 // - The drawings are drawn on the main canvas, each loaded as an image (an <img> or `new Image()` source holding the SVG).
-// - 50 drawing units are 1 m; drawing (400, 700) is world (0, 0).
+// - 50 drawing units are 1 m; drawing (400, 700) is world (0, 0), except sea-link.svg, where world (0, 0) is (450, 600)
+//   (Revised 2026-12-30 (play-test): the Mumbai drawing sits 2 m lower and 1 m left).
 // The colour checks compare the game's canvas with the designed SVGs, rendered here by the same browser at that scale.
 import fs from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
@@ -21,8 +22,8 @@ type Id = 'brooklyn' | 'sea-link';
 /** The top of each drawing's sky, and the foot of both drawings' water, as the SVGs give them. */
 const DEEP_WATER = [0x34, 0x36, 0x6a];
 const BRIDGES = [
-  { id: 'brooklyn', name: 'Brooklyn Bridge', width: 32, stress: 42, towers: true, sky: [0x50, 0x8a, 0xc2] },
-  { id: 'sea-link', name: 'Bandra-Worli Sea Link', width: 28, stress: 58, towers: false, sky: [0x78, 0x64, 0x93] },
+  { id: 'brooklyn', name: 'Brooklyn Bridge', width: 32, stress: 42, towers: true, left: 400, road: 700, sky: [0x50, 0x8a, 0xc2] },
+  { id: 'sea-link', name: 'Bandra-Worli Sea Link', width: 28, stress: 54, towers: false, left: 450, road: 600, sky: [0x78, 0x64, 0x93] }, // Revised 2026-12-30 (play-test): stress and placing
 ] as const;
 
 async function toBridge(page: Page, name: string) {
@@ -39,7 +40,7 @@ const svg = (name: string) => fs.readFileSync(`docs/design/b065/${name}.svg`, 'u
 
 /** The designed drawing over x -800 to 3200, y -800 to 1300 (drawing units), kept on the page; Brooklyn's towers on top. */
 async function loadReference(page: Page, id: Id) {
-  await page.evaluate(async ({ back, towers }) => {
+  await page.evaluate(async ({ back, towers, left, road }) => {
     const image = async (text: string, x: number, y: number, w: number, h: number) => {
       const root = /<svg[^>]*>/.exec(text)![0];
       const wide = root.replace(/\s(width|height|viewBox)="[^"]*"/g, '').replace('<svg', `<svg width="${w}" height="${h}" viewBox="${x} ${y} ${w} ${h}"`);
@@ -54,15 +55,15 @@ async function loadReference(page: Page, id: Id) {
     const c = canvas.getContext('2d', { willReadFrequently: true })!;
     c.drawImage(await image(back, -800, -800, 4000, 2100), 0, 0);
     if (towers) c.drawImage(await image(towers, 0, 0, 2400, 1300), 800, 800);
-    (window as unknown as { __ref: CanvasRenderingContext2D }).__ref = c;
-  }, { back: svg(id), towers: id === 'brooklyn' ? svg('brooklyn-towers') : null });
+    Object.assign(window, { __ref: c, __left: left, __road: road });
+  }, { back: svg(id), towers: id === 'brooklyn' ? svg('brooklyn-towers') : null, left: BRIDGES.find((b) => b.id === id)!.left, road: BRIDGES.find((b) => b.id === id)!.road });
 }
 
 /** For each world point: the game's colour, the drawing's there, whether it's flat within 0.1 m, and whether an edge is near. */
 const sample = (page: Page, points: Point[]) =>
   page.evaluate((points) => {
     (window.__bridgeTest as unknown as SceneryHook).getScenery(); // draws a camera change that no frame has drawn yet
-    const ref = (window as unknown as { __ref: CanvasRenderingContext2D }).__ref;
+    const { __ref: ref, __left: left, __road: road } = window as unknown as { __ref: CanvasRenderingContext2D; __left: number; __road: number };
     const canvas = document.querySelector('canvas#game, canvas') as HTMLCanvasElement;
     const box = canvas.getBoundingClientRect();
     const k = canvas.width / box.width;
@@ -74,14 +75,15 @@ const sample = (page: Page, points: Point[]) =>
       const py = Math.round((at.y - box.top) * k);
       if (px < 0 || py < 0 || px >= canvas.width || py >= canvas.height) return null;
       const o = (py * canvas.width + px) * 4;
-      const [u, v] = [400 + 50 * x + 800, 700 - 50 * y + 800];
+      const [u, v] = [left + 50 * x + 800, road - 50 * y + 800]; // Revised 2026-12-30 (play-test)
       const refAt = (du: number, dv: number) => [...ref.getImageData(Math.round(u + du), Math.round(v + dv), 1, 1).data];
       const here = refAt(0, 0);
       const around = (d: number) => [[-d, 0], [d, 0], [0, -d], [0, d], [-d, -d], [d, d], [-d, d], [d, -d]].map(([a, b]) => far(refAt(a, b), here));
       return {
         game: [...game.data.slice(o, o + 4)],
         drawing: here,
-        flat: around(5).every((d) => d <= 10),
+        // At least a screen pixel each way, however far out you are (Revised 2026-12-30 (play-test)).
+        flat: around(Math.max(5, Math.ceil(50 / window.__bridgeTest!.getCamera().zoom))).every((d) => d <= 10),
         nearEdge: around(18).some((d) => d > 30),
         /** The drawing 0.3 m to each side of where it should be. */
         shifted: [[-15, 0], [15, 0], [0, -15], [0, 15]].map(([a, b]) => refAt(a, b)),
@@ -124,7 +126,7 @@ test('AC-M28-10: each bridge has its own city, with its own sky and open water',
     expect(s.props, `${b.name}: no trees or reeds`).toEqual([]);
     await loadReference(page, b.id);
     // The named sights (Brooklyn: statue and ferry; Sea Link: sun and open water), in the drawing's colours.
-    const sights: Point[] = b.id === 'brooklyn' ? [[3.15, -2.6], [20.4, -5.1], [9.1, -8.4]] : [[11.7, -2.2], [9.1, -8.4]];
+    const sights: Point[] = b.id === 'brooklyn' ? [[3.15, -2.6], [20.4, -5.1], [9.1, -8.4]] : [[11.7, -4.2], [9.1, -8.4]]; // Revised 2026-12-30 (play-test): the sun
     await expect.poll(async () => (await sample(page, sights)).map((p) => p !== null && apart(p.game, p.drawing) <= 30), { message: b.name })
       .toEqual(sights.map(() => true));
   }

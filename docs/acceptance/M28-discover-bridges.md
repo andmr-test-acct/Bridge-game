@@ -15,9 +15,12 @@
 6. The About words are approved.
 7. **a.** A Sea Link copy in the Sandbox has nothing drawn under its two pier anchors. Left for now: B-093.
 
+**Changes after your play-test** (agreed 2026-12-30): the Mumbai drawing sits 2 m lower and 1 m to the left, so the tops of the Gateway of India and the Taj hotel's dome show. The Sea Link's pier anchors move up from 3 m to 1.5 m below the road. Brooklyn's ferry is 40% bigger. All three Discover bridges offer every vehicle choice except the train.
+
 **Approved M26 rules this changes** (agreed 2026-12-30):
 - AC-M26-03: the cards are Sydney, Brooklyn, Sea Link.
 - AC-M26-04: no card says "Coming soon" until B-090.
+- AC-M26-11: five vehicle choices, not three.
 - AC-M26-12: the stress line can also be decision 3's words.
 
 ## Scope and slices
@@ -45,13 +48,13 @@
 **Backdrops** (a new file, `src/render/backdrop.ts`; nothing in `src/game.ts`)
 - The three SVG files are copied to `src/render/backdrops/`, byte for byte, and put in the build as text. There are no network requests.
 - `Scenery.backdrop?: 'sydney' | 'brooklyn' | 'sea-link'` replaces `harbour`; the test hook's `getScenery()` shows it. Other levels don't have the key.
-- **Scale, the same in all three files:** 50 drawing units are 1 m. Drawing x = 400 is the left bank's edge (x = 0 m); drawing y = 700 is the road (0 m). So x m = (x − 400) / 50, and height m = (700 − y) / 50.
+- **Scale, the same in all three files:** 50 drawing units are 1 m. Drawing x = 400 is the left bank's edge (x = 0 m); drawing y = 700 is the road (0 m). So x m = (x − 400) / 50, and height m = (700 − y) / 50. *Revised 2026-12-30 (your play-test): `sea-link.svg` is drawn 2 m lower, so its height m = (600 − y) / 50, and 1 m further left, so its x m = (x − 450) / 50. The file itself doesn't change.*
 - **The drawings are bigger than their frames.** The `viewBox` shows part of them; the rest continues to the sides and up. The game widens the frame when it draws, or the edges would be cut off:
 
 | File | Bytes | Draw this area | In meters |
 |---|---|---|---|
 | `brooklyn.svg` | 3,549 | x −800 to 3200, y −800 to 1300 | x −24 to 56, height 30 to −12 |
-| `sea-link.svg` | 5,479 | x −800 to 3000, y −800 to 1300 | x −24 to 52, height 30 to −12 |
+| `sea-link.svg` | 5,479 | x −800 to 3000, y −800 to 1300 | x −25 to 51, height 28 to −14 |
 | `brooklyn-towers.svg` | 1,163 | x 700 to 1700, y 270 to 885 | towers at x = 7 and 25, top 8.5, foot −3.6 |
 
 - **`brooklyn-towers.svg` is a separate layer**, with a clear background. It is drawn over the backdrop and the banks, behind every piece, and **replaces** the game's gray columns for Brooklyn (they would show through its arches). The PNG files are previews only and never ship.
@@ -67,14 +70,16 @@
   - The three fit in one row, with nothing cut off, at 1366×768, 1280×720, 1180×820 and 1024×768.
 - **AC-M28-02** `[Logic]`. **Both bridges are legal and carry all three vehicles.**
   - Every piece is within its longest length, and every joint is on the level's grid (0.25 m Brooklyn, 0.5 m Sea Link) and outside the towers.
-  - Brooklyn costs $31,194 and the Sea Link $18,135.
-  - Highest stress for car, truck and heavy truck: Brooklyn 14%, 26%, 42%; Sea Link 20%, 37%, 58%. All cross.
+  - Brooklyn costs $31,194 and the Sea Link $17,021.
+  - Highest stress for car, truck and heavy truck: Brooklyn 14%, 26%, 42%; Sea Link 19%, 35%, 54%. All cross. *Revised 2026-12-30 (your play-test): the Sea Link's figures were $18,135 and 20%, 37%, 58%.*
   - *Probed 2026-12-30:* `npm run probe -- --level-file … --design …` → both stable, heavy truck wins (13.17 s and 11.85 s). The percentages come from a script with the same analysis.
 - **AC-M28-03** `[Logic]`. **Taking parts out** gives the results in "What was probed", for the heavy truck in every row, and for the car in these two:
-  - Sea Link with no cables: the car crosses (45%) and the heavy truck falls.
+  - Sea Link with no cables: the car crosses (53%) and the heavy truck falls. *Revised 2026-12-30 (your play-test): the car was at 45%.*
   - Brooklyn with no truss: the car falls too.
   - Tests check crosses or falls, the percentage where the table gives one, and the card's title where it names one.
 - **AC-M28-04** `[Browser]`. **Each opens already built**, with "Discover", its name and its cost in the top bar, the heavy truck chosen and all four materials.
+  - *Revised 2026-12-30 (your play-test):* all three bridges offer car, truck, heavy truck, monster truck and two trucks (convoy), and no train. Each whole bridge carries all five. Highest stress with the monster truck and the convoy: Sydney 64% and 58%, Brooklyn 46% and 29%, Sea Link 61% and 40%.
+  - *Probed 2026-12-30:* a script with the same simulation and analysis. With the monster truck, not the heavy truck, these fall: Brooklyn without stays; the Sea Link without T3 and T5, or without its truss.
   - The About panel has the approved words below, word for word. It fits without scrolling at the four sizes in AC-M28-01, at most 340 px wide, clear of the toolbar and Test.
   - With the panel closed, both banks' edges and the tower tops are on screen at all four sizes.
   - AC-M26-05 to 10 and 12 hold for both.
@@ -91,7 +96,7 @@
   - An exported copy keeps its pieces, towers and vehicle, and still carries the heavy truck. Its name box starts with "Brooklyn Bridge copy 1" or "Bandra-Worli Sea Link copy 1".
   - AC-M26-13, 14, 19 and 20 hold for both.
 - **AC-M28-07** `[Browser]`. **Nothing floats.**
-  - Each Sea Link pier (x = 4 and 24) is a concrete column from its anchor down into the water. Its foot is level with the tower's (6 m below the road).
+  - Each Sea Link pier (x = 4 and 24) is a concrete column from its anchor down into the water. Its foot is level with the tower's (6 m below the road). *Revised 2026-12-30 (your play-test): the anchor, and so the column's top, is 1.5 m below the road, not 3 m.*
   - On both bridges the banks reach the left, right and bottom edges of the view the bridge opens in, at the four sizes.
   - The columns are drawing only: they block no joint or piece.
 - **AC-M28-08** `[Logic]`. **Size.** Slice A adds at most **7,500 bytes**.
@@ -107,7 +112,7 @@
   - Sydney looks as it does today.
 - **AC-M28-11** `[Logic]` + `[Browser]`. **The drawings are used as they are, and line up.**
   - `[Logic]` The three files in `src/render/backdrops/` are the same, byte for byte, as those in `docs/design/b065/`.
-  - They are placed by the scale in Conventions, within 0.1 m, and stay there as you pan and zoom.
+  - They are placed by the scale in Conventions, within 0.1 m, and stay there as you pan and zoom. *Revised 2026-12-30 (your play-test): the Sea Link's drawing is 2 m lower and 1 m left, and the ferry in `brooklyn.svg` is scaled 1.4 about drawing point (1432, 1009), in `docs/design/b065/` too.*
   - Brooklyn's stone towers stand at x = 7 and 25, with the cables' anchors on them, and you can see through their arches. No gray column shows.
   - The Sea Link's tower stays the game's pale concrete column: there is no drawing for it.
 - **AC-M28-12** `[Browser]`. **Scenery stays scenery.**
@@ -129,7 +134,7 @@
 - **Older tests to change, once you approve M28:**
   - `tests/acceptance/m26/discover.spec.ts`: the "Coming soon" test, and every step that expects a single `discover-card`.
   - Code or tests that read `harbour` from the scenery. Sydney's own drawing and its unit tests stay.
-- **Useful points for color checks** *(read at 1366×768 and 1024×768, 2026-12-30)*: Brooklyn stone (6.8, −1.6), statue (3.15, −2.6), ferry (20.4, −5.1); Sea Link sun (11.7, −2.2), pier (3.9, −4.9), open water (9.1, −8.4).
+- **Useful points for color checks** *(read at 1366×768 and 1024×768, 2026-12-30)*: Brooklyn stone (6.8, −1.6), statue (3.15, −2.6), ferry (20.4, −5.1); Sea Link sun (11.7, −4.2), pier (3.9, −4.9), open water (9.1, −8.4).
 
 ## Manual sign-off
 On a laptop and on the iPad (landscape):
@@ -158,13 +163,13 @@ This matches what its designer said: it would sag but not fall if one system fai
 
 | Sea Link | Pieces left | Car | Truck | Heavy truck |
 |---|---|---|---|---|
-| Whole | 66 | 20% | 37% | 58% |
-| Middle pair of cables out (T4) | 64 | 31% | 51% | 86%, crosses |
-| Top and bottom pairs out (T3, T5) | 62 | 36% | 59% | falls |
-| No cables | 60 | 45% | 74% | **falls** ("A long piece bends when it's squeezed") |
-| Cables on the left only | 63 | 45% | 74% | falls (same card) |
+| Whole | 66 | 19% | 35% | 54% |
+| Middle pair of cables out (T4) | 64 | 33% | 54% | 90%, crosses |
+| Top and bottom pairs out (T3, T5) | 62 | 34% | 57% | 97%, crosses |
+| No cables | 60 | 53% | 86% | **falls** ("A long piece bends when it's squeezed") |
+| Cables on the left only | 63 | 53% | 86% | falls (same card) |
 | One pier's props out (Q) | 63 | 27% | 45% | 77%, crosses |
-| No truss | 26 | 25% | 50% | 79%, crosses |
+| No truss | 26 | 27% | 53% | 89%, crosses |
 | No steel at all | 20 | falls | falls | falls ("Road pieces swing where they join") |
 
 **One piece out, heavy truck** (every piece except road, one at a time; about 30 seconds a bridge, so not a test):
@@ -173,7 +178,7 @@ This matches what its designer said: it would sag but not fall if one system fai
 |---|---|---|---|
 | Sydney | 16 of 82 | 66 | 0 |
 | Brooklyn | 73 of 82 | 9 | 16 (13 of them cross) |
-| Sea Link | 51 of 52 | 1 (T3 to R16) | 0 |
+| Sea Link | 51 of 52 | 1 (B7 to B9) | 0 |
 
 **A rough working version** (thrown away) had both bridges and the drawings in the game:
 - The drawings line up with the towers, banks and road with no adjustment. Both bridges fit whole at all four sizes.
@@ -227,5 +232,5 @@ In the form of `src/discover/sydney.json`, so the build can use them as they are
 
 **Sea Link**
 ```json
-{"level":{"schemaVersion":2,"id":"discover-sea-link","name":"Bandra-Worli Sea Link","mood":"river-dusk","gridSpacing":0.5,"terrain":{"banks":[{"polygon":[{"x":-12,"y":0},{"x":0,"y":0},{"x":0,"y":-20},{"x":-12,"y":-20}]},{"polygon":[{"x":28,"y":0},{"x":40,"y":0},{"x":40,"y":-20},{"x":28,"y":-20}]}]},"anchors":[{"id":"A1","x":0,"y":0,"type":"rock","support":"pin"},{"id":"A2","x":28,"y":0,"type":"rock","support":"pin"},{"id":"P","x":14,"y":0,"type":"rock","support":"pin"},{"id":"Q","x":4,"y":-3,"type":"rock","support":"pin"},{"id":"R","x":24,"y":-3,"type":"rock","support":"pin"},{"id":"T3","x":14,"y":3,"type":"rock","support":"pin"},{"id":"T4","x":14,"y":4,"type":"rock","support":"pin"},{"id":"T5","x":14,"y":5,"type":"rock","support":"pin"}],"buildArea":{"minX":-1,"minY":-4,"maxX":29,"maxY":8},"mirrorAxisX":14,"road":{"start":{"x":0,"y":0},"end":{"x":28,"y":0}},"goal":{"x":29},"materials":["road","wood","steel","cable"],"vehicles":["heavy-truck"],"budget":1000000000,"towers":[{"id":"PY","x":14,"width":1,"bottomY":-10,"topY":7}],"vehicleChoice":true},"joints":"R2 2 0;R4 4 0;R6 6 0;R8 8 0;R10 10 0;R12 12 0;R16 16 0;R18 18 0;R20 20 0;R22 22 0;R24 24 0;R26 26 0;B1 1 -1;B3 3 -1;B5 5 -1;B7 7 -1;B9 9 -1;B11 11 -1;B13 13 -1;B15 15 -1;B17 17 -1;B19 19 -1;B21 21 -1;B23 23 -1;B25 25 -1;B27 27 -1","members":"A1 R2 r;R2 R4 r;R4 R6 r;R6 R8 r;R8 R10 r;R10 R12 r;R12 P r;P R16 r;R16 R18 r;R18 R20 r;R20 R22 r;R22 R24 r;R24 R26 r;R26 A2 r;T5 R8 a;T5 R20 a;T4 R10 a;T4 R18 a;T3 R12 a;T3 R16 a;Q R2 t;Q R4 t;Q R6 t;R R22 t;R R24 t;R R26 t;A1 B1 t;B1 R2 t;R2 B3 t;B3 R4 t;B1 B3 t;R4 B5 t;B5 R6 t;B3 B5 t;R6 B7 t;B7 R8 t;B5 B7 t;R8 B9 t;B9 R10 t;B7 B9 t;R10 B11 t;B11 R12 t;B9 B11 t;R12 B13 t;B13 P t;B11 B13 t;P B15 t;B15 R16 t;R16 B17 t;B17 R18 t;B15 B17 t;R18 B19 t;B19 R20 t;B17 B19 t;R20 B21 t;B21 R22 t;B19 B21 t;R22 B23 t;B23 R24 t;B21 B23 t;R24 B25 t;B25 R26 t;B23 B25 t;R26 B27 t;B27 A2 t;B25 B27 t"}
+{"level":{"schemaVersion":2,"id":"discover-sea-link","name":"Bandra-Worli Sea Link","mood":"river-dusk","gridSpacing":0.5,"terrain":{"banks":[{"polygon":[{"x":-12,"y":0},{"x":0,"y":0},{"x":0,"y":-20},{"x":-12,"y":-20}]},{"polygon":[{"x":28,"y":0},{"x":40,"y":0},{"x":40,"y":-20},{"x":28,"y":-20}]}]},"anchors":[{"id":"A1","x":0,"y":0,"type":"rock","support":"pin"},{"id":"A2","x":28,"y":0,"type":"rock","support":"pin"},{"id":"P","x":14,"y":0,"type":"rock","support":"pin"},{"id":"Q","x":4,"y":-1.5,"type":"rock","support":"pin"},{"id":"R","x":24,"y":-1.5,"type":"rock","support":"pin"},{"id":"T3","x":14,"y":3,"type":"rock","support":"pin"},{"id":"T4","x":14,"y":4,"type":"rock","support":"pin"},{"id":"T5","x":14,"y":5,"type":"rock","support":"pin"}],"buildArea":{"minX":-1,"minY":-4,"maxX":29,"maxY":8},"mirrorAxisX":14,"road":{"start":{"x":0,"y":0},"end":{"x":28,"y":0}},"goal":{"x":29},"materials":["road","wood","steel","cable"],"vehicles":["heavy-truck"],"budget":1000000000,"towers":[{"id":"PY","x":14,"width":1,"bottomY":-10,"topY":7}],"vehicleChoice":true},"joints":"R2 2 0;R4 4 0;R6 6 0;R8 8 0;R10 10 0;R12 12 0;R16 16 0;R18 18 0;R20 20 0;R22 22 0;R24 24 0;R26 26 0;B1 1 -1;B3 3 -1;B5 5 -1;B7 7 -1;B9 9 -1;B11 11 -1;B13 13 -1;B15 15 -1;B17 17 -1;B19 19 -1;B21 21 -1;B23 23 -1;B25 25 -1;B27 27 -1","members":"A1 R2 r;R2 R4 r;R4 R6 r;R6 R8 r;R8 R10 r;R10 R12 r;R12 P r;P R16 r;R16 R18 r;R18 R20 r;R20 R22 r;R22 R24 r;R24 R26 r;R26 A2 r;T5 R8 a;T5 R20 a;T4 R10 a;T4 R18 a;T3 R12 a;T3 R16 a;Q R2 t;Q R4 t;Q R6 t;R R22 t;R R24 t;R R26 t;A1 B1 t;B1 R2 t;R2 B3 t;B3 R4 t;B1 B3 t;R4 B5 t;B5 R6 t;B3 B5 t;R6 B7 t;B7 R8 t;B5 B7 t;R8 B9 t;B9 R10 t;B7 B9 t;R10 B11 t;B11 R12 t;B9 B11 t;R12 B13 t;B13 P t;B11 B13 t;P B15 t;B15 R16 t;R16 B17 t;B17 R18 t;B15 B17 t;R18 B19 t;B19 R20 t;B17 B19 t;R20 B21 t;B21 R22 t;B19 B21 t;R22 B23 t;B23 R24 t;B21 B23 t;R24 B25 t;B25 R26 t;B23 B25 t;R26 B27 t;B27 A2 t;B25 B27 t"}
 ```
