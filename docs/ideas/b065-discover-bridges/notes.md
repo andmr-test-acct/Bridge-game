@@ -51,3 +51,8 @@ Car and truck only. 19 m, both ends held; the road dips 1.2 m and a zigzag of sh
 - Without the stays, or without the truss: falls (in this rough shape; not proof that it must).
 
 *Probed 2026-12-30:* `npm run probe -- --level-file docs/ideas/b065-discover-bridges/brooklyn-level.json --design docs/ideas/b065-discover-bridges/brooklyn-design.json` → cost $31,801; static stable; heavy truck crosses, highest static use 45%.
+
+## Golden Gate, for later (the user liked these, 2026-12-30; B-090)
+- Give the Suspension level's card and drawing to Akashi Kaikyo (needs revising the approved wording and `m18d2-suspension-level.test.ts`).
+- Discover's Golden Gate: equal spans; one tower near shore, one out in the water (shown by shoreline and water); the fort arch under the San Francisco end.
+- A different length and its own design, so it doesn't give away the Suspension level.
