@@ -28,7 +28,8 @@ const BRIDGES = [
     ],
   },
   {
-    name: 'Bandra-Worli Sea Link', cost: '$18,135', pieces: 66, stress: 58, edges: [0, 28], towerTops: [[14, 7]],
+    name: 'Bandra-Worli Sea Link', cost: '$17,021', pieces: 66, stress: 54, // Revised 2026-12-30 (play-test)
+   edges: [0, 28], towerTops: [[14, 7]],
     note: 'Simplified: far smaller, with 6 cables instead of 264. The steel under the road stands in for a concrete box.',
     about: [
       'Where: Mumbai, India',
@@ -108,6 +109,11 @@ test.describe('touch', () => {
   });
 });
 
+/** The vehicles the picker offers: every choice but the train. // Revised 2026-12-30 (play-test) */
+const CHOICES = ['car', 'truck', 'heavy-truck', 'monster-truck', 'truck-convoy'];
+const offered = (page: Page) => byTestId(page, 'vehicle-picker').locator('option').evaluateAll((os) =>
+  os.filter((o) => !(o as HTMLOptionElement).hidden && !(o as HTMLOptionElement).disabled).map((o) => (o as HTMLOptionElement).value));
+
 for (const b of BRIDGES) {
   test(`AC-M28-04: ${b.name} opens built, with its About words, and crosses (AC-M26-05 to 10 and 12; AC-M28-06 export name)`, async ({ page }) => {
     const panel = byTestId(page, 'discover-about');
@@ -151,6 +157,14 @@ for (const b of BRIDGES) {
     for (const id of ['help-button', 'hint-button']) await expect(byTestId(page, id)).toBeHidden();
     for (const m of ['road', 'wood', 'steel', 'cable']) await expect(byTestId(page, `material-${m}`)).toBeEnabled();
     await expect(byTestId(page, 'vehicle-picker')).toHaveValue('heavy-truck');
+    expect(await offered(page)).toEqual(CHOICES); // Revised 2026-12-30 (play-test)
+    // Sydney offers the same, from the same start.
+    await byTestId(page, 'levels-button').click();
+    await card(page, 'Sydney Harbour Bridge').click();
+    await expect(byTestId(page, 'vehicle-picker')).toHaveValue('heavy-truck');
+    expect(await offered(page)).toEqual(CHOICES);
+    await byTestId(page, 'levels-button').click();
+    await card(page, b.name).click();
 
     await byTestId(page, 'discover-export').click();
     await expect(byTestId(page, 'destroy-copy-name')).toHaveValue(`${b.name} copy 1`);
@@ -235,7 +249,8 @@ test('AC-M28-07: the Sea Link piers are columns down to the tower’s foot, and 
   const concrete = await colourAt(page, 13.7, -5.5);
   expect(Math.max(...concrete) - Math.min(...concrete), 'fixture check: concrete is gray').toBeLessThan(30);
   for (const x of [3.9, 23.9]) {
-    for (const y of [-3.6, -4.9, -5.6]) expect(apart(await colourAt(page, x, y), concrete), `column at (${x}, ${y})`).toBeLessThan(20);
+    // Revised 2026-12-30 (play-test): the column starts at the anchor, 1.5 m below the road (-2.3 is just under the anchor's symbol).
+    for (const y of [-2.3, -3.6, -4.9, -5.6]) expect(apart(await colourAt(page, x, y), concrete), `column at (${x}, ${y})`).toBeLessThan(20);
     expect(apart(await colourAt(page, x, -7), concrete), `nothing below the foot at x = ${x}`).toBeGreaterThan(20);
   }
 });
