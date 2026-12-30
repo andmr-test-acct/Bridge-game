@@ -200,6 +200,7 @@ The project owner's decisions on the expanded sandbox, newest last. Kept by a Cl
 | 2026-12-30 | The user | **S17: a cow flies past at Extreme** (a picture only; no words mention it) |
 | 2026-12-30 | The user | **S17 replay after a fall shows the whole moment** (from the lift or first break to the end of the flight; up to about 20 s to watch, with Skip) |
 | 2026-12-30 | The user | **S17 is two PRs (engine, then screen and drawing), with a share of up to 7,000 bytes together** (was 6,500 in the draft) |
+| 2026-12-30 | The user | **S17 replay: keep the whole moment**, though it takes 16 to 27 s to watch (not "up to 20" as first said) |
 
 ## Backlog and open questions
 
