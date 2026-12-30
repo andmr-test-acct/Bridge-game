@@ -114,3 +114,7 @@ The test-writer lists any other old test that expects no Help (known: the M26, M
 - **Size (rough, on M32 at e44f8aa, 644,955 bytes):** 648,057 (+3,102) with all these fixes, 102 bytes over 3,000. Trim in the build if you can; you may use up to 3,200.
 - **M32's own failures on e44f8aa** (not S20's): 6 tests in M14 `chrome-buttons` and `chrome-fit`. The campaign was told.
 
+## As built (2026-12-30)
+- 647,891 bytes, **+2,764** over `main` with M32 (645,127): within the 3,000.
+- The CSS fixes in the notes above are in. Help's words for outside the levels are in `src/ui/help-panel.ts` and `SURVIVE_TIPS` in `src/learning/intros.ts`.
+
