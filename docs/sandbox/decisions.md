@@ -217,6 +217,7 @@ The project owner's decisions on the expanded sandbox, newest last. Kept by a Cl
 | 2026-12-30 | The user | **Open S17 PR B (#187)** while they try a copy of the game. Merging still needs their yes |
 | 2026-12-30 | The user | **Merge #187 (S17 PR B)** once its checks pass |
 | 2026-12-30 | The user | **After the tornado: tune the disaster strengths (B-034); then this chat does B-036 (Rift's leg) and B-077 (say why Force Analysis switches to an estimate) together** |
+| 2026-12-30 | The user | **B-034: keep the differences between the disasters' strengths.** Some disasters are simply gentler; no retune of Extreme (`docs/sandbox/reviews/b034-strengths.md`) |
 
 ## Backlog and open questions
 
