@@ -1,6 +1,6 @@
 # S18: the disaster stays until you change the bridge
 
-**Draft, not approved.** Written 2026-12-30. Backlog card B-077. The user approved the wording and direction in the Help and Force Analysis redesign chat (section 5 of `docs/design/2026-12-help-and-forces-wording.md`, branch `claude/bold-archimedes-f3ne9j`), and asked for these rules on 2026-12-30.
+**Approved by the user, 2026-12-30** (the criteria, the three points settled here, and the revisions listed below). A check by the Help and Force Analysis redesign chat comes before the tests. Written 2026-12-30. Backlog card B-077. The user approved the wording and direction in the Help and Force Analysis redesign chat (section 5 of `docs/design/2026-12-help-and-forces-wording.md`, branch `claude/bold-archimedes-f3ne9j`), and asked for these rules on 2026-12-30.
 
 Today, going to Edit after a disaster throws the run away, and the disaster's forces are gone as soon as you close Force Analysis. After this slice, both stay until you change the bridge.
 
