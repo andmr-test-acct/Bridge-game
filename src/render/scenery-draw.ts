@@ -2,7 +2,7 @@
 // and the grid. What it draws comes from `sceneryOf` (scenery.ts); the hook reads the same numbers (AC-M14-19 to 24).
 import { drawShipChannel } from './ship-channel';
 import { drawGivenTowers } from './given-towers';
-import { drawSeaLinkPiers } from './sea-link-piers';
+import { drawDiscoverPiers } from './sea-link-piers';
 import { drawHarbour, drawTowers } from './harbour';
 import { drawCity, drawCityTowers } from './backdrop';
 import type { Vec2 } from '../core/geometry';
@@ -73,7 +73,7 @@ export function drawFrontLayer(ctx: CanvasRenderingContext2D, camera: Camera, le
   if (s.shipChannel) drawShipChannel(ctx, camera, s.shipChannel, s.floor);
   if (s.backdrop === 'sydney') drawTowers(ctx, camera);
   if (s.towers && !drawCityTowers(ctx, camera, s.backdrop)) drawGivenTowers(ctx, camera, s.towers, s.floor);
-  if (level.id === 'discover-sea-link') drawSeaLinkPiers(ctx, camera, s.floor);
+  drawDiscoverPiers(ctx, camera, level, s.floor);
   for (const p of s.props) drawProp(ctx, camera, p);
   if (s.haze) {
     const top = camera.worldToScreen({ x: 0, y: s.haze.top }).y;
