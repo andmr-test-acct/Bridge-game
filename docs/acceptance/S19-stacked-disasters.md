@@ -64,7 +64,7 @@
     followed by "14 of 35 pieces broke. 1 support came loose."
   - *Measured 2026-12-30 (DejaVu Sans, 1024 × 768 touch and 1280 × 720, longest lines):* the end card is 165 px high and Why did it break? 255 px. Both fit without scrolling.
 
-- **AC-S19-05** `[Build]` **Size.** At most **2,200 bytes** over the merge base. *The rough version added 1,632.* `main` is 639,389 of 650,000.
+- **AC-S19-05** `[Build]` **Size.** At most **2,200 bytes** over the merge base. *The rough version added 1,632.* `main` is 639,563 of 650,000 (after M31); M32 may add up to 3,500.
 
 ## Choices made here (the wording didn't cover them)
 
