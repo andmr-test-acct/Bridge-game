@@ -2,13 +2,14 @@
 
 **A copy, not the live list.** The live backlog is the board (link in `CLAUDE.md`, "The backlog"). Don't edit this page: change the board, then run `npm run backlog:copy`. Within a stage, the top row comes first.
 
-## Now (1)
+## Now (2)
 
 | Card | What | Category | Type | Owner | Size | Notes |
 |---|---|---|---|---|---|---|
-| B-098 | Rework Help, with a Force Analysis section | UI/UX | feature | Campaign | Large | The new Help and the support record are merged. The result lines and links (M32) are being built in their own chat; you play them before any merge. Then plain words in All the forces. Help in Create, Discover and Survive is the sandbox's. [Link](https://github.com/andmr-test-acct/Bridge-game/pull/192) |
+| B-098 | Rework Help, with a Force Analysis section | UI/UX | feature | Campaign | Large | You played the result lines and links (M32) and they're good. Making two small changes (a clearer ? and keeping Try this with you), then the pull request, on your yes. Then plain words in All the forces. [Link](https://github.com/andmr-test-acct/Bridge-game/pull/192) |
+| B-099 | Help in Create, Discover and Survive | UI/UX | feature | Sandbox | Medium | Only Bridges of the world has the new Help. Add it to the other three parts: Create and Discover get the same Help without the campaign's entries, and Survive gets one page about the disasters. You approved the rules on 30 December. Tests are written. Waiting for your yes to the older-test changes; build after the campaign's M32 is in. Waits for B-098. [Link](https://github.com/andmr-test-acct/Bridge-game/blob/claude/modest-babbage-mbzc29/docs/acceptance/S20-help-elsewhere.md) |
 
-## Waiting on you (13)
+## Waiting on you (12)
 
 | Card | What | Category | Type | Owner | Size | Notes |
 |---|---|---|---|---|---|---|
@@ -24,7 +25,6 @@
 | B-078 | Redesign the opening screen: four sections and Continue | UI/UX | feature | Campaign |  | Merged and live on 29 December (pull request #178). Left: play it on your laptop and iPad (M27, AC-M27-13). [Link](https://github.com/andmr-test-acct/Bridge-game/pull/178) |
 | B-084 | Play-test the four small fixes (M24) | UI/UX | check | Campaign | Small | Merged without your play-test. Try Continue after changing a Sandbox bridge, the Moving around line in Help, and on the iPad the win panel on River crossing. AC-M24-10. Laptop and real iPad. [Link](https://github.com/andmr-test-acct/Bridge-game/pull/170) |
 | B-085 | Quick check of the smaller game file (M25) | Architecture & engineering | check | Campaign | Small | Play a few levels and open a Sandbox bridge: nothing should look or behave differently. AC-M25-12. [Link](https://github.com/andmr-test-acct/Bridge-game/pull/171) |
-| B-099 | Help in Create, Discover and Survive | UI/UX | feature | Sandbox | Medium | Only Bridges of the world has the new Help. Add it to the other three parts: Create and Discover get the same Help without the campaign's entries, and Survive gets one page about the disasters. Draft rules written and checked by the Help and campaign chats on 30 December. Waiting for your answers and your yes. Build after the campaign's M32 is in. Waits for B-098. [Link](https://github.com/andmr-test-acct/Bridge-game/blob/claude/modest-babbage-mbzc29/docs/acceptance/S20-help-elsewhere.md) |
 
 ## Next (1)
 
@@ -76,7 +76,7 @@
 | B-062 | Labels toggle for pieces and joints | UI/UX | idea |  |  | A switch that shows the name of every piece and joint on the bridge, so you can match them to what the panels say. |
 | B-068 | Pick a background | Create | feature |  |  | Let players choose the scenery behind their free build. From your vision. |
 
-## Inbox (not agreed yet) (4)
+## Inbox (not agreed yet) (5)
 
 | Card | What | Category | Type | Owner | Size | Notes |
 |---|---|---|---|---|---|---|
@@ -84,6 +84,7 @@
 | B-082 | Check how long the game takes to open on a real iPad | Architecture & engineering | check | Sandbox | Small | Time how long the game takes to open on a real iPad, inside the Claude app. You agreed this check on 25 December, for the first Sandbox play-test. |
 | B-091 | A concrete deck that resists bending | Architecture & engineering | idea | Campaign | Large | Every joint in the game is a free hinge, so box girder and beam bridges can't be built. A deck piece with stiff joints would add them, and give the Sea Link its real deck. Core physics: Force Analysis, replay and the Sandbox would need checking. The architect should study it first. The Sea Link uses a steel truss as a stand-in until then. [Link](https://github.com/andmr-test-acct/Bridge-game/blob/claude/modest-pasteur-46ep1k/docs/ideas/b091-concrete-deck.md) |
 | B-092 | The stress calculation can squeeze a cable and report Infinity% | Architecture & engineering | fault | Campaign | Medium | A cable only pulls, but the calculation can leave it squeezed and divide by zero. Seen on the tuned Brooklyn with one main-cable piece out. The real fix is in physics that Force Analysis, the levels and the Sandbox share. Discover shows a plain message meanwhile. [Link](https://github.com/andmr-test-acct/Bridge-game/blob/claude/modest-pasteur-46ep1k/docs/ideas/b092-cable-squeeze.md) |
+| B-100 | A Back to Help me fix it button in Force Analysis | UI/UX | feature | Campaign | Medium | After Open Force Analysis (from Where) or See which, a button to go back to Help me fix it. Needs the finished test kept and restored. We may need to undo the easy fix made in M32 (the Try this card shown when you close Force Analysis) when this is built. Waits for B-098. |
 
 ## Done (41)
 
