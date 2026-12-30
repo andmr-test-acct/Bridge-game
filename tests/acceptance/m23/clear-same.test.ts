@@ -2,6 +2,7 @@
 //
 // tests/fixtures/m23/clear-results.json was recorded on `main` at 9209742, before Clear and honest, by this file with RECORD=1. It's a guard: it passes
 // before the build, and must still pass after it. Record it again only if a later change is agreed to move a cost or a result.
+// Revised 2026-12-29 (M18d2: two more levels; the user agreed): entries for cantilever and suspension; cable-stayed now has a Next level, so its `rest` hashes moved.
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';

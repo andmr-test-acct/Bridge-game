@@ -6,7 +6,7 @@ import type { Remix, Rules } from './store';
 
 const fields = [
   'schemaVersion', 'name', 'gridSpacing', 'terrain', 'anchors', 'buildArea', 'mirrorAxisX',
-  'budget', 'vehicles', 'stallSeconds', 'timeLimit', 'road', 'goal', 'pierSlots', 'riverbed', 'mood', 'towers',
+  'budget', 'vehicles', 'stallSeconds', 'timeLimit', 'road', 'goal', 'pierSlots', 'riverbed', 'mood', 'towers', 'shipChannel',
 ] as const;
 
 type Scenario = Pick<LevelSpec, typeof fields[number]>;

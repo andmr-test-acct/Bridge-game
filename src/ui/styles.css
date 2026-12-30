@@ -2074,6 +2074,7 @@
   flex-direction: column;
   gap: 8px;
   padding-top: 12px;
+  min-height: 0;
 }
 #ui .bridge-book-entry {
   display: flex;
@@ -2082,7 +2083,9 @@
   justify-content: center;
   gap: 4px;
   width: 52px;
+  /* Shorter where nine tabs don't fit the book's height (1280 x 720). */
   height: 58px;
+  min-height: 44px;
   padding: 0;
   font-size: 17px;
   font-weight: 700;
@@ -2168,6 +2171,8 @@
 #ui .intro-card { display: flex; align-items: center; gap: 14px; width: fit-content; max-width: 720px; }
 /* Something earned (AC-M23-24 to 26): rays from behind the picture, paper confetti along the edges, and what falls over the scene. */
 #ui .intro-card.party { max-width: 700px; padding: 12px 22px; gap: 20px; border: 3px solid var(--ink); background: radial-gradient(circle at 81px 50%, #0000 90px, #fff3c4 250px), repeating-conic-gradient(at 81px 50%, #ffe08a 0 9deg, #fff3c4 0 18deg); }
+/* On a short screen it must end above a tall bridge's towers (the Suspension at 1280 x 720, AC-M23-24). */
+@media (max-height: 740px) { #ui .intro-card.party { padding-block: 8px; } }
 #ui .party b { font-size: 21px; }
 #ui .party div { position: relative; }
 #ui .party .badge { position: static; flex: none; width: 118px; height: 118px; }

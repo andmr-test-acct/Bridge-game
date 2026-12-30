@@ -5,7 +5,7 @@ import { unscored, type Game } from '../game';
 import type { TestSession } from '../ui/test-session';
 import type { Camera } from './camera';
 import { effectsAt, snapEffects, type Effect, type EffectRun, type EffectView, type SnapPlacement } from './effects';
-import { lineCrossings, type Scenery } from './scenery';
+import { newCrossingScan, scanCrossings, type CrossingScan, type Scenery } from './scenery';
 
 /** What the frame needs besides the game: the scenery just worked out, the free rectangle and the clock. */
 export interface FxContext {
@@ -20,6 +20,7 @@ export interface FxContext {
 interface Live {
   run: EffectRun;
   crossKey: string;
+  scan: CrossingScan;
 }
 const runs = new WeakMap<TestSession, Live>();
 
@@ -29,6 +30,7 @@ function liveRun(game: Game, t: TestSession, camera: Camera, fx: FxContext): Eff
     const design = t.design;
     live = {
       crossKey: '',
+      scan: newCrossingScan(),
       run: {
         frames: t.frames,
         members: t.sim.members.map((id) => {
@@ -52,11 +54,13 @@ function liveRun(game: Game, t: TestSession, camera: Camera, fx: FxContext): Eff
   run.supports = t.sim.supportIds.map((id) => ({ id, soil: fill.has(id), fill: fill.get(id) ?? '' }));
   run.mood = { foam: floor.water?.foam ?? null, bed: floor.bed };
   const bottomY = camera.screenToWorld({ x: 0, y: fx.freeRect.y + fx.freeRect.height }).y;
-  const key = `${t.frames.length}|${bottomY}|${floor.lineY}|${floor.crossing}`;
+  // Only the new frames are searched, unless the line or the view's bottom edge has moved.
+  const key = `${bottomY}|${floor.lineY}|${floor.crossing}`;
   if (key !== live.crossKey) {
     live.crossKey = key;
-    run.crossings = lineCrossings(t.frames, run.nodes, floor, bottomY);
+    live.scan = newCrossingScan();
   }
+  run.crossings = scanCrossings(live.scan, t.frames, run.nodes, floor, bottomY);
   const win = t.replaySource.resultFrame;
   const level = game.level;
   const passed = game.result ? game.result.passed : t.sim.outcome?.outcome === 'win' && (unscored(game.place) || game.editor.cost() <= level.budget);

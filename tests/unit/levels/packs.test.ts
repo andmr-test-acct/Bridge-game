@@ -16,10 +16,10 @@ const fresh = () => new Progress(null, ALL_LEVELS.map((l) => l.id));
 const design = { schemaVersion: 1 as const, joints: [], members: [] };
 
 describe('the registry with the shipped packs', () => {
-  it('the world pack is registered with its seven levels (M18d1), so ALL_LEVELS is the ten and then those seven', () => { // M18d1 revision
-    expect(PACKS.map((p) => [p.id, p.levels.length])).toEqual([['main', 10], ['world', 7]]); // M18d1 revision
-    expect(ALL_LEVELS).toHaveLength(17); // M18d1 revision
-    expect(ALL_LEVELS.slice(10).map((l) => l.id)).toEqual(['stone-arch', 'covered-truss', 'stone-viaduct', 'tied-arch', 'railway-truss', 'steel-arch', 'cable-stayed']); // M18d1 revision
+  it('the world pack is registered with its nine levels, so ALL_LEVELS is the ten and then those nine', () => { // M18d2 revision
+    expect(PACKS.map((p) => [p.id, p.levels.length])).toEqual([['main', 10], ['world', 9]]); // M18d2 revision
+    expect(ALL_LEVELS).toHaveLength(19); // M18d2 revision
+    expect(ALL_LEVELS.slice(10).map((l) => l.id)).toEqual(['stone-arch', 'covered-truss', 'stone-viaduct', 'tied-arch', 'railway-truss', 'steel-arch', 'cable-stayed', 'cantilever', 'suspension']); // M18d2 revision
   });
 
   it('packLabelOf: null for a main level and an unknown ID', () => {
@@ -104,8 +104,8 @@ describe('packProblems and loadEntries', () => {
     expect(packProblems([pack]).some((p) => p.includes('is used in more than one pack (world, world)'))).toBe(true);
   });
 
-  it('loadEntries({ pack: "world" }) finds the seven world levels; an unknown pack is refused', () => { // M18d1 revision
-    expect(loadEntries({ pack: 'world' }).map((e) => (e.raw as { id: string }).id)).toEqual(['stone-arch', 'covered-truss', 'stone-viaduct', 'tied-arch', 'railway-truss', 'steel-arch', 'cable-stayed']); // M18d1 revision
+  it('loadEntries({ pack: "world" }) finds the nine world levels; an unknown pack is refused', () => { // M18d2 revision
+    expect(loadEntries({ pack: 'world' }).map((e) => (e.raw as { id: string }).id)).toEqual(['stone-arch', 'covered-truss', 'stone-viaduct', 'tied-arch', 'railway-truss', 'steel-arch', 'cable-stayed', 'cantilever', 'suspension']); // M18d2 revision
     expect(() => loadEntries({ pack: 'nowhere' })).toThrow('no pack with the id');
   });
 

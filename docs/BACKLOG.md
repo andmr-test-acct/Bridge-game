@@ -2,10 +2,11 @@
 
 **A copy, not the live list.** The live backlog is the board (link in `CLAUDE.md`, "The backlog"). Don't edit this page: change the board, then run `npm run backlog:copy`. Within a stage, the top row comes first.
 
-## Now (1)
+## Now (2)
 
 | Card | What | Category | Type | Owner | Size | Notes |
 |---|---|---|---|---|---|---|
+| B-030 | M18d2: the ship channel, Cantilever and Suspension | Build | feature | Campaign | Medium | Two more real-bridge levels, cantilever and suspension, over a channel kept clear for ships. The tests are written and your six answers are in (29 December). Next: Codex builds it, then you approve prices, star targets and card text. Waits for B-029. [Link](https://github.com/andmr-test-acct/Bridge-game/blob/main/docs/acceptance/M18-real-bridges.md) |
 | B-031 | Snowstorm (S10) | Survive | feature | Sandbox | Large | A new disaster for Destroy it: a snowstorm for your bridge to stand up to. No design yet. Estimated at 4,000 to 7,000 bytes. Also named in your vision. |
 
 ## Waiting on you (11)
@@ -16,7 +17,7 @@
 | B-012 | Play-test saving a free build (S12) | Create | check | Sandbox |  | Build something in free build, save a named copy, then find it in Destroy it. Check that it's clear which bridge changes if you carry on building. Best tried with a new player. AC-S12-09. Laptop and real iPad. |
 | B-011 | Play-test Save a copy (S7a) | Survive | check | Sandbox |  | Check that you can keep your own named copy of a bridge from Destroy it, and that later changes save to that copy. AC-S7-08. Laptop and real iPad. |
 | B-026 | Building rules aren't checked the same way everywhere | Architecture & engineering | fault | Campaign | Medium | A saved bridge that breaks a building rule can load unchecked. You put it off on 29 December: a player can't get there today, but it matters once bridges move between sections or a rule gets stricter. Draft criteria are ready. Suggestion: Back to Next, to do before bridges move between sections. [Link](https://github.com/andmr-test-acct/Bridge-game/blob/claude/modest-pasteur-46ep1k/docs/acceptance/M25-rules-and-size.md) |
-| B-029 | M18d1: given towers and Cable-stayed | Build | feature | Campaign | Medium | Built by Codex, in draft pull request #179. Waiting on you: say when to run the full checks, play the level, then say whether to merge. [Link](https://github.com/andmr-test-acct/Bridge-game/pull/179) |
+| B-029 | M18d1: given towers and Cable-stayed | Build | feature | Campaign | Medium | Merged on 29 December (pull request #179). Left: play Cable-stayed on your laptop and iPad (AC-M18-37). [Link](https://github.com/andmr-test-acct/Bridge-game/pull/179) |
 | B-010 | Play-test Destroy it's new buttons (S11) | Survive | check | Sandbox |  | Check the row of buttons for picking a disaster and its strength: can you tell what's chosen at a glance, and does the row read well? AC-S11-07. Laptop and real iPad. |
 | B-006 | Real iPad checks for twelve campaign milestones | UI/UX | check | Campaign | Large | Play the levels on a real iPad. So far, touch has mostly been tested on a simulated one. M6, M7, M8, M9, M12, M13, M14, M18b3, M20a, M20b, M20c and M21. The list is in docs/BUILD-SESSION.md. One session on today's game may cover most of it. |
 | B-005 | Play levels 9 and 10 yourself | Build | check | Campaign | Small | Play The canyon and Last crossing, the two hardest of the first ten levels, to check they're fair and fun. The checks still open from M11 and M14. |
@@ -28,15 +29,14 @@
 
 | Card | What | Category | Type | Owner | Size | Notes |
 |---|---|---|---|---|---|---|
-| B-030 | M18d2: the ship channel, Cantilever and Suspension | Build | feature | Campaign | Medium | Two more real-bridge levels, a cantilever bridge and a suspension bridge, over a channel kept clear for ships. The Golden Gate is on the suspension level's fact card. Criteria approved; tests not written; on hold while you work out the disasters. Waits for B-029. [Link](https://github.com/andmr-test-acct/Bridge-game/blob/main/docs/acceptance/M18-real-bridges.md) |
+| B-065 | A collection of famous bridges, such as Tower Bridge and Brooklyn Bridge | Discover | feature |  | Large | Fill the Discover section with more ready-made famous bridges, once the first one works well. From your vision. Tower Bridge's lifting road needs new physics. Waits for B-064. |
 | B-019 | "Try it in the sandbox" from the campaign's win screen (S7b) | Create | feature | Sandbox | Medium | A button on the win screen that takes the bridge you've just passed with into the Sandbox, to play with freely. It's the first direct link between two of your sections. Planned after the play-test; no criteria yet. |
 
-## Later (44)
+## Later (43)
 
 | Card | What | Category | Type | Owner | Size | Notes |
 |---|---|---|---|---|---|---|
 | B-063 | Take any level and its bridge into Create or Destroy | Build | feature |  | Medium | Open any campaign level, with its bridge, in Create or Destroy. From your vision. Remix a level in the Sandbox already does part of this: it needs a star on the level first. Waits for B-019. |
-| B-065 | A collection of famous bridges, such as Tower Bridge and Brooklyn Bridge | Discover | feature |  | Large | Fill the Discover section with more ready-made famous bridges, once the first one works well. From your vision. Tower Bridge's lifting road needs new physics. Waits for B-064. |
 | B-022 | Revisit how the view frames the chosen vehicle | UI/UX | feature | Campaign |  | How far the view zooms out to fit the vehicle you've picked. Fitting a long one, such as the train, can make the bridge look tiny. Perhaps an exception for the train. Includes two trucks zooming the view out in Destroy it. Now due. |
 | B-027 | Update the player observation sheet for the new toolbar | UI/UX | task | Campaign | Small | The sheet you'd use to take notes while watching someone play still describes the old toolbar. This brings it up to date. |
 | B-079 | Decide: must the game stay one offline file? | Architecture & engineering | decision |  |  | Today the whole game is one file that works without the internet. Keeping that limits how much we can add; dropping it would allow far more bridges. A full Discover collection may not fit under the size limit. |

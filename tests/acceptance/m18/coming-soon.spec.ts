@@ -20,8 +20,8 @@ const world = (page: Page) => section(page, 'world');
 test('AC-M18-61: once the collection is open, numbered "Coming soon" cards follow the real ones, up to ten; no padlock, picture or stars; the book counts only real bridges', async ({ page }) => {
   await openSelect(page, build.url(), { save: PROFILES.main8 });
   await expect(world(page).getByTestId('level-tile')).toHaveCount(REAL);
-  expect(REAL).toBe(7); // M18d1 revision
-  await expect(soon(page).locator('.level-number')).toHaveText(['8', '9', '10']); // M18d1 revision
+  expect(REAL).toBe(9); // M18d2 revision
+  await expect(soon(page).locator('.level-number')).toHaveText(['10']); // M18d2 revision
   await expect(soon(page)).toHaveCount(TOTAL - REAL);
   await expect(world(page).getByTestId('level-soon'), 'all in Bridges of the world').toHaveCount(TOTAL - REAL);
   expect(await world(page).locator('.level-grid > *').evaluateAll((all) => all.map((e) => (e as HTMLElement).dataset.testid))).toEqual([...WORLD_IDS.map(() => 'level-tile'), ...Array.from({ length: TOTAL - REAL }, () => 'level-soon')]);
@@ -69,7 +69,7 @@ test('AC-M18-61: not buttons: a press does nothing, Tab passes them by, and a sc
   await expect(byTestId(page, 'level-select')).toBeVisible();
   expect(await saved()).toBe(before);
   expect(await soon(page).evaluateAll((all) => all.filter((e) => e.matches('button, a, [tabindex], [role="button"]') || e.querySelector('button, a, [tabindex]')).length)).toBe(0);
-  await expect(world(page).getByRole('img', { name: `${TOTAL - REAL} more bridges coming soon`, exact: true })).toHaveCount(1);
+  await expect(world(page).getByRole('img', { name: '1 more bridge coming soon', exact: true })).toHaveCount(1); // M18d2 revision
   expect(await soon(page).evaluateAll((all) => all.map((e) => e.getAttribute('aria-hidden')))).toEqual([null, ...Array.from({ length: TOTAL - REAL - 1 }, () => 'true')]);
   // Tab from the last real card you can open never lands on one.
   await world(page).getByTestId('level-tile').last().focus();
@@ -91,7 +91,7 @@ test('AC-M18-61: the words and the number read at 4.5:1 over the darkest and the
   }
 });
 
-test('AC-M18-61: the last main level done (Golden Hour): still three, and none in First bridges', async ({ page }) => { // M18d1 revision
+test('AC-M18-61: the last main level done (Golden Hour): still one, and none in First bridges', async ({ page }) => { // M18d2 revision
   await openSelect(page, build.url(), { save: PROFILES.all39 });
   await expect(section(page, 'main').getByTestId('level-tile')).toHaveCount(MAIN_IDS.length);
   await expect(section(page, 'main').getByTestId('level-soon')).toHaveCount(0);

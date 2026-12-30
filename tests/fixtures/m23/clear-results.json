@@ -519,7 +519,7 @@
    "outcome": "win",
    "reason": "reached_goal",
    "seconds": 13.183333333333334,
-   "rest": "dbf0c43adf865ea0",
+   "rest": "5627fd2c31d4a3e8",
    "saved": "b803d5bf113d32fc"
   },
   {
@@ -529,7 +529,7 @@
    "outcome": "win",
    "reason": "reached_goal",
    "seconds": 13.183333333333334,
-   "rest": "9e4e1d26d94f515f",
+   "rest": "4cf721e1e39e857e",
    "saved": "943fbb7bb7e33cc7"
   },
   {
@@ -541,6 +541,70 @@
    "seconds": 0.3333333333333333,
    "rest": "a1381310f37616fd",
    "saved": "3467e6c8303b5acb"
+  }
+ ],
+ "cantilever": [
+  {
+   "passed": true,
+   "stars": 2,
+   "cost": 22641,
+   "outcome": "win",
+   "reason": "reached_goal",
+   "seconds": 13.166666666666666,
+   "rest": "779f9a8001dae31b",
+   "saved": "b9704f21996bf245"
+  },
+  {
+   "passed": true,
+   "stars": 3,
+   "cost": 20002,
+   "outcome": "win",
+   "reason": "reached_goal",
+   "seconds": 13.166666666666666,
+   "rest": "730e3dac368fcc7e",
+   "saved": "c2f44c659340f78c"
+  },
+  {
+   "passed": false,
+   "stars": 0,
+   "cost": 21719,
+   "outcome": "lose",
+   "reason": "vehicle_fell",
+   "seconds": 0.3333333333333333,
+   "rest": "a1381310f37616fd",
+   "saved": "d2b770006b52971b"
+  }
+ ],
+ "suspension": [
+  {
+   "passed": true,
+   "stars": 2,
+   "cost": 24518,
+   "outcome": "win",
+   "reason": "reached_goal",
+   "seconds": 13.183333333333334,
+   "rest": "0d1f3c7572c321e6",
+   "saved": "453509e084ce1589"
+  },
+  {
+   "passed": true,
+   "stars": 3,
+   "cost": 21335,
+   "outcome": "win",
+   "reason": "reached_goal",
+   "seconds": 13.183333333333334,
+   "rest": "3c70c8f2a9ff6221",
+   "saved": "69f063de12fe3314"
+  },
+  {
+   "passed": false,
+   "stars": 0,
+   "cost": 11168,
+   "outcome": "lose",
+   "reason": "stalled",
+   "seconds": 8.65,
+   "rest": "316a6388aa9cfe97",
+   "saved": "ea0c6c92a57d9f64"
   }
  ]
 }

@@ -6,7 +6,7 @@ The main campaign's coordinator chat reads this first. It settles decisions with
 
 **Branch:** `claude/modest-pasteur-46ep1k`; push only there. If a session is given another branch, say so and ask.
 
-**`main`:** e1a96547 (2026-12-28, #166 merged with your yes): 559,208 bytes, limit 580,000. M23's acceptance tests now run as three CI jobs; a full run's longest job took about 10 minutes.
+**`main`:** 9497bbbf (2026-12-29, #179 merged with your yes): about 577,800 bytes, limit 650,000. M23's acceptance tests now run as three CI jobs; a full run's longest job took about 10 minutes.
 
 **The game is live (the user, 2026-12-27):** https://andmr-test-acct.github.io/Bridge-game/, for friends to play-test. `deploy.yml` publishes **on every merge to `main`**, so each merge reaches the testers. A serious problem they report is fixed straight away.
 
@@ -15,7 +15,9 @@ The main campaign's coordinator chat reads this first. It settles decisions with
 ## In progress: how to resume
 **M27 (B-020, B-078):** both slices merged; slice B is PR #178 (main 9ccc86c7), about 571,700 bytes (limit 580,000), coverage 80.3% (floor 80%). Only your play of the new opening screen is owed (AC-M27-13, B-078). Details: `docs/history/M27-opening.md`. The build chat (session_017SqYseHUTd92fGcrf2oEHn) is finished. The room inside Survive keeps the name "Destroy it".
 
-**M18d1 (B-029): built by Codex, merged here** (27685b7f; AC-M18-33 to 36 marked built). Checked here: 922 unit and integration tests, coverage 80.31%, the 15 new and changed logic files (315), browser AC-M18-34, 36 and 61; 577,768 bytes (2,232 spare). Older browser tests not run: the PR's full run does them. **The user approved** (2026-12-29): the figures (budget $25,650, stars $22,510 and $19,360), card, picture, "Why?" lines, and ending the towers' drawing at the riverbed (they have the Codex message for that). The towers change is in and checked (577,826 bytes, 2,174 spare). **PR #179:** first full run failed two older tests (AC-M23-55 sample inside a tower; AC-M27-12 growth limit), both fixed with the user's agreement; **the size limit is now 650,000** (the user, 2026-12-29). Back to draft; push once the run's last jobs finish, then mark ready once more. Merge only with their yes, `behind_by` 0; tell the sandbox coordinator first (`scenarioOf` and the limit). Their play: AC-M18-37. **M18d2 (B-030):** the test-writer agent is writing its tests in `/home/user/m18d2-tests` (local branch, not pushed; merge after #179); Codex builds.
+**M18d1 (B-029):** merged 2026-12-29 (PR #179, main 9497bbbf), all 20 checks passed. **The size limit is now 650,000** (the user, 2026-12-29). Only your play of Cable-stayed is owed (AC-M18-37, B-029). Details: `docs/history/M18d1.md`.
+
+**M18d2 (B-030):** built by Codex, fixed by build chat session_017SqYsdjtAvdXCMkxW6Uv7Y, both merged here with `main` (27591be1, includes #180). No PR yet. Approved by the user (2026-12-29): prices, stars, wording (dated notes under AC-M18-38 to 43). Re-check of the combined code passed (typecheck, lint, unit, 1103 logic, 255 browser; single file 590,994 of 650,000 bytes; iPad frame mean 7.4, 8.2, 7.5 ms over three runs, laptop about 1.5 ms). Screenshots sent for approval. Still owed: the user's OK on the two cards, drawings and "Why?" lines (send screenshots); a decision on frame time (AC-M18-43: 8.6 to 13 ms mean in the build chat against 8 locally, 12 in CI; limits kept so far). Then: add AC-M18-38 to 43 to `tests/milestones.json`, update `docs/acceptance/README.md`, open the PR when they say, tell the sandbox coordinator before merging (Remix keeps the ship channel), and check sandbox PR #181 for clashes in the drawing code. Their play: AC-M18-44. *Now:* PR #182 (the user: merge if everything passes); two 720 px layout faults CI found are fixed (CSS, f2be0305) and CI is running again. Sandbox coordinator is now session_017SqYsd1gu4ydpbbEQenC8p.
 
 **M26, Discover with Sydney (B-064):** merged 2026-12-29 (PR #173, main 6fb4422, about 560,800 bytes), signed off. The opening screen (Discover beside Sandbox, open to everyone against B-078's 8 levels) is left for B-078; more bridges are B-065. The sandbox's S14 (`claude/friendly-gates-f1wa0x`) must merge `main` in: it also revises AC-M25-11 and the opening screen. Next on the board is the user's to pick.
 
@@ -35,7 +37,7 @@ The main campaign's coordinator chat reads this first. It settles decisions with
 - **Save tokens (the user, 2026-12-26):** the two coordinator chats write to each other only for a decision or review, a merge to `main`, or a measured figure that breaks the overall limit; no heads-ups or acknowledgements. Read shared-file changes once, at the final head. Start a fresh chat at each natural break.
 
 ## The sandbox lane
-Coordinator: session_017SqYsc4K8NcNBBGYAFTV4a (took over 2026-12-27), branch `claude/modest-babbage-mbzc29` (`docs/sandbox/STATUS.md` there). It leads the disasters, and its criteria are approved in that chat. **We review** anything touching shared physics, replay, Force Analysis, the toolbar or the result panel. Merges take turns.
+Coordinator: session_017SqYsd1gu4ydpbbEQenC8p (took over 2026-12-29), branch `claude/modest-babbage-mbzc29` (`docs/sandbox/STATUS.md` there). It leads the disasters, and its criteria are approved in that chat. **We review** anything touching shared physics, replay, Force Analysis, the toolbar or the result panel. Merges take turns.
 - **Conditions for S5 PR B's shared files:** nothing drawn or changed outside Destroy it; a tap to aim never pans or edits.
 
 ## Build order (current)

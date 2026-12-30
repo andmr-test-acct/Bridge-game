@@ -38,6 +38,8 @@ export const spots: Record<string, number[]> = {
   "tied-arch": [11.5,13,13],
   "steel-arch": [14,15.5,15],
   "cable-stayed": [18.5,20.5,20.5], // M18d1 revision
+  "cantilever": [14,15.5,15], // M18d2 revision
+  "suspension": [14,15.5,15], // M18d2 revision
 };
 export const visit = (strength: EventStrength, aim = 7, seed = 1) =>
   ({ version: 1, kind: 'monster', strength, aim, startFrame: 0, seed } as unknown as EventPlan);
