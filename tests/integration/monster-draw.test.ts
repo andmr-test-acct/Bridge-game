@@ -41,6 +41,37 @@ function visit(strength: 'strong' | 'severe' | 'extreme', frames: number, aim?: 
   return { game, ...draw(game) };
 }
 
+type Point = [number, number];
+/** Whether a screen point is inside every clip in force when the body's colour is first set. */
+function bodyShows(calls: ReturnType<typeof draw>['calls'], body: string) {
+  let path: Point[][] = [];
+  let clips: Point[][][] = [];
+  const saved: Point[][][][] = [];
+  for (const { op, args } of calls) {
+    const [x, y, w, h] = args as number[];
+    if (op === 'set:fillStyle' && args[0] === body) break;
+    if (op === 'save') saved.push([...clips]);
+    else if (op === 'restore') clips = saved.pop()!;
+    else if (op === 'beginPath') path = [];
+    else if (op === 'moveTo') path.push([[x, y]]);
+    else if (op === 'lineTo') path[path.length - 1].push([x, y]);
+    else if (op === 'rect') path.push([[x, y], [x + w, y], [x + w, y + h], [x, y + h]]);
+    else if (op === 'clip') clips.push(path);
+  }
+  // Even-odd: for these clips, which don't cross themselves, it gives the same answer as the canvas.
+  return (px: number, py: number) =>
+    clips.every((shapes) => {
+      let inside = false;
+      for (const shape of shapes) {
+        shape.forEach(([ax, ay], i) => {
+          const [bx, by] = shape[(i + 1) % shape.length];
+          if (ay > py !== by > py && px < ax + ((py - ay) / (by - ay)) * (bx - ax)) inside = !inside;
+        });
+      }
+      return inside;
+    });
+}
+
 describe('the monster in the scene', () => {
   it('draws Rumble’s body behind the road and its striking arm over it, mirrored at either end', () => {
     for (const aim of [3, 9]) {
@@ -60,6 +91,18 @@ describe('the monster in the scene', () => {
     const { calls } = visit('severe', 70, 6);
     // The road runs from x = 200 to 800 on this camera: the clip goes down (to y = 1e5) only between them.
     expect(calls.filter((c) => c.op === 'lineTo' && c.args[1] === 1e5).map((c) => c.args[0])).toEqual([800, 200]);
+  });
+
+  it('stops the body at a bank’s sloping wall (B-036)', () => {
+    const { game } = visit('extreme', 70, 0);
+    // The starter's walls slope into the gap from 3 m down: at 5 m down they are 0.6 m in. A rock above the road is added,
+    // as High rocks has (the body still shows in front of it).
+    game.level = { ...game.level, terrain: { banks: [...game.level.terrain.banks, { polygon: [{ x: -2, y: 5 }, { x: 0, y: 5 }, { x: 0, y: 0 }, { x: -2, y: 0 }] }] } };
+    const shows = bodyShows(draw(game).calls, rift.body);
+    const at = (x: number, y: number) => shows(200 + 50 * x, 300 - 50 * y);
+    expect([at(0.3, -5), at(11.7, -5)], 'behind the sloping walls').toEqual([false, false]);
+    expect([at(0.3, -2), at(2, -5), at(10, -5)], 'in the gap').toEqual([true, true, true]);
+    expect(at(-1, 3), 'in front of the rock above the road').toBe(true);
   });
 
   it('draws Rift at Extreme, with its plates, eye and raised elbow', () => {
