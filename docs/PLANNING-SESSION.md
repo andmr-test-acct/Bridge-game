@@ -13,6 +13,8 @@ The main campaign's coordinator chat reads this first. It settles decisions with
 **What's to be done, and in what order, is on the backlog board** ("The backlog" in `CLAUDE.md`). Don't list it here.
 
 ## In progress: how to resume
+**B-065, more Discover bridges (in Now, 2026-12-30):** you're exploring which to build; nothing decided. Sea Link test-build stands (heavy truck, 70%). Notes: `docs/ideas/b065-discover-bridges/notes.md`.
+
 **M27 (B-020, B-078):** both slices merged; slice B is PR #178 (main 9ccc86c7), about 571,700 bytes (limit 580,000), coverage 80.3% (floor 80%). Only your play of the new opening screen is owed (AC-M27-13, B-078). Details: `docs/history/M27-opening.md`. The build chat (session_017SqYseHUTd92fGcrf2oEHn) is finished. The room inside Survive keeps the name "Destroy it".
 
 **M18d1 (B-029):** merged 2026-12-29 (PR #179, main 9497bbbf), all 20 checks passed. **The size limit is now 650,000** (the user, 2026-12-29). Only your play of Cable-stayed is owed (AC-M18-37, B-029). Details: `docs/history/M18d1.md`.

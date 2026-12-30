@@ -1,12 +1,13 @@
-# Backlog: a copy from 2026-12-29
+# Backlog: a copy from 2026-12-30
 
 **A copy, not the live list.** The live backlog is the board (link in `CLAUDE.md`, "The backlog"). Don't edit this page: change the board, then run `npm run backlog:copy`. Within a stage, the top row comes first.
 
-## Now (1)
+## Now (2)
 
 | Card | What | Category | Type | Owner | Size | Notes |
 |---|---|---|---|---|---|---|
 | B-074 | Tornado | Survive | feature | Sandbox |  | A new disaster for Survive: a tornado for your bridge to stand up to. Your vision calls it Typhoon; you meant a tornado. You approved its trial on 24 December (trial 7, branch claude/weather-research): a spinning funnel from the far side that can carry off the vehicle. Requirements started 29 December (slice S17). The lift strengths are not agreed. [Link](https://github.com/andmr-test-acct/Bridge-game/blob/claude/modest-babbage-mbzc29/docs/acceptance/S17-tornado.md) |
+| B-065 | A collection of famous bridges, such as Tower Bridge and Brooklyn Bridge | Discover | feature | Campaign | Large | Fill the Discover section with more ready-made famous bridges, once the first one works well. From your vision. Tower Bridge's lifting road needs new physics. Waits for B-064. |
 
 ## Waiting on you (12)
 
@@ -25,11 +26,10 @@
 | B-084 | Play-test the four small fixes (M24) | UI/UX | check | Campaign | Small | Merged without your play-test. Try Continue after changing a Sandbox bridge, the Moving around line in Help, and on the iPad the win panel on River crossing. AC-M24-10. Laptop and real iPad. [Link](https://github.com/andmr-test-acct/Bridge-game/pull/170) |
 | B-085 | Quick check of the smaller game file (M25) | Architecture & engineering | check | Campaign | Small | Play a few levels and open a Sandbox bridge: nothing should look or behave differently. AC-M25-12. [Link](https://github.com/andmr-test-acct/Bridge-game/pull/171) |
 
-## Next (2)
+## Next (1)
 
 | Card | What | Category | Type | Owner | Size | Notes |
 |---|---|---|---|---|---|---|
-| B-065 | A collection of famous bridges, such as Tower Bridge and Brooklyn Bridge | Discover | feature |  | Large | Fill the Discover section with more ready-made famous bridges, once the first one works well. From your vision. Tower Bridge's lifting road needs new physics. Waits for B-064. |
 | B-019 | "Try it in the sandbox" from the campaign's win screen (S7b) | Create | feature | Sandbox | Medium | A button on the win screen that takes the bridge you've just passed with into the Sandbox, to play with freely. It's the first direct link between two of your sections. Planned after the play-test; no criteria yet. |
 
 ## Later (42)

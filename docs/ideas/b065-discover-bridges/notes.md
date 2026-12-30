@@ -1,0 +1,18 @@
+# B-065: more bridges for Discover
+
+2026-12-30. Exploring with the user; no criteria or decisions yet.
+
+## Can the game build them? (judged from materials and rules, not test-built unless said)
+- Probably or yes: Mumbai Coastal Road bow arch (tied arch), Bay Bridge west, Brooklyn, Howrah, Chenab, Bandra-Worli Sea Link.
+- Not sure: Bay Bridge east (self-anchored suspension).
+- Not yet: Tower Bridge (lifting road), Leonel Viera (stressed ribbon; see M26).
+- Golden Gate: leave out of Discover for now (advised; too like the Suspension level).
+
+## Sea Link test-build
+A simplified Bandra span: 20 m, one tower in the middle, four cables each side, road held at both ends and at the tower.
+
+*Probed 2026-12-30:* `npm run probe -- --level-file docs/ideas/b065-discover-bridges/sea-link-level.json --design docs/ideas/b065-discover-bridges/sea-link-design.json` → cost $6,332; static stable; heavy truck crosses, highest static use 70% (road squeezed next to the tower).
+- With the right end on a sliding support: the truck crosses (90%), the heavy truck falls (deck buckles).
+- With every other cable removed, or all cables: falls at once (the road swings where its pieces join).
+
+The level file is a probe copy of Cable-stayed, not a finished Discover bridge (no About words or backdrop).
