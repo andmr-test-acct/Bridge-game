@@ -140,6 +140,8 @@ interface SupportState {
   /** Soil anchors: the largest reaction (N) before it comes loose. */
   capacity: number | null;
   released: boolean;
+  /** Highest push / capacity so far (soft ground only). */
+  peak: number;
 }
 
 export const FRAME_SECONDS = 1 / 60;
@@ -314,7 +316,7 @@ export class Simulation {
       if (s.x) this.fixX[node] = 1;
       if (s.y) this.fixY[node] = 1;
       const capacity = s.type === 'soil' && typeof s.capacity === 'number' ? s.capacity * KN : null;
-      return { node, id: s.node, x: s.x, y: s.y, capacity, released: false };
+      return { node, id: s.node, x: s.x, y: s.y, capacity, released: false, peak: 0 };
     });
 
     this.loads = model.loads.map((l) => ({ node: this.node(l.node), fx: l.fx * KN, fy: l.fy * KN, ramp: l.ramp ?? 0 }));
@@ -390,6 +392,11 @@ export class Simulation {
 
   released(id: string): boolean {
     return this.supports.some((s) => s.id === id && s.released);
+  }
+
+  /** Each soft-ground support's highest share of what it can hold (1 is 100%); firm supports have none. */
+  get supportPeaks(): Record<string, number> {
+    return Object.fromEntries(this.supports.filter((s) => s.capacity !== null).map((s) => [s.id, s.peak]));
   }
 
   /** Member IDs in model order. */
@@ -702,6 +709,8 @@ export class Simulation {
       this.ry[i] = s.y ? -fy[i] : 0;
       if (s.capacity !== null) {
         const r = hypot(this.rx[i], this.ry[i]);
+        // Kept as the pieces' peaks are reported: it stops once the result is in.
+        if (!this.final && r / s.capacity > s.peak) s.peak = r / s.capacity;
         if (r > s.capacity) this.releaseAnchor(s, r, t);
       }
       // A roller that has slid off its bearing (only in a collapse) drops. Not a failure in itself.

@@ -16,9 +16,11 @@ Help in Create, Discover and Survive; the "What does this mean?" links (and so h
 Sizes as before: 1366 × 768 and 1280 × 720 with a mouse, 1024 × 768 with touch, in the test font. "Tap" reads "Click" by mouse.
 
 - **AC-M30-01** `[Browser]` (revises AC-M23-34). **Four tabs:** How to build, Materials, What the buttons do, Reading the forces. Help opens on How to build. With everything unlocked, no tab scrolls at any of the three sizes, and the sheet keeps one size from tab to tab. No text wraps under its picture.
+  - *Revised 2026-12-30 (M32; the user agreed), [M32-result-lines.md](M32-result-lines.md), from its build:* Help opens on How to build from the Help button; "What does this mean?" links open Reading the forces (AC-M32-06).
   - *Measured 2026-12-30* on a rough version with these words (and a longer "Other keys" row), Suspension: about 491 px tall at both mouse sizes, no scroll. By touch, How to build is 518 px and the rest 504, so the build must even them.
 - **AC-M30-02** `[Logic]` + `[Browser]` (revises AC-M23-35). **How to build,** in this order, at most 12 entries: **The goal**, "Get all the traffic across without going over budget"; **Stars and the badge**, "Spend less to earn more stars. Match our engineer's cost for the badge"; Road first, Triangles, Build taller, Mirror, Change a piece, Building below, Piers (words as today); **Bridges of the world**, "Some start with towers in place. Keep the ship channel clear"; **Demos**; Moving around (as today, still last before "Still to come"). The goal and Stars are there from the start; Bridges of the world from when Cable-stayed is open; the rest open as today. No picture shows a level's answer.
 - **AC-M30-03** `[Browser]` (revises AC-M23-36). **Demos is one entry in How to build,** not a tab: two buttons, "Your first bridge" and "Three ways to build faster", on every level from the start. Each plays and returns as today.
+  - *Revised 2026-12-30 (M32; the user agreed), [M32-result-lines.md](M32-result-lines.md), from its build:* no demo buttons when Help opens from a result or Help me fix it (AC-M32-08).
 - **AC-M30-04** `[Logic]` + `[Browser]` (revises AC-M23-57). **Materials** say how long a piece can be, and each number equals the materials table's:
   - Road: "The only one wheels can roll on. Up to 2 m a piece"
   - Wood: "Light and cheap. Up to 2 m a piece"

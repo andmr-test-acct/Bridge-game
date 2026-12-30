@@ -148,6 +148,7 @@ The text under each title is today's plain "Why" (AC-M13-19), unchanged. Only th
   - Without hints (the sandbox, custom levels) and when the bridge only cost too much, the button isn't there.
 
 - **AC-M23-45** `[Logic]` + `[Browser]`. *Revised 2026-12-25 (the user: the outlines gave the answer).* **Where.**
+  - *Revised 2026-12-30 (M32; the user agreed), [M32-result-lines.md](M32-result-lines.md), from its build:* after a failure, the result also has a way into Force Analysis, on the Estimate (AC-M32-02).
   - *Revised 2026-12-25 (M23, Force Analysis; the user agreed), [M23-force-analysis.md](M23-force-analysis.md):* Open Force Analysis opens the view you used last, How hard? the first time, with the piece picked and the test's own moment (AC-M23-65, 67). After a bridge that cost too much, Where's words are those in AC-M23-71.
   - *Revised 2026-12-25 (M23, Clear and honest; the user agreed), [M23-clear-and-honest.md](M23-clear-and-honest.md):* with a slack cable, or when nothing broke, Where says so in the words of AC-M23-53. The outline rule stays.
   - It marks only the piece that broke first. It never marks or counts the others that work hard: you find those in Force Analysis. For the other failures it marks what See it marks today: a gap, a joint, a support, a step. Over budget it marks nothing.
@@ -155,6 +156,7 @@ The text under each title is today's plain "Why" (AC-M13-19), unchanged. Only th
   - **Open Force Analysis** does what See it does today: Build, with Force Analysis at the moment of failure and the piece picked. It isn't there where See it goes to plain Build (a gap, a slope).
 
 - **AC-M23-46** `[Logic]` + `[Browser]`. **Why.** The new titles, and today's plain text. **The physics** opens underneath, with today's "What happened" (the piece, its percentage and the place) and today's physics text, both unchanged. It's closed each time you come to Why.
+  - *Revised 2026-12-30 (M32; the user agreed), [M32-result-lines.md](M32-result-lines.md), from its build:* Why adds the estimate's count of pieces over their limit (AC-M32-03).
   - *Revised 2026-12-26 (M23, the toolbar; the user agreed), [M23-toolbar.md](M23-toolbar.md), from the build of that slice:* when it cost too much and nothing cheaper would help, Why is "**A better shape costs less**", "One that shares the load well needs less material." With something cheaper it stays as it is.
   - *Revised 2026-12-26 (M23, "stretched", not "pulled"; the user agreed), [M23-toolbar.md](M23-toolbar.md), from the build of the toolbar slice:* the titles are "A bridge is **stretched** hardest along the bottom" and "Stone is weak when it's **stretched**", and the texts say stretched for a piece in tension (AC-M23-93).
 
