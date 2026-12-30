@@ -190,6 +190,7 @@ You open Destroy it from today's Sandbox screen, the starter bridge stands ready
   - Ordinary Force Analysis (campaign, free build, saved remixes in Build) is unchanged: no "Disaster moment", no new words, the same last-view saving.
   - *Revised 2026-12-30 (S10, the snowstorm; agreed by the user)*: all this also applies to a snowstorm ([AC-S10-11](S10-snowstorm.md)).
   - *Revised 2026-12-30 (S17, the tornado; agreed by the user)*: from the S17 build, all this also applies to a tornado. With Tornado chosen, Edit's button reads "Twist it!" ([AC-S17-10](S17-tornado.md)).
+  - *Revised 2026-12-30 ([S18-keep-disaster.md](S18-keep-disaster.md); the user agreed; applies from the S18 build)*: coming back from Edit with nothing changed shows the finished run's end card again, not a fresh run; after See it, Force Analysis opens on Disaster moment again; the label "Estimate · leaves out disasters" reads "Without the disaster".
 
 ### For everyone, and size
 

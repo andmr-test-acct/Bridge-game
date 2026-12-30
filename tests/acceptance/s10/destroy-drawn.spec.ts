@@ -171,6 +171,8 @@ test('AC-S10-09: no snow is drawn in Edit, in Force Analysis or in See it', asyn
   expect(await order(page)).not.toContain('snow');
   await press(page, 'done-edit');
   await expect(d(page, 'room')).toBeVisible();
+  // Revised 2026-12-30 (S18: the end card is back, past its guard; the user agreed)
+  await page.clock.runFor(550);
   await press(page, 'edit');
   expect((await read(page)).snow).toBeNull();
 });
