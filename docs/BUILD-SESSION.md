@@ -1,17 +1,11 @@
 # Build sessions: how the work is split
 
-## Next build (2026-12-30): M32, a line about forces on the result, and "What does this mean?" (B-098), on `claude/bridge-m32-build`
-- **What:** AC-M32-01 to 09 ([M32-result-lines.md](acceptance/M32-result-lines.md)). The criteria win over the older mock-up (`docs/design/help-and-forces/rough-result-lines.patch` on `claude/bold-archimedes-f3ne9j`).
-- **Start:** `git apply --3way tests/m32-updates/slice1.patch` (see its README for the tests that guard limits). The contract is in the headers of `tests/acceptance/m32/lines.test.ts` and `support/page.ts`.
-- **Also:** M32 to CI group i in `.github/workflows/ci.yml` (and `tests/unit/tools/ci-workflow.test.ts`, dated); `tests/milestones.json` M32 to `in-progress` with what's built.
-- **Size:** at most 4,000 bytes over `main` (639,563). A trial build was 3,503.
-- **Traps the tests' author found:**
-  - The guide card's test id is `guide-panel`, not the mock-up's `guide-card`.
-  - The result link's touch area must grow upward: downward it covers Level select on the iPad.
-  - Force Analysis: each link's own box is 44 px by touch without growing the strip, outside the `forces-title`/`forces-text` container. Help me fix it's link is outside the `aria-live` words.
-  - With Help open over a result, Esc closes Help only (`screens.ts`'s handler would close the result). `setHelp` refuses during a result today.
-  - All the forces has no link; none in Create, Discover or Survive.
-- **Start from** `claude/modest-pasteur-46ep1k`. No PR and no merge: the user plays it first.
+## M32, the result's line about forces and "What does this mean?" (B-098): built on `claude/bridge-m32-build` (2026-12-30); no PR; the user plays it first
+- **What:** AC-M32-01 to 09 ([M32-result-lines.md](acceptance/M32-result-lines.md)). New: `learning/result-forces.ts`, `ui/result-forces.ts`, `game/help-link.ts`.
+- **Choice made:** the view's "What does this mean?" sits under How hard?'s scale (under the key in the other views): beside the tabs it wrapped their labels on the iPad.
+- **Size:** 643,538 bytes, +3,975 on `main` dca1f1f (limit 4,000; 25 spare).
+- **Checked:** M32 (29 logic, 31 browser), unit tests (750), lint, typecheck, the patched earlier tests and the README's guard tests. **Not run:** the full regression (M23's and M30's Help specs included), WebKit, a real iPad.
+- **Left:** the user's play-test (AC-M32-10), so M32 stays `in-progress`. Card B-098.
 
 ## M18d2 review fixes (2026-12-29), on `claude/bridge-m18d2-build`, no PR
 - Outlined Forth and Golden Gate card drawings, the two approved wording fixes, both new levels' S8 digests.

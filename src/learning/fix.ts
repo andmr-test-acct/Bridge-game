@@ -4,6 +4,7 @@ import { roadLevel } from '../core/ground';
 import { MATERIALS } from '../core/materials';
 import { diagnose, type Diagnosis, type DiagnosisInput, type Focus, type SeeItTarget } from './diagnosis';
 import { FIX_WORDS as W, ROWS } from './fix-words';
+import { overLimit } from './result-forces';
 
 export type FixStep = 'try' | 'where' | 'why' | 'rewatch';
 export const FIX_STEPS: readonly FixStep[] = ['try', 'where', 'why', 'rewatch'];
@@ -28,6 +29,8 @@ export interface Fix {
   physics: { what: string; text: string } | null;
   /** Where Open Force Analysis goes. */
   seeIt: SeeItTarget | null;
+  /** The title of the Help entry that Why's "What does this mean?" opens; null for no link (M32). */
+  help: string | null;
 }
 
 export interface FixInput extends DiagnosisInput {
@@ -84,7 +87,21 @@ function budgetFix({ level, design }: FixInput): Fix {
     physics: null,
     // The envelope shows what each piece does at its hardest, so the pale ones really hardly work.
     seeIt: { kind: 'analysis', loadCase: 'envelope', s: null, joint: null, focus: null },
+    help: null,
   };
+}
+
+/** How many of your pieces the estimate has over their limit, as a sentence after the card's Why (M32). */
+function counted({ level, design }: FixInput): string {
+  const n = overLimit(level, design)?.pieces;
+  return n ? ` By our estimate, ${n} of your ${design.members.length} pieces ${n === 1 ? 'goes over its' : 'go over their'} limit during the crossing.` : '';
+}
+
+/** Where Help explains what Why says, if it does (M32). */
+function helpFor(rule: Diagnosis['rule'], row: keyof typeof ROWS, mode: string | undefined): string | null {
+  if (rule === 'mechanism') return 'This bridge can move';
+  if (row !== 'piece' && row !== 'road') return null;
+  return mode === 'buckling' ? 'Long pieces bend' : mode === 'tension' ? 'Stretched or squeezed?' : null;
 }
 
 export function fixFor(input: FixInput): Fix {
@@ -112,12 +129,13 @@ export function fixFor(input: FixInput): Fix {
     steps: {
       try: tryThis,
       where: step(where, d.seeIt.kind === 'analysis' ? W.more.forces : null),
-      why: step([d.card.title, d.card.why], W.more.physics),
+      why: step([d.card.title, d.card.why + counted(input)], W.more.physics),
       rewatch: step([failure?.memberId || failure?.anchorId ? W.rewatch.broke : W.rewatch.happened, W.rewatch.text], W.more.again),
     },
     note: first ? null : { title: tryThis.title, text: tryThis.text },
     marks,
     physics: { what: d.card.what, text: d.card.physics },
     seeIt: d.seeIt,
+    help: helpFor(d.rule, row, failure?.mode),
   };
 }
