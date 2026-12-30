@@ -36,3 +36,10 @@ Tower at x = 8, cables on the left and middle, a pier at x = 16 with three steel
 - But it reads as an upside-down suspension bridge, not a thin ribbon.
 
 *Probed 2026-12-30:* `npm run probe -- --level-file docs/ideas/b065-discover-bridges/ribbon-braced-level.json --design docs/ideas/b065-discover-bridges/ribbon-braced-design.json` → cost $9,131; static stable; heavy truck crosses.
+
+## Leonel Viera: short steel pieces under a dipping road (you asked, 2026-12-30)
+Car and truck only. 19 m, both ends held; the road dips 1.2 m and a zigzag of short steel sits 0.8 m under it.
+- Steel chain with posts only: falls (sag and depth 0.3 to 0.8 m).
+- Zigzag steel: stands. A thin, ribbon-like band, though it's really a shallow truss, with one dip and no waves.
+
+*Probed 2026-12-30:* `npm run probe -- --level-file docs/ideas/b065-discover-bridges/ribbon-steel-level.json --design docs/ideas/b065-discover-bridges/ribbon-steel-design.json` → cost $8,269; static stable; truck crosses, highest static use 88% (car 57%).
