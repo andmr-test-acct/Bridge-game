@@ -33,7 +33,7 @@
 <path fill="url(#w)" d="M-800 880h4000v420H-800z"/>
 <path stroke="#454571" opacity=".42" stroke-width="8" d="M792 888h1160m-1106 15h170m60 0h143m74 0h255m43 0h54m96 0h176M863 921h63m207 0h87m95 0h89m112 0h65m-433 23h41m-5 23h27m149-20h60"/>
 <path stroke="#ffedbb" opacity=".6" stroke-width="4" d="M298 921h72m72 54h65m37-81h43m36 39h79m83 81h91m62-107h44m88 73h56m49 69h81m93-100h72m130 120h54m96-80h63m67-3h116m61-64h99M516 1175h98m114-78h63m178 122h116m111-93h71m82 99h134m212-69h86m107-42h99m201 69h111"/>
-<g id="ferry" stroke="#1e1b2e" stroke-width="2.5" stroke-linejoin="round">
+<g id="ferry" transform="translate(1432 1009) scale(1.4) translate(-1432 -1009)" stroke="#1e1b2e" stroke-width="2.5" stroke-linejoin="round">
 <path fill="#48405c" d="M1330 987l24 22h136l22-22Zm79-29v-31h22v31Z"/>
 <path fill="#ed9b4d" d="M1347 989v-25h22v-16h103v16h22v25Z"/>
 <path stroke="#443756" stroke-width="9" stroke-dasharray="12 5" d="M1359 977h127m-105-20h80"/>
