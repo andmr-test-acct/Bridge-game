@@ -213,6 +213,7 @@ The project owner's decisions on the expanded sandbox, newest last. Kept by a Cl
 | 2026-12-30 | The user | **Merge #185 (S17 PR A)** once its checks pass |
 | 2026-12-30 | The user | **S17 PR B: the four failing screen tests pick the car first**, marked revised (the saved Heavy river bridge starts with the heavy truck) |
 | 2026-12-30 | The user | **S17's size share rises from 7,000 to 8,500 bytes** (PR A and PR B together; PR B measured 8,312 in all). Keep the dust, leaves and cow |
+| 2026-12-30 | The user | **S17 funnel shape:** curved on both edges, slightly narrower at the top, soft edge instead of a hard outline, a gentle side-to-side lean (`docs/sandbox/reviews/s17-curved-funnel.patch`) |
 
 ## Backlog and open questions
 
