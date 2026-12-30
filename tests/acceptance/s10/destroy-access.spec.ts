@@ -10,7 +10,8 @@ const build = useTestBuild();
 test.use({ deviceScaleFactor: 1 });
 test.beforeEach(() => test.setTimeout(35000));
 
-test('AC-S10-12: the chooser Tabs Earthquake, Monster, Rock fall, Snowstorm, Cancel; the canvas is named for the snow', async ({ page }) => {
+// S17 revision (2026-12-30: the chooser's fifth entry, Tornado, comes after Snowstorm; the user agreed)
+test('AC-S10-12: the chooser Tabs Earthquake, Monster, Rock fall, Snowstorm, Tornado, Cancel; the canvas is named for the snow', async ({ page }) => {
   await startSnow(page, build.url());
   await expect(page.getByTestId('scene-canvas')).toHaveAccessibleName('Bridge in the snow');
   await press(page, 'disaster');
@@ -19,7 +20,7 @@ test('AC-S10-12: the chooser Tabs Earthquake, Monster, Rock fall, Snowstorm, Can
     await page.keyboard.press('Shift+Tab');
     await expect(d(page, id)).toBeFocused();
   }
-  for (const id of ['pick-monster', 'pick-rock', 'pick-snow']) {
+  for (const id of ['pick-monster', 'pick-rock', 'pick-snow', 'pick-tornado']) {
     await page.keyboard.press('Tab');
     await expect(d(page, id)).toBeFocused();
   }

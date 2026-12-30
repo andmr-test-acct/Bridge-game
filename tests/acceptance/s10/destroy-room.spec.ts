@@ -44,12 +44,13 @@ test('AC-S10-07: there is no spot: a tap on the scene does nothing, and the big 
   expect(await read(page)).toMatchObject({ frame: 1, disaster: 'snow', strength: 'extreme' });
 });
 
-test('AC-S10-08: the chooser lists four, choosing fires nothing, and the icon is the same snowflake after Extreme', async ({ page }) => {
+// S17 revision (2026-12-30: the chooser lists five, with Tornado last; the user agreed)
+test('AC-S10-08: the chooser lists five, choosing fires nothing, and the icon is the same snowflake after Extreme', async ({ page }) => {
   await scene(page, build.url());
   await press(page, 'disaster');
   const picks = d(page, 'disasters').locator('[data-testid^=destroy-pick-]');
   expect(await picks.evaluateAll((all) => all.map((e) => e.getAttribute('data-testid')))).toEqual(
-    ['destroy-pick-quake', 'destroy-pick-monster', 'destroy-pick-rock', 'destroy-pick-snow']);
+    ['destroy-pick-quake', 'destroy-pick-monster', 'destroy-pick-rock', 'destroy-pick-snow', 'destroy-pick-tornado']);
   const item = d(page, 'pick-snow');
   await expect(item).toHaveRole('button');
   await expect(item).toHaveAccessibleName('Snowstorm');
@@ -127,7 +128,8 @@ for (const [width, height, touch, dpr] of [[1024, 768, true, 2], [1180, 820, tru
       await scene(page, build.url());
       await press(page, 'disaster');
       const chooser = d(page, 'disasters');
-      await expect(chooser.locator('[data-testid^=destroy-pick-]')).toHaveCount(4);
+      // S17 revision (2026-12-30: the chooser lists five, with Tornado last; the user agreed)
+      await expect(chooser.locator('[data-testid^=destroy-pick-]')).toHaveCount(5);
       await expect(chooser).toBeInViewport({ ratio: 0.99 });
       expect(await chooser.evaluate((e) => e.scrollWidth <= e.clientWidth + 1 && e.scrollHeight <= e.clientHeight + 1)).toBe(true);
       await page.keyboard.press('Escape');
