@@ -16,3 +16,8 @@ A simplified Bandra span: 20 m, one tower in the middle, four cables each side, 
 - With every other cable removed, or all cables: falls at once (the road swings where its pieces join).
 
 The level file is a probe copy of Cable-stayed, not a finished Discover bridge (no About words or backdrop).
+
+## Lopsided version (you asked, 2026-12-30)
+Tower at x = 8, cables on the left and middle, a pier at x = 16 with three steel struts holding the right end.
+
+*Probed 2026-12-30:* `npm run probe -- --level-file docs/ideas/b065-discover-bridges/sea-link-lopsided-level.json --design docs/ideas/b065-discover-bridges/sea-link-lopsided-design.json` → cost $5,638; static stable; heavy truck crosses, highest static use 64%.
