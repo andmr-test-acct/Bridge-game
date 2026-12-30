@@ -258,12 +258,14 @@ Each is a `DisasterRun` from the first press to its ending, with one tornado. **
 | AC-S3-06 | The tornado's words (AC-S17-04) |
 | AC-S4-03, 04, 05, 07, 08 | "or a tornado" where S10 added a snowstorm; the run waits for a flight, and a taken vehicle ends the wait for a crossing; the held headings and "Watch it fly" when a vehicle was taken |
 | AC-S4-03 (traffic) | No new vehicles set off after one was taken, until the next call |
+| AC-S4-05, AC-S5-12 | The strip also announces, once, that a vehicle was taken (AC-S17-11). *Added 2026-12-30 (agreed by the user)* |
 | AC-S4-06 | The replay's window, for a tornado only (AC-S17-06) |
 | AC-S5-05 | No call of any disaster during a tornado's 8 s; held-extreme without traffic for it too |
 | AC-S5-08, AC-S9-08, AC-S10-08 | The chooser lists five and is 620 px wide |
 | AC-S5-12, AC-S9-12, AC-S10-12 | The chooser's Tab order gains Tornado |
 | AC-S13-03 | The line for a break before the tornado arrives |
 | AC-S16-01 | "Today's main button" and the order hold with the new held headings |
+| AC-S16-01 (words) | "Watch the closest call" reads "Watch it fly" when a vehicle was taken (AC-S17-10). *Added 2026-12-30 (agreed by the user)* |
 | AC-S16-02 | "The same disaster" includes a tornado |
 
 **Tests that must change** (as patches in `tests/s17-updates/`, applied by PR B): the chooser's Tab order in `s05/access.spec.ts`, `s09/access.spec.ts` and `s10/destroy-access.spec.ts`, and its count in `s09/room.spec.ts` and `s10/destroy-room.spec.ts`. The test writer checks for others.
