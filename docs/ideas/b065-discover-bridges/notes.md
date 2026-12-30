@@ -43,3 +43,11 @@ Car and truck only. 19 m, both ends held; the road dips 1.2 m and a zigzag of sh
 - Zigzag steel: stands. A thin, ribbon-like band, though it's really a shallow truss, with one dip and no waves.
 
 *Probed 2026-12-30:* `npm run probe -- --level-file docs/ideas/b065-discover-bridges/ribbon-steel-level.json --design docs/ideas/b065-discover-bridges/ribbon-steel-design.json` → cost $8,269; static stable; truck crosses, highest static use 88% (car 57%).
+
+## Brooklyn (you asked, 2026-12-30)
+32 m, towers at x = 7 and 25, main cables with hangers, three stays each side of each tower, a shallow steel truss above the road. Existing physics only.
+- Full bridge: car 15%, truck 27%, heavy truck 45%; all cross.
+- Without the main cables: heavy truck still crosses (55%). Without the hangers: crosses.
+- Without the stays, or without the truss: falls (in this rough shape; not proof that it must).
+
+*Probed 2026-12-30:* `npm run probe -- --level-file docs/ideas/b065-discover-bridges/brooklyn-level.json --design docs/ideas/b065-discover-bridges/brooklyn-design.json` → cost $31,801; static stable; heavy truck crosses, highest static use 45%.
