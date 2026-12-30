@@ -224,6 +224,7 @@ The project owner's decisions on the expanded sandbox, newest last. Kept by a Cl
 | 2026-12-30 | The user | **S18, one addition:** another disaster, on the same run too, ends the earlier end card and disaster moment (AC-S18-02). The Help redesign chat checks it again before the tests |
 | 2026-12-30 | The user | **Build S18 (B-077)**, on the session branch; show it before a pull request |
 | 2026-12-30 | The user | **Open and merge #190 (S18)** |
+| 2026-12-30 | The user | **Start stacked disasters and their card wording now (B-097, S19)**, criteria first, not waiting for the result lines; Help in Create, Discover and Survive after it |
 
 ## Backlog and open questions
 
