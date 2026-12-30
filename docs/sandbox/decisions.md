@@ -204,6 +204,7 @@ The project owner's decisions on the expanded sandbox, newest last. Kept by a Cl
 | 2026-12-30 | The user | **S17: after a held run that lost a vehicle, the card's button is "Watch it fly"** |
 | 2026-12-30 | The user | **S17 criteria approved**, with the settled points and the dated notes to earlier criteria. The tests are next, by the **test writer agent** |
 | 2026-12-30 | The user | **Add the remaining dated notes:** AC-S16-01, AC-S4-05 and AC-S5-12 for S17, and the agreed snowstorm (S10) notes never written into S3, S4, S5, S9, S13 and S16 |
+| 2026-12-30 | The user | **Codex builds S17 PR A.** It pushes and gives the link and SHA as soon as it has a working version, and carries on with the full regression |
 
 ## Backlog and open questions
 
