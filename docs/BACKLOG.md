@@ -2,14 +2,13 @@
 
 **A copy, not the live list.** The live backlog is the board (link in `CLAUDE.md`, "The backlog"). Don't edit this page: change the board, then run `npm run backlog:copy`. Within a stage, the top row comes first.
 
-## Now (2)
+## Now (1)
 
 | Card | What | Category | Type | Owner | Size | Notes |
 |---|---|---|---|---|---|---|
-| B-096 | Discover: show insights and things to try on each bridge's card | Discover | feature | Campaign | Small | Your idea, 30 December: insights and things to try in each Discover bridge's About panel. You approved the four sets; being prepared. Your pick still needed: a shorter version that fits without scrolling, or your wording with scrolling. Then a pull request, with your yes. Waits for B-090. |
 | B-074 | Tornado | Survive | feature | Sandbox |  | A new disaster for Survive: a tornado for your bridge to stand up to. Your vision calls it Typhoon; you meant a tornado. Slice S17: the first part (how the tornado behaves) is in pull request #185, not merged yet. The second part (the button and the drawing) comes next. [Link](https://github.com/andmr-test-acct/Bridge-game/pull/185) |
 
-## Waiting on you (12)
+## Waiting on you (13)
 
 | Card | What | Category | Type | Owner | Size | Notes |
 |---|---|---|---|---|---|---|
@@ -20,6 +19,7 @@
 | B-029 | M18d1: given towers and Cable-stayed | Build | feature | Campaign | Medium | Merged on 29 December (pull request #179). Left: play Cable-stayed on your laptop and iPad (AC-M18-37). [Link](https://github.com/andmr-test-acct/Bridge-game/pull/179) |
 | B-030 | M18d2: the ship channel, Cantilever and Suspension | Build | feature | Campaign | Medium | Merged on 29 December (pull request #182). Left: play Cantilever and Suspension on your laptop and iPad (AC-M18-44). Waits for B-029. [Link](https://github.com/andmr-test-acct/Bridge-game/pull/182) |
 | B-010 | Play-test Destroy it's new buttons (S11) | Survive | check | Sandbox |  | Check the row of buttons for picking a disaster and its strength: can you tell what's chosen at a glance, and does the row read well? AC-S11-07. Laptop and real iPad. |
+| B-096 | Discover: show insights and things to try on each bridge's card | Discover | feature | Campaign | Small | Your idea, 30 December: insights and things to try in each Discover bridge's About panel. Built and tested on 30 December, with your boats and ferries line on the Sea Link. Waiting for your yes to open the pull request. Waits for B-090. |
 | B-006 | Real iPad checks for twelve campaign milestones | UI/UX | check | Campaign | Large | Play the levels on a real iPad. So far, touch has mostly been tested on a simulated one. M6, M7, M8, M9, M12, M13, M14, M18b3, M20a, M20b, M20c and M21. The list is in docs/BUILD-SESSION.md. One session on today's game may cover most of it. |
 | B-005 | Play levels 9 and 10 yourself | Build | check | Campaign | Small | Play The canyon and Last crossing, the two hardest of the first ten levels, to check they're fair and fun. The checks still open from M11 and M14. |
 | B-078 | Redesign the opening screen: four sections and Continue | UI/UX | feature | Campaign |  | Merged and live on 29 December (pull request #178). Left: play it on your laptop and iPad (M27, AC-M27-13). [Link](https://github.com/andmr-test-acct/Bridge-game/pull/178) |

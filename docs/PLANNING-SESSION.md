@@ -15,7 +15,7 @@ The main campaign's coordinator chat reads this first. It settles decisions with
 ## In progress: how to resume
 **M29 (B-090):** merged 2026-12-30 (PR #184, main 81172e4), live; card done. The sandbox coordinator was told (their #185 merges `main` first).
 
-**B-096, notes on Discover's About panels (card in Now):** see `docs/ideas/b096-discover-notes/README.md`. Waiting for your pick (shorter, or with scrolling).
+**B-096, notes on Discover's About panels (card in Waiting):** built and tested on this branch (new "How it works" lines and "Try this" lists, fits without scrolling; M26, M28, M29 words and tests revised). **Waiting for your yes to open the PR** (then merge needs a yes too).
 
 **M28 (B-065):** merged 2026-12-30 (PR #183, main 7a8a3a8), live.
 
