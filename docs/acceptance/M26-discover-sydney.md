@@ -73,6 +73,7 @@ The dates and the "why" are from [the Wikipedia article](https://en.wikipedia.or
   - *Revised 2026-12-30 (M29): four cards, the Golden Gate last; AC-M29-04.*
 - **AC-M26-04** `[Browser]`. The last two say "Coming soon". They aren't buttons and take no keyboard focus. *Revised 2026-12-30 (M28): no card says "Coming soon"; all three open their bridge.*
 - **AC-M26-05** `[Browser]`. Choosing Sydney opens it already built (the probed bridge). The top bar says "Discover", its name and the cost. No budget, stars, hint, guide, demo or badge shows.
+  - *Revised 2026-12-30 (S20, [Help elsewhere](S20-help-elsewhere.md); the user agreed):* a famous bridge has Help; still no hints.
 - **AC-M26-06** `[Browser]`. Every building tool and material in the main game works, with no spending limit and the usual building rules.
 - **AC-M26-07** `[Browser]`. The bridge screen has a button back to the choice screen, without the splash. The splash, cards and buttons work by mouse, touch and keyboard.
 

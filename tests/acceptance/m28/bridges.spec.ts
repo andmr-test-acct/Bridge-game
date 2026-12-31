@@ -164,7 +164,9 @@ for (const b of BRIDGES) {
     await expect(byTestId(page, 'level-title')).toContainText(b.name);
     await expect(page.locator('.hud')).toContainText(b.cost);
     await expect(page.locator('.hud')).not.toContainText('$1,000,000,000', { useInnerText: true });
-    for (const id of ['help-button', 'hint-button']) await expect(byTestId(page, id)).toBeHidden();
+    // Revised 2026-12-30 (S20: a famous bridge has Help; the user agreed)
+    await expect(byTestId(page, 'help-button')).toBeVisible();
+    await expect(byTestId(page, 'hint-button')).toBeHidden();
     for (const m of ['road', 'wood', 'steel', 'cable']) await expect(byTestId(page, `material-${m}`)).toBeEnabled();
     await expect(byTestId(page, 'vehicle-picker')).toHaveValue('heavy-truck');
     expect(await offered(page)).toEqual(CHOICES); // Revised 2026-12-30 (play-test)

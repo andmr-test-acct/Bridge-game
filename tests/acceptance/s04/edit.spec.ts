@@ -32,9 +32,11 @@ test('AC-S4-08: Edit after collapse opens the whole unscored bridge and Menu exi
   expect((await design(page)).members).toHaveLength(24);
   await expect(d(page, 'dock')).toBeHidden();
   await expect(page.getByTestId('hud-cost')).toContainText(/5,?396/);
-  for (const id of ['hud-budget', 'hud-left', 'hint-button', 'help-button', 'result-panel', 'guide-card'])
+  // Revised 2026-12-30 (S20: Edit has Help; the user agreed)
+  for (const id of ['hud-budget', 'hud-left', 'hint-button', 'result-panel', 'guide-card'])
     await expect(page.getByTestId(id)).toBeHidden();
-  await expect(page.getByRole('button', { name: /Help me fix it|Hint|Help$/ })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /Help me fix it|Hint/ })).toHaveCount(0);
+  await expect(page.getByTestId('help-button')).toBeVisible();
   await expect(page.getByTestId('vehicle-picker')).toBeVisible();
   await expect(page.getByTestId('test-speed')).toBeVisible();
   await page.getByTestId('levels-button').click();

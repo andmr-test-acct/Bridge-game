@@ -195,6 +195,7 @@ All on S3's engine with the design's spot rule: `aim = monsterSpot(road, s)` and
   - *Revised 2026-12-30 (S19; the user agreed; applies from the S19 build):* Why did it break? shows the disasters and the tally, not the sentence with "during the rock fall" ([S19](S19-stacked-disasters.md)).
 
 - **AC-S9-12** `[Browser]` **For everyone, on iPad and laptop.** S5's AC-S5-12 holds with rock fall chosen, and:
+  - *Revised 2026-12-30 (S20, [Help elsewhere](S20-help-elsewhere.md); the user agreed):* Help is in the Tab order, just before Menu.
   - In the chooser, Tab moves Earthquake, Monster, Rock fall, Cancel.
   - The canvas's label is "Bridge and the rock fall" with rock fall chosen *(check in play-test)*.
   - The status strip announces the press, the first break and the ending once each; the rocks aren't announced one by one.

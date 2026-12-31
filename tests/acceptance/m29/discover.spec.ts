@@ -153,7 +153,9 @@ test('AC-M29-07: it opens built with its About words, the view shows it all, and
   await expect(byTestId(page, 'level-title')).toContainText('Discover');
   await expect(byTestId(page, 'level-title')).toContainText(GATE);
   await expect(page.locator('.hud')).toContainText('$32,880');
-  for (const id of ['help-button', 'hint-button']) await expect(byTestId(page, id)).toBeHidden();
+  // Revised 2026-12-30 (S20: a famous bridge has Help; the user agreed)
+  await expect(byTestId(page, 'help-button')).toBeVisible();
+  await expect(byTestId(page, 'hint-button')).toBeHidden();
   for (const m of ['road', 'wood', 'steel', 'cable']) await expect(byTestId(page, `material-${m}`)).toBeEnabled();
   await expect(byTestId(page, 'vehicle-picker')).toHaveValue('heavy-truck');
 

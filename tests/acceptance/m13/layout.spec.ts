@@ -336,7 +336,7 @@ for (const [name, size, dims] of VIEWPORTS) {
       await byTestId(page, 'levels-button').click();
       await byTestId(page, 'level-select-back').click();
       await openFreeBuild(page);
-      delete idle['analysis-toggle']; // M23 revision (AC-M23-77): with no Help or Hint, and the picker after it, it's elsewhere
+      delete idle['analysis-toggle']; delete idle['help-button']; // M23 revision (AC-M23-77): with no Help or Hint, and the picker after it, it's elsewhere
       // Revised 2026-12-29 (S14): free build has Stone, so its material buttons and what follows them may differ; the top row and row 2 up to Erase
       // stay, and everything still fits at the same height.
       for (const id of Object.keys(idle)) if (/^(material-|lay-road$|mirror-toggle$|cancel-placement$)/.test(id)) delete idle[id];

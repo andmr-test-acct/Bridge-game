@@ -296,7 +296,7 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
 
     // The Hint button (M8): hidden in the sandbox; disabled on a level without hints, when none are left, and while testing.
     const revealed = game.hintsRevealed();
-    help.hidden = hint.hidden = unscored(game.place);
+    hint.hidden = unscored(game.place);
     // With all four revealed and the hints out of sight (the panel hidden, or the rail collapsed) it brings them back (AC-M14-35).
     const hidden = game.hintsCollapsed || root.querySelector<HTMLElement>('.left-rail')?.dataset.collapsed === 'true';
     const label0 = game.hintsAvailable ? hintButtonLabel(revealed, hidden) : 'Hint';

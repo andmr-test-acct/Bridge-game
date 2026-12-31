@@ -31,7 +31,8 @@ test('AC-S9-12: the chooser Tabs Earthquake, Monster, Rock fall, Snowstorm, Torn
 test('AC-S9-12: the row follows Tab in order with the slider, and Enter drops the rocks', async ({ page }) => {
   await startRock(page, build.url());
   await press(page, 'aim');
-  const ids = ['back', 'bridge', 'save-copy', 'menu', 'disaster', 'strong', 'severe', 'extreme', 'aim', 'new-spot', 'aim-slider', 'traffic', 'edit', 'restore', 'shake'];
+  // Revised 2026-12-30 (S20: Help is in the top bar, just before Menu; the user agreed)
+  const ids = ['back', 'bridge', 'save-copy', 'help', 'menu', 'disaster', 'strong', 'severe', 'extreme', 'aim', 'new-spot', 'aim-slider', 'traffic', 'edit', 'restore', 'shake'];
   await d(page, 'back').focus();
   for (const id of ids.slice(1)) {
     await page.keyboard.press('Tab');

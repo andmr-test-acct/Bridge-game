@@ -22,6 +22,7 @@ All eight as recommended. The criteria below say the final version.
 
 ## Where things are
 - **AC-M23-77** `[Browser]` (revises AC-M20-17, AC-M23-33). **Two rows at the top.**
+  - *Revised 2026-12-30 (S20, [Help elsewhere](S20-help-elsewhere.md); the user agreed):* in Create the toolbar has Help, before Force Analysis; still no Hint.
   - *Revised 2026-12-27 (S12: in the free build only, Save a copy (AC-S12-01) comes after the cost in row 1 and in the Tab order; applies from the S12 build; the user agreed)*
   - **Row 1, the puzzle:** Levels, the title, View, the budget; at the right, Help, Hint, Force Analysis, Speed, Test.
   - **Row 2, the bridge:** Undo, Redo, Clear; Build, Select and Erase as one group; the materials; Lay road, Mirror, Cancel's place.

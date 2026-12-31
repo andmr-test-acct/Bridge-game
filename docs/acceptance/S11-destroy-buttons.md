@@ -39,6 +39,7 @@
   - Words are at least 11.5 px with contrast of at least 4.5:1, greyed ones aside. What shows a state is at least 3:1. It works in forced colours.
 
 - **AC-S11-05** `[Browser]` **It fits, on iPad and laptop.** At 1024 × 768 and 1180 × 820 (touch, DPR 2), and 1280 × 720, 1280 × 800 and 1366 × 768, with S1's wide test font, for both disasters, with Aim off and on:
+  - *Revised 2026-12-30 (S20, [Help elsewhere](S20-help-elsewhere.md); the user agreed):* Help is in the Tab order, just before Menu.
   - the row and the strip are one line each, nothing clipped, every target at least 44 × 44 px;
   - both keep today's height, so the bridge is framed as before;
   - Tab and Shift+Tab follow the new visible order (the slider after Random).

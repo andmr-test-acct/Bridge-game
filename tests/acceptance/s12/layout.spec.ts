@@ -93,7 +93,8 @@ test.describe('keyboard',()=>{
     for(const nonempty of [false,true]){
       if(nonempty) await piece(page);
       await byTestId(page,'levels-button').focus();
-      for(const id of ['levels-button','grid-size','free-save-copy','analysis-toggle','vehicle-picker','test-speed','test-start']){
+      // Revised 2026-12-30 (S20: Help is in Create, before Force Analysis; the user agreed)
+      for(const id of ['levels-button','grid-size','free-save-copy','help-button','analysis-toggle','vehicle-picker','test-speed','test-start']){
         await expect(byTestId(page,id)).toBeFocused();
         await page.keyboard.press('Tab');
       }

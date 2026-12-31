@@ -52,7 +52,7 @@ for (const view of MAIN_VIEWS) {
       await expect(byTestId(page, 'levels-button')).toHaveText('Menu');
       const sandbox = await controlBoxes(page);
       // Revised 2026-12-27 (S12: free Build adds Save a copy after cost; the user agreed)
-      expectRows(sandbox, row1('vehicle-picker').map(id => id === 'help-button' ? 'free-save-copy' : id), row2([...FOUR, 'masonry']), 'the sandbox'); // no Help there (AC-M23-33). Revised 2026-12-29 (S14): the sandbox gains Stone
+      expectRows(sandbox, row1('vehicle-picker').flatMap(id => id === 'help-button' ? ['free-save-copy', id] : [id]), row2([...FOUR, 'masonry']), 'the sandbox'); // Revised 2026-12-30 (S20: Help is in Create too; the user agreed). Revised 2026-12-29 (S14): the sandbox gains Stone
       await expect(byTestId(page, 'hint-button'), 'no Hint in the sandbox').toBeHidden();
     });
 

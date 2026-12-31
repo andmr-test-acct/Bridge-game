@@ -40,6 +40,7 @@ You open Destroy it from today's Sandbox screen, the starter bridge stands ready
 ### Getting there and choosing a bridge
 
 - **AC-S4-01** `[Browser]` **Into Destroy it, and back.** Today's Sandbox screen gains a third large choice, **Destroy it** (`sandbox-destroy`), after Free build and Remix a level, with the line "Shake a bridge until it breaks." *(check in play-test; replaced by S6's doors)* *Revised 2026-12-27 (the user asked): the line is "Earthquakes, monsters and more!".*
+  - *Revised 2026-12-30 (S20, [Help elsewhere](S20-help-elsewhere.md); the user agreed):* Destroy it's top bar has Help, just before Menu.
   - *Revised 2026-12-28 ([S13-plain-words.md](S13-plain-words.md); the user agreed; applies from the S13 build):* Destroy it's line is "Earthquakes, Monsters, Falling Rocks and more!" (AC-S13-05).
   - It opens Destroy it straight away, with the starter bridge standing, **Severe** chosen and Traffic on. The car waits at the start of its approach. **Nothing moves until your first press of Shake it.**
   - The top bar shows Back, the bridge's name (Starter bridge), the tag "Temporary copy", and Menu.
@@ -96,6 +97,7 @@ You open Destroy it from today's Sandbox screen, the starter bridge stands ready
   - *Revised 2026-12-30 (S17, the tornado; agreed by the user)*: from the S17 build, these endings also apply to a tornado, with two changes ([AC-S17-05](S17-tornado.md)). The run waits for a taken vehicle's flight to finish, even past the 5 s after the cut. If the road holds, a taken vehicle ends the wait for a crossing: the run waits only for vehicles still on their way.
 
 - **AC-S4-05** `[Browser]` **The screen while it shakes.** Three bands that never overlap: the top bar, a status strip (`destroy-status`, `role=status`) and the bottom dock (`destroy-dock`). The camera fits the bridge, its supports and the vehicle between the strip and the dock.
+  - *Revised 2026-12-30 (S20, [Help elsewhere](S20-help-elsewhere.md); the user agreed):* the top bar gains Help, just before Menu.
   - **The dock:** the label "Earthquake" (not a button), then Strong, Severe and Extreme as a group with one shown chosen (`aria-pressed`), **Shake it!** (the only purple action), Traffic on/off, Edit and Put it back.
   - Shake it! reads "Shake again" once the ground has started shaking, until Put it back.
   - **The status strip** says, in order *(check in play-test)*:
@@ -157,6 +159,7 @@ You open Destroy it from today's Sandbox screen, the starter bridge stands ready
 ### Looking closer
 
 - **AC-S4-08** `[Browser]` **Edit, Why did it break?, and the disaster moment** *(main lane: Force Analysis, toolbar)*.
+  - *Revised 2026-12-30 (S20, [Help elsewhere](S20-help-elsewhere.md); the user agreed):* Edit shows Help.
   - **Edit** opens today's editor on the whole bridge (no damage). **The dock is hidden** while you edit (AC-M23-86).
   - **Today's toolbar in Edit** shows what it shows for a named save today:
     - the cost alone, with no budget;
@@ -198,6 +201,7 @@ You open Destroy it from today's Sandbox screen, the starter bridge stands ready
 ### For everyone, and size
 
 - **AC-S4-09** `[Browser]` **For everyone, on iPad and laptop.**
+  - *Revised 2026-12-30 (S20, [Help elsewhere](S20-help-elsewhere.md); the user agreed):* Help is in the Tab order, just before Menu.
   - Every control is a native button with a visible focus ring. Tab and Shift+Tab follow the visible order: top bar, then dock; on a card, its buttons; in the replay, Skip (focused when the replay starts). Enter activates. Space stays the pan key (AC-M2-07).
   - Keys underneath (the game's shortcuts) are inactive while Destroy it is open, except in Edit, where today's keys work.
   - The canvas has a label ("Bridge in the earthquake"). The strip's announcements and the card's heading and line are read out once.

@@ -197,6 +197,7 @@ In Destroy it you open the **Disaster** chooser, pick the monster, and call it. 
   - *Revised 2026-12-30 (S19; the user agreed; applies from the S19 build):* Why did it break? shows the disasters and the tally, not the sentence with "during the monster's visit" ([S19](S19-stacked-disasters.md)).
 
 - **AC-S5-12** `[Browser]` **For everyone, on iPad and laptop.** S4's AC-S4-09 holds with the monster chosen, and:
+  - *Revised 2026-12-30 (S20, [Help elsewhere](S20-help-elsewhere.md); the user agreed):* Help is in the Tab order, just before Menu.
   - Tab and Shift+Tab follow the visible order: top bar, Disaster, Aim, the slider or New spot when shown, the strengths, the big button, Traffic, Edit, Put it back. In the chooser, Tab moves between its buttons and Cancel.
   - The canvas's label follows the disaster: "Bridge and the monster" with the monster chosen *(check in play-test)*.
   - The status strip announces the call, the first break and the ending once each, not every frame. The thumps aren't announced one by one.

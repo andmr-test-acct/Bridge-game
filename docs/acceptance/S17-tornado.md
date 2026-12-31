@@ -222,6 +222,7 @@ Each is a `DisasterRun` from the first press to its ending, with one tornado. **
   - *Revised 2026-12-30 (S19; the user agreed; applies from the S19 build):* Try Severe and Try Extreme start fresh when nothing broke, and Why did it break? shows the disasters and the tally ([S19](S19-stacked-disasters.md)).
 
 - **AC-S17-11** `[Browser]` **For everyone, on iPad and laptop.** AC-S5-12 holds with Tornado chosen, and:
+  - *Revised 2026-12-30 (S20, [Help elsewhere](S20-help-elsewhere.md); the user agreed):* Help is in the Tab order, just before Menu.
   - In the chooser, Tab moves Earthquake, Monster, Rock fall, Snowstorm, Tornado, Cancel. Each is at least 44 × 44 px.
   - The canvas's label is "Bridge and the tornado" *(check in play-test)*.
   - The strip announces the call, the first break and the ending, once each. It also announces that a vehicle was taken, once.

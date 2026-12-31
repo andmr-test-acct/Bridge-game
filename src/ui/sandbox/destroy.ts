@@ -78,8 +78,10 @@ export function mountDestroy(root: HTMLElement, game: Game, camera: Camera) {
   const save = btn('save-copy', copyTitle, () => { if (!reason.textContent) openCopy(); }, 'destroy-pale');
   const menu = btn('menu', W.menu, () => { game.destroy?.leave('menu'); update(); }, 'destroy-pale');
   const reason = el('span', { id: 'destroy-copy-reason', class: 'destroy-copy-reason' });
+  // Greyed out in its place while a disaster or a replay moves (S20).
+  const help = btn('help', 'Help', () => { if (!help.hasAttribute('aria-disabled')) game.setHelp(true); }, 'destroy-pale');
   save.setAttribute('aria-describedby', reason.id);
-  top.append(backButton, name, tag, save, reason, menu);
+  top.append(backButton, name, tag, save, reason, help, menu);
   const skip = act('skip', W.skip, (room) => room.toCard());
   // Only Skip and a card's buttons wait before they take a press: each still is meant to be stepped past.
   const nextStill = button('destroy-next-still', W.nextStill, () => {
@@ -253,7 +255,7 @@ export function mountDestroy(root: HTMLElement, game: Game, camera: Camera) {
 
   const onKey = (e: KeyboardEvent) => {
     const room = game.destroy;
-    if (!room) return;
+    if (!room || game.helpOpen) return; // Help closes itself
     if (dialog.open) {
       if (e.key === 'Escape') {
         e.preventDefault();
@@ -421,6 +423,8 @@ export function mountDestroy(root: HTMLElement, game: Game, camera: Camera) {
     traffic.setAttribute('aria-pressed', String(run.traffic));
     traffic.disabled = run.phase !== 'ready';
     reset.setAttribute('aria-disabled', String(run.phase === 'ready'));
+    if (clip || (run.phase !== 'ready' && !run.ending)) help.setAttribute('aria-disabled', 'true');
+    else help.removeAttribute('aria-disabled');
 
     const now = `${view} ${clip?.began ?? ''}`;
     let said = words(room);
