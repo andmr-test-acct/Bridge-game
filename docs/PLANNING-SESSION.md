@@ -15,7 +15,7 @@ The main campaign's coordinator chat reads this first. It settles decisions with
 **What's to be done, and in what order, is on the backlog board** ("The backlog" in `CLAUDE.md`). Don't list it here.
 
 ## In progress: how to resume
-**M35, show what unlocks after Level 2 (B-104):** criteria approved (`docs/acceptance/M35-whats-new.md`, 2026-12-31). The tests are written (contract in the headers of `tests/acceptance/m35/`; the limit in `tests/support/size.ts` is 700,000). Next: Codex builds on `codex/m35-build`; I review, run all older milestones (a screen change), and open the PR with your yes. You are also play-testing: B-029, B-030, B-078, B-084, B-085, B-102.
+**M35, show what unlocks after Level 2 (B-104):** built by Codex (da660896, on this branch; 650,969 bytes, M35 limit 651,099), reviewed 2026-12-31. A full run of every milestone (`npm run test:frozen -- test:all`, check `npm run test:status`) is under way; then open the PR with your yes. You are also play-testing: B-029, B-030, B-078, B-084, B-085, B-102.
 
 **The Help and Force Analysis redesign (B-098) is finished** (M30 to M33, all live; `docs/history/2026-12-31-planning.md`). Follow-ups are cards B-100 and B-101. **Next is yours to pick** from the board.
 
