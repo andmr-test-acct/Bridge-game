@@ -74,7 +74,7 @@ Nothing here.
 | B-062 | Labels toggle for pieces and joints | UI/UX | idea |  |  | A switch that shows the name of every piece and joint on the bridge, so you can match them to what the panels say. |
 | B-068 | Pick a background | Create | feature |  |  | Let players choose the scenery behind their free build. From your vision. |
 
-## Inbox (not agreed yet) (6)
+## Inbox (not agreed yet) (7)
 
 | Card | What | Category | Type | Owner | Size | Notes |
 |---|---|---|---|---|---|---|
@@ -84,6 +84,7 @@ Nothing here.
 | B-092 | The stress calculation can squeeze a cable and report Infinity% | Architecture & engineering | fault | Campaign | Medium | A cable only pulls, but the calculation can leave it squeezed and divide by zero. Seen on the tuned Brooklyn with one main-cable piece out. The real fix is in physics that Force Analysis, the levels and the Sandbox share. Discover shows a plain message meanwhile. [Link](https://github.com/andmr-test-acct/Bridge-game/blob/claude/modest-pasteur-46ep1k/docs/ideas/b092-cable-squeeze.md) |
 | B-100 | A Back to Help me fix it button in Force Analysis | UI/UX | feature | Campaign | Medium | After Open Force Analysis (from Where) or See which, a button to go back to Help me fix it. Needs the finished test kept and restored. We may need to undo the easy fix made in M32 (the Try this card shown when you close Force Analysis) when this is built. Waits for B-098. |
 | B-101 | Compare view: say both materials on a piece that differs | UI/UX | idea | Campaign | Small | A yellow highlight marks a piece that's in the same place in both bridges but another material. It doesn't say which material each side uses, and touching a figures row uses the same yellow. Idea: point at or tap a highlighted piece to see "Yours: wood. Solution: steel." |
+| B-103 | Test-speed review (overdue) | Architecture & engineering | task | Campaign | Small | The last one was 22 December. The rule is every three milestones, or when the online checks pass 15 minutes: the longest took 17 minutes on pull request #197. |
 
 ## Done (43)
 
