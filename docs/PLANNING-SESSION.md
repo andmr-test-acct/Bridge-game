@@ -8,14 +8,14 @@ The main campaign's coordinator chat reads this first. It settles decisions with
 
 **Coordinator chat:** session_017SqYsgC35g7q515EnYEKkJ (took over 2026-12-31; the sandbox coordinator and the two chats under "Other chats" were told).
 
-**`main`:** d36222e (2026-12-31, #196 M33 merged with your yes, deploy passed): 648,107 bytes, limit 650,000 (1,893 left, shared with the sandbox).
+**`main`:** f58f352 (2026-12-31, #197 M34 merged with your yes, deploy passed): 648,099 bytes, limit 650,000 (1,901 left, shared with the sandbox). Coverage 80.04% (floor 80%).
 
 **The game is live (the user, 2026-12-27):** https://andmr-test-acct.github.io/Bridge-game/, for friends to play-test. `deploy.yml` publishes **on every merge to `main`**, so each merge reaches the testers. A serious problem they report is fixed straight away.
 
 **What's to be done, and in what order, is on the backlog board** ("The backlog" in `CLAUDE.md`). Don't list it here.
 
 ## In progress: how to resume
-**M34, one name for each section (B-102), is built and tested** (2026-12-31); PR #197 is open from this branch; you said yes to merging it once every check passes (2026-12-31). Codex built it (`codex/m34-build`, ad35c02, already on this branch): 648,099 bytes, coverage 80.04% (floor 80%), lint, types, 942 unit and integration, the M34 tests and the changed older tests (47 logic, 227 browser) pass. After the merge: set the README row and card B-102, and you check the words in your play session (AC-M34-09).
+**Nothing is in progress** (2026-12-31). No open PR or running build chat of ours. M34 (one name for each section, B-102) is merged and live; only your check of the words is owed (AC-M34-09), in the play session with B-029, B-030, B-078, B-084 and B-085.
 
 **The Help and Force Analysis redesign (B-098) is finished** (M30 to M33, all live; `docs/history/2026-12-31-planning.md`). Follow-ups are cards B-100 and B-101. **Next is yours to pick** from the board.
 
