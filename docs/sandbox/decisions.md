@@ -235,6 +235,7 @@ The project owner's decisions on the expanded sandbox, newest last. Kept by a Cl
 | 2026-12-30 | The user | **S20 size:** "you have my permission to go up to 200 bytes over the limit if needed": at most 3,200 bytes over `main` (AC-S20-12); the 650,000 in all is unchanged |
 | 2026-12-30 | The user | **S20 pull request and merge:** "Once you are satisfied that all the tests are done and the build is ok, go ahead and open a PR and merge". The build still waits for M32 |
 | 2026-12-30 | The user | **S20 and All the forces:** "Don't worry about all the forces. We'll fix its size later": S20 doesn't need to leave it room; no size check with the campaign before merging |
+| 2026-12-31 | The user | **S20 build, three changes:** "Yes to all three": AC-S20-09's Traffic line says "Reset lets you change it"; M32's unit test `fix-places.test.ts` is deleted (Create and Discover now have the count and link); S20 joins CI group g in `ci-workflow.test.ts` |
 
 ## Backlog and open questions
 

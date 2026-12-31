@@ -117,7 +117,7 @@ export const COPY_ROW = 'Save a copy: Keeps this bridge under a name of its own'
 export const SURVIVE = [
   'Pick a disaster Choose one, then how hard it hits: Strong, Severe or Extreme. Then press the big button',
   'Aim or Random Aim picks the spot for the monster and the rocks. Random surprises you',
-  'Traffic Without it, an earthquake does much less. Once a disaster starts, press Reset to change it',
+  'Traffic Without it, an earthquake does much less. Once a disaster starts, Reset lets you change it',
   'Disasters add up Damage and snow stay. Reset gives you a whole bridge',
   "Stronger, same disaster It starts fresh, unless something broke, you mixed disasters, or it's snow",
   'Why did it break? What broke first, and why. See it shows the forces',

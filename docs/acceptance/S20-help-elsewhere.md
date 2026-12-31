@@ -13,7 +13,7 @@ You agreed with the Help redesign chat's answers to the seven questions.
 2. **Edit inside Destroy it** gets the building Help, without what isn't true there.
 3. **The vehicle picker and Save a copy** each get a row.
 4. **"What does this mean?" links** also in Create and Discover, if there's room. None in Destroy it.
-5. Traffic reads **"Once a disaster starts, press Reset to change it"**.
+5. Traffic reads **"Once a disaster starts, press Reset to change it"**. *Reworded 2026-12-31: see AC-S20-09.*
 6. **Why's count sentence** also in Create and Discover, if there's room. (This answer came from the Help chat after your message; question 6 was added after its first check.)
 7. **A throwaway rough version** was measured first (below).
 
@@ -71,10 +71,11 @@ Sizes: 1366 × 768 and 1280 × 720 with a mouse, 1024 × 768 with touch, in the 
   |---|---|
   | Pick a disaster | Choose one, then how hard it hits: Strong, Severe or Extreme. Then press the big button |
   | Aim or Random | Aim picks the spot for the monster and the rocks. Random surprises you |
-  | Traffic | **Changed:** Without it, an earthquake does much less. Once a disaster starts, press Reset to change it |
+  | Traffic | **Changed:** Without it, an earthquake does much less. Once a disaster starts, Reset lets you change it |
   | Disasters add up | Damage and snow stay. Reset gives you a whole bridge |
   | Stronger, same disaster | It starts fresh, unless something broke, you mixed disasters, or it's snow |
   | Why did it break? | What broke first, and why. See it shows the forces |
+  - *Revised 2026-12-31 (AC-M20-25 wants "press X" to name a toolbar button; you agreed):* the Traffic entry ends "Reset lets you change it", not "press Reset to change it".
 
   "Stronger, same disaster" matches the rule you approved for S19 (AC-S19-01).
   - *Tried 2026-12-30* with these six entries in today's sheet: no scroll at the three sizes. No scroll in the rough version too.

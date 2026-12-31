@@ -288,7 +288,7 @@ export const FORCE_TIPS: HelpTip[] = [
 export const SURVIVE_TIPS: [title: string, text: string, picture: string][] = [
   ['Pick a disaster', 'Choose one, then how hard it hits: Strong, Severe or Extreme. Then press the big button', picture('<path d="M8 40h16l8-22 12 40 10-28 8 16 6-10h24" />')],
   ['Aim or Random', 'Aim picks the spot for the monster and the rocks. Random surprises you', picture('<circle cx=50 cy=37 r=24 /><circle cx=50 cy=37 r=8 /><path d="M50 4v16M50 54v16M17 37h16M67 37h16" />')],
-  ['Traffic', 'Without it, an earthquake does much less. Once a disaster starts, press Reset to change it', picture(bar('M-4 56H104', road.colour) + shape('M30 30H66V52H30z', '#f5a623') + dot(38, 54) + dot(58, 54))],
+  ['Traffic', 'Without it, an earthquake does much less. Once a disaster starts, Reset lets you change it', picture(bar('M-4 56H104', road.colour) + shape('M30 30H66V52H30z', '#f5a623') + dot(38, 54) + dot(58, 54))],
   ['Disasters add up', 'Damage and snow stay. Reset gives you a whole bridge', picture(bar('M8 50L40 40M62 34L92 50', wood.colour) + '<path d="M44 30l6 10-4 8M20 14v10M15 19h10M76 10v10M71 15h10" />')],
   ['Stronger, same disaster', "It starts fresh, unless something broke, you mixed disasters, or it's snow", picture('<path d="M16 62V46h16v16M42 62V32h16v30M68 62V14h16v48M6 62h88" />')],
   ['Why did it break?', 'What broke first, and why. See it shows the forces', picture(bar('M6 40H40M58 46L94 58', wood.colour) + '<circle cx=49 cy=42 r=16 stroke-dasharray=5 />')],
