@@ -13,7 +13,17 @@ The main campaign's coordinator chat reads this first. It settles decisions with
 **What's to be done, and in what order, is on the backlog board** ("The backlog" in `CLAUDE.md`). Don't list it here.
 
 ## In progress: how to resume
-**Help and Force Analysis redesign (B-098).** M30 (#191), M31 (#192) and **M32 (#194, 2026-12-30) are merged and live**. You review M32 in the live game; anything you find is a fix or a card. **Left:** All the forces in plain words (campaign; wording section 4 of `docs/design/2026-12-help-and-forces-wording.md` on `claude/bold-archimedes-f3ne9j`, ~25 older criteria in its section 7; criteria, then tests, then build). Don't hold the sandbox for its size: you said it will be fixed later (2026-12-30, told to the sandbox). B-100 (Back to Help me fix it) may replace AC-M32-11's card. The sandbox (session_017SqYsbzsWqDLBvHaPYDVh2) is building S20, Help in Create, Discover and Survive (B-099); it has been told M32 is in. You haven't answered whether to run the B-081 speed check.
+**Nothing is in progress** (2026-12-31). No open PR or running build chat of ours.
+
+**Help and Force Analysis redesign (B-098).** M30 (#191), M31 (#192) and M32 (#194) are merged and live; the deploy of M32 passed. You review M32 in the live game: the circled "?" and the "Try this" card after Force Analysis were added after your play-test. Anything you find is a fix or a card.
+- **Left: All the forces in plain words** (campaign). Words: section 4 of `docs/design/2026-12-help-and-forces-wording.md` on `claude/bold-archimedes-f3ne9j`; its section 7 lists about 25 older criteria to read one by one. Order: criteria, your yes, tests, build chat, your play-test.
+- Don't hold the sandbox for its size: you said it will be fixed later (2026-12-30).
+- B-100 (a Back to Help me fix it button) may replace AC-M32-11's card.
+- The sandbox is building S20, Help in Create, Discover and Survive (B-099); it has been told M32 is in.
+
+**Unanswered:** whether to run the B-081 long-span speed check.
+
+**Learned in M32:** for a change to screens or buttons, run all the older milestones before the PR (`npm run test:frozen -- test:all`, about an hour), not a picked list: M14's button rules were missed. After marking a PR ready, check the full jobs started.
 
 M28, M29, B-096 and the small faults B-093 to B-095 are merged and live (`docs/history/2026-12-30-planning.md`).
 
@@ -34,17 +44,20 @@ M28, M29, B-096 and the small faults B-093 to B-095 are merged and live (`docs/h
 **M24, four small fixes:** merged 2026-12-28 (PR #170, main 771f2a0, 562,577 bytes). Only your play-test is owed (B-084, AC-M24-10).
 
 ## Other chats
-"Game reviewer feedback": session_017SqYsdxBMVTEK1qbBzJyUz. Tell it, and the sandbox coordinator, your session ID when you take over.
+"Game reviewer feedback": session_017SqYsdxBMVTEK1qbBzJyUz. Help redesign: session_017SqYsekQhYoYi5goXD1Fj7. Tell them, and the sandbox coordinator, your session ID when you take over.
 
 ## Decisions in force
 - **PRs and merges need the user's yes, each time.** Merge only when every check has passed and `behind_by` is 0.
 - **Size:** cutting was to wait until after S9 or S10; you started it early (B-023, 2026-12-28). Raising the limit to finish them is fine, but confirm each raise with the user (2026-12-26). Only the newest slice has its own size limit; a merged one checks the overall limit (`tests/support/size.ts`).
 - **M18d and M18e wait** while the user works out the sandbox's disasters (2026-12-26).
+- **Who writes:** the tester agent writes tests; Codex or a Claude build chat writes code. No subagents otherwise unless you ask (the user).
+- **Don't spend long saving a few hundred bytes** (the user, 2026-12-30): two tries at trimming, then ask to raise the slice's limit.
+- **Game words shouldn't sound like a person talking** (the user, 2026-12-30): "Estimate:", not "By our estimate".
 - **Never reveal a solution** through hints, and never show or describe the solutions of levels 9 and 10: the repository is public. Never commit players' names or their messages word for word.
 - **Save tokens (the user, 2026-12-26):** the two coordinator chats write to each other only for a decision or review, a merge to `main`, or a measured figure that breaks the overall limit; no heads-ups or acknowledgements. Read shared-file changes once, at the final head. Start a fresh chat at each natural break.
 
 ## The sandbox lane
-Coordinator: session_017SqYseJg8z2hTkeAdzVsSb (took over 2026-12-30), branch `claude/modest-babbage-mbzc29` (`docs/sandbox/STATUS.md` there). It leads the disasters, and its criteria are approved in that chat. **We review** anything touching shared physics, replay, Force Analysis, the toolbar or the result panel. Merges take turns.
+Coordinator: session_017SqYsbzsWqDLBvHaPYDVh2 (took over 2026-12-30), branch `claude/modest-babbage-mbzc29` (`docs/sandbox/STATUS.md` there). It leads the disasters, and its criteria are approved in that chat. **We review** anything touching shared physics, replay, Force Analysis, the toolbar or the result panel. Merges take turns.
 - **Conditions for S5 PR B's shared files:** nothing drawn or changed outside Destroy it; a tap to aim never pans or edits.
 
 ## Build order (current)
