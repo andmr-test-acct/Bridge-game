@@ -14,6 +14,7 @@ const build = useTestBuild();
 const EDGE = 12;
 
 async function check(page: Page, view: View, when: string) {
+  // A support off the screen (after panning) is left alone: the criteria don't say what its label does.
   const { reactions } = await analysis(page);
   const soft = reactions.filter((r) => r.capacity !== null);
   expect(soft.length, 'fixture check').toBeGreaterThanOrEqual(2);
@@ -25,6 +26,7 @@ async function check(page: Page, view: View, when: string) {
   for (const r of soft) {
     const label = byTestId(page, `anchor-label-${r.id}`);
     const at = places[r.id];
+    if (at.x < 0 || at.x > view.size.width) continue;
     await expect(label, `${when}: ${r.id}`).toHaveText(softLabel(Math.hypot(r.fx, r.fy), r.capacity!));
     const box = (await label.boundingBox())!;
     const what = `${when}: ${r.id} at ${Math.round(at.x)}, label ${Math.round(box.x)} to ${Math.round(box.x + box.width)}`;
@@ -56,20 +58,21 @@ for (const view of [LAPTOP, LAPTOP_SMALL, IPAD_VIEW])
           await show(page, view, which);
           await check(page, view, which);
         }
-        // Both ends of the gap 20 px from the screen's edges.
-        await page.evaluate((width) => {
-          const hook = window.__bridgeTest!;
-          const xs = hook.getLevel().anchors.map((a) => a.x);
-          const [min, max] = [Math.min(...xs), Math.max(...xs)];
-          hook.setCamera({ center: { x: (min + max) / 2, y: 0 }, zoom: (width - 40) / (max - min) });
-        }, view.size.width);
-        await page.clock.runFor(100);
-        const ends = await page.evaluate(() => {
-          const hook = window.__bridgeTest!;
-          return hook.getLevel().anchors.filter((a) => a.id === 'A1' || a.id === 'A2').map((a) => hook.worldToScreen(a).x);
-        });
-        expect(Math.min(...ends), 'fixture check: at the left edge').toBeLessThan(40);
-        expect(Math.max(...ends), 'fixture check: at the right edge').toBeGreaterThan(view.size.width - 40);
-        await check(page, view, 'near the edges');
+        // Pan (same zoom) until each end of the gap is 20 px from the screen's edge.
+        for (const [id, x] of [['A1', 20], ['A2', view.size.width - 20]] as const) {
+          await page.evaluate(
+            ({ id, x }) => {
+              const hook = window.__bridgeTest!;
+              const a = hook.getLevel().anchors.find((q) => q.id === id)!;
+              const { center, zoom } = hook.getCamera();
+              hook.setCamera({ center: { x: center.x + (hook.worldToScreen(a).x - x) / zoom, y: center.y }, zoom });
+            },
+            { id, x },
+          );
+          await page.clock.runFor(100);
+          const now = await page.evaluate((id) => window.__bridgeTest!.worldToScreen(window.__bridgeTest!.getLevel().anchors.find((q) => q.id === id)!).x, id);
+          expect(Math.abs(now - x), `fixture check: ${id} at the edge`).toBeLessThan(5);
+          await check(page, view, `${id} near the edge`);
+        }
       });
   });

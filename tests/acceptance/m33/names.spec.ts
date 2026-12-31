@@ -17,6 +17,8 @@ test.use(contextOf(LAPTOP));
 const open = (page: Page, name: string) => openForces(page, build.url(), LAPTOP, BRIDGES[name].level, BRIDGES[name].design(), 'all');
 const select = (page: Page, loadCase: string) => page.selectOption('[data-testid="load-case"]', loadCase);
 const explainer = (page: Page) => byTestId(page, 'analysis-explainer');
+/** The parts of getAnalysis() that the shared type leaves out. */
+const more = (page: Page) => page.evaluate(() => window.__bridgeTest!.getAnalysis() as unknown as { critical: { kind: 'member' | 'anchor'; utilisation: number }; positionText: string });
 
 async function expectNames(page: Page) {
   const bar = byTestId(page, 'analysis-bar');
@@ -69,14 +71,14 @@ for (const name of ['a car, a piece hardest', 'a truck, a support hardest', 'a t
   test(`AC-M33-02: ${name}: each choice says what it shows`, async ({ page }) => {
     const b = BRIDGES[name];
     await open(page, name);
-    const critical = (await analysis(page)).critical!;
+    const { critical } = await more(page);
     expect(critical.kind === 'anchor', 'fixture check').toBe(b.support);
     await expect(explainer(page)).toHaveText(wholeCrossing(b.the, critical.utilisation, b.support));
     await select(page, 'self-weight');
     await expect(explainer(page)).toHaveText(SELF_TEXT);
     await select(page, 'vehicle');
     await byTestId(page, 'vehicle-position').fill('0.4');
-    const where = (await analysis(page)).positionText;
+    const where = (await more(page)).positionText;
     await expect(explainer(page)).toHaveText(new RegExp(`^The bridge's own weight, and the ${b.the} with ${b.the === 'trucks' ? '(its|their)' : 'its'} ${where}\\.$`));
   });
 
