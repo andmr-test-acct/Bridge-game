@@ -186,5 +186,5 @@ test('AC-M26-15: Sydney has open harbour between the banks, its stone towers and
 });
 
 test('AC-M26-17: the single file stays within the overall limit', () => {
-  expectWithinSizeLimit(['Sydney Harbour Bridge', 'Choose a bridge', 'Export to Sandbox']);
+  expectWithinSizeLimit(['Sydney Harbour Bridge', 'Choose a bridge', 'Save a copy to Create']); // M34 revision
 });

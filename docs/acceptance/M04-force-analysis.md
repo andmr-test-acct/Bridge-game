@@ -71,6 +71,7 @@
   - draws each arrow on the canvas in the correct direction and to scale;
   - shows ΣFx and ΣFy, each displayed as 0.00 kN.
 - **AC-M4-15** `[Browser]` (§4). The load case selector offers Self-weight, Vehicle at position (with a slider) and Worst case. Changing either the load case or the slider updates the colours and the free body diagram within 200 ms.
+  - *Revised 2026-12-31 (M33; the user agreed), [M33-all-the-forces.md](M33-all-the-forces.md):* the load cases read Just its own weight, Vehicle in one place and Whole crossing (AC-M33-01).
   - *Revised 2026-12-25 (M23, Force Analysis; the user agreed), [M23-force-analysis.md](M23-force-analysis.md):* the same content, now under All the forces (AC-M23-72).
 - **AC-M4-16** `[Browser]` (§4). An unstable design shows the message "Structure is unstable — add bracing" and highlights the joints that are free to move. No forces are shown. *Revised by AC-M13-25 (2026-12-08):* the message is "This bridge isn't stable, so no vehicle or forces are shown. The ringed joints can move freely: join each one to another joint with a new member; triangles are strongest.", shown first in the bar, and the rings are wider with a white halo.
   - *Revised 2026-12-25 (M23, Force Analysis; the user agreed), [M23-force-analysis.md](M23-force-analysis.md):* new words, in the strip (AC-M23-70). The rings stay.
@@ -81,11 +82,13 @@
 ### Added after play-testing on 2026-11-20
 - **AC-M4-19** `[Browser]` (§4, §7.2). **The vehicle is shown.** In "Vehicle at position", the vehicle is drawn at the slider position, and it moves when the slider moves. The test hook reports `vehicle.wheels`, with each wheel at x = front axle x − axle offset (as in the vehicle-position convention below). A wheel on the deck sits on the road surface. A wheel on an approach road sits at the height of that end of the deck. No vehicle is shown for self-weight.
 - **AC-M4-20** `[Browser]` (§4). **Each load case says what it models.** A line of text (`analysis-explainer`) describes the current load case:
+  - *Revised 2026-12-31 (M33; the user agreed), [M33-all-the-forces.md](M33-all-the-forces.md):* Whole crossing no longer says the step count, the position or the hardest piece’s name (AC-M33-02).
   - *Revised 2026-12-25 (M23, Force Analysis; the user agreed), [M23-force-analysis.md](M23-force-analysis.md):* the same content, now under All the forces (AC-M23-72).
   - **Self-weight:** the bridge's own weight only.
   - **Vehicle at position:** self-weight plus the named vehicle, and how far across it is as a percentage.
   - **Worst case:** the named vehicle driven across in 0.1 m steps, with the number of positions, plus self-weight. It says that each member shows its most severe force, and states the critical position. *(2026-11-21: AC-M5-28 and 29 add what governs the critical position, and give positions as where the front wheels are across the gap.)* The vehicle is drawn at that critical position, which is also the load state used for the free body diagram and reactions.
 - **AC-M4-21** `[Browser]` (§4). **Colours spread across the actual range.** Colours are scaled to the most heavily used member in the current view:
+  - *Revised 2026-12-31 (M33; the user agreed), [M33-all-the-forces.md](M33-all-the-forces.md):* the toggles read Compare pieces and % of limit, the scale says "of the limit", and the count says "over the limit" (AC-M33-01, 03, 04).
   - *Revised 2026-12-25 (M23, Force Analysis; the user agreed), [M23-force-analysis.md](M23-force-analysis.md):* this is All the forces (AC-M23-72). In Scaled too, stripes mean over 90%, whatever the shade.
   - *Revised by AC-M13-16 (2026-11-30):* this scaled mode stays the default, and a fixed "% of capacity" mode is added.
   - that member is drawn in the darkest shade;

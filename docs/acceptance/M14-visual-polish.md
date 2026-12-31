@@ -758,6 +758,7 @@ These fix the interfaces the tests rely on. The full contract will be in the hea
     - *Probed 2026-12-07:* `p3.mjs` → confetti lowest 21.6 (cream against highlight), then teal 22.9 (ok), pink 23.9 (danger). Pass 1's `palette.mjs`: the mood colours go as low as 6.4 (`river-dusk` earth against broken), which is why they're unchecked and held to 60% alpha (AC-M14-16).
   - Trim, windows, wheels, hubs and the exhaust are small details, not checked by rule C4 (pass 1: 5.9–15.8 from reserved colours).
 - **AC-M14-10** `[Logic]` + `[Browser]` (§5, §7.2, §11; brief §3.9 as revised; decision B3; extends AC-M5-21). **Each vehicle is drawn as its type, on its wheels.**
+  - *Revised 2026-12-31 (M33; the user agreed), [M33-all-the-forces.md](M33-all-the-forces.md):* the load cases read Just its own weight, Vehicle in one place and Whole crossing (AC-M33-01).
   - **Sizes** (revising brief §3.9; drawing only, the physics' `BODY_TOP` stays 1 m):
 
     | Type | `lengthM` | `heightM` | `frontOverhangM` | `wheelRadiusM` | Shape (check in play-test) |
@@ -775,6 +776,7 @@ These fix the interfaces the tests rely on. The full contract will be in the hea
     - *Probed 2026-12-07:* scratch `m14b/gap.ts` → on Last crossing's reference the trucks keep 3.00 m from one's rear axle to the next one's front axle, so the drawn bodies are 1.25 m apart. On the wrong attempt they fall together (gap 0 m), and the wreckage may overlap.
   - **`[Browser]`:** on Last crossing with the reference, start a test and pause after about 1 s. `getDrawnVehicles()` has two `truck`s, numbered 1 (index 0) and 2, `look: 'test'`; each wheel's `contact` matches `getSim()` within 0.5 px, using `getCamera()`; each box is 5.75 m × 2.6 m at the camera's zoom, within 1 px. Open Force Analysis on Vehicle at position: two trucks, numbered 1 and 2, `look: 'fa'`, on the four wheels of `getAnalysis().vehicle`. Then Soft ground's wrong attempt in the replay at frame 144: the truck's `tilt` is within 0.01 rad of the angle between its replay wheels, and its box's bottom edge runs along it.
 - **AC-M14-11** `[Browser]` (§4, §5, §9.1; decision B9; extends AC-M13-11 and AC-M7-10). **The vehicle in every look, always behind the web members.**
+  - *Revised 2026-12-31 (M33; the user agreed), [M33-all-the-forces.md](M33-all-the-forces.md):* the load cases read Just its own weight, Vehicle in one place and Whole crossing (AC-M33-01).
   - **Each look:**
 
     | Where | `look` | `alpha` | `outline` |

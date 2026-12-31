@@ -1,8 +1,8 @@
 // M5 acceptance (added 2026-11-21 from M7 play-testing): what you see when a soil anchor governs the worst case
 // (AC-M5-28), and "% across" in Force Analysis's words (AC-M5-29).
 //
-// Contract: the explainer ("analysis-explainer") names what governs the worst case: "...(front wheels N% across):
-// soil anchor A1 at P% of its pull-out capacity." or "...: member M5 at P% of its capacity." The soil-anchor label
+// Contract: the explainer ("analysis-explainer") says what's hardest in the worst case (M33 revision, AC-M33-02): "Hardest of all:
+// a soft ground support, at P% of what it can hold." or "Hardest of all: P% of its limit." The soil-anchor label
 // ("anchor-label-<id>") has class "over" above 100%, and getDrawnArrows() marks that anchor's reaction arrow
 // `overloaded: true` (drawn in the danger colour). The vehicle-position slider has a label
 // ("vehicle-position-label") with the front wheels' position in the same words as the explainer.
@@ -35,17 +35,16 @@ test('AC-M5-28: on level 2 in steel the worst case shows soil anchor A1 over cap
   const a1 = a.reactions.find((r) => r.id === 'A1')!;
   expect(a1.utilisation!).toBeGreaterThan(1);
   const explainer = byTestId(page, 'analysis-explainer');
-  await expect(explainer).toContainText(`soil anchor A1 at ${Math.round(a1.utilisation! * 100)}% of its pull-out capacity`);
-  await expect(explainer).toContainText(/front wheels \d+% across/);
+  await expect(explainer).toContainText(`a soft ground support, at ${Math.round(a1.utilisation! * 100)}% of what it can hold`); // M33 revision
   await expect(byTestId(page, 'anchor-label-A1')).toHaveClass(/\bover\b/);
   const arrows = (await drawnArrows(page)) as { kind: string; id: string; overloaded?: boolean }[];
   expect(arrows.find((x) => x.kind === 'reaction' && x.id === 'A1')?.overloaded).toBe(true);
   expect(arrows.find((x) => x.kind === 'reaction' && x.id === 'A2')?.overloaded).toBe(false);
 });
 
-test('AC-M5-28: when a member governs, the explainer names the member', async ({ page }) => {
+test('AC-M5-28: when a member governs, the explainer gives its share', async ({ page }) => {
   await openWithReference(page, 1);
-  await expect(byTestId(page, 'analysis-explainer')).toContainText(/: member \S+ at \d+% of its capacity\./);
+  await expect(byTestId(page, 'analysis-explainer')).toContainText(/Hardest of all: \d+% of its limit\./); // M33 revision (AC-M33-02)
 });
 
 test('AC-M5-29: the slider label and the explainer give the front wheels’ position across the gap', async ({ page }) => {

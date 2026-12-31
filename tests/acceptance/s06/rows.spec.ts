@@ -73,8 +73,8 @@ test('AC-S6-02: the starter row has its picture, name, tag and line, and only Op
   await expect(item).not.toHaveAttribute('data-save-id', /.*/);
   await expect(item).not.toHaveAccessibleName(/\bs\d+\b/);
   await expect(item.getByRole('button')).toHaveCount(1);
-  await expect(item.getByRole('button')).toHaveText('Open a copy');
-  await expect(openACopy(page)).toHaveText('Open a copy');
+  await expect(item.getByRole('button')).toHaveText('Try in Survive'); // M34 revision
+  await expect(openACopy(page)).toHaveText('Try in Survive'); // M34 revision
   await expect(picture(item)).toHaveCount(1);
   await page.clock.runFor(2000);
   await expect.poll(() => picture(item).evaluate(colours)).toBeGreaterThanOrEqual(3);

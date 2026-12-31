@@ -21,7 +21,7 @@ export function mountBridgeView(root: HTMLElement, game: Game) {
 
   const restore = button('discover-restore', 'Restore original', () => game.famous.restore());
   const about = button('discover-about-open', 'About the bridge', () => game.famous.setAbout(true));
-  const exportBtn = button('discover-export', 'Export to Sandbox', () => {
+  const exportBtn = button('discover-export', 'Save a copy to Create', () => {
     const { bridge } = game.famous;
     if (!bridge) return;
     if (!game.editor.design.members.length) {
@@ -57,7 +57,7 @@ export function mountBridgeView(root: HTMLElement, game: Game) {
         game.navigate('build', { kind: 'sandbox-save', saveId });
       },
       false,
-      { base: bridge.name, words: 'It joins your bridges in Sandbox and opens there.' },
+      { base: bridge.name, words: "It's added to My bridges and opens in Create." },
     );
   });
   why.textContent = 'Add a piece first.';

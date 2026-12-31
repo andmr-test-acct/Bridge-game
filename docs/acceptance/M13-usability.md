@@ -245,6 +245,7 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
 
 ## Force Analysis, See it and the compare view
 - **AC-M13-16** `[Browser]` (decision 8; revises AC-M4-21). **A fixed "% of capacity" colour mode.**
+  - *Revised 2026-12-31 (M33; the user agreed), [M33-all-the-forces.md](M33-all-the-forces.md):* the toggles read Compare pieces and % of limit, the scale says "of the limit", and the count says "over the limit" (AC-M33-01, 03, 04).
   - *Revised 2026-12-25 (M23, Force Analysis; the user agreed), [M23-force-analysis.md](M23-force-analysis.md):* both modes are in All the forces, with stripes over 90% (AC-M23-72).
   - Force Analysis's bar gains two toggles: **Scaled** (`analysis-mode-scaled`), the default, and **% of capacity** (`analysis-mode-capacity`).
   - **Scaled** works as AC-M4-21: colours are scaled to the most-loaded member, and the label reads "Darkest = N% of capacity".
@@ -261,6 +262,7 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
   - *Noted 2026-12-08 (M13e build; the user agreed):* the built zoom box fills about 40% of the free width. `frameRequest` replaces `game.centreCamera`.
   - **The tool:** when See it switches you to the Select tool, the message area says "The Select tool is on: tap a joint to see its forces."
 - **AC-M13-18** `[Browser]` (audit #9 and §11; revises AC-M9-17). **The compare view is readable.**
+  - *Revised 2026-12-31 (M33; the user agreed), [M33-all-the-forces.md](M33-all-the-forces.md):* the line reads "Whole crossing: each bridge at its own hardest moment" (AC-M33-03).
   - **Framing:** each pane frames its own design's scene of interest, as AC-M13-02 does. The two panes still pan and zoom together after that (M9 decision 11).
     - *Revised 2026-12-08 (M13e build; the user agreed):* both panes share one camera, framed on the level's scene of interest widened to take in both designs' joints. Since the panes pan and zoom together, this is how "each pane frames its own design" is met.
   - **Rows that name a member** (`compare-row` with `data-member`) highlight it in both panes, with the #ffd54f highlight of AC-M9-17, while the pointer is over the row or after a tap on it.

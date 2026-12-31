@@ -12,8 +12,8 @@ test.describe.configure({ timeout: 20_000 });
 // From a remix, focus returns to that remix's Open button (as Back from its Build does); from Free build, to Free build.
 async function toSandbox(page: Page, saveId?: string) {
   const button = byTestId(page, 'result-levels');
-  await expect(button).toHaveText('Sandbox');
-  await expect(button).toHaveAccessibleName('Sandbox');
+  await expect(button).toHaveText('Create'); // M34 revision
+  await expect(button).toHaveAccessibleName('Create'); // M34 revision
   await button.click();
   await expect(byTestId(page, 'result-panel')).toBeHidden();
   await expect.poll(() => screen(page)).toBe('sandbox');

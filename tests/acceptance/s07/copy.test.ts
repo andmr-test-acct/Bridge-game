@@ -130,7 +130,7 @@ describe('saveCopy', () => {
       const made = fixture();
       made.memory.data.set(BACKUP, 'x'.repeat(499_000));
       return made;
-    }, {}, 'Sandbox storage exceeds the 500,000 character limit.'],
+    }, {}, 'Saved bridge storage exceeds the 500,000 character limit.'], // M34 revision
     ['a setItem that throws', () => {
       const made = fixture();
       made.memory.blocked.set('set ' + key('s1'), 'QuotaExceededError');

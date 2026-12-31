@@ -55,7 +55,7 @@ test('AC-M13-16: Scaled shades to the most-loaded member; % of capacity shades e
   await expect(byTestId(page, 'analysis-mode-capacity')).toHaveAttribute('aria-pressed', 'false');
   const scaled = await analysisM13(page);
   expect(scaled.colourMode).toBe('scaled');
-  await expect(byTestId(page, 'analysis-scale')).toHaveText(/^Darkest = \d+% of capacity$/);
+  await expect(byTestId(page, 'analysis-scale')).toHaveText(/^Darkest = \d+% of the limit$/); // M33 revision (AC-M33-03)
   const max = Math.max(...scaled.members.filter((m) => m.state !== 'slack').map((m) => m.utilisation));
   expect(scaled.members.some((m) => m.utilisation > 1), 'fixture check: an overloaded member in the worst case').toBe(true);
 
@@ -64,7 +64,7 @@ test('AC-M13-16: Scaled shades to the most-loaded member; % of capacity shades e
   await expect(byTestId(page, 'analysis-mode-scaled')).toHaveAttribute('aria-pressed', 'false');
   const cap = await analysisM13(page);
   expect(cap.colourMode).toBe('capacity');
-  await expect(byTestId(page, 'analysis-scale')).toHaveText('Darkest = 100% of capacity (fixed scale)');
+  await expect(byTestId(page, 'analysis-scale')).toHaveText('Darkest = 100% of the limit'); // M33 revision (AC-M33-03)
   for (const m of cap.members) {
     expect(m.colour, `${m.id} at ${Math.round(m.utilisation * 100)}%`).toBe(analysisColour(m.state as State, m.utilisation, 1));
     const was = scaled.members.find((q) => q.id === m.id)!;
@@ -214,7 +214,7 @@ test('AC-M13-18: the vehicle slider shows only on Vehicle at position; on Worst 
   await expect(byTestId(page, 'vehicle-position')).toBeVisible();
   await page.selectOption('[data-testid="load-case"]', 'envelope');
   await expect(byTestId(page, 'vehicle-position')).toBeHidden();
-  await expect(byTestId(page, 'analysis-bar')).toContainText('Worst case: each bridge at its own worst position');
+  await expect(byTestId(page, 'analysis-bar')).toContainText('Whole crossing: each bridge at its own hardest moment'); // M33 revision (AC-M33-03)
   await page.selectOption('[data-testid="load-case"]', 'self-weight');
   await expect(byTestId(page, 'vehicle-position')).toBeHidden();
 });

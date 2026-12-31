@@ -109,7 +109,7 @@ export class SaveIndex {
     for (const [key, value] of writes) {
       const old = this.values.get(key);
       total += value.length + (old === undefined ? key.length : -old.length);
-      if (total > 500_000) return { ok: false, reason: 'Sandbox storage exceeds the 500,000 character limit.' };
+      if (total > 500_000) return { ok: false, reason: 'Saved bridge storage exceeds the 500,000 character limit.' };
     }
     for (const [key, value] of writes) {
       try { this.storage.setItem(key, value); } catch {

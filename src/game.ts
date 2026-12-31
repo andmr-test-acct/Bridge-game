@@ -574,7 +574,7 @@ export class Game {
     let save;
     const opens = screen === 'build' || screen === 'destroy';
     if (opens && place.kind === 'sandbox-save') {
-      save = this.sandboxStore?.open(place.saveId) ?? { ok: false as const, reason: "Sandbox saves can't be used here." };
+      save = this.sandboxStore?.open(place.saveId) ?? { ok: false as const, reason: "Saved bridges can't be used here." };
       if (!save.ok) {
         this.sandboxMessage = save.reason;
         this.emit('change');

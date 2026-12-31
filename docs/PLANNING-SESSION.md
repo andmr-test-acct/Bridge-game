@@ -6,14 +6,22 @@ The main campaign's coordinator chat reads this first. It settles decisions with
 
 **Branch:** `claude/modest-pasteur-46ep1k`; push only there. If a session is given another branch, say so and ask.
 
-**`main`:** dca1f1f (2026-12-30, #192 M31 merged with your yes): 639,563 bytes, limit 650,000 (about 10,400 left, shared with the sandbox).
+**Coordinator chat:** session_017SqYsgC35g7q515EnYEKkJ (took over 2026-12-31; the sandbox coordinator and the two chats under "Other chats" were told).
+
+**`main`:** d36222e (2026-12-31, #196 M33 merged with your yes, deploy passed): 648,107 bytes, limit 650,000 (1,893 left, shared with the sandbox).
 
 **The game is live (the user, 2026-12-27):** https://andmr-test-acct.github.io/Bridge-game/, for friends to play-test. `deploy.yml` publishes **on every merge to `main`**, so each merge reaches the testers. A serious problem they report is fixed straight away.
 
 **What's to be done, and in what order, is on the backlog board** ("The backlog" in `CLAUDE.md`). Don't list it here.
 
 ## In progress: how to resume
-**Help and Force Analysis redesign (B-098).** **M30, the levels' new Help, is merged and live** (#191). **M31 merged** (#192). **M32 approved** (2026-12-30); tests written (c21c49e; patch `tests/m32-updates/`). You agreed the 3 fixes (2026-12-30). **You played v2: good.** Two more changes (AC-M32-11, a circled "?"; limit 4,300; B-100 is the back button). **Your yes to the PR and merge is given** (2026-12-30): if the build looks OK, open it, and merge once every check is green; you review after. If the build chat can't fit 4,300 in 2 tries, the limit may go to 4,800 (your decision); then update AC-M32-09 and size.spec. **v2 ready for your play-test** (e44f8aa; a Create/Discover link fix still coming). Also before S20 merges: measure All the forces' plain words with a throwaway and give you and the sandbox the number (rough S20 on M32 leaves 2,327 bytes; asked by the redesign chat, your decision). You agreed 4 changes ("Estimate:", a "?" by the label, the support line may wrap, Help outline), sent to the build chat (session_017SqYsceEZgDqTYMqGJS3BM). `main` (#193) is merged in here. Next: recheck, your play-test, a PR on your yes, then tell the sandbox (new coordinator session_017SqYsbzsWqDLBvHaPYDVh2; its B-099 waits for M32). Left, in order: support physics (keep each soft support's peak share in `simulation.ts`; own PR; existing results unchanged), result lines with "What does this mean?" links, plain words in All the forces, then Help in Create, Discover and Survive. Words and decisions: `docs/design/2026-12-help-and-forces-wording.md` on `claude/bold-archimedes-f3ne9j` (chat session_017SqYsekQhYoYi5goXD1Fj7). Who does what (you told the redesign chat, 2026-12-30): All the forces in plain words is campaign's, after M32; Help in Create, Discover and Survive is the sandbox's, not ours (tell the sandbox when M32 merges). You haven't answered whether to run the B-081 speed check.
+**M34, one name for each section (B-102), is built and tested** (2026-12-31); PR #197 is open from this branch; you said yes to merging it once every check passes (2026-12-31). Codex built it (`codex/m34-build`, ad35c02, already on this branch): 648,099 bytes, coverage 80.04% (floor 80%), lint, types, 942 unit and integration, the M34 tests and the changed older tests (47 logic, 227 browser) pass. After the merge: set the README row and card B-102, and you check the words in your play session (AC-M34-09).
+
+**The Help and Force Analysis redesign (B-098) is finished** (M30 to M33, all live; `docs/history/2026-12-31-planning.md`). Follow-ups are cards B-100 and B-101. **Next is yours to pick** from the board.
+
+**Unanswered:** whether to run the B-081 long-span speed check.
+
+**Learned in M32:** for a change to screens or buttons, run all the older milestones before the PR (`npm run test:frozen -- test:all`, about an hour), not a picked list: M14's button rules were missed. After marking a PR ready, check the full jobs started.
 
 M28, M29, B-096 and the small faults B-093 to B-095 are merged and live (`docs/history/2026-12-30-planning.md`).
 
@@ -34,17 +42,20 @@ M28, M29, B-096 and the small faults B-093 to B-095 are merged and live (`docs/h
 **M24, four small fixes:** merged 2026-12-28 (PR #170, main 771f2a0, 562,577 bytes). Only your play-test is owed (B-084, AC-M24-10).
 
 ## Other chats
-"Game reviewer feedback": session_017SqYsdxBMVTEK1qbBzJyUz. Tell it, and the sandbox coordinator, your session ID when you take over.
+"Game reviewer feedback": session_017SqYsdxBMVTEK1qbBzJyUz. Help redesign: session_017SqYsekQhYoYi5goXD1Fj7. Tell them, and the sandbox coordinator, your session ID when you take over.
 
 ## Decisions in force
 - **PRs and merges need the user's yes, each time.** Merge only when every check has passed and `behind_by` is 0.
 - **Size:** cutting was to wait until after S9 or S10; you started it early (B-023, 2026-12-28). Raising the limit to finish them is fine, but confirm each raise with the user (2026-12-26). Only the newest slice has its own size limit; a merged one checks the overall limit (`tests/support/size.ts`).
 - **M18d and M18e wait** while the user works out the sandbox's disasters (2026-12-26).
+- **Who writes:** the tester agent writes tests; Codex or a Claude build chat writes code. No subagents otherwise unless you ask (the user).
+- **Don't spend long saving a few hundred bytes** (the user, 2026-12-30): two tries at trimming, then ask to raise the slice's limit.
+- **Game words shouldn't sound like a person talking** (the user, 2026-12-30): "Estimate:", not "By our estimate".
 - **Never reveal a solution** through hints, and never show or describe the solutions of levels 9 and 10: the repository is public. Never commit players' names or their messages word for word.
 - **Save tokens (the user, 2026-12-26):** the two coordinator chats write to each other only for a decision or review, a merge to `main`, or a measured figure that breaks the overall limit; no heads-ups or acknowledgements. Read shared-file changes once, at the final head. Start a fresh chat at each natural break.
 
 ## The sandbox lane
-Coordinator: session_017SqYseJg8z2hTkeAdzVsSb (took over 2026-12-30), branch `claude/modest-babbage-mbzc29` (`docs/sandbox/STATUS.md` there). It leads the disasters, and its criteria are approved in that chat. **We review** anything touching shared physics, replay, Force Analysis, the toolbar or the result panel. Merges take turns.
+Coordinator: session_017SqYsbzsWqDLBvHaPYDVh2 (took over 2026-12-30), branch `claude/modest-babbage-mbzc29` (`docs/sandbox/STATUS.md` there). It leads the disasters, and its criteria are approved in that chat. **We review** anything touching shared physics, replay, Force Analysis, the toolbar or the result panel. Merges take turns.
 - **Conditions for S5 PR B's shared files:** nothing drawn or changed outside Destroy it; a tap to aim never pans or edits.
 
 ## Build order (current)

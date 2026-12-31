@@ -18,7 +18,7 @@ test('AC-S12-04: copy stays independent, appears newest first and opens through 
   const before = await current(page);
   await save(page,'My copy');
   await expect(button(page)).toBeFocused();
-  const notice = page.getByText('Copy saved. Choose it by name in Destroy it.', {exact:true}).filter({visible:true});
+  const notice = page.getByText('Copy saved. You can now test it in Survive.', {exact:true}).filter({visible:true}); // M34 revision
   await expect(notice).toHaveCount(1);
   expect(await notice.evaluate(e => !!e.closest('[role=status], [role=alert], [aria-live]'))).toBe(true);
   expect(await current(page)).toEqual(before);
@@ -72,7 +72,7 @@ test('AC-S12-04: copy stays independent, appears newest first and opens through 
   expect(await onScreen(page)).toEqual(changed);
   await reload(page);
   await list(page);
-  await expect(byTestId(page,'sandbox-carry-on')).toContainText(/carry on destroying/i);
+  await expect(byTestId(page,'sandbox-carry-on')).toContainText(/carry on testing/i); // M34 revision
   await pressBuildIt(page); // Revised 2026-12-29 (S14)
   expect(await onScreen(page)).toEqual(before.design);
   // Revised 2026-12-27 (build review; the user agreed)

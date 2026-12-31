@@ -130,6 +130,7 @@ The sandbox lets you choose which vehicle to test with. In real levels (M6 onwar
 ## Force Analysis follow-ups (added 2026-11-21, from play-testing)
 These refine the M4 Force Analysis view, prompted by trying to understand why the wood bridge can't carry the heavy truck.
 - **AC-M5-26** `[Browser]` (§4). **The free body diagram splits the applied load into its parts.**
+  - *Revised 2026-12-31 (M33; the user agreed), [M33-all-the-forces.md](M33-all-the-forces.md):* the load row is "Weight here", and its parts name what makes it up (AC-M33-04).
   - *Revised 2026-12-25 (M23, Force Analysis; the user agreed), [M23-force-analysis.md](M23-force-analysis.md):* the same content, now under All the forces (AC-M23-72).
   - For the selected joint, the "Applied load" row lists what makes it up, each with its size in kN:
     - **Self-weight:** half the weight of every member meeting at the joint.
@@ -139,12 +140,14 @@ These refine the M4 Force Analysis view, prompted by trying to understand why th
   - The row's title names only the loads that are actually there: "Applied load (self-weight)" or "Applied load (self-weight + Heavy truck)". This replaces the fixed "(self-weight + vehicle)" title.
   - The test hook's `fbd` gains `loadParts: { kind: 'self-weight' | 'wheel', label: string, fx: number, fy: number }[]`.
 - **AC-M5-27** `[Browser]` (§4). **Force Analysis opens on Worst case.**
+  - *Revised 2026-12-31 (M33; the user agreed), [M33-all-the-forces.md](M33-all-the-forces.md):* the load cases read Just its own weight, Vehicle in one place and Whole crossing (AC-M33-01).
   - The first time Force Analysis is opened, its load case is **Worst case**, since "will it hold?" is usually the question. After that it keeps whatever load case was last chosen, as before.
   - This changes M4's starting load case (Self-weight). M4 tests that relied on it will choose Self-weight explicitly.
 
 ## The worst case includes soil anchors (added 2026-11-21, from M7 play-testing; approved 2026-11-21)
 Found on level 2: a steel-heavy bridge pulled out soil anchor A1 in the test, but Force Analysis's worst case pointed elsewhere, because it only looked at members.
 - **AC-M5-28** `[Logic]` + `[Browser]` (§4, §7). **The worst case includes the soil anchors.**
+  - *Revised 2026-12-31 (M33; the user agreed), [M33-all-the-forces.md](M33-all-the-forces.md):* Whole crossing no longer says the step count, the position or the hardest piece’s name (AC-M33-02).
   - *Revised 2026-12-25 (M23, Force Analysis; the user agreed), [M23-force-analysis.md](M23-force-analysis.md):* the same content, now under All the forces (AC-M23-72).
   - The worst-case sweep also tracks each soil anchor's utilisation (its whole reaction ÷ its pull-out capacity, as in AC-M4-10) at every position. Rock anchors have no capacity and aren't counted.
   - The **critical position** is where the highest utilisation of any member *or* soil anchor occurs. The vehicle is drawn there, and the reactions and free body diagram show that load state (as AC-M4-16 already says).
@@ -154,6 +157,7 @@ Found on level 2: a steel-heavy bridge pulled out soil anchor A1 in the test, bu
   - A design whose members and anchors are all under capacity is unchanged: the critical position is still the most-loaded member's.
   - *Revised 2026-12-16 (M15):* Soft ground's new reference passes in steel (it has struts to the lower anchors), so the steel checks use the old two-anchor reference on today's level.
 - **AC-M5-29** `[Browser]` (§4). **"% across" means the same thing everywhere.**
+  - *Revised 2026-12-31 (M33; the user agreed), [M33-all-the-forces.md](M33-all-the-forces.md):* Whole crossing no longer says the step count, the position or the hardest piece’s name (AC-M33-02).
   - *Revised 2026-12-25 (M23, Force Analysis; the user agreed), [M23-force-analysis.md](M23-force-analysis.md):* the same content, now under All the forces (AC-M23-72).
   - Force Analysis, the failure banner (AC-M6-14) and the result describe the vehicle's position the same way: where its **front wheels** are, as a percentage of the gap (0% at the start of the road over the gap, 100% at its end).
   - The front wheels can be past 100% while the rear wheels are still on the bridge. Then the explainer says so: "front wheels past the far bank, rear wheels 80% across".

@@ -1,0 +1,427 @@
+diff --git a/tests/acceptance/m22/opening.test.ts b/tests/acceptance/m22/opening.test.ts
+index c6c56b7..0958f9e 100644
+--- a/tests/acceptance/m22/opening.test.ts
++++ b/tests/acceptance/m22/opening.test.ts
+@@ -177,7 +177,7 @@ describe('AC-M22-01: a save that can’t be opened doesn’t open', () => {
+     game.navigate('menu');
+     goToSave(game, id);
+     expect(game.screen).toBe('menu');
+-    expect(message(game)).toMatch(/sandbox saves can['’]t be used here/i);
++    expect(message(game)).toMatch(/saved bridges can['’]t be used here/i); // M34 revision
+   });
+ 
+   it('AC-M22-01: the next save that opens clears the message', () => {
+diff --git a/tests/acceptance/m22/size-m22.spec.ts b/tests/acceptance/m22/size-m22.spec.ts
+index 80d667d..13cbdb0 100644
+--- a/tests/acceptance/m22/size-m22.spec.ts
++++ b/tests/acceptance/m22/size-m22.spec.ts
+@@ -7,5 +7,5 @@ import { test } from '@playwright/test';
+ import { expectWithinSizeLimit } from '../../support/size';
+ 
+ test('AC-M22-08: bridge-game.html, with the sandbox saves in it, is within the overall limit', () => {
+-  expectWithinSizeLimit(["Sandbox saves can't be used here."]);
++  expectWithinSizeLimit(["Saved bridges can't be used here."]); // M34 revision
+ });
+diff --git a/tests/acceptance/m26/discover.spec.ts b/tests/acceptance/m26/discover.spec.ts
+index 7edf2f0..12601f1 100644
+--- a/tests/acceptance/m26/discover.spec.ts
++++ b/tests/acceptance/m26/discover.spec.ts
+@@ -186,5 +186,5 @@ test('AC-M26-15: Sydney has open harbour between the banks, its stone towers and
+ });
+ 
+ test('AC-M26-17: the single file stays within the overall limit', () => {
+-  expectWithinSizeLimit(['Sydney Harbour Bridge', 'Choose a bridge', 'Export to Sandbox']);
++  expectWithinSizeLimit(['Sydney Harbour Bridge', 'Choose a bridge', 'Save a copy to Create']); // M34 revision
+ });
+diff --git a/tests/acceptance/m27/create-survive.spec.ts b/tests/acceptance/m27/create-survive.spec.ts
+index 6c9861a..c4ac1ed 100644
+--- a/tests/acceptance/m27/create-survive.spec.ts
++++ b/tests/acceptance/m27/create-survive.spec.ts
+@@ -38,7 +38,7 @@ test('AC-M27-10: Create opens the six places, Remix a level and Your bridges on
+   await expect(byTestId(page, 'sandbox-free')).toHaveCount(0);
+   await expect(byTestId(page, 'sandbox-destroy')).toHaveCount(0);
+   await expect(page.locator('dialog[open]')).toHaveCount(0);
+-  await expect(page.getByRole('heading', { level: 2, name: 'Your bridges', exact: true })).toHaveCount(1);
++  await expect(page.getByRole('heading', { level: 2, name: 'My bridges', exact: true })).toHaveCount(1); // M34 revision
+   await expect(byTestId(page, 'sandbox-remix')).toBeVisible();
+   await expect(byTestId(page, 'sandbox-starter')).toHaveCount(1);
+   await expect(page.getByRole('group', { name: /\bs1\b/ })).toContainText('Arch');
+diff --git a/tests/acceptance/s01/finding.spec.ts b/tests/acceptance/s01/finding.spec.ts
+index 06a8121..54b3dae 100644
+--- a/tests/acceptance/s01/finding.spec.ts
++++ b/tests/acceptance/s01/finding.spec.ts
+@@ -231,7 +231,7 @@ test('AC-S1-30: Remix a level precedes a long list visually, in reading order an
+   await list(page);
+   const make = remix(page);
+   // Revised 2026-12-26 (S6: Remix a level sits beside the "Your bridges" heading, after the two doors; the user agreed)
+-  const yours = heading(page, 'Your bridges');
++  const yours = heading(page, 'My bridges'); // M34 revision
+   await expect(rows(page)).toHaveCount(100);
+   await expect(yours).toBeVisible();
+   expect(await yours.evaluate((a, b) => !!(a.compareDocumentPosition(b!) & Node.DOCUMENT_POSITION_FOLLOWING),
+@@ -266,7 +266,7 @@ test('AC-S1-30: empty messages belong to Remix a level and Your bridges', async
+   await boot(page, build.url());
+   await list(page);
+   const earn = dialog(page).getByText(/earn a star|no levels|win a star/i);
+-  const yours = heading(page, 'Your bridges');
++  const yours = heading(page, 'My bridges'); // M34 revision
+   await expect(remix(page)).toBeDisabled();
+   await expect(remix(page)).toHaveAccessibleDescription(/earn a star/i);
+   await above(earn, dialog(page).getByText(emptyList));
+@@ -281,7 +281,7 @@ test('AC-S1-30: read-only list still identifies and opens saves without offering
+   await expect(remix(page)).toBeVisible();
+   await expect(remix(page)).toBeDisabled();
+   // Revised 2026-12-26 (S6: "Your remixes" is now "Your bridges"; the user agreed)
+-  await above(heading(page, 'Your bridges'), rows(page).first());
++  await above(heading(page, 'My bridges'), rows(page).first()); // M34 revision
+   await openRow(page, 's2');
+   expect(await snapshot(page)).toEqual(data);
+ });
+diff --git a/tests/acceptance/s01/ui-create.spec.ts b/tests/acceptance/s01/ui-create.spec.ts
+index 74fbf7c..1920b55 100644
+--- a/tests/acceptance/s01/ui-create.spec.ts
++++ b/tests/acceptance/s01/ui-create.spec.ts
+@@ -17,7 +17,7 @@ for (const state of ['fresh', 'main4', 'all31Helped2'] as const) {
+     await boot(page, build.url(), seed([{}]), PROFILES[state]);
+     await list(page);
+     await expect(row(page, 's1')).toContainText('My bridge');
+-    await expect(dialog(page)).toContainText(/(?:won.t|doesn.t|never|without|no change).*campaign|campaign.*(?:safe|unchanged|alone|won.t)/i);
++    await expect(dialog(page)).toContainText(/Build progress stays the same/); // M34 revision
+     if (state !== 'fresh') {
+       await remix(page).click();
+       await expect(source(page)).toBeEnabled();
+diff --git a/tests/acceptance/s01/ui-failures.spec.ts b/tests/acceptance/s01/ui-failures.spec.ts
+index 15986aa..5734416 100644
+--- a/tests/acceptance/s01/ui-failures.spec.ts
++++ b/tests/acceptance/s01/ui-failures.spec.ts
+@@ -9,7 +9,7 @@ test.describe.configure({ timeout: 20_000 });
+ const blocked = 'Storage is blocked or full.';
+ const indexFailure = 'Could not save the list. ' + blocked;
+ const missing = 'Save not found.';
+-const full = 'Sandbox storage exceeds the 500,000 character limit.';
++const full = 'Saved bridge storage exceeds the 500,000 character limit.'; // M34 revision
+ const recover = (p: Page) => p.evaluate(() => { sessionStorage.fault = ''; });
+ 
+ async function announced(page: Page, reason: string) {
+diff --git a/tests/acceptance/s02/access.spec.ts b/tests/acceptance/s02/access.spec.ts
+index 451a96c..bc8a1e5 100644
+--- a/tests/acceptance/s02/access.spec.ts
++++ b/tests/acceptance/s02/access.spec.ts
+@@ -76,7 +76,7 @@ for (const view of [LAPTOP, LAPTOP_SMALL, IPAD_VIEW, IPAD_AIR]) {
+       const left = await target(free(page));
+       const rightChoice = await target(remix(page));
+       // Revised 2026-12-29 (M27 slice B): no doors; the places take the top of the screen, and the rows are reached by scrolling.
+-      const heading = sandbox(page).getByRole('heading', { name: 'Your bridges', exact: true });
++      const heading = sandbox(page).getByRole('heading', { name: 'My bridges', exact: true }); // M34 revision
+       await expect(heading).toBeVisible();
+       const headingBox = (await heading.boundingBox())!;
+       const top = headingBox.y;
+diff --git a/tests/acceptance/s02/routes.spec.ts b/tests/acceptance/s02/routes.spec.ts
+index ae72ff9..26c38f9 100644
+--- a/tests/acceptance/s02/routes.spec.ts
++++ b/tests/acceptance/s02/routes.spec.ts
+@@ -14,7 +14,7 @@ import { pressBuildIt } from '../../support/free-build'; // Revised 2026-12-29 (
+ const build = useTestBuild();
+ test.use({ hasTouch: true, viewport: { width: 1024, height: 768 }, deviceScaleFactor: 2 });
+ // Revised 2026-12-26 (S6: "Your bridges"; Build it's own line replaces the fixed one; the user agreed)
+-const yours = (p: Page) => sandbox(p).getByRole('heading', { name: 'Your bridges', exact: true });
++const yours = (p: Page) => sandbox(p).getByRole('heading', { name: 'My bridges', exact: true }); // M34 revision
+ 
+ for (const state of ['fresh', 'main4', 'all31Helped2'] as const) {
+   // Revised 2026-12-29 (M26 adds Discover before Sandbox; the user agreed)
+@@ -41,7 +41,7 @@ for (const state of ['fresh', 'main4', 'all31Helped2'] as const) {
+       await expect(page.getByTestId('sandbox-starter')).toBeVisible(); // Revised 2026-12-29 (M27 slice B): Destroy it opens from the list
+       await expect(yours(page)).toBeVisible();
+       // Revised 2026-12-29 (M27 slice B): the words about unlimited spending went with the Build it door.
+-      await expect(sandbox(page)).toContainText(/campaign.*(?:alone|unchanged|safe)|(?:won.t|never|without|doesn.t).*campaign/i);
++      await expect(sandbox(page)).toContainText(/Build progress stays the same/); // M34 revision
+       await back(page).tap();
+       await expect(entry(page)).toBeFocused();
+     }
+diff --git a/tests/acceptance/s02/win-panel.spec.ts b/tests/acceptance/s02/win-panel.spec.ts
+index b1ed4e4..e9ab201 100644
+--- a/tests/acceptance/s02/win-panel.spec.ts
++++ b/tests/acceptance/s02/win-panel.spec.ts
+@@ -12,8 +12,8 @@ test.describe.configure({ timeout: 20_000 });
+ // From a remix, focus returns to that remix's Open button (as Back from its Build does); from Free build, to Free build.
+ async function toSandbox(page: Page, saveId?: string) {
+   const button = byTestId(page, 'result-levels');
+-  await expect(button).toHaveText('Sandbox');
+-  await expect(button).toHaveAccessibleName('Sandbox');
++  await expect(button).toHaveText('Create'); // M34 revision
++  await expect(button).toHaveAccessibleName('Create'); // M34 revision
+   await button.click();
+   await expect(byTestId(page, 'result-panel')).toBeHidden();
+   await expect.poll(() => screen(page)).toBe('sandbox');
+diff --git a/tests/acceptance/s04/routes.spec.ts b/tests/acceptance/s04/routes.spec.ts
+index 79ce304..5c6fdc3 100644
+--- a/tests/acceptance/s04/routes.spec.ts
++++ b/tests/acceptance/s04/routes.spec.ts
+@@ -86,7 +86,7 @@ test('AC-S4-02: the empty shelf omits campaign and free build and explains how t
+   await open(page, build.url());
+   await press(page, 'bridge');
+   const shelf = d(page, 'shelf');
+-  await expect(shelf).toContainText('Bridges you save in the Sandbox appear here.');
++  await expect(shelf).toContainText('Bridges you save appear here.'); // M34 revision
+   await expect(shelf.getByRole('button').filter({ hasNotText: /Cancel|Back|Close/ })).toHaveText([/Starter bridge/, /The mantis/, /Low rider/, /The cricket/, /Two towers/]);
+ });
+ 
+diff --git a/tests/acceptance/s06/carry-on.spec.ts b/tests/acceptance/s06/carry-on.spec.ts
+index 0535215..acc2a75 100644
+--- a/tests/acceptance/s06/carry-on.spec.ts
++++ b/tests/acceptance/s06/carry-on.spec.ts
+@@ -92,7 +92,7 @@ for (const [what, value] of [['that is not JSON', '{nope'], ['from a newer versi
+   });
+ }
+ 
+-for (const [mode, label] of [['build', 'Carry on building'], ['destroy', 'Carry on destroying']] as const) {
++for (const [mode, label] of [['build', 'Carry on building'], ['destroy', 'Carry on testing']] as const) { // M34 revision
+   test(`AC-S6-04: "${label}" names the bridge and its level in one button with its picture`, async ({ page }) => {
+     await start(page, withRecord(record('s1', mode)));
+     const button = carry(page);
+@@ -159,7 +159,7 @@ test('AC-S6-04: open a bridge in Destroy it, reload, and Carry on still reads "C
+   await destroyFrom(page, 'Arch');
+   await reload(page);
+   await list(page);
+-  await expect(carry(page)).toContainText('Carry on destroying');
++  await expect(carry(page)).toContainText('Carry on testing'); // M34 revision
+   await expect(carry(page)).toContainText('Arch');
+   expect(await lastRecord(page)).toEqual({ version: 1, kind: 'save', saveId: 's1', mode: 'destroy' });
+ });
+@@ -179,7 +179,7 @@ test('AC-S6-03: choosing another bridge on the Destroy it shelf moves Carry on t
+   await destroyFrom(page, 'Arch');
+   await choose(page, 'Plank');
+   await destroyBack(page);
+-  await expect(carry(page)).toContainText('Carry on destroying');
++  await expect(carry(page)).toContainText('Carry on testing'); // M34 revision
+   await expect(carry(page)).toContainText('Plank');
+   expect(await lastRecord(page)).toEqual({ version: 1, kind: 'save', saveId: 's2', mode: 'destroy' });
+ });
+diff --git a/tests/acceptance/s06/navigation.spec.ts b/tests/acceptance/s06/navigation.spec.ts
+index 6dce4fd..0780c94 100644
+--- a/tests/acceptance/s06/navigation.spec.ts
++++ b/tests/acceptance/s06/navigation.spec.ts
+@@ -56,7 +56,7 @@ const entries: [string, 'build' | 'destroy', (p: Page) => Locator, string, strin
+   ['Carry on building', 'build', carry, record('s1', 'build'), 'Arch'],
+   // Revised 2026-12-29 (M27 slice B): no Destroy it door; Open a copy, below, is its way in.
+   ['Open a copy', 'destroy', openACopy, record('s1', 'destroy'), null],
+-  ['Carry on destroying', 'destroy', carry, record('s1', 'destroy'), 'Arch'],
++  ['Carry on testing', 'destroy', carry, record('s1', 'destroy'), 'Arch'], // M34 revision
+ ];
+ 
+ for (const [name, mode, control, value, after] of entries) {
+diff --git a/tests/acceptance/s06/rows.spec.ts b/tests/acceptance/s06/rows.spec.ts
+index d531087..cf1c44a 100644
+--- a/tests/acceptance/s06/rows.spec.ts
++++ b/tests/acceptance/s06/rows.spec.ts
+@@ -73,8 +73,8 @@ test('AC-S6-02: the starter row has its picture, name, tag and line, and only Op
+   await expect(item).not.toHaveAttribute('data-save-id', /.*/);
+   await expect(item).not.toHaveAccessibleName(/\bs\d+\b/);
+   await expect(item.getByRole('button')).toHaveCount(1);
+-  await expect(item.getByRole('button')).toHaveText('Open a copy');
+-  await expect(openACopy(page)).toHaveText('Open a copy');
++  await expect(item.getByRole('button')).toHaveText('Try in Survive'); // M34 revision
++  await expect(openACopy(page)).toHaveText('Try in Survive'); // M34 revision
+   await expect(picture(item)).toHaveCount(1);
+   await page.clock.runFor(2000);
+   await expect.poll(() => picture(item).evaluate(colours)).toBeGreaterThanOrEqual(3);
+diff --git a/tests/acceptance/s06/screen.spec.ts b/tests/acceptance/s06/screen.spec.ts
+index 4876928..55ec2c4 100644
+--- a/tests/acceptance/s06/screen.spec.ts
++++ b/tests/acceptance/s06/screen.spec.ts
+@@ -21,7 +21,7 @@ const old = { schemaVersion: 1 as const, joints: [{ id: 'j1', x: 6, y: 1 }], mem
+ const built = profile({ [FIRST]: [1, 1] }, { sandbox: old });
+ const two = [{ name: 'Arch' }, { name: 'Plank' }];
+ const orderLabel = (p: Page) => p.getByText('Most recently changed first', { exact: true });
+-const eligibility = /A level you.ve cleared\. Your campaign stays unchanged\./;
++const eligibility = /A level you.ve cleared\. Your Build progress stays the same\./; // M34 revision
+ 
+ for (const state of ['fresh', 'main4', 'all31Helped2'] as const) {
+   test(`AC-S6-01: ${state}: Create opens the screen with Back, the places, then Your bridges, on entry and after a reload`, async ({ page }) => {
+diff --git a/tests/acceptance/s06/size.spec.ts b/tests/acceptance/s06/size.spec.ts
+index 2832150..ac0627f 100644
+--- a/tests/acceptance/s06/size.spec.ts
++++ b/tests/acceptance/s06/size.spec.ts
+@@ -3,5 +3,5 @@ import { expectWithinSizeLimit } from '../../support/size';
+ 
+ // Growth (at most 3,000 bytes over the merge base) is measured separately with compare-size.sh on the proposed build.
+ test('AC-S6-07: the single file includes the landing and stays within the overall limit', () => {
+-  expectWithinSizeLimit(['Your bridges', 'Open a copy']);
++  expectWithinSizeLimit(['My bridges', 'Try in Survive']); // M34 revision
+ });
+diff --git a/tests/acceptance/s06/support.ts b/tests/acceptance/s06/support.ts
+index b689e4c..eeb8db4 100644
+--- a/tests/acceptance/s06/support.ts
++++ b/tests/acceptance/s06/support.ts
+@@ -32,7 +32,7 @@ export const openACopy = (p: Page) => p.getByTestId('sandbox-starter');
+ export const starterRow = (p: Page) => p.getByRole('group', { name: /^Starter bridge/ });
+ export const openOf = (p: Page, id: string) => action(row(p, id), /^open\b/i);
+ export const picture = (parent: Locator) => parent.getByTestId('sandbox-row-picture');
+-export const yourBridges = (p: Page) => p.getByRole('heading', { level: 2, name: 'Your bridges', exact: true });
++export const yourBridges = (p: Page) => p.getByRole('heading', { level: 2, name: 'My bridges', exact: true }); // M34 revision
+ export const heading = (p: Page) => p.getByRole('heading', { level: 1, name: /^(Sandbox|Where do you want to build\?)$/ }); // Revised 2026-12-29 (M27 slice B)
+ export const backButton = (p: Page) => p.getByRole('button', { name: /^Back\b/ }).filter({ visible: true }).first();
+ 
+diff --git a/tests/acceptance/s07/copy.test.ts b/tests/acceptance/s07/copy.test.ts
+index 8ba1b9e..f623a86 100644
+--- a/tests/acceptance/s07/copy.test.ts
++++ b/tests/acceptance/s07/copy.test.ts
+@@ -130,7 +130,7 @@ describe('saveCopy', () => {
+       const made = fixture();
+       made.memory.data.set(BACKUP, 'x'.repeat(499_000));
+       return made;
+-    }, {}, 'Sandbox storage exceeds the 500,000 character limit.'],
++    }, {}, 'Saved bridge storage exceeds the 500,000 character limit.'], // M34 revision
+     ['a setItem that throws', () => {
+       const made = fixture();
+       made.memory.blocked.set('set ' + key('s1'), 'QuotaExceededError');
+diff --git a/tests/acceptance/s07/save.spec.ts b/tests/acceptance/s07/save.spec.ts
+index bdd747b..a3ccaaf 100644
+--- a/tests/acceptance/s07/save.spec.ts
++++ b/tests/acceptance/s07/save.spec.ts
+@@ -207,7 +207,7 @@ test('AC-S7-03: the copy is first in Your bridges with its picture and “Sandbo
+   await expect(mine.getByTestId('sandbox-row-picture')).toHaveCount(1);
+   expect(await page.getByRole('group', { name: /\bs\d+\b/ }).evaluateAll((rows) => rows.map((r) => r.getAttribute('data-save-id')))).toEqual(['s2', 's1']);
+   const carry = page.getByTestId('sandbox-carry-on');
+-  await expect(carry).toContainText('Carry on destroying');
++  await expect(carry).toContainText('Carry on testing'); // M34 revision
+   await expect(carry).toContainText('My copy');
+ });
+ 
+@@ -282,7 +282,7 @@ test('AC-S7-03: the starter row says you can save a copy, and Open a copy still
+   const item = page.getByRole('group', { name: /^Starter bridge/ });
+   await expect(item).toContainText(/save a copy/i);
+   await expect(item).not.toContainText(/changes aren.t kept/i);
+-  await action(item, /^open a copy$/i).click();
++  await action(item, /^try in survive$/i).click(); // M34 revision
+   await expect.poll(() => screen(page)).toBe('destroy');
+ });
+ 
+diff --git a/tests/acceptance/s12/failures.spec.ts b/tests/acceptance/s12/failures.spec.ts
+index ad1e826..6a0fb44 100644
+--- a/tests/acceptance/s12/failures.spec.ts
++++ b/tests/acceptance/s12/failures.spec.ts
+@@ -42,7 +42,7 @@ test('AC-S12-05: 100 rows including an unreadable save use the cap message, OK a
+   for (const how of ['OK','Escape']) {
+     await expect(button(page)).toBeVisible();
+     await button(page).click();
+-    await expect(form(page)).toContainText('You have 100 saved bridges, the most there can be. Delete one in Sandbox, then save this copy.');
++    await expect(form(page)).toContainText('You have 100 saved bridges, the most there can be. Delete one in My bridges, then save this copy.'); // M34 revision
+     await expect(nameField(page)).toBeHidden();
+     await expect(form(page).getByRole('button')).toHaveText(['OK']);
+     if (how==='OK') await form(page).getByRole('button',{name:'OK'}).click();
+diff --git a/tests/acceptance/s12/flow.spec.ts b/tests/acceptance/s12/flow.spec.ts
+index 4f6d842..a3b0b71 100644
+--- a/tests/acceptance/s12/flow.spec.ts
++++ b/tests/acceptance/s12/flow.spec.ts
+@@ -18,7 +18,7 @@ test('AC-S12-04: copy stays independent, appears newest first and opens through
+   const before = await current(page);
+   await save(page,'My copy');
+   await expect(button(page)).toBeFocused();
+-  const notice = page.getByText('Copy saved. Choose it by name in Destroy it.', {exact:true}).filter({visible:true});
++  const notice = page.getByText('Copy saved. You can now test it in Survive.', {exact:true}).filter({visible:true}); // M34 revision
+   await expect(notice).toHaveCount(1);
+   expect(await notice.evaluate(e => !!e.closest('[role=status], [role=alert], [aria-live]'))).toBe(true);
+   expect(await current(page)).toEqual(before);
+@@ -72,7 +72,7 @@ test('AC-S12-04: copy stays independent, appears newest first and opens through
+   expect(await onScreen(page)).toEqual(changed);
+   await reload(page);
+   await list(page);
+-  await expect(byTestId(page,'sandbox-carry-on')).toContainText(/carry on destroying/i);
++  await expect(byTestId(page,'sandbox-carry-on')).toContainText(/carry on testing/i); // M34 revision
+   await pressBuildIt(page); // Revised 2026-12-29 (S14)
+   expect(await onScreen(page)).toEqual(before.design);
+   // Revised 2026-12-27 (build review; the user agreed)
+diff --git a/tests/acceptance/s12/form.spec.ts b/tests/acceptance/s12/form.spec.ts
+index 053159b..2dbcc65 100644
+--- a/tests/acceptance/s12/form.spec.ts
++++ b/tests/acceptance/s12/form.spec.ts
+@@ -75,14 +75,14 @@ test('AC-S12-01: absent in analysis, Test, results, replay, named Build and Dest
+ });
+ 
+ test('AC-S12-02: lowest unused number across sites, selected name and exact explanation; deletion frees the number', async ({ page }) => {
+-  await free(page, build.url(), seeds([{ name: 'Free build copy 1', other: true }, { name: 'Free build copy 2' }]));
++  await free(page, build.url(), seeds([{ name: 'My bridge copy 1', other: true }, { name: 'My bridge copy 2' }])); // M34 revision
+   await piece(page);
+   await openForm(page);
+-  await expect(form(page)).toContainText("Find your copy in Your bridges and Destroy it. You'll keep working on your free build.");
+-  await expect(nameField(page)).toHaveValue('Free build copy 3');
++  await expect(form(page)).toContainText('Your copy will be available in Create and Survive. You can keep editing your current bridge.'); // M34 revision
++  await expect(nameField(page)).toHaveValue('My bridge copy 3'); // M34 revision
+   await expect(nameField(page)).toHaveAccessibleName(/name/i);
+   await expect(nameField(page)).toBeFocused();
+-  expect(await nameField(page).evaluate((e: HTMLInputElement) => [e.selectionStart,e.selectionEnd])).toEqual([0,17]);
++  expect(await nameField(page).evaluate((e: HTMLInputElement) => [e.selectionStart,e.selectionEnd])).toEqual([0,16]); // M34 revision
+   await field(page,'cancel').click();
+   await landing(page);
+   await action(row(page,'s1'), /^delete/i).click();
+@@ -90,7 +90,7 @@ test('AC-S12-02: lowest unused number across sites, selected name and exact expl
+   await expect(row(page,'s1')).toBeHidden();
+   await pressBuildIt(page); // Revised 2026-12-29 (S14)
+   await openForm(page);
+-  await expect(nameField(page)).toHaveValue('Free build copy 1');
++  await expect(nameField(page)).toHaveValue('My bridge copy 1'); // M34 revision
+ });
+ 
+ for (const exit of ['Cancel','Escape']) {
+diff --git a/tests/acceptance/s12/size.spec.ts b/tests/acceptance/s12/size.spec.ts
+index 40dfbe8..bc10c8a 100644
+--- a/tests/acceptance/s12/size.spec.ts
++++ b/tests/acceptance/s12/size.spec.ts
+@@ -2,5 +2,5 @@ import { test } from '@playwright/test';
+ import { expectWithinSizeLimit } from '../../support/size';
+ // Growth is measured separately with compare-size.sh, on the build and merge base.
+ test('AC-S12-08: single file includes free-build copying and stays within the overall limit', () => {
+-  expectWithinSizeLimit(['Copy saved. Choose it by name in Destroy it.']);
++  expectWithinSizeLimit(['Copy saved. You can now test it in Survive.']); // M34 revision
+ });
+diff --git a/tests/acceptance/s14/copy.spec.ts b/tests/acceptance/s14/copy.spec.ts
+index d217114..61f5071 100644
+--- a/tests/acceptance/s14/copy.spec.ts
++++ b/tests/acceptance/s14/copy.spec.ts
+@@ -61,17 +61,17 @@ for (const site of NEW_SITES as readonly SiteRow[]) {
+     await page.evaluate((json) => window.__bridgeTest!.loadDesign(json), holdingJson(site));
+     await byTestId(page, 'vehicle-picker').selectOption('truck');
+     await openForm(page);
+-    await expect(nameField(page)).toHaveValue('Free build copy 1');
++    await expect(nameField(page)).toHaveValue('My bridge copy 1'); // M34 revision
+     await field(page, 'save').click();
+     await expect(form(page)).toBeHidden();
+     const saved = await stored(page, 's1');
+-    expect(saved).toMatchObject({ name: 'Free build copy 1', source: { packId: 'sandbox', levelId: site.id }, rules: { vehicle: 'truck' } });
++    expect(saved).toMatchObject({ name: 'My bridge copy 1', source: { packId: 'sandbox', levelId: site.id }, rules: { vehicle: 'truck' } }); // M34 revision
+     expect(saved.scenario.name).toBe(site.name);
+     expect(ground(saved.scenario)).toEqual(fixtureGround()[site.id]);
+     expect([...saved.rules.materials].sort()).toEqual([...ALL_MATERIALS].sort());
+ 
+     await toSandbox(page);
+-    const title = `Free build copy 1 · ${site.name}`;
++    const title = `My bridge copy 1 · ${site.name}`; // M34 revision
+     await expect(savedRow(page, 's1')).toContainText(title);
+     await byTestId(page, 'sandbox-starter').click(); // Revised 2026-12-29 (M27 slice B)
+     await press(page, 'bridge');
+diff --git a/tests/acceptance/s15/choose.spec.ts b/tests/acceptance/s15/choose.spec.ts
+index 4989df0..e2d6ce6 100644
+--- a/tests/acceptance/s15/choose.spec.ts
++++ b/tests/acceptance/s15/choose.spec.ts
+@@ -48,7 +48,7 @@ for (const mode of ['normal', 'read-only', 'read', 'unavailable'] as const) {
+     for (const [i, b] of bridges.entries()) {
+       const row = rows.nth((await rows.count()) - 5 + i);
+       for (const text of [b.name, b.site.name, 'Ready-made', /save a copy/i]) await expect(row).toContainText(text);
+-      await expect(row.getByRole('button')).toHaveText(['Open a copy']);
++      await expect(row.getByRole('button')).toHaveText(['Try in Survive']); // M34 revision
+       const canvas = picture(row);
+       await expect(canvas).toBeVisible();
+       pictures.add(await canvas.evaluate(c => (c as HTMLCanvasElement).toDataURL()));
+diff --git a/tests/unit/discover/discover.test.ts b/tests/unit/discover/discover.test.ts
+index 0110638..2b75dbd 100644
+--- a/tests/unit/discover/discover.test.ts
++++ b/tests/unit/discover/discover.test.ts
+@@ -72,6 +72,6 @@ describe('Discover', () => {
+   it('gives the highest stress, and says when it can’t export', () => {
+     const { discover } = setup();
+     expect(discover.stressLine()).toMatch(/^Highest stress \d+%$/);
+-    expect(discover.export('Copy')).toEqual({ ok: false, reason: "Sandbox saves can't be used here." });
++    expect(discover.export('Copy')).toEqual({ ok: false, reason: "Saved bridges can't be used here." }); // M34 revision
+   });
+ });

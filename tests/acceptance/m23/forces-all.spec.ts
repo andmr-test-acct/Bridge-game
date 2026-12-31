@@ -89,7 +89,8 @@ test.describe('laptop', () => {
 
   test('AC-M23-72: (fixture check) what was recorded has soft supports, an overload, stone, and both scales in it', () => {
     const all = JSON.stringify(TODAY);
-    for (const part of ['Soil anchor: ', 'overloaded (drawn thick)', 'Stone: red is squeezed', 'Darkest = 100% of capacity (fixed scale)', "Darkest is your hardest-working piece, even if it's safe.", 'Support reaction', 'Applied load (self-weight + ', 'Worst case: ']) expect(all).toContain(part);
+    // M33 revision (the words only; every number fingerprint is as it was).
+    for (const part of ['Soft ground: ', 'over the limit (drawn thick)', 'Stone: red is squeezed', 'Darkest = 100% of the limit', "Darkest is your hardest-working piece, even if it's safe.", 'From the support', 'Weight here: ', 'Each piece at its hardest moment']) expect(all).toContain(part);
     expect(Object.keys(TODAY)).toHaveLength(35);
   });
 

@@ -14,7 +14,7 @@ import { pressBuildIt } from '../../support/free-build'; // Revised 2026-12-29 (
 const build = useTestBuild();
 test.use({ hasTouch: true, viewport: { width: 1024, height: 768 }, deviceScaleFactor: 2 });
 // Revised 2026-12-26 (S6: "Your bridges"; Build it's own line replaces the fixed one; the user agreed)
-const yours = (p: Page) => sandbox(p).getByRole('heading', { name: 'Your bridges', exact: true });
+const yours = (p: Page) => sandbox(p).getByRole('heading', { name: 'My bridges', exact: true }); // M34 revision
 
 for (const state of ['fresh', 'main4', 'all31Helped2'] as const) {
   // Revised 2026-12-29 (M26 adds Discover before Sandbox; the user agreed)
@@ -41,7 +41,7 @@ for (const state of ['fresh', 'main4', 'all31Helped2'] as const) {
       await expect(page.getByTestId('sandbox-starter')).toBeVisible(); // Revised 2026-12-29 (M27 slice B): Destroy it opens from the list
       await expect(yours(page)).toBeVisible();
       // Revised 2026-12-29 (M27 slice B): the words about unlimited spending went with the Build it door.
-      await expect(sandbox(page)).toContainText(/campaign.*(?:alone|unchanged|safe)|(?:won.t|never|without|doesn.t).*campaign/i);
+      await expect(sandbox(page)).toContainText(/Build progress stays the same/); // M34 revision
       await back(page).tap();
       await expect(entry(page)).toBeFocused();
     }

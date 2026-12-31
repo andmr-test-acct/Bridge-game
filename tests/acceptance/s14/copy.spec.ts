@@ -61,17 +61,17 @@ for (const site of NEW_SITES as readonly SiteRow[]) {
     await page.evaluate((json) => window.__bridgeTest!.loadDesign(json), holdingJson(site));
     await byTestId(page, 'vehicle-picker').selectOption('truck');
     await openForm(page);
-    await expect(nameField(page)).toHaveValue('Free build copy 1');
+    await expect(nameField(page)).toHaveValue('My bridge copy 1'); // M34 revision
     await field(page, 'save').click();
     await expect(form(page)).toBeHidden();
     const saved = await stored(page, 's1');
-    expect(saved).toMatchObject({ name: 'Free build copy 1', source: { packId: 'sandbox', levelId: site.id }, rules: { vehicle: 'truck' } });
+    expect(saved).toMatchObject({ name: 'My bridge copy 1', source: { packId: 'sandbox', levelId: site.id }, rules: { vehicle: 'truck' } }); // M34 revision
     expect(saved.scenario.name).toBe(site.name);
     expect(ground(saved.scenario)).toEqual(fixtureGround()[site.id]);
     expect([...saved.rules.materials].sort()).toEqual([...ALL_MATERIALS].sort());
 
     await toSandbox(page);
-    const title = `Free build copy 1 · ${site.name}`;
+    const title = `My bridge copy 1 · ${site.name}`; // M34 revision
     await expect(savedRow(page, 's1')).toContainText(title);
     await byTestId(page, 'sandbox-starter').click(); // Revised 2026-12-29 (M27 slice B)
     await press(page, 'bridge');

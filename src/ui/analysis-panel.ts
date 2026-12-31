@@ -12,9 +12,9 @@ import { iconise } from './chrome';
 import { FORCES_VIEWS, FORCES_WORDS as W } from '../learning/forces';
 
 const LOAD_CASES: [LoadCase, string][] = [
-  ['self-weight', 'Self-weight'],
-  ['vehicle', 'Vehicle at position'],
-  ['envelope', 'Worst case'],
+  ['self-weight', 'Just its own weight'],
+  ['vehicle', 'Vehicle in one place'],
+  ['envelope', 'Whole crossing'],
 ];
 
 /** Two decimals, never "-0.00". */
@@ -54,7 +54,7 @@ export function mountAnalysisPanel(root: HTMLElement, game: Game, camera: Camera
 
   // Load case bar.
   const bar = el('div', { class: 'analysis-bar', 'data-testid': 'analysis-bar' });
-  const select = el('select', { 'data-testid': 'load-case', 'aria-label': 'Load case' });
+  const select = el('select', { 'data-testid': 'load-case', 'aria-label': "What's on the bridge" });
   for (const [value, label] of LOAD_CASES) select.append(el('option', { value }, label));
   select.addEventListener('change', () => view().setLoadCase(select.value as LoadCase));
   const sliderWrap = el('label', { class: 'slider' }, 'Vehicle ');
@@ -71,8 +71,8 @@ export function mountAnalysisPanel(root: HTMLElement, game: Game, camera: Camera
   const modes = el('span', { class: 'colour-modes', role: 'group', 'aria-label': 'Colour scale' });
   const modeButtons = (
     [
-      ['scaled', 'Scaled'],
-      ['capacity', '% of capacity'],
+      ['scaled', 'Compare pieces'],
+      ['capacity', '% of limit'],
     ] as const
   ).map(([mode, label]) => {
     const b = el('button', { type: 'button', class: 'mode-toggle', 'data-testid': `analysis-mode-${mode}` }, label);
@@ -90,7 +90,7 @@ export function mountAnalysisPanel(root: HTMLElement, game: Game, camera: Camera
   // One flowing paragraph: the bar is short, and each of these on a line of its own would push the explanation out of it.
   const text = el('div', { 'data-testid': 'analysis-text', class: 'analysis-explainer' });
   text.append(prompt, ' ', modeNote, ' ', scale, ' ', overloaded, ' ', explainer);
-  bar.append(el('span', { class: 'label' }, 'Load case'), select, message, sliderWrap, compareNote, legend, stoneLegend, modes, text);
+  bar.append(el('span', { class: 'label' }, "What's on the bridge"), select, message, sliderWrap, compareNote, legend, stoneLegend, modes, text);
 
   // Free body diagram.
   const fbd = el('div', { 'data-testid': 'fbd-panel', class: 'fbd-panel' });
@@ -98,7 +98,8 @@ export function mountAnalysisPanel(root: HTMLElement, game: Game, camera: Camera
   const fbdRows = el('div', { class: 'fbd-rows' });
   const sumX = el('div', { 'data-testid': 'fbd-sum-x', class: 'fbd-sum' });
   const sumY = el('div', { 'data-testid': 'fbd-sum-y', class: 'fbd-sum' });
-  fbd.append(fbdTitle, fbdRows, sumX, sumY);
+  const balanced = el('div', {}, 'These forces cancel out, so the joint stays still.');
+  fbd.append(fbdTitle, fbdRows, sumX, sumY, balanced);
   // Hovering a row highlights its member/arrow (AC-M4-24). Delegated, because rows are rebuilt.
   fbdRows.addEventListener('mouseover', (e) => {
     const row = (e.target as HTMLElement).closest<HTMLElement>('[data-testid="fbd-row"]');
@@ -216,7 +217,7 @@ export function mountAnalysisPanel(root: HTMLElement, game: Game, camera: Camera
     const unstable = info.stable === false;
     // The compare view's slider shows only on Vehicle at position; on the other cases the bar says so (AC-M13-18).
     sliderWrap.hidden = unstable || info.loadCase !== 'vehicle';
-    setText(compareNote, game.compareOpen && info.loadCase === 'envelope' ? 'Worst case: each bridge at its own worst position' : '');
+    setText(compareNote, game.compareOpen && info.loadCase === 'envelope' ? 'Whole crossing: each bridge at its own hardest moment' : '');
     compareNote.hidden = !game.compareOpen || info.loadCase !== 'envelope' || unstable;
     legend.hidden = unstable;
     stoneLegend.hidden = unstable || !game.level.materials.includes('masonry');
@@ -231,15 +232,15 @@ export function mountAnalysisPanel(root: HTMLElement, game: Game, camera: Camera
     const max = v.maxUtilisation;
     const over = info.members.filter((m) => m.utilisation > 1).length;
     // The scale label stays exactly as AC-M13-16 words it; the overload note is its own element beside it (AC-M4-21).
-    setText(scale, info.stable ? (info.colourMode === 'capacity' ? 'Darkest = 100% of capacity (fixed scale)' : `Darkest = ${Math.round(Math.min(max, 1) * 100)}% of capacity`) : '');
-    setText(overloaded, info.stable && over ? `${over} overloaded (drawn thick)` : '');
+    setText(scale, info.stable ? (info.colourMode === 'capacity' ? 'Darkest = 100% of the limit' : `Darkest = ${Math.round(Math.min(max, 1) * 100)}% of the limit`) : '');
+    setText(overloaded, info.stable && over ? `${over} over the limit (drawn thick)` : '');
     overloaded.hidden = !info.stable || !over;
     scale.hidden = !info.stable;
 
     // FBD panel.
     if (info.fbd) {
       fbd.hidden = false;
-      setText(fbdTitle, `Free body diagram: ${info.fbd.joint}`);
+      setText(fbdTitle, `Forces at joint ${info.fbd.joint}`);
       const members = new Map(game.editor.design.members.map((m) => [m.id, m]));
       const rows = [
         ...info.fbd.arrows.flatMap((a) => {
@@ -250,10 +251,10 @@ export function mountAnalysisPanel(root: HTMLElement, game: Game, camera: Camera
           const joint = info.fbd!.joint;
           const name =
             a.kind === 'member'
-              ? `${a.id} (${MATERIALS[m!.material].name}, ${mi?.state ?? ''})`
+              ? `${a.id} (${MATERIALS[m!.material].name}, ${mi ? WORDS[mi.state] : ''})`
               : a.kind === 'load'
-                ? info.fbd!.loadTitle
-                : 'Support reaction';
+                ? 'Weight here'
+                : 'From the support';
           const mag = Math.hypot(a.fx, a.fy);
           const how =
             a.kind === 'member'
@@ -269,7 +270,7 @@ export function mountAnalysisPanel(root: HTMLElement, game: Game, camera: Camera
           if (a.kind !== 'load') return [row];
           // What the applied load is made of (AC-M5-26).
           const parts = info.fbd!.loadParts.map((p) =>
-            el('div', { 'data-testid': 'fbd-load-part', class: `fbd-load-part ${p.kind}` }, `${p.label}: ${Math.abs(Math.hypot(p.fx, p.fy)).toFixed(2)} kN`),
+            el('div', { 'data-testid': 'fbd-load-part', class: `fbd-load-part ${p.kind}` }, `${p.kind === 'self-weight' ? "The bridge's own weight" : p.label}: ${Math.abs(Math.hypot(p.fx, p.fy)).toFixed(2)} kN`),
           );
           return [row, ...parts];
         }),
@@ -290,6 +291,7 @@ export function mountAnalysisPanel(root: HTMLElement, game: Game, camera: Camera
       }
       setText(sumX, `ΣFx = ${kN2(info.fbd.sumFx)} kN`);
       setText(sumY, `ΣFy = ${kN2(info.fbd.sumFy)} kN`);
+      balanced.hidden = kN2(info.fbd.sumFx) !== '0.00' || kN2(info.fbd.sumFy) !== '0.00';
     } else {
       fbd.hidden = true;
     }
@@ -321,9 +323,12 @@ export function mountAnalysisPanel(root: HTMLElement, game: Game, camera: Camera
         const anchor = game.level.anchors.find((a) => a.id === r.id)!;
         const at = camera.worldToScreen(anchor);
         const label = el('div', { 'data-testid': `anchor-label-${r.id}`, class: 'anchor-label' });
-        setText(label, `Soil anchor: ${Math.hypot(r.fx, r.fy).toFixed(1)} kN of ${r.capacity!.toFixed(1)} kN (${Math.round(r.utilisation! * 100)}%)`);
+        setText(label, `Soft ground: ${Math.hypot(r.fx, r.fy).toFixed(1)} kN of ${r.capacity!.toFixed(1)} kN (${Math.round(r.utilisation! * 100)}%)`);
         label.classList.toggle('over', r.utilisation! > 1);
-        label.style.transform = `translate(${Math.round(at.x - 60)}px, ${Math.round(at.y + 20)}px)`;
+        // Percentages in translate refer to the label's own width, so clamp without reading layout.
+        const x = `${Math.round(at.x - 60)}px`;
+        const w = camera.viewport.width;
+        label.style.transform = `translate(${at.x >= 0 && at.x <= w ? `clamp(0px, ${x}, calc(${w}px - 100%))` : x}, ${Math.round(at.y + 20)}px)`;
         return label;
       });
     anchorLabels.replaceChildren(...labels);

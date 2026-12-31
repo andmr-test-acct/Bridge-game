@@ -319,6 +319,7 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
   - Closing the Why section, or hiding the guide, removes the highlights.
   - The guide is still hidden while Force Analysis is open (AC-M8-13).
 - **AC-M9-17** `[Browser]` (§9.2). *Revised 2026-11-22 (decisions 1 and 2: a split screen; your design as it is now).* **Compare with my design.**
+  - *Revised 2026-12-31 (M33; the user agreed), [M33-all-the-forces.md](M33-all-the-forces.md):* the load cases read Just its own weight, Vehicle in one place and Whole crossing (AC-M33-01).
   - *Revised by AC-M13-18 (2026-11-30):* each pane is framed on its own bridge, rows highlight their member, and the materials line gains a pier clause.
   - **Opening it:** **Compare with my design** (`why-compare`) opens `compare-view` in place of the main canvas. *Revised 2026-11-29:* the button is in hint 4's button row, next to Load into editor and Why this works, so it's easy to find without opening the Why section.
     - The left pane (`data-side="mine"`) shows "Your design": the design in the editor now.

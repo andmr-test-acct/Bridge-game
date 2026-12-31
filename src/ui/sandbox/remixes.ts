@@ -46,7 +46,7 @@ export function mountRemixes(root: HTMLElement, game: Game, closeLayer: () => bo
   remix.setAttribute('data-testid', 'sandbox-remix');
   const eligibility = el('p', { id: 'remix-eligibility' });
   remix.setAttribute('aria-describedby', eligibility.id);
-  const readyButtons = READY.map((b, i) => button(b.id === STARTER.id ? 'sandbox-starter' : 'sandbox-ready-' + b.id, 'Open a copy', () => {
+  const readyButtons = READY.map((b, i) => button(b.id === STARTER.id ? 'sandbox-starter' : 'sandbox-ready-' + b.id, 'Try in Survive', () => {
     returnTo = readyButtons[i];
     game.navigate('destroy', { kind: 'sandbox-copy', ready: b.id });
   }, 'primary'));
@@ -60,7 +60,7 @@ export function mountRemixes(root: HTMLElement, game: Game, closeLayer: () => bo
   const order = el('p', {}, 'Most recently changed first');
   header.append(action('Back', cancel), heading);
   const subhead = el('div', { class: 'sandbox-heading' });
-  subhead.append(el('h2', {}, 'Your bridges'), order, remix);
+  subhead.append(el('h2', {}, 'My bridges'), order, remix);
   screen.append(header, places, subhead, eligibility, warning, list);
   /** A row's ID, a button, or (null) the place you were at. */
   let returnTo: HTMLElement | string | null = null;
@@ -234,19 +234,19 @@ export function mountRemixes(root: HTMLElement, game: Game, closeLayer: () => bo
     place = chooser.focus;
     places.replaceChildren(chooser.list);
     const art = new Map<string, HTMLCanvasElement>();
-    const { saves, reason } = store?.load(true, (id, level, design) => art.set(id, pictures.get(id, level, design))) ?? { saves: [], reason: "Sandbox saves can't be used here." };
+    const { saves, reason } = store?.load(true, (id, level, design) => art.set(id, pictures.get(id, level, design))) ?? { saves: [], reason: "Saved bridges can't be used here." };
     list.replaceChildren();
     warn(message || reason || '');
     const locked = !store || reason === readOnly;
     const eligible = catalogue(view).length > 0;
     remix.disabled = locked || !eligible;
     remix.setAttribute('aria-describedby', locked ? warning.id : eligibility.id);
-    setText(eligibility, 'A level you’ve cleared. Your campaign stays unchanged.' +
+    setText(eligibility, 'A level you’ve cleared. Your Build progress stays the same.' +
       (!locked && !eligible ? ' Earn a star first. Help counts too.' : ''));
     try { last = readCarryOn(localStorage, saves); } catch { last = null; }
     carry.remove();
     if (last) {
-      carry.replaceChildren(pictures.carry(last.saveId), el('span', {}, (last.mode === 'build' ? 'Carry on building' : 'Carry on destroying')),
+      carry.replaceChildren(pictures.carry(last.saveId), el('span', {}, (last.mode === 'build' ? 'Carry on building' : 'Carry on testing')),
         el('span', {}, last.name + ' · ' + last.levelName));
       header.append(carry);
     }
@@ -273,7 +273,7 @@ export function mountRemixes(root: HTMLElement, game: Game, closeLayer: () => bo
       const example = el('div', { role: 'group', 'aria-label': b.name });
       example.append(pictures.get(b.id, b.level, b.design),
         el('strong', {}, b.name + ' · ' + b.level.name + ' · Ready-made'),
-        el('span', {}, "A bridge to shake. Save a copy to keep your changes."), readyButtons[i]);
+        el('span', {}, 'Try this bridge in Survive or save a copy to make it your own.'), readyButtons[i]);
       list.append(example);
     });
     pictures.start([...saves.map(s => s.id), ...READY.map(b => b.id)]);
