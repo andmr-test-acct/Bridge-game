@@ -37,6 +37,7 @@ Levels only. Sizes as before: 1366 × 768 and 1280 × 720 with a mouse, 1024 × 
   The line never says which piece, and nothing is marked on the bridge for it.
 - **AC-M32-02** `[Browser]`. **See which in Force Analysis** goes to Build with Force Analysis open on **How hard?**, on the **Estimate**, not the moment it broke. Its touch area is at least 44 px high and covers no other button.
 - **AC-M32-03** `[Logic]` + `[Browser]`. **Why,** in Help me fix it, adds "Estimate: 5 of your 23 pieces go over their limit during the crossing." (the numbers are your bridge's). It counts every piece over, the broken one included. With one over, it reads "1 of your 23 pieces goes over its limit". With none over, or a bridge that can move, there's no sentence.
+  - *Revised 2026-12-30 (S20, [Help elsewhere](S20-help-elsewhere.md); the user agreed):* the count sentence also shows in Create and Discover.
 - **AC-M32-04** `[Logic]` + `[Browser]`. **After a pass,** one line:
   - "Hardest-working piece: 74% of its limit", from the test's own peaks, as they stood at the result.
   - "Hardest-working support: 88% of what it can hold", when a soft-ground support's figure (M31) is higher than every piece's.
@@ -46,6 +47,7 @@ Levels only. Sizes as before: 1366 × 768 and 1280 × 720 with a mouse, 1024 × 
 - **AC-M32-05** `[Browser]`. **It fits.** At the three sizes, nothing on the result scrolls, and the line takes one row, except the support line, which may take two. After a failure the panel is wider so it can, except while level 1's guide shows a card beside it; after a failure it may be up to 830 px wide, and after a pass it stays at most 680. On River crossing, at all three sizes, a bought pier stays clear with 0 or 4 hints (AC-M24-03: at most 1 px covered) and the price tags stay clear. "Hints used" moves under the result's buttons to make room, except when the note about help is there: then it stays on the left.
   - *Measured 2026-12-30 on the mock-up:* failed, 100 → 105 px by mouse and 115 → 121 by touch; passed, up to 128 px. The support line's width isn't measured yet.
 - **AC-M32-06** `[Browser]`. **"What does this mean?"** is a small link, with a touch area at least 44 px high. Next to Force Analysis's label it shows as **"?"**, large and bold inside a circle (read out as "What does this mean?"), 44 px by touch. It opens Help on Reading the forces with that entry outlined (the Help button still opens How to build). Close puts you back where you were.
+  - *Revised 2026-12-30 (S20, [Help elsewhere](S20-help-elsewhere.md); the user agreed):* "What does this mean?" also shows in Create and Discover (not in Destroy it's Edit).
 
   | Where | Opens |
   |---|---|
@@ -59,6 +61,7 @@ Levels only. Sizes as before: 1366 × 768 and 1280 × 720 with a mouse, 1024 × 
 
 - **AC-M32-11** `[Browser]`. **The suggestion comes with you.** After Open Force Analysis from Where, or See which in Force Analysis, closing Force Analysis shows Try this's title and text as a card, on the first fail too. It's the card of AC-M23-48: it stays until **Got it** or Test, nothing on the bridge is marked, and it doesn't count as a hint. *Added 2026-12-30, from your play-test. A Back to Help me fix it button is card B-100; building it may replace this.*
 - **AC-M32-07** `[Logic]`. **No link where Help has no entry:** a hole in the road, a steep road, a slack cable, soft ground, stone.
+  - *Revised 2026-12-30 (S20, [Help elsewhere](S20-help-elsewhere.md); the user agreed):* the same links, and the same places with none, in Create and Discover.
 - **AC-M32-08** `[Browser]`. When Help opens from a result or from Help me fix it, How to build has no demo buttons (a demo would leave the result).
 - **AC-M32-09** `[Logic]`. `bridge-game.html` grows by at most **4,300 bytes** over `main` at the start of the build, and stays within 650,000. *The mock-up's lines alone add 1,672; the links aren't measured.*
 - **AC-M32-10** `[Manual]`. **You play it,** on the laptop and the iPad: fail and pass a few levels, one with soft ground, and follow the links. Watch: is the line understood, and does anyone use the link?

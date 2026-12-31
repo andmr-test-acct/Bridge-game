@@ -81,7 +81,7 @@ for (const view of [LAPTOP, LAPTOP_SMALL, IPAD_VIEW] as readonly View[]) {
 test.describe('laptop', () => {
   test.use(contextOf(LAPTOP));
 
-  test('AC-M23-33: it’s there on every level in Build, with the Level 1 guide on too, and gone during a test, on a result, in the replay and in the sandbox', async ({ page }) => {
+  test('AC-M23-33: it’s there on every level in Build, with the Level 1 guide on too, and gone during a test, on a result, in the replay, and there in Create', async ({ page }) => {
     const help = byTestId(page, 'help-button');
     await openLevelAs(page, build.url(), LAPTOP, RIVER);
     await expect(page.locator('.toolbar [data-testid=help-button]')).toBeVisible();
@@ -101,7 +101,8 @@ test.describe('laptop', () => {
     await byTestId(page, 'level-select-back').click();
     await openFreeBuild(page);
     await expect(byTestId(page, 'grid-size'), 'fixture check').toBeVisible();
-    await expect(help, 'the sandbox').toBeHidden();
+    // Revised 2026-12-30 (S20: Help is in Create too; the user agreed)
+    await expect(help, 'the sandbox').toBeVisible();
   });
 
   test('AC-M23-17: with the Level 1 guide on, Help hides the guide while it’s open', async ({ page }) => {

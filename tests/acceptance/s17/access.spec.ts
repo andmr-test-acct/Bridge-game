@@ -34,7 +34,8 @@ test('AC-S17-11: the chooser Tabs Earthquake, Monster, Rock fall, Snowstorm, Tor
 
 test('AC-S17-11: the row follows Tab in order, and Enter calls the tornado', async ({ page }) => {
   await startTornado(page, build.url());
-  const ids = ['back', 'bridge', 'save-copy', 'menu', 'disaster', 'strong', 'severe', 'extreme', 'traffic', 'edit', 'restore', 'shake'];
+  // Revised 2026-12-30 (S20: Help is in the top bar, just before Menu; the user agreed)
+  const ids = ['back', 'bridge', 'save-copy', 'help', 'menu', 'disaster', 'strong', 'severe', 'extreme', 'traffic', 'edit', 'restore', 'shake'];
   await d(page, 'back').focus();
   for (const id of ids.slice(1)) {
     await page.keyboard.press('Tab');
