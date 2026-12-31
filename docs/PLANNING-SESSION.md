@@ -6,6 +6,8 @@ The main campaign's coordinator chat reads this first. It settles decisions with
 
 **Branch:** `claude/modest-pasteur-46ep1k`; push only there. If a session is given another branch, say so and ask.
 
+**Coordinator chat:** session_017SqYsgC35g7q515EnYEKkJ (took over 2026-12-31; the sandbox coordinator and the two chats under "Other chats" were told).
+
 **`main`:** d36222e (2026-12-31, #196 M33 merged with your yes, deploy passed): 648,107 bytes, limit 650,000 (1,893 left, shared with the sandbox).
 
 **The game is live (the user, 2026-12-27):** https://andmr-test-acct.github.io/Bridge-game/, for friends to play-test. `deploy.yml` publishes **on every merge to `main`**, so each merge reaches the testers. A serious problem they report is fixed straight away.
