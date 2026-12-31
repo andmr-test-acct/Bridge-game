@@ -179,10 +179,11 @@ No link where Help has no entry: a hole in the road, a steep road, a slack cable
 - Soft ground is mentioned only where the level has some.
 - Numbers, kN, ΣFx and ΣFy stay. This view is for people who want them.
 
-**Suggested changes, 2026-12-31, waiting for the user's yes** (from the campaign chat's questions and a check against the code):
+**Changed 2026-12-31** (the campaign chat reports that the user is going with this chat's recommendations; these replace the draft above where they differ):
 
-| Where | Suggested |
+| Where | Words |
 |---|---|
+| Label by a soft ground support | Soft ground: 12.0 kN of 40.0 kN (30%), kept wholly on screen (the longer label ran off a 1024 px touch screen) |
 | A joint's parts list, "Self-weight" | The bridge's own weight: 3.22 kN |
 | Whole crossing, when a support works hardest | Hardest of all: a soft ground support, at 103% of what it can hold. |
 | Force Analysis's tooltip | Force Analysis (F): see how hard each piece works. In All the forces, select a joint to see its forces |
