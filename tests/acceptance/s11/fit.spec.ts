@@ -83,7 +83,8 @@ test('AC-S11-05: Tab and Shift+Tab follow the new visible order, the slider afte
     if (slider) await press(page, 'aim');
     const row = [...MONSTER_ROW];
     if (slider) row.splice(row.indexOf('new-spot') + 1, 0, 'aim-slider');
-    const ids = ['back', 'bridge', 'save-copy', 'menu', ...row];
+    // Revised 2026-12-30 (S20: Help is in the top bar, just before Menu; the user agreed)
+    const ids = ['back', 'bridge', 'save-copy', 'help', 'menu', ...row];
     await d(page, 'back').focus();
     for (const id of ids.slice(1)) {
       await page.keyboard.press('Tab');

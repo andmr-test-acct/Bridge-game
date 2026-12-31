@@ -9,6 +9,7 @@ Uses [M22](M22-sandbox-integration.md) for the free build, [S1](S1-sandbox.md) f
 ## Criteria
 
 - **AC-S12-01** `[Browser]` **Where to save.** Open Sandbox → Build it. Only in the free build editor (`game.place.kind === 'sandbox'`), show **Save a copy** (`free-save-copy`) in row 1. In reading and Tab order you get Menu, title, View, cost, Save a copy, Force Analysis when available, vehicle, Speed and Test.
+  - *Revised 2026-12-30 (S20, [Help elsewhere](S20-help-elsewhere.md); the user agreed):* the toolbar has Help after Save a copy; below 1200 px the cost slot is 64 px and the button 80 px, so nothing moves.
   - Use the named bridge's cost display here. The cost still updates on edits and Undo. The cost and Save a copy together occupy exactly the space the budget took. Everything to their left stays put, including View and the grid-size control. Check their positions against the original toolbar at 1024 × 768 with the car selected (AC-M20-19). The right group and row 2 stay put. Keep Test as the only solid purple button.
   - No new button in Test, replay, results, Force Analysis, campaign, custom levels, named saves or Destroy it (including Edit). Keep the starter's own S7a button.
   - With no members, even with loose joints or a vehicle picked, keep the button in place, focusable but unavailable. Show “Add a piece first.” on focus or tap. No form or write. Add one piece to enable it. Undo or Clear back to empty disables it again. A gap or a failed crossing is fine.

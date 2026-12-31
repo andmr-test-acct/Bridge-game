@@ -2,7 +2,7 @@
 // member hover tooltip and soil-anchor labels. Test IDs are part of the M4 test
 // contract (docs/acceptance/M04-force-analysis.md).
 import { MATERIALS } from '../core/materials';
-import { unscored, type Game } from '../game';
+import type { Game } from '../game';
 import type { LoadCase } from '../physics/static/analyse';
 import { HELP_LINK } from '../game/help-link';
 import type { Camera } from '../render/camera';
@@ -165,10 +165,10 @@ export function mountAnalysisPanel(root: HTMLElement, game: Game, camera: Camera
     simple.hidden = full;
     all.hidden = !detailed;
     source.hidden = f.moving;
-    const levels = !unscored(game.place) && !game.destroy;
+    const links = !game.destroy; // not in Destroy it's Edit (S20)
     viewEntry = f.moving ? 'This bridge can move' : f.view === 'hard' ? 'How hard?' : f.view === 'pull' ? 'Stretched or squeezed?' : '';
-    viewHelp.hidden = !levels || !viewEntry;
-    sourceHelp.hidden = !levels || f.moving;
+    viewHelp.hidden = !links || !viewEntry;
+    sourceHelp.hidden = !links || f.moving;
     const recorded = f.source === 'test' || f.source === 'disaster';
     source.style.borderStyle = recorded ? 'solid' : 'dashed';
     const leavesOut = !!game.destroy && !recorded;

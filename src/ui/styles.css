@@ -2265,7 +2265,9 @@
   #ui .toolbar [data-testid='test-speed'] { width: 112px; }
 }
 #ui .toolbar .tb-row > * { flex-shrink: 0; }
-#ui .toolbar .level-title { flex-shrink: 1; align-self: flex-start; margin-top: 4.5px; }
+#ui .toolbar .level-title { flex-shrink: 1; min-width: 0; align-self: flex-start; margin-top: 4.5px; }
+/* S20: with Help in, a saved or famous bridge's cost takes less room on a narrower laptop, so the name fits. */
+@media (min-width: 1200px) and (max-width: 1365.98px) { #ui .toolbar:not(.free-copy):has([data-testid='hud-bar'][hidden]) .hud { width: 120px; } }
 @media (any-pointer: coarse), (max-width: 1199.98px) {
   #ui .toolbar .tb-row { height: 51px; }
   #ui .toolbar .tb-row + .tb-row { padding-top: 2px; }
@@ -2291,7 +2293,12 @@
 #ui .toolbar [data-testid='free-save-copy'] { width: 104px; background: #f0f0f7; }
 #ui .toolbar [data-testid='free-save-copy'][aria-disabled='true'] { opacity: .6; }
 #ui #free-copy-notice { z-index: 22; }
-@media (max-width: 1199.98px) { #ui .toolbar.free-copy .hud { width: 82px; } }
+/* S20: room for Help in an unsaved Create site, so nothing moves from where a level has it. */
+@media (min-width: 1200px) and (max-width: 1365.98px) { #ui .toolbar.free-copy .hud { width: 172px; } }
+@media (max-width: 1199.98px) {
+  #ui .toolbar.free-copy .hud { width: 64px; }
+  #ui .toolbar [data-testid='free-save-copy'] { width: 80px; padding: 2px 3px; }
+}
 
 /* Discover (M26). */
 #ui [data-testid='discover-screen'] .level-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -2392,6 +2399,8 @@
 #ui .result-panel .result-forces button { border: 0; background: none; box-shadow: none; color: var(--grape); font-size: 13px; font-weight: 700; text-decoration: underline; }
 #ui .help-link { min-height: 44px; min-width: 44px; margin: -6px 0; padding: 0 4px; white-space: nowrap; }
 #ui .forces-col { display: flex; flex-direction: column; align-items: center; }
+/* The Force Analysis strip stays as tall as Edit's, which has no links (S20). */
+#ui [data-testid='forces-help'], #ui [data-testid='forces-source-help'] { margin-block: -7px; }
 #ui .help-link.mark { border: 2px solid; border-radius: 50%; padding: 0; font-size: 22px; text-decoration: none; }
 #ui .help [data-marked] { outline: 3px solid var(--grape); outline-offset: 5px; scroll-margin: 9px; }
 #ui .result-forces { margin: 2px 0; font-size: 13px; }

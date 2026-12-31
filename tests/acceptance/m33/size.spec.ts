@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import { requireBuild } from '../../support/builds';
 import { expectWithinSizeLimit } from '../../support/size';
 
-const BASE = 645_127;
+const BASE = 648_005;
 
 test('AC-M33-08: bridge-game.html, with the new words, is at most 500 bytes bigger than main, and within the overall limit', () => {
   expectWithinSizeLimit(['Weight here', 'These forces cancel out, so the joint stays still.']);

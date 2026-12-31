@@ -54,22 +54,24 @@ for (const view of MAIN_VIEWS)
       expectRows(await controlBoxes(page), ROW_1, row2(['road', 'masonry']), 'the Stone arch');
     });
 
-    test(`AC-M23-77: ${view.name}: the sandbox: Menu first, no Help or Hint, the vehicle before Speed; a named save shows its cost alone`, async ({ page }) => {
+    test(`AC-M23-77: ${view.name}: the sandbox: Menu first, Help and no Hint, the vehicle before Speed; a named save shows its cost alone`, async ({ page }) => {
       await openToolbar(page, build.url(), 'river-crossing');
       await byTestId(page, 'levels-button').click();
       await byTestId(page, 'level-select-back').click();
       await openFreeBuild(page);
       const free = await controlBoxes(page);
       // Revised 2026-12-27 (S12: free Build adds Save a copy after cost; the user agreed)
-      expectRows(free, [...ROW_1_SANDBOX.slice(0, 2), 'free-save-copy', ...ROW_1_SANDBOX.slice(2)], row2(FIVE), 'the sandbox'); // Revised 2026-12-29 (S14): the sandbox gains Stone
+      // Revised 2026-12-30 (S20: Help is in Create too; the user agreed)
+      expectRows(free, [...ROW_1_SANDBOX.slice(0, 2), 'free-save-copy', 'help-button', ...ROW_1_SANDBOX.slice(2)], row2(FIVE), 'the sandbox'); // Revised 2026-12-29 (S14): the sandbox gains Stone
       await expectFirstRow(page, free, 'free-save-copy', 'the sandbox');
       await expect(byTestId(page, 'levels-button')).toHaveText('Menu');
       await page.evaluate(() => localStorage.clear());
       await openFive(page, build.url());
       await press(page, view, 'lay-road');
       const five = await controlBoxes(page);
-      expectRows(five, ROW_1_SANDBOX, row2(FIVE), 'a named save');
-      await expectFirstRow(page, five, 'analysis-toggle', 'a named save');
+      // Revised 2026-12-30 (S20: Help is in Create too; the user agreed)
+      expectRows(five, [...ROW_1_SANDBOX.slice(0, 2), 'help-button', ...ROW_1_SANDBOX.slice(2)], row2(FIVE), 'a named save');
+      await expectFirstRow(page, five, 'help-button', 'a named save');
       expect((await page.locator('.hud').innerText()).match(/\$[\d,]+/g), 'the cost alone').toEqual([money(await cost(page))]);
       for (const id of ['hud-budget', 'hud-bar', 'hud-left', 'hud-over-budget']) await expect(byTestId(page, id), id).toBeHidden();
     });
