@@ -15,7 +15,7 @@ The main campaign's coordinator chat reads this first. It settles decisions with
 **What's to be done, and in what order, is on the backlog board** ("The backlog" in `CLAUDE.md`). Don't list it here.
 
 ## In progress: how to resume
-**M35, show what unlocks after Level 2 (B-104):** built by Codex (da660896, on this branch; 650,969 bytes, M35 limit 651,099), reviewed 2026-12-31. A full run of every milestone (`npm run test:frozen -- test:all`, check `npm run test:status`) is under way; then open the PR with your yes. You are also play-testing: B-029, B-030, B-078, B-084, B-085, B-102.
+**M35, show what unlocks after Level 2 (B-104):** built by Codex (da660896, on this branch; 650,969 bytes, M35 limit 651,099), reviewed 2026-12-31. A full run of every milestone (`npm run test:frozen -- test:all`, check `npm run test:status`) is under way. You said (2026-12-31): if it all passes and there's nothing to ask you, open the PR and merge it. You are also play-testing: B-029, B-030, B-078, B-084, B-085, B-102.
 
 **The Help and Force Analysis redesign (B-098) is finished** (M30 to M33, all live; `docs/history/2026-12-31-planning.md`). Follow-ups are cards B-100 and B-101. **Next is yours to pick** from the board.
 
