@@ -15,7 +15,7 @@ The main campaign's coordinator chat reads this first. It settles decisions with
 **What's to be done, and in what order, is on the backlog board** ("The backlog" in `CLAUDE.md`). Don't list it here.
 
 ## In progress: how to resume
-**Nothing is in progress** (2026-12-31). No open PR or running build chat of ours.
+**M34, one name for each section (B-102), is built and tested** (2026-12-31); your yes is needed to open and merge the PR from this branch. Codex built it (`codex/m34-build`, ad35c02, already on this branch): 648,099 bytes, coverage 80.04% (floor 80%), lint, types, 942 unit and integration, the M34 tests and the changed older tests (47 logic, 227 browser) pass. After the merge: set the README row and card B-102, and you check the words in your play session (AC-M34-09).
 
 **The Help and Force Analysis redesign (B-098) is finished** (M30 to M33, all live; `docs/history/2026-12-31-planning.md`). Follow-ups are cards B-100 and B-101. **Next is yours to pick** from the board.
 
