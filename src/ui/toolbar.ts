@@ -75,7 +75,7 @@ export function mountToolbar(root: HTMLElement, game: Game, camera: Camera): Too
   erase.title = 'Erase tool (E): click a piece to remove it';
   const road = tool(button('lay-road', 'Lay road', () => b().layRoad()));
   const analysis = tool(button('analysis-toggle', 'Force Analysis', () => game.analysis.toggle()));
-  analysis.title = 'Force Analysis (F): see tension and compression; select a joint for its free body diagram';
+  analysis.title = 'Force Analysis (F): see how hard each piece works. In All the forces, select a joint to see its forces';
   const fit = iconise(button('fit-view', 'Fit view', () => root.dispatchEvent(new CustomEvent('fit-view'))), ICON_PX.toolbar);
   fit.title = 'Frame the whole scene again';
   const gridMenu = mountGridMenu(root, grid, fit, b);

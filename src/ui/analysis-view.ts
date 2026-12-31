@@ -4,7 +4,6 @@
 import type { Editor } from '../core/editor';
 import type { LevelSpec } from '../core/level';
 import { analyseDesign, deckFromDesign, levelVehicle, type DesignAnalysis, type LoadCase } from '../physics/static/analyse';
-import { sweepPositions } from '../physics/static/envelope';
 import { frontWheelsText, vehicleWheels, wheelNodeLoads } from '../physics/static/vehicle-loads';
 import { levelRoad } from '../physics/dynamic/simulation';
 import type { Governing } from '../physics/static/envelope';
@@ -323,20 +322,15 @@ export class AnalysisView {
 
   /** Plain-English description of what the current load case models (AC-M4-20, AC-M5-28). */
   explainer(): string {
-    const { editor } = this.source;
-    const level = this.source.vehicleLevel ?? this.source.level;
-    const v = levelVehicle(level);
-    const pct = (u: number) => `${Math.round(u * 100)}%`;
-    if (this.loadCase === 'self-weight') return "Self-weight: the bridge's own weight only.";
-    if (this.loadCase === 'vehicle') return `Self-weight + ${v.name} with its ${this.positionText(this.vehiclePosition)}.`;
-    const deck = deckFromDesign(level, editor.design);
-    const n = deck.length ? sweepPositions(deck, v).length : 0;
-    const r = this.stableResult;
-    const crit = r?.vehicleS;
-    const g = r?.critical;
-    const what = g ? `: ${g.kind === 'anchor' ? `soil anchor ${g.id} at ${pct(g.utilisation)} of its pull-out capacity` : `member ${g.id} at ${pct(g.utilisation)} of its capacity`}` : '';
-    const where = crit !== null && crit !== undefined ? ` The ${v.name.toLowerCase()} is drawn where the highest load occurs (${this.positionText(crit)})${what}.` : '';
-    return `Worst case: ${v.name} driven across in 0.1 m steps (${n} positions) plus self-weight. Each member shows its most severe force over the whole crossing, and each soil anchor its load at that position.${where}`;
+    if (this.loadCase === 'self-weight') return "Only the bridge's own weight.";
+    const ids = (this.source.vehicleLevel ?? this.source.level).vehicles ?? ['car'];
+    const plural = ids.length > 1 && ids[0] === 'truck';
+    const who = plural ? 'trucks' : vehicleWord(ids[0]);
+    if (this.loadCase === 'vehicle') return `The bridge's own weight, and the ${who} with ${plural ? 'their' : 'its'} ${this.positionText(this.vehiclePosition)}.`;
+    const g = this.stableResult?.critical;
+    const pct = g && `${Math.round(g.utilisation * 100)}%`;
+    const hardest = g ? ` Hardest of all: ${g.kind === 'anchor' ? `a soft ground support, at ${pct} of what it can hold` : `${pct} of its limit`}. The ${who} ${plural ? 'are' : 'is'} drawn there.` : '';
+    return `Each piece at its hardest moment as the ${who} ${plural ? 'drive' : 'drives'} across.${hardest}`;
   }
 
   /** Free body diagram of a joint or anchor in the current single load state. */
