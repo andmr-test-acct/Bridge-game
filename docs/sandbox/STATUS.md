@@ -11,11 +11,11 @@ For the sandbox coordinator (branch `claude/modest-babbage-mbzc29`). Updated 30 
 
 ## State
 - **Coordinator:** `session_017SqYsbzsWqDLBvHaPYDVh2`, since 2026-12-30. The campaign and Help chats have been told.
-- **Merged: Help in Create, Discover and Survive (B-099, S20),** PR #195, `main` 129312d, 648,005 bytes (1,995 under the limit). **Owed:** the user's play-test on a laptop and an iPad (AC-S20-13). No PR open. M33 (All the forces in plain words, campaign) changes the sandbox's Force Analysis words too.
+- **Merged: Help in Create, Discover and Survive (B-099, S20),** PR #195, `main` 129312d, 648,005 bytes (1,995 under the limit). **Owed:** the user's play-test on a laptop and an iPad (AC-S20-13). No PR open. M33 (All the forces in plain words, campaign) is merged too (#196, `main` d36222e, 648,107 bytes).
 - **S19 (B-097) is merged and published** (2026-12-30): [#193](https://github.com/andmr-test-acct/Bridge-game/pull/193), `ed7b5c9`. A stronger try on an unbroken bridge starts fresh, and the cards name what came before. Single file **640,988 of 650,000** (9,012 left, shared with the campaign). Also in it: the M30 and M31 size tests now check only the overall limit.
 - **Also merged since the last handoff:** B-036 (#189) and S18, B-077 (#190). Their record is in [sandbox-s18-s19.md](../history/sandbox-s18-s19.md).
 - **Waiting on the user (no action):** play-tests B-074 (tornado), B-010, B-011, B-012.
-- **Chats:** campaign coordinator `session_017SqYsbfXRt644dDPWJSvWc` (branch `claude/modest-pasteur-46ep1k`); Help and Force Analysis redesign `session_017SqYsekQhYoYi5goXD1Fj7`. The user asks for wording and criteria to be run past the Help chat before the next step.
+- **Chats:** campaign coordinator `session_017SqYsgC35g7q515EnYEKkJ` (branch `claude/modest-pasteur-46ep1k`); Help and Force Analysis redesign `session_017SqYsekQhYoYi5goXD1Fj7`. The user asks for wording and criteria to be run past the Help chat before the next step.
 - **How the user likes messages:** plain words, short, **one question at a time**, numbered options with a recommendation. Say what you would notice in the game, not how the code works.
 - `src/game.ts` doesn't grow with new features (`CLAUDE.md`). The player-facing names are "Build it" (Sandbox) and "Destroy it" / "Survive".
 - `npm run test:frozen -- test:acceptance --only S4,S19` runs the last commit only, and takes no second `--`.
