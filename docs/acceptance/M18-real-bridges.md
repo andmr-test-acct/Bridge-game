@@ -767,6 +767,7 @@ Agreed 2026-12-20 (the user: "1b, 2c, 3a, 4 as recommended, 5 yes, M18b3 as sugg
   - the sandbox picker offers "Train (28.0 t)" last; choosing it puts the three carriages on the road; `vehicleChoiceOf(['locomotive', 'wagon', 'wagon'])` is `'train'`; a lone locomotive or wagon is no choice (null).
   - Every message for the car, truck, heavy truck and two trucks is unchanged (the M5, M9 and M13 text fixtures pass as today).
 - **AC-M18-24** `[Browser]` (§4, §5; M14; M12). **The train's look.**
+  - *Revised 2026-12-31 (M33; the user agreed), [M33-all-the-forces.md](M33-all-the-forces.md):* the load cases read Just its own weight, Vehicle in one place and Whole crossing (AC-M33-01).
   - In Test mode and the replay on the Railway truss, three carriages are drawn: a locomotive and two wagons, body `#446655`, cream trim, wagons with roundels "1" and "2". `getDrawnVehicles()` reports types `locomotive`, `wagon`, `wagon`, numbers null, 1, 2.
   - In Force Analysis (vehicle load case) the train's ghost is drawn as three carriages over its 12 wheel points.
   - Contrast (M14's rule C4): the body against the scenery and each material at least the design check's figures (ΔE2000 ≥ 15 from every material colour; *computed in the design check, 2026-12-17*: at least 23.7 from every reserved and material colour).

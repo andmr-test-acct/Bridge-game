@@ -1,17 +1,17 @@
 # M33: All the forces in plain words (B-098, last campaign slice)
 
-**Status: draft, 2026-12-31. Not approved yet.**
+**Status: approved by you, 2026-12-31** (all seven decisions, as the help chat recommended).
 
 Words: section 4 of `docs/design/2026-12-help-and-forces-wording.md` on `claude/bold-archimedes-f3ne9j` (approved 2026-12-30).
 
-## Decisions for you
-1. **The soft ground label.** Recommended: **"Soft ground: 12.0 kN of 40.0 kN (30%)"**, and the label always stays on screen. The draft's "Soft ground support:" runs off the right edge.
-2. **A joint's own weight line.** Today "Self-weight: 3.22 kN". Recommended: **"The bridge's own weight: 3.22 kN"**.
-3. **Whole crossing, when a support is the hardest.** Recommended: **"Hardest of all: a soft ground support, at 122% of what it can hold."**
-4. **The toolbar tooltip.** Recommended: **"Force Analysis (F): see how hard each piece works. In All the forces, select a joint to see its forces"**.
-5. **A support's row.** The approved "Push from the support" reads badly ("…: 7.19 kN, pushes up"), and a support can hold down. Recommended: **"From the support"**.
-6. **A piece's row** says "M5 (Wood, compression)". Recommended: **squeezed, stretched, loose**, as when you point at a piece.
-7. **"3 overloaded (drawn thick)".** Recommended: **"3 over the limit (drawn thick)"**.
+## Decisions (you, 2026-12-31)
+1. **The soft ground label.** **"Soft ground: 12.0 kN of 40.0 kN (30%)"**, and the label always stays on screen. The draft's "Soft ground support:" runs off the right edge.
+2. **A joint's own weight line.** Today "Self-weight: 3.22 kN". **"The bridge's own weight: 3.22 kN"**.
+3. **Whole crossing, when a support is the hardest.** **"Hardest of all: a soft ground support, at 122% of what it can hold."**
+4. **The toolbar tooltip.** **"Force Analysis (F): see how hard each piece works. In All the forces, select a joint to see its forces"**.
+5. **A support's row.** The approved "Push from the support" reads badly ("…: 7.19 kN, pushes up"), and a support can hold down. **"From the support"**.
+6. **A piece's row** says "M5 (Wood, compression)". **squeezed, stretched, loose**, as when you point at a piece.
+7. **"3 overloaded (drawn thick)".** **"3 over the limit (drawn thick)"**.
 
 *2 to 7 were checked with the help chat, 2026-12-31.*
 
@@ -62,14 +62,14 @@ Everywhere All the forces appears: levels, the other sections and the compare vi
   - Under the sums: "These forces cancel out, so the joint stays still." It shows only when both sums read 0.00.
   - The numbers, kN, ΣFx, ΣFy, piece names and "pulls" and "pushes" stay.
   - Above 100%, the bar counts "3 over the limit (drawn thick)".
-- **AC-M33-05** `[Browser]`. **Soft ground on the bridge.** The label reads "Soft ground: 12.0 kN of 40.0 kN (30%)", in all three views. It's wholly on screen at the three sizes, on Soft ground and Marsh. It moves sideways only as far as it needs to.
+- **AC-M33-05** `[Browser]`. **Soft ground on the bridge.** The label reads "Soft ground: 12.0 kN of 40.0 kN (30%)", in all three views. It's wholly on screen at the three sizes, on Soft ground and Marsh. It moves sideways only as far as it needs to, and never covers its support. Checked with the longest label, over 100%.
 - **AC-M33-06** `[Browser]`. **Nothing else changes.** Every number is the same to the last digit shown. None of the old names in 01 to 05 is left in Force Analysis, and the toolbar tooltip reads as decision 4.
 - **AC-M33-07** `[Browser]`. **It fits.** All the forces stays at most 200 px high and scrolls inside (AC-M23-64). Every control is inside the strip's width, 44 px by touch as today. In the compare view the bar covers neither bridge.
 - **AC-M33-08** `[Logic]`. `bridge-game.html` grows by at most **300 bytes** over `main` at the start of the build, and stays within 650,000. *The throwaway, without the label's move or decisions 4 to 7, was 136 bytes smaller.*
 - **AC-M33-09** `[Manual]`. **You play it,** laptop and iPad: one level with soft ground, a joint, a support and the compare view. Watch: does each line make sense?
 
 ## Approved criteria this changes
-Dated notes go in each file once you approve.
+Each is marked in its own file.
 
 | Criterion | Change |
 |---|---|
@@ -81,4 +81,4 @@ Dated notes go in each file once you approve.
 | AC-M23-71, and the toolbar tooltips in `tests/fixtures/m14e/titles.json` | Force Analysis's tooltip |
 | AC-M23-72 | The words change; the numbers don't. `tests/fixtures/m23/forces-today.json` is recorded again, and its number fingerprints must stay the same |
 
-The sandbox's Force Analysis changes too, so its coordinator is told once you approve.
+The sandbox's Force Analysis changes too, so its coordinator was told.
