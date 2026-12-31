@@ -278,14 +278,7 @@ Each needs a dated revision and the user's yes.
 3. The look: a small plain line under the red message, and a wider panel after a failure.
 4. The physics addition for supports on a pass, as a separate slice. The campaign chat builds it after the new Help and before the result lines.
 
-## Who does what's left (the user, 2026-12-30)
-Live: the disaster's forces and end card stay (S18, #190), the new Help (M30, #191), support physics (M31, #192), stacked disasters (S19, #193). Merged 2026-12-30: the result lines and links (M32, #194).
-
-| Order | Slice | Chat |
-|---|---|---|
-| 1 | Help in Create, Discover and Survive (S20, B-099) | Sandbox: approved, tests written, ready to build |
-| 2 | All the forces in plain words | Campaign: criteria not written |
-
-**Size:** the sandbox's latest rough S20 is 648,057 bytes, which leaves about 1,900 of 650,000. The user told the sandbox chat not to hold S20 for All the forces: its size is sorted out later (2026-12-30). So there's no size check before S20 merges.
+## Status: finished, 2026-12-31
+All of it is merged and live: the disaster's forces and end card stay (S18, #190), the new Help (M30, #191), support physics (M31, #192), stacked disasters (S19, #193), result lines and links (M32, #194), Help in Create, Discover and Survive (S20, #195), and All the forces in plain words (M33, #196). The game file is 648,107 bytes of 650,000.
 
 **Changed since in M32** (approved in the campaign chat, 2026-12-30): "Estimate:" replaces "By our estimate," in Why; the link by Force Analysis's label is a small "?"; the support line on a pass may take two rows.
