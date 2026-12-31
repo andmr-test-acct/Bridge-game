@@ -12,8 +12,8 @@ Nothing else changes: no positions, sizes or limits.
 
 No earlier test changes apply during the tests phase.
 
-## m13-help-button.patch: not approved yet
+## m13-help-button.patch: approved by the user 2026-12-31, applied
 Found by PR #195's full CI. AC-M13-03 compares where the toolbar's buttons are in a level and in Create. Create now has Help, one Hint-width to
 the left of where a level has it (Create has no Hint), so the test must leave Help out of that comparison, as it already does Force Analysis.
-**Apply only after the user says yes.** The same run found View 25 px out of place at 1280: fixed in `src/ui/styles.css`, no test change.
+The same run found View 25 px out of place at 1280: fixed in `src/ui/styles.css`, no test change.
 
