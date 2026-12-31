@@ -36,7 +36,7 @@ export function startState(progress: Progress, packs: readonly PackDef[] = PACKS
 }
 
 /** Discover, Create and Survive open once levels 1 and 2 each have a star (M27, AC-M27-08). */
-export const signsOpen = (progress: Progress, packs: readonly PackDef[] = PACKS): boolean =>
+export const signsOpen = (progress: Pick<Progress, 'stars'>, packs: readonly PackDef[] = PACKS): boolean =>
   packs.find((p) => p.id === 'main')!.levels.slice(0, 2).every((l) => progress.stars(l.id));
 
 /** What Continue goes back to: the last bridge you changed (M24). */

@@ -1,5 +1,6 @@
 // The opening screen (M20c1; M27 AC-M27-07 to 09): the scenery, the title on its two boards, the message once every open
 // level is passed, Continue, and four signs hung under the front bridge. The scenery and the words are made when the screen shows; the scenery goes when it's left.
+import { NEW_SECTIONS } from '../game/whats-new';
 import type { Game } from '../game';
 import { PACKS } from '../levels/packs';
 import { siteOf } from '../sandbox/sites';
@@ -15,12 +16,13 @@ export { el }; // for the sandbox's list
 export const PLAY = '<svg class="play" viewBox="0 0 12 14" aria-hidden="true"><path d="M1.5 1.5v11L11 7z" fill="#fff" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg>';
 
 /** Each sign's test id, name, line and icon. */
-const SIGNS = [
+export const SIGNS = [
   ['menu-play', 'Build', 'Levels to solve', 'M2 18l6-11h8l6 11zM8 7l4 11 4-11'],
   ['menu-discover', 'Discover', 'Famous bridges', 'M2 16h20M6 4v17M18 4v17M2 15q3-1 4-11 6 14 12 0 1 10 4 11'],
   ['menu-sandbox', 'Create', 'No budget, no limits', 'M4 20l1-5L16 4l4 4L9 19zM14 6l4 4'],
   ['menu-survive', 'Survive', 'Disasters!', 'M2 12h5l3 3-2 6M14 21l1-7 7-1M9 3l2 4M16 4l-2 3'],
 ] as const;
+export const signIcon = (path: string) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg>`;
 const LOCK = 'M6 11h12v10H6zM8 11V8a4 4 0 0 1 8 0v3';
 
 /** Every sign open, for tests; never in the production build. */
@@ -122,7 +124,8 @@ export function mountOpening(game: Game): { menu: HTMLElement; update(shown: boo
         const sign = signs.children[i] as HTMLElement;
         const locked = i > 0 && !all;
         sign.ariaDisabled = locked ? 'true' : null;
-        sign.innerHTML = `<b><span${locked ? ' data-testid="menu-lock"' : ''} aria-hidden="true"><svg viewBox="0 0 24 24"><path d="${locked ? LOCK : icon}"/></svg></span>${name}</b><small>${locked ? 'Unlocked after Level 2' : line}</small>`;
+        sign.innerHTML = `<b><span${locked ? ' data-testid="menu-lock"' : ''} aria-hidden="true">${signIcon(locked ? LOCK : icon)}</span>${name}</b><small>${locked ? 'Unlocked after Level 2' : line}</small>`;
+        if (i && game.whatsNew.isNew(NEW_SECTIONS[i - 1])) sign.append(el('span', { 'data-testid': 'menu-new' }, 'New'));
       });
       signs.firstElementChild!.className = target ? '' : 'primary';
     },
