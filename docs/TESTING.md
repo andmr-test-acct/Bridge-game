@@ -1,6 +1,6 @@
 # Testing Strategy
 
-**Status:** Draft, awaiting approval.
+**Status:** in use. Later changes are dated where they were made.
 
 This project uses test-driven development at two levels:
 
@@ -15,7 +15,7 @@ The acceptance criteria for every milestone are in [`docs/acceptance/`](acceptan
 
 | Layer | Purpose | Scope | Tool | Location | Written |
 |---|---|---|---|---|---|
-| **Acceptance** | Proves a milestone meets its agreed criteria | Behaviour at whatever level the criterion describes | Vitest (logic) or Playwright (browser) | `tests/acceptance/mXX/` | Before the milestone's build starts |
+| **Acceptance** | Proves a milestone meets its agreed criteria | Behaviour at whatever level the criterion describes | Vitest (logic) or Playwright (browser) | `tests/acceptance/mXX/`, `sNN/` | Before the milestone's build starts |
 | **Unit** | One function or class on its own | A single module, with no DOM and no other subsystems | Vitest | `tests/unit/` (mirrors `src/`) | Test-first, during the build |
 | **Integration** | Several real modules working together | Two or more subsystems with no fakes between them, such as editor, model and cost, or simulation, vehicles and objectives | Vitest (jsdom where needed) | `tests/integration/` | Test-first, during the build |
 | **End-to-end (user workflow)** | A complete player journey through the real UI | The built app in a real browser | Playwright | `tests/e2e/` | When a milestone makes the workflow possible, extended in later ones |
@@ -94,6 +94,9 @@ These are the player journeys that E2E tests cover. Each one starts in the miles
 | **WF-09** | **Pier trade-off.** On a river level, pass both with a pier and without one, and check that the cost and stars reflect each choice | M6 | M11 |
 | **WF-10** | **Offline single file.** Open `bridge-game.html` from `file://` with the network turned off, play level 1 to a win, then reload and check that progress was kept | M6 | — |
 | **WF-12** | **Build on a tablet** (iPad emulation). Pan and zoom with two fingers, drag-place a truss including joining onto a member's span, delete with the toolbar button, then undo and redo. The design and cost display stay consistent | M12 | — |
+| **WF-13** | **From the opening.** Pass level 1; Continue then names level 2, also after a reload | M20 | — |
+| **WF-14** | **The grid.** The grid message, the grid menu and a piece on the chosen grid | M20 | — |
+| **WF-15** | **Results.** Test in slow motion, read your best, go on, and come back for less | M20 | — |
 | **WF-11** | **Full campaign.** Starting from a fresh profile, pass levels 1 to 10 in order by loading each reference solution through the UI. Every level unlocks in turn and no errors occur | M11 | — |
 
 ## 6. Conventions
@@ -105,7 +108,7 @@ These are the player journeys that E2E tests cover. Each one starts in the miles
   tests/
     unit/          mirrors src/ (e.g. tests/unit/physics/static/stiffness.test.ts)
     integration/   by subsystem pair/group (e.g. editor-cost.test.ts, sim-objectives.test.ts)
-    acceptance/    m02/ … m11/  (one folder per milestone)
+    acceptance/    m02/ … m34/, s01/ … s20/  (one folder per milestone)
     e2e/           wf01-editing.spec.ts …
     fixtures/      designs/*.json, levels/*.json with hand-calculated expected values
     milestones.json
@@ -135,7 +138,7 @@ These are the player journeys that E2E tests cover. Each one starts in the miles
 - **Browser tests read state, not pixels.** They inspect game state through a test hook, `window.__bridgeTest`, which only exists in test builds. Screenshot comparisons are avoided because they tend to fail randomly.
 - **Physics oracles:** physics tests compare against values worked out by hand or with an independent method, stored next to each fixture with its tolerance.
 - **Coverage targets:**
-  - at least 90% of lines for `core/`, `physics/`, `scoring/`, `learning/diagnosis/` and `validation/`;
+  - at least 90% of lines for `core/`, `physics/`, `scoring/`, `learning/diagnosis/`, `validation/` and `sandbox/`;
   - at least 80% of lines overall, measured by unit and integration tests together.
 - **Who can change what:**
   - Acceptance criteria and their tests change only with your approval.
