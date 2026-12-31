@@ -1,6 +1,6 @@
 # M35: show what unlocks after Level 2 (B-104)
 
-**Draft · 2026-12-31. Waiting for your approval. One slice, one PR.**
+**Approved by the user · 2026-12-31, including the changes to older tests below. One slice, one PR.**
 
 **Your decisions (2026-12-31):** a one-time card as soon as you pass Level 2; the wording below; a New mark on each section until you first open it; people who already passed Level 2 get the marks but no card; the size limit is raised to 700,000 bytes.
 
