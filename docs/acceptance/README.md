@@ -1,6 +1,6 @@
 # Acceptance Criteria
 
-**Status:** Draft. Each milestone needs your approval before its build starts.
+Each milestone needs your approval before its build starts.
 
 There is one file per milestone. Each criterion traces back to a section of [REQUIREMENTS.md](../REQUIREMENTS.md). The process and the test layers are described in [TESTING.md](../TESTING.md).
 
@@ -40,16 +40,42 @@ There is one file per milestone. Each criterion traces back to a section of [REQ
 | M32 A line about forces on the result, and "What does this mean?" (B-098) | [M32-result-lines.md](M32-result-lines.md) | **Done 2026-12-30** (PR #194); you played it |
 | M33 All the forces in plain words (B-098) | [M33-all-the-forces.md](M33-all-the-forces.md) | **Done 2026-12-31** (PR #196); built by Codex, you played it |
 | M34 One name for each section (B-102) | [M34-one-name.md](M34-one-name.md) | Merged 2026-12-31 (PR #197, built by Codex); your word check owed |
-| S20 Help in Create, Discover and Survive (B-099) | [S20-help-elsewhere.md](S20-help-elsewhere.md) | **Built 2026-12-30**; your play-test owed (AC-S20-13) |
-| M27+ Post-MVP | Criteria will be written when each feature is planned | — |
+| S20 Help in Create, Discover and Survive (B-099) | [S20-help-elsewhere.md](S20-help-elsewhere.md) | **Merged 2026-12-31** (PR #195); your play-test owed (AC-S20-13) |
+| M35 onwards | Criteria are written when a feature is planned | — |
 
-Milestone numbers are IDs, not build order. The build order is in REQUIREMENTS §16.
+Milestone numbers are IDs, not build order. What's next is on the backlog board ("The backlog" in `CLAUDE.md`).
+
+## Sandbox milestones (S)
+
+Create and Survive. S20 is in the table above. "Destroy it" is the older name for Survive.
+
+| Milestone | File | Status |
+|---|---|---|
+| S1 Expanded sandbox | [S1-sandbox.md](S1-sandbox.md) | **Done**, signed off 2026-12-24 (PRs #107, #116, #118, #124, #125) |
+| S2 Sandbox screen | [S2-sandbox-screen.md](S2-sandbox-screen.md) | **Done** 2026-12-25 (PRs #129, #132) |
+| S3 Disaster engine and earthquake | [S3-disaster-engine.md](S3-disaster-engine.md) | **Done** 2026-12-26 (PRs #137, #138) |
+| S4 Destroy it | [S4-destroy-it.md](S4-destroy-it.md) | Merged 2026-12-26 (PR #142); you played it (B-007) · **Done** 2026-12-31 |
+| S5 Monster | [S5-monster.md](S5-monster.md) | Merged (PRs #144, #145; redrawn in #155); you played it (B-008) · **Done** 2026-12-31 |
+| S6 Sandbox landing | [S6-landing.md](S6-landing.md) | **Done** (PR #146) |
+| S7a Save a copy | [S7a-save-a-copy.md](S7a-save-a-copy.md) | Merged 2026-12-27 (PR #150); your play-test is owed (AC-S7-08, B-011) |
+| S8 Monster truck | [S8-monster-truck.md](S8-monster-truck.md) | **Done** (PR #149) |
+| S9 Rock fall and meteor | [S9-rock-fall.md](S9-rock-fall.md) | Merged (PRs #153, #158); you played it (B-009) · **Done** 2026-12-31 |
+| S10 Snowstorm and avalanche | [S10-snowstorm.md](S10-snowstorm.md) | **Done** 2026-12-29 (PRs #180, #181); a play of the published game is still worth doing (B-031) |
+| S11 Destroy it's buttons | [S11-destroy-buttons.md](S11-destroy-buttons.md) | Merged 2026-12-27 (PR #154); your play-test is owed (AC-S11-07, B-010) |
+| S12 Save your free build | [S12-save-free-build.md](S12-save-free-build.md) | Merged 2026-12-27 (PR #162); your play-test is owed (AC-S12-09, B-012) |
+| S13 Plain words first | [S13-plain-words.md](S13-plain-words.md) | **Done** 2026-12-28 (PR #169) |
+| S14 More places to build | [S14-more-sites.md](S14-more-sites.md) | **Done** 2026-12-29 (PR #174) |
+| S15 Ready-made bridges | [S15-ready-bridges.md](S15-ready-bridges.md) | **Done** 2026-12-29 (PR #176) |
+| S16 Try a heavier vehicle | [S16-heavier-vehicle.md](S16-heavier-vehicle.md) | **Done** 2026-12-29 (PR #177) |
+| S17 Tornado | [S17-tornado.md](S17-tornado.md) | Merged 2026-12-30 (PRs #185, #187); you played it (AC-S17-13); **Done** 2026-12-31 |
+| S18 The disaster stays until you change the bridge | [S18-keep-disaster.md](S18-keep-disaster.md) | **Done** 2026-12-30 (PR #190) |
+| S19 Stronger tries start fresh | [S19-stacked-disasters.md](S19-stacked-disasters.md) | **Done** 2026-12-30 (PR #193) |
 
 ## Format
 
 Each criterion is written like this:
 
-> **AC-Mxx-nn** `[Level]` (§ref). *Given* a starting situation, *when* an action happens, *then* this result can be observed.
+> **AC-Mxx-nn** (or **AC-Sx-nn**) `[Level]` (§ref). *Given* a starting situation, *when* an action happens, *then* this result can be observed.
 
 **Levels:**
 

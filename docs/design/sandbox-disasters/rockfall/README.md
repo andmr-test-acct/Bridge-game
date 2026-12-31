@@ -68,7 +68,7 @@ Each has a laptop (1280 × 800) and an iPad (1024 × 768) version; change `-lapt
 **Colours** (each fill at least ΔE2000 18 from every colour in the brief's §1.1, the ramps at 101 steps, the grape and the Where mark): rock slate `#5c7a7a` (18.8, closest the load arrows), meteor `#8a76a0` (19.5), trail `#ff74c8` (24.3), glow `#fff0fa` (19.0). Greys were all too close to "slack" or "broken", hence the teal slate. Outlines are the ink.
 
 ## 3. Evidence
-Run on **S3's engine as merged** (`main` 706284f) with the monster patch and a rock body added ([s3-rock.patch](src/s3-rock.patch)). Script: [rock-evidence.test.ts](src/rock-evidence.test.ts). "Cut" means the road no longer joins the banks within 8 s. Each bridge got **seeds 1 to 20**: the spot is S5's `surprise(seed)`, and the slants come from the same seed. **Waiting** means the car sets off as the rocks are called (as S4 starts); **midway** means the call comes when the car's front reaches the middle. Contact is a spring of 200 kN per metre of overlap, softer as it bounces away (the weather chat's figure).
+Run on **S3's engine as merged** (`main` 706284f) with the monster patch and a rock body added ([s3-rock.patch](src/s3-rock.patch)). Script: [rock-evidence.test.ts](https://github.com/andmr-test-acct/Bridge-game/blob/claude/modest-babbage-mbzc29/docs/design/sandbox-disasters/rockfall/src/rock-evidence.test.ts). "Cut" means the road no longer joins the banks within 8 s. Each bridge got **seeds 1 to 20**: the spot is S5's `surprise(seed)`, and the slants come from the same seed. **Waiting** means the car sets off as the rocks are called (as S4 starts); **midway** means the call comes when the car's front reaches the middle. Contact is a spring of 200 kN per metre of overlap, softer as it bounces away (the weather chat's figure).
 
 **How often the road stays open, of 20** (waiting / midway). [Output](src/evidence-rocks.txt), [meteor output](src/evidence-meteor.txt).
 
@@ -103,7 +103,7 @@ Run on **S3's engine as merged** (`main` 706284f) with the monster patch and a r
 - S5's "no call during a visit", minimum run length and confetti-with-traffic-off rules need "or rock fall" added.
 
 ## 5. Size
-Single-file build, over the monster round 3 trial (`codex/sb-prototype` with [round3-trial.patch](../monster/src/round3-trial.patch), 493,498 bytes). Patch: [rockfall-trial.patch](src/rockfall-trial.patch), on top of round 3.
+Single-file build, over the monster round 3 trial (`codex/sb-prototype` with [round3-trial.patch](https://github.com/andmr-test-acct/Bridge-game/blob/claude/modest-babbage-mbzc29/docs/design/sandbox-disasters/monster/src/round3-trial.patch), 493,498 bytes). Patch: [rockfall-trial.patch](src/rockfall-trial.patch), on top of round 3.
 
 | | Bytes |
 |---|---:|
@@ -141,5 +141,5 @@ Recommendations first. "All as recommended" is enough.
 9. **Size:** allow **6,500** for S9 (measured 6,656, about 6,000 after the cuts), in the limit raise? *Recommend yes,* with the first cuts made. The other choice is a plainer look (about 5,500: no meteor face, shadow, path or speed lines).
 
 ## To rebuild
-- **Evidence:** apply [s3-rock.patch](src/s3-rock.patch) to `main` (706284f), put [rock-evidence.test.ts](src/rock-evidence.test.ts) in `tests/unit/`, then `OUT=out.txt [KIND=meteor] [MASSES=2,45] [METEORS=push:35,remove:0.6] [SEEDS=20] [ONLY=regex] npx vitest run --project unit tests/unit/rock-evidence.test.ts`.
-- **Pictures:** apply round 3's patch, then [rockfall-trial.patch](src/rockfall-trial.patch), to `codex/sb-prototype` (ee1cdcc), `npm run build:single`, then [rock-shot.cjs](src/rock-shot.cjs) (paths inside are the scratch ones).
+- **Evidence:** apply [s3-rock.patch](src/s3-rock.patch) to `main` (706284f), put [rock-evidence.test.ts](https://github.com/andmr-test-acct/Bridge-game/blob/claude/modest-babbage-mbzc29/docs/design/sandbox-disasters/rockfall/src/rock-evidence.test.ts) in `tests/unit/`, then `OUT=out.txt [KIND=meteor] [MASSES=2,45] [METEORS=push:35,remove:0.6] [SEEDS=20] [ONLY=regex] npx vitest run --project unit tests/unit/rock-evidence.test.ts`.
+- **Pictures:** apply round 3's patch, then [rockfall-trial.patch](src/rockfall-trial.patch), to `codex/sb-prototype` (ee1cdcc), `npm run build:single`, then [rock-shot.cjs](https://github.com/andmr-test-acct/Bridge-game/blob/claude/modest-babbage-mbzc29/docs/design/sandbox-disasters/rockfall/src/rock-shot.cjs) (paths inside are the scratch ones).

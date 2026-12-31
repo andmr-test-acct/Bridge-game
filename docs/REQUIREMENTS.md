@@ -1,7 +1,7 @@
 # Bridge Builder: Requirements
 
-**Status:** Draft v1. The requirements are agreed, but no implementation has started yet.
-**Scope tags:** **[MVP]** means it is in the first playable version. **[Future]** means it is planned, with groundwork laid in the MVP.
+**Status:** the original plan, agreed before building began. The game has since grown well past the MVP. Later changes are dated where they were made, but most sections still read as the plan did at the time. For what's built, see [the status of every milestone](acceptance/README.md); what's next is on the backlog board. Where this file and a milestone's approved criteria differ, the criteria are right. *Revised 2026-12-31 (documentation review).*
+**Scope tags:** **[MVP]** means it was in the first playable version. **[Future]** means it was planned for later, with groundwork laid in the MVP. **[Built]** and **[Partly built]** mark what has been added since.
 
 ---
 
@@ -47,7 +47,12 @@ Bridge Builder is a 2D side-view bridge-building puzzle game that runs in the br
 ---
 
 ## 2. Game flow [MVP]
-- The screens go in this order: Main menu, then Level select, then **Build mode**, then **Test mode**, then the Result screen.
+*Revised 2026-12-31 (documentation review; M27 and S6):*
+- The opening screen has four signs, **Build**, **Discover**, **Create** and **Survive**, and **Continue** when there's a bridge to go back to. Discover, Create and Survive open once levels 1 and 2 each have a star.
+- **Build:** Level select, then **Build mode**, then **Test mode**, then the Result screen. There are two sets of levels: First bridges, and Bridges of the world, which opens once 8 of the First bridges have a star.
+- **Discover:** famous bridges, already built, to look at, test and change.
+- **Create:** choose a place to build with no budget, or remix a level you've passed. Saved copies go to My bridges.
+- **Survive:** pick a bridge, set a disaster on it and see whether it stands.
 - Level select shows a grid of levels with the stars earned (stars earned only with help are semi-solid) and which levels are locked.
 - A level unlocks once the one before it has been passed with at least ★.
 - Each level saves the player's **last design** and their **best-scoring design**.
@@ -69,6 +74,7 @@ This is a static structural analysis that runs in build mode without starting th
   - (b) The vehicle parked at a point the player chooses with a slider along the deck.
   - (c) A **worst-case envelope**: the vehicle is swept across the deck, and each member's highest force is kept.
   - Environmental loads are added as extra load cases when a level has them (§10).
+- *Revised 2026-12-31 (documentation review; M23 and M33):* Force Analysis now has three views: **How hard?** (shown the first time: the test's green, amber and red, with stripes near the limit), **Stretched or squeezed?** and **All the forces** (the member view and joint diagrams below). The words on screen have changed too; see [M23](acceptance/M23-force-analysis.md) and [M33](acceptance/M33-all-the-forces.md).
 - **Member view:** members in **blue** are in tension and members in **red** are in compression. The stronger the colour, the closer the member is to its limit. Hovering over a member shows its force in kN, its capacity, and how much of that capacity it is using.
 - **Joint free body diagram:** clicking a joint isolates it. The view then draws a force arrow for each connected member, plus any applied load and support reaction. The arrows are to scale and labelled. A panel shows that the forces balance, with the horizontal total (ΣFx) and the vertical total (ΣFy) both close to 0. The applied load is broken into its parts: the joint's share of self-weight, and each vehicle wheel pressing on it (AC-M5-26).
 - Force Analysis opens on the **worst case**, the usual question being "will it hold?" (AC-M5-27).
@@ -212,7 +218,8 @@ Each level is a JSON file. It holds the terrain, anchors, build area, budget, al
 ### 9.3 Possible later upgrade [Future]
 An optional "Ask why" panel could send the failure data to an LLM for a tailored explanation. The rule engine stays the default because it works offline and always gives the same answer.
 
-## 10. Environmental loads [Future]
+## 10. Environmental loads [Partly built]
+*Revised 2026-12-31 (documentation review):* Survive has disasters: an earthquake, a monster, a rock fall (with a meteor), a snowstorm (with an avalanche) and a tornado. They are timed events in `src/physics/events/`, not the level `LoadModifier` entries described below; see the sandbox criteria in [acceptance/](acceptance/README.md). Loads on campaign levels, such as wind, aren't built.
 - **`LoadModifier`** entries in the level JSON have the form `{ type, params, seed }`. Both solvers apply them, so they show up in Force Analysis as well as in Test mode. The hook for this exists from the MVP.
 - **Wind** pushes sideways on each member, in proportion to the member's exposed length and the wind speed. It has a steady part plus **seeded gusts**, so the wind is the same on every play. A wind sock and arrows show it on screen.
 - **Other loads** can use the same interface later:
@@ -230,12 +237,12 @@ Each feature lists the groundwork that goes into the MVP so it can be added late
 |---|---|---|
 | Levels as data | New levels need only JSON, no code | Versioned level schema with a validator and migrations |
 | Level editor [Future] | Build terrain, anchors and budgets in the game, then play-test them | Levels and designs share one model, so the editor reuses the builder |
-| Level packs [Future] | Themed groups of levels | A `pack` field, and level select groups levels by pack |
+| Level packs [Built] | Themed groups of levels | A `pack` field, and level select groups levels by pack |
 | Optional challenges [Future] | Goals such as no steel, under 20 parts, peak stress ≤ 70%, no hints, or survive wind | A pluggable objective registry, and `SimResult` records the metrics these need |
 | Environmental variants [Future] | New difficulty tiers for existing levels | The `LoadModifier` hook |
 | Procedural levels and a daily challenge [Future] | Endless levels to play | All randomness is seeded, and the validation pipeline is reused (§12) |
-| Sandbox [Future] | Unlimited budget and every material | Budgets and material limits are level fields |
-| Design gallery [Future] | Several saved designs per level, compared by cost and stress | Storage holds named designs |
+| Sandbox (Create) [Built] | Unlimited budget and every material | Budgets and material limits are level fields |
+| Design gallery [Partly built] | Several saved designs per level, compared by cost and stress. Built so far: named copies in My bridges | Storage holds named designs |
 | Sharing [Future] | Export and import designs or levels as JSON or a URL | All state is plain JSON |
 | Difficulty metadata | Sort and filter levels by difficulty | `difficulty` and `tags` fields |
 | Touch, tablet and trackpad controls (**M12**, built after M5) | Drag to place, with snapping visible before you release. Finger-sized snap areas. Connecting to the middle of a member. Two-finger pan and pinch zoom. The mouse wheel and trackpad pinch zoom; sideways trackpad swipes pan. Arrow and `+`/`−` keys. Test mode and Force Analysis usable by touch. A Cancel button. A layout that suits an iPad. Criteria are in [acceptance/M12-touch.md](acceptance/M12-touch.md) | All camera and builder input lives in `src/ui/` and is separate from the core editor, so the work stays in the input layer |
@@ -356,9 +363,11 @@ There are three supported ways to run the game, and all of them are built from t
 - All asset paths are relative, using Vite `base: './'`, so the same build works from `file://`, from localhost and from a GitHub Pages subpath.
 - **Known limitation:** progress saved in `localStorage` belongs to the browser and the page's origin. For the single file, progress can reset if the file is moved, the browser is changed or site data is cleared. Exporting and importing progress to a file is a possible **[Future]** fix, but it isn't planned for now.
 
+*Revised 2026-12-31 (documentation review):* all three work today. The game is live at <https://andmr-test-acct.github.io/Bridge-game/>.
+
 **GitHub Actions workflows**
 - **CI** runs on pull requests, on pushes to `main`, and on demand; changes that only touch docs (`docs/**`, `*.md`, `.claude/**`) don't start it (changed 2026-11-30, when the free Actions minutes ran out). It runs lint, type checks, unit tests and level validation (§12), then builds both outputs. It uploads `bridge-game.html` as a downloadable workflow artifact, so the latest single file can be fetched from GitHub without Node.
-- **Deploy** publishes `dist/` to GitHub Pages on pushes to the default branch. It is skipped until the repository is public and Pages is turned on, so it never fails before then.
+- **Deploy** publishes `dist/` to GitHub Pages on pushes to the default branch. It is skipped while the repository is private or Pages is off. *Revised 2026-12-31:* the repository is public and Pages is on, so every merge to `main` reaches players.
 
 ---
 
@@ -384,6 +393,14 @@ Development is test-driven. Each milestone has **acceptance criteria**, written 
 ## 16. Milestones
 Milestone numbers are IDs. This list is in build order, and M12 is built straight after M5.
 
+*Revised 2026-12-31 (documentation review):* the numbered list and its bullets are the plan as written, up to M19, so words such as "tests next" date from then. Every milestone's status is in [acceptance/README.md](acceptance/README.md). Added since:
+- **M20 to M22:** the visual redesign, safer saves, and the sandbox joined to the game.
+- **M23:** learning as you play (introductions, Help, Help me fix it, Force Analysis and the toolbar).
+- **M24 and M25:** small fixes and a smaller game file.
+- **M26 to M29:** Discover's famous bridges, and the new opening screen.
+- **M30 to M34:** the new Help, Force Analysis in plain words, and one name for each section.
+- **S1 to S20:** Create and Survive.
+
 1. **Requirements document.** This file.
 2. **Scaffold.**
    - Vite, TypeScript, Vitest and ESLint, plus the canvas and a camera that can pan and zoom, showing a grid and terrain.
@@ -407,6 +424,6 @@ Milestone numbers are IDs. This list is in build order, and M12 is built straigh
 - **M18: Bridges of the world** (criteria approved 2026-12-19; tests next). A second pack of nine levels, each inspired by a real bridge type at a real kind of site (stone arch, covered wooden truss, stone viaduct, tied arch, railway truss, steel arch, cable-stayed, cantilever, suspension), with a bridge card naming a real bridge after each pass. Adds level packs, stone (a material that mostly pushes), the train, towers and a ship channel. Slices M18a1 to M18d2; a tenth level, "Stone towers", is backlog (M18e). See [acceptance/M18-real-bridges.md](acceptance/M18-real-bridges.md).
 - **Heavy loads pack** (*dropped 2026-12-24, the user: M17's challenges and the sandbox cover heavier loads*). Heavier loads (truck, heavy truck, convoys, the train) on longer spans where they matter, with normal stars, and optional sequel sites that reuse a level-1-to-10 site with a heavier load and a "Start from your bridge" button. Prompt: `docs/ideas/heavy-loads-pack-planning-prompt.md`.
 - **M19: Usability after the independent review** (agreed 2026-12-21; provisional number; not yet planned). Starts after M18b3, with M18 paused. **M19a Editing:** a universal Erase tool, main levels opening on Grid 0.5 m, a "Lay road" action, seeded edit tests. **M19b First steps:** a guided Level 1, plain-English hints with the engineering detail kept behind "Why?", a card for an unsupported road, Force Analysis discovery (how to inspect, a plain legend). Then a play-test with fresh adults, then M18 resumes. Record: `docs/ideas/2026-12-review-direction.md`.
-- **Post-MVP (milestones M15 onwards), roughly in this order:** wind and other environmental loads, then challenge objectives, the level editor, sandbox mode, the procedural generator and daily challenge, and finally sharing.
+- **Not yet built from the original post-MVP list** (*revised 2026-12-31*): wind and other loads on campaign levels, the bonus challenges (M17b), the level editor, the procedural generator and daily challenge, and sharing.
 
 **Backlog:** the live list is the backlog board (link and rules in `CLAUDE.md`, "The backlog"); `docs/BACKLOG.md` is a dated copy. The table that stood here, with its longer notes, is unchanged in `docs/history/REQUIREMENTS-backlog-to-2026-12-28.md`.

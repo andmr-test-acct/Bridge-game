@@ -4,7 +4,7 @@ A 2D bridge-building browser game, built milestone by milestone, test-first. Typ
 
 ## Which chat are you?
 - **Campaign coordinator** (branch `claude/modest-pasteur-46ep1k`): the levels, the main screens and engineering. Settles decisions with the user, reviews other chats' work, and opens and merges the pull requests they approve. Start by reading `docs/PLANNING-SESSION.md`.
-- **Sandbox coordinator** (branch `claude/modest-babbage-mbzc29`): the same for free build and Destroy it. Start by reading `docs/sandbox/STATUS.md` on that branch.
+- **Sandbox coordinator** (branch `claude/modest-babbage-mbzc29`): the same for Create and Survive. Start by reading `docs/sandbox/STATUS.md` on that branch.
 - **Planning chat**: criteria, failing acceptance tests and design docs, for a coordinator. Never changes `src/`. Start by reading `docs/PLANNING-SESSION.md`.
 - **Build chat** (a `claude/bridge-mNN-build` branch): builds a milestone in `src/`. Start by reading `docs/BUILD-SESSION.md`.
 - **Anything else** (like ways of working): say which branch you're on and what you'll change before changing it.

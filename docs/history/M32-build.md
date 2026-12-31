@@ -1,5 +1,5 @@
 ## M32, the result's line about forces and "What does this mean?" (B-098): built on `claude/bridge-m32-build` (2026-12-30); no PR; the user plays it first
-- **What:** AC-M32-01 to 09 and 11 ([M32-result-lines.md](acceptance/M32-result-lines.md)). New: `learning/result-forces.ts`, `ui/result-forces.ts`, `game/help-link.ts`.
+- **What:** AC-M32-01 to 09 and 11 ([M32-result-lines.md](../acceptance/M32-result-lines.md)). New: `learning/result-forces.ts`, `ui/result-forces.ts`, `game/help-link.ts`.
 - **Choice made:** the view's "What does this mean?" sits under How hard?'s scale (under the key in the other views): beside the tabs it wrapped their labels on the iPad.
 - **Size:** 645,127 bytes, +4,139 on `main` ed7b5c9 (limit 4,300).
 - **Outside levels:** Create and Discover get no count and no link in Help me fix it (`tests/unit/learning/fix-places.test.ts`).
