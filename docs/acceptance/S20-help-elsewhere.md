@@ -118,4 +118,4 @@ The test-writer lists any other old test that expects no Help (known: the M26, M
 ## As built (2026-12-30)
 - 647,891 bytes, **+2,764** over `main` with M32 (645,127): within the 3,000.
 - The CSS fixes in the notes above are in. Help's words for outside the levels are in `src/ui/help-panel.ts` and `SURVIVE_TIPS` in `src/learning/intros.ts`.
-
+- From PR #195's full CI: on an unsaved Create site at 1200 to 1365 px wide, Help moved View 25 px. Fixed with a 172 px cost slot there (648,005 bytes, +2,878).

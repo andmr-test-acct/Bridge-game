@@ -2294,6 +2294,7 @@
 #ui .toolbar [data-testid='free-save-copy'][aria-disabled='true'] { opacity: .6; }
 #ui #free-copy-notice { z-index: 22; }
 /* S20: room for Help in an unsaved Create site, so nothing moves from where a level has it. */
+@media (min-width: 1200px) and (max-width: 1365.98px) { #ui .toolbar.free-copy .hud { width: 172px; } }
 @media (max-width: 1199.98px) {
   #ui .toolbar.free-copy .hud { width: 64px; }
   #ui .toolbar [data-testid='free-save-copy'] { width: 80px; padding: 2px 3px; }
