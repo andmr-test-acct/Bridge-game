@@ -237,6 +237,7 @@ The project owner's decisions on the expanded sandbox, newest last. Kept by a Cl
 | 2026-12-30 | The user | **S20 and All the forces:** "Don't worry about all the forces. We'll fix its size later": S20 doesn't need to leave it room; no size check with the campaign before merging |
 | 2026-12-31 | The user | **S20 build, three changes:** "Yes to all three": AC-S20-09's Traffic line says "Reset lets you change it"; M32's unit test `fix-places.test.ts` is deleted (Create and Discover now have the count and link); S20 joins CI group g in `ci-workflow.test.ts` |
 | 2026-12-31 | The user | **S20, AC-M13-03:** yes to leaving Help out of the comparison between a level's toolbar and Create's, then merge PR #195 once checks pass |
+| 2026-12-31 | The user | **Play-tests:** "I've played all including tornado": S4, S5, S9 and S17 (asked about those four; S20 not included). Mark them done, fix the documentation review's points in one PR and merge it on green |
 
 ## Backlog and open questions
 
