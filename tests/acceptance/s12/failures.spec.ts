@@ -42,7 +42,7 @@ test('AC-S12-05: 100 rows including an unreadable save use the cap message, OK a
   for (const how of ['OK','Escape']) {
     await expect(button(page)).toBeVisible();
     await button(page).click();
-    await expect(form(page)).toContainText('You have 100 saved bridges, the most there can be. Delete one in Sandbox, then save this copy.');
+    await expect(form(page)).toContainText('You have 100 saved bridges, the most there can be. Delete one in My bridges, then save this copy.'); // M34 revision
     await expect(nameField(page)).toBeHidden();
     await expect(form(page).getByRole('button')).toHaveText(['OK']);
     if (how==='OK') await form(page).getByRole('button',{name:'OK'}).click();

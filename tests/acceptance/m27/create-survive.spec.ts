@@ -38,7 +38,7 @@ test('AC-M27-10: Create opens the six places, Remix a level and Your bridges on 
   await expect(byTestId(page, 'sandbox-free')).toHaveCount(0);
   await expect(byTestId(page, 'sandbox-destroy')).toHaveCount(0);
   await expect(page.locator('dialog[open]')).toHaveCount(0);
-  await expect(page.getByRole('heading', { level: 2, name: 'Your bridges', exact: true })).toHaveCount(1);
+  await expect(page.getByRole('heading', { level: 2, name: 'My bridges', exact: true })).toHaveCount(1); // M34 revision
   await expect(byTestId(page, 'sandbox-remix')).toBeVisible();
   await expect(byTestId(page, 'sandbox-starter')).toHaveCount(1);
   await expect(page.getByRole('group', { name: /\bs1\b/ })).toContainText('Arch');

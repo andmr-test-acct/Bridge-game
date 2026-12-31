@@ -47,3 +47,5 @@ No level, save, price or physics change. Older tests that expect the Stone card,
 **Size:** at most 3,000 bytes (the estimate is 2,000 to 2,500). Older tests that expect today's buttons or words change with your agreement.
 
 **Settled (you, 2026-12-29):** the screen inside Survive keeps the name "Destroy it". The board's Destroy column and CLAUDE.md are renamed to Survive when the screen ships.
+
+*Revised 2026-12-31 (M34; you agreed): the screen is now called "Survive" too.*

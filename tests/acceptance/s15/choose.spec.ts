@@ -48,7 +48,7 @@ for (const mode of ['normal', 'read-only', 'read', 'unavailable'] as const) {
     for (const [i, b] of bridges.entries()) {
       const row = rows.nth((await rows.count()) - 5 + i);
       for (const text of [b.name, b.site.name, 'Ready-made', /save a copy/i]) await expect(row).toContainText(text);
-      await expect(row.getByRole('button')).toHaveText(['Open a copy']);
+      await expect(row.getByRole('button')).toHaveText(['Try in Survive']); // M34 revision
       const canvas = picture(row);
       await expect(canvas).toBeVisible();
       pictures.add(await canvas.evaluate(c => (c as HTMLCanvasElement).toDataURL()));

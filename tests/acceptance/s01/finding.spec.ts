@@ -231,7 +231,7 @@ test('AC-S1-30: Remix a level precedes a long list visually, in reading order an
   await list(page);
   const make = remix(page);
   // Revised 2026-12-26 (S6: Remix a level sits beside the "Your bridges" heading, after the two doors; the user agreed)
-  const yours = heading(page, 'Your bridges');
+  const yours = heading(page, 'My bridges'); // M34 revision
   await expect(rows(page)).toHaveCount(100);
   await expect(yours).toBeVisible();
   expect(await yours.evaluate((a, b) => !!(a.compareDocumentPosition(b!) & Node.DOCUMENT_POSITION_FOLLOWING),
@@ -266,7 +266,7 @@ test('AC-S1-30: empty messages belong to Remix a level and Your bridges', async 
   await boot(page, build.url());
   await list(page);
   const earn = dialog(page).getByText(/earn a star|no levels|win a star/i);
-  const yours = heading(page, 'Your bridges');
+  const yours = heading(page, 'My bridges'); // M34 revision
   await expect(remix(page)).toBeDisabled();
   await expect(remix(page)).toHaveAccessibleDescription(/earn a star/i);
   await above(earn, dialog(page).getByText(emptyList));
@@ -281,7 +281,7 @@ test('AC-S1-30: read-only list still identifies and opens saves without offering
   await expect(remix(page)).toBeVisible();
   await expect(remix(page)).toBeDisabled();
   // Revised 2026-12-26 (S6: "Your remixes" is now "Your bridges"; the user agreed)
-  await above(heading(page, 'Your bridges'), rows(page).first());
+  await above(heading(page, 'My bridges'), rows(page).first()); // M34 revision
   await openRow(page, 's2');
   expect(await snapshot(page)).toEqual(data);
 });

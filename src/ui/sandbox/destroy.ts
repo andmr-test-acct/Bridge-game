@@ -223,7 +223,7 @@ export function mountDestroy(root: HTMLElement, game: Game, camera: Camera) {
     if (!shelf.hidden) return;
     closeChooser(false);
     const store = game.sandboxStore;
-    const { saves, reason } = store?.load(false) ?? { saves: [], reason: "Sandbox saves can't be used here." };
+    const { saves, reason } = store?.load(false) ?? { saves: [], reason: "Saved bridges can't be used here." };
     const at = (s: (typeof saves)[number]) => (s.name === undefined ? 0 : Date.parse(s.updatedAt));
     const pick = (label: string, id: string | null, ready?: string) =>
       button('', label, () => {
@@ -445,7 +445,7 @@ export function mountDestroy(root: HTMLElement, game: Game, camera: Camera) {
       focus?.focus();
     }
     strip.classList.toggle('sr', view === 'card' || view === 'why');
-    if (saved === room) said = 'Saved to your bridges. Changes now save by themselves.';
+    if (saved === room) said = 'Saved to My bridges. Changes now save by themselves.';
     setText(strip, said);
     if (!dock.hidden) {
       const y = strip.getBoundingClientRect().bottom;

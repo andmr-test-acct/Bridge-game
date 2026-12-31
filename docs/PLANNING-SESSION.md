@@ -6,21 +6,18 @@ The main campaign's coordinator chat reads this first. It settles decisions with
 
 **Branch:** `claude/modest-pasteur-46ep1k`; push only there. If a session is given another branch, say so and ask.
 
-**`main`:** 4eddf3e (2026-12-30, #194 M32 merged with your yes): 645,127 bytes (the build chat's measure), limit 650,000 (about 4,800 left, shared with the sandbox).
+**Coordinator chat:** session_017SqYsgC35g7q515EnYEKkJ (took over 2026-12-31; the sandbox coordinator and the two chats under "Other chats" were told).
+
+**`main`:** d36222e (2026-12-31, #196 M33 merged with your yes, deploy passed): 648,107 bytes, limit 650,000 (1,893 left, shared with the sandbox).
 
 **The game is live (the user, 2026-12-27):** https://andmr-test-acct.github.io/Bridge-game/, for friends to play-test. `deploy.yml` publishes **on every merge to `main`**, so each merge reaches the testers. A serious problem they report is fixed straight away.
 
 **What's to be done, and in what order, is on the backlog board** ("The backlog" in `CLAUDE.md`). Don't list it here.
 
 ## In progress: how to resume
-**All the forces in plain words (B-098): you said start** (2026-12-31). Criteria `docs/acceptance/M33-all-the-forces.md` **approved 2026-12-31**; tests written (`tests/acceptance/m33/`, patch in `tests/m33-updates/`). Your three answers (zoom, 500 bytes, "their") are in. **You chose Codex** (2026-12-31): the prompt is `docs/ideas/m33-codex-prompt.md`, its branch `codex/m33-build`. **Built, reviewed and merged into this branch** (Codex 1515498; CI group i done). `main` with S20 (129312d) merged in as ad92f2a: 648,107 bytes, +102, 1,893 under the limit. A full local run on ad92f2a was started 2026-12-31. Next: your play-test (AC-M33-09), then a PR when you say. No open PR or running build chat of ours.
-- **Size, measured 2026-12-31** on a throwaway with section 4's words (not kept) over #195 (S20, draft, e6335bf): #195 builds at 647,914; with the words, 647,778 (136 smaller, mostly the shorter Whole crossing paragraph). Real code may differ; 2,086 bytes were free on #195.
+**M34, one name for each section (B-102), is built and tested** (2026-12-31); PR #197 is open from this branch; you said yes to merging it once every check passes (2026-12-31). Codex built it (`codex/m34-build`, ad35c02, already on this branch): 648,099 bytes, coverage 80.04% (floor 80%), lint, types, 942 unit and integration, the M34 tests and the changed older tests (47 logic, 227 browser) pass. After the merge: set the README row and card B-102, and you check the words in your play session (AC-M34-09).
 
-**Help and Force Analysis redesign (B-098).** M30 (#191), M31 (#192) and M32 (#194) are merged and live; the deploy of M32 passed. You review M32 in the live game: the circled "?" and the "Try this" card after Force Analysis were added after your play-test. Anything you find is a fix or a card.
-- **Left: All the forces in plain words** (campaign). Words: section 4 of `docs/design/2026-12-help-and-forces-wording.md` on `claude/bold-archimedes-f3ne9j`; its section 7 lists about 25 older criteria to read one by one. Order: criteria, your yes, tests, build chat, your play-test.
-- Don't hold the sandbox for its size: you said it will be fixed later (2026-12-30).
-- B-100 (a Back to Help me fix it button) may replace AC-M32-11's card.
-- The sandbox is building S20, Help in Create, Discover and Survive (B-099); it has been told M32 is in.
+**The Help and Force Analysis redesign (B-098) is finished** (M30 to M33, all live; `docs/history/2026-12-31-planning.md`). Follow-ups are cards B-100 and B-101. **Next is yours to pick** from the board.
 
 **Unanswered:** whether to run the B-081 long-span speed check.
 

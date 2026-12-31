@@ -17,7 +17,7 @@ for (const state of ['fresh', 'main4', 'all31Helped2'] as const) {
     await boot(page, build.url(), seed([{}]), PROFILES[state]);
     await list(page);
     await expect(row(page, 's1')).toContainText('My bridge');
-    await expect(dialog(page)).toContainText(/(?:won.t|doesn.t|never|without|no change).*campaign|campaign.*(?:safe|unchanged|alone|won.t)/i);
+    await expect(dialog(page)).toContainText(/Build progress stays the same/); // M34 revision
     if (state !== 'fresh') {
       await remix(page).click();
       await expect(source(page)).toBeEnabled();

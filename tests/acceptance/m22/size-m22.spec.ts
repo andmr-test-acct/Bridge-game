@@ -7,5 +7,5 @@ import { test } from '@playwright/test';
 import { expectWithinSizeLimit } from '../../support/size';
 
 test('AC-M22-08: bridge-game.html, with the sandbox saves in it, is within the overall limit', () => {
-  expectWithinSizeLimit(["Sandbox saves can't be used here."]);
+  expectWithinSizeLimit(["Saved bridges can't be used here."]); // M34 revision
 });

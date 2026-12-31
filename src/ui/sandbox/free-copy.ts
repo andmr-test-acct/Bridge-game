@@ -34,7 +34,7 @@ export function mountFreeCopy(root: HTMLElement, game: Game) {
       level: game.level, packId: 'sandbox', name, design: game.editor.design, vehicle: game.vehicleChoice,
     }), () => {
       close();
-      tell('Copy saved. Choose it by name in Destroy it.');
+      tell('Copy saved. You can now test it in Survive.');
     }, true, undefined, game.level.id);
   });
   save.onkeydown = e => { if (e.key === 'Enter' && e.repeat) e.preventDefault(); };
@@ -52,7 +52,7 @@ export function mountFreeCopy(root: HTMLElement, game: Game) {
       notice.hidden = document.activeElement !== save;
     } else {
       save.removeAttribute('aria-describedby');
-      if (notice.textContent !== 'Copy saved. Choose it by name in Destroy it.') tell('');
+      if (notice.textContent !== 'Copy saved. You can now test it in Survive.') tell('');
     }
   }
   return {

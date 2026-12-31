@@ -9,7 +9,7 @@ test.describe.configure({ timeout: 20_000 });
 const blocked = 'Storage is blocked or full.';
 const indexFailure = 'Could not save the list. ' + blocked;
 const missing = 'Save not found.';
-const full = 'Sandbox storage exceeds the 500,000 character limit.';
+const full = 'Saved bridge storage exceeds the 500,000 character limit.'; // M34 revision
 const recover = (p: Page) => p.evaluate(() => { sessionStorage.fault = ''; });
 
 async function announced(page: Page, reason: string) {

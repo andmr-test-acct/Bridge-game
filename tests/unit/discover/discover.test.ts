@@ -72,6 +72,6 @@ describe('Discover', () => {
   it('gives the highest stress, and says when it can’t export', () => {
     const { discover } = setup();
     expect(discover.stressLine()).toMatch(/^Highest stress \d+%$/);
-    expect(discover.export('Copy')).toEqual({ ok: false, reason: "Sandbox saves can't be used here." });
+    expect(discover.export('Copy')).toEqual({ ok: false, reason: "Saved bridges can't be used here." }); // M34 revision
   });
 });
