@@ -81,7 +81,7 @@ export class Discover {
   /** A named Sandbox bridge with your version and your vehicle. */
   export(name: string): Result<{ id: string }> {
     const { game, bridge } = this;
-    if (!bridge || !game.sandboxStore) return { ok: false, reason: "Sandbox saves can't be used here." };
+    if (!bridge || !game.sandboxStore) return { ok: false, reason: "Saved bridges can't be used here." };
     return saveCopy(game.sandboxStore, { level: bridge.level, packId: 'discover', name, design: game.editor.design, vehicle: game.vehicleChoice });
   }
 

@@ -177,7 +177,7 @@ describe('AC-M22-01: a save that can’t be opened doesn’t open', () => {
     game.navigate('menu');
     goToSave(game, id);
     expect(game.screen).toBe('menu');
-    expect(message(game)).toMatch(/sandbox saves can['’]t be used here/i);
+    expect(message(game)).toMatch(/saved bridges can['’]t be used here/i); // M34 revision
   });
 
   it('AC-M22-01: the next save that opens clears the message', () => {

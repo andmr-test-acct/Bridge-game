@@ -6,7 +6,7 @@ import { button, el } from '../dom';
 import { setText } from '../set-text';
 
 export const copyTitle = 'Save a copy';
-export const copyEntries = (game: Game) => game.sandboxStore?.load(false) ?? { saves: [], reason: "Sandbox saves can't be used here." };
+export const copyEntries = (game: Game) => game.sandboxStore?.load(false) ?? { saves: [], reason: "Saved bridges can't be used here." };
 
 export function copyDialog(cancel: () => void) {
   const dialog = el('dialog', { class: 'remixes destroy-dialog' });
@@ -36,7 +36,7 @@ export function copyDialog(cancel: () => void) {
 
 export function showCopyForm(display: ReturnType<typeof copyDialog>['display'], { saves, reason }: ReturnType<typeof copyEntries>,
   cancel: () => void, save: (name: string) => Result<{ id: string }>, done: () => void, free = false,
-  own?: { base: string; words: string }, site = 'sandbox', base = free ? 'Free build' : 'Starter bridge') {
+  own?: { base: string; words: string }, site = 'sandbox', base = free ? 'My bridge' : 'Starter bridge') {
   const btn = (id: string, text: string, act: () => void, cls = '') => button('destroy-copy-' + id, text, act, cls);
   const notice = (text: string) => {
     const ok = btn('cancel', 'OK', cancel);
@@ -44,7 +44,7 @@ export function showCopyForm(display: ReturnType<typeof copyDialog>['display'], 
     ok.focus();
   };
   if (saves.length >= 100 || reason) {
-    notice(reason ?? 'You have 100 saved bridges, the most there can be. Delete one in Sandbox, then save this copy.');
+    notice(reason ?? 'You have 100 saved bridges, the most there can be. Delete one in My bridges, then save this copy.');
     return;
   }
   const field = el('input', { type: 'text', 'data-testid': 'destroy-copy-name' });
@@ -71,8 +71,8 @@ export function showCopyForm(display: ReturnType<typeof copyDialog>['display'], 
     }
   };
   display('copy-form', copyTitle, 'dialog', el('p', {}, own ? own.words : free
-    ? "Find your copy in Your bridges and Destroy it. You'll keep working on your free build."
-    : 'It joins your bridges in Sandbox. Changes to it then save by themselves.'), label, error, btn('cancel', 'Cancel', cancel), confirm);
+    ? 'Your copy will be available in Create and Survive. You can keep editing your current bridge.'
+    : "It's added to My bridges. Changes to it then save by themselves."), label, error, btn('cancel', 'Cancel', cancel), confirm);
   field.focus();
   field.select();
 }

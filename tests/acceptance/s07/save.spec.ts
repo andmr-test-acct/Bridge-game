@@ -207,7 +207,7 @@ test('AC-S7-03: the copy is first in Your bridges with its picture and “Sandbo
   await expect(mine.getByTestId('sandbox-row-picture')).toHaveCount(1);
   expect(await page.getByRole('group', { name: /\bs\d+\b/ }).evaluateAll((rows) => rows.map((r) => r.getAttribute('data-save-id')))).toEqual(['s2', 's1']);
   const carry = page.getByTestId('sandbox-carry-on');
-  await expect(carry).toContainText('Carry on destroying');
+  await expect(carry).toContainText('Carry on testing'); // M34 revision
   await expect(carry).toContainText('My copy');
 });
 
@@ -282,7 +282,7 @@ test('AC-S7-03: the starter row says you can save a copy, and Open a copy still 
   const item = page.getByRole('group', { name: /^Starter bridge/ });
   await expect(item).toContainText(/save a copy/i);
   await expect(item).not.toContainText(/changes aren.t kept/i);
-  await action(item, /^open a copy$/i).click();
+  await action(item, /^try in survive$/i).click(); // M34 revision
   await expect.poll(() => screen(page)).toBe('destroy');
 });
 

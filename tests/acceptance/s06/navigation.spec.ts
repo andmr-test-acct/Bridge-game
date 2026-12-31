@@ -56,7 +56,7 @@ const entries: [string, 'build' | 'destroy', (p: Page) => Locator, string, strin
   ['Carry on building', 'build', carry, record('s1', 'build'), 'Arch'],
   // Revised 2026-12-29 (M27 slice B): no Destroy it door; Open a copy, below, is its way in.
   ['Open a copy', 'destroy', openACopy, record('s1', 'destroy'), null],
-  ['Carry on destroying', 'destroy', carry, record('s1', 'destroy'), 'Arch'],
+  ['Carry on testing', 'destroy', carry, record('s1', 'destroy'), 'Arch'], // M34 revision
 ];
 
 for (const [name, mode, control, value, after] of entries) {

@@ -75,14 +75,14 @@ test('AC-S12-01: absent in analysis, Test, results, replay, named Build and Dest
 });
 
 test('AC-S12-02: lowest unused number across sites, selected name and exact explanation; deletion frees the number', async ({ page }) => {
-  await free(page, build.url(), seeds([{ name: 'Free build copy 1', other: true }, { name: 'Free build copy 2' }]));
+  await free(page, build.url(), seeds([{ name: 'My bridge copy 1', other: true }, { name: 'My bridge copy 2' }])); // M34 revision
   await piece(page);
   await openForm(page);
-  await expect(form(page)).toContainText("Find your copy in Your bridges and Destroy it. You'll keep working on your free build.");
-  await expect(nameField(page)).toHaveValue('Free build copy 3');
+  await expect(form(page)).toContainText('Your copy will be available in Create and Survive. You can keep editing your current bridge.'); // M34 revision
+  await expect(nameField(page)).toHaveValue('My bridge copy 3'); // M34 revision
   await expect(nameField(page)).toHaveAccessibleName(/name/i);
   await expect(nameField(page)).toBeFocused();
-  expect(await nameField(page).evaluate((e: HTMLInputElement) => [e.selectionStart,e.selectionEnd])).toEqual([0,17]);
+  expect(await nameField(page).evaluate((e: HTMLInputElement) => [e.selectionStart,e.selectionEnd])).toEqual([0,16]); // M34 revision
   await field(page,'cancel').click();
   await landing(page);
   await action(row(page,'s1'), /^delete/i).click();
@@ -90,7 +90,7 @@ test('AC-S12-02: lowest unused number across sites, selected name and exact expl
   await expect(row(page,'s1')).toBeHidden();
   await pressBuildIt(page); // Revised 2026-12-29 (S14)
   await openForm(page);
-  await expect(nameField(page)).toHaveValue('Free build copy 1');
+  await expect(nameField(page)).toHaveValue('My bridge copy 1'); // M34 revision
 });
 
 for (const exit of ['Cancel','Escape']) {

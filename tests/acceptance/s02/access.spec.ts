@@ -76,7 +76,7 @@ for (const view of [LAPTOP, LAPTOP_SMALL, IPAD_VIEW, IPAD_AIR]) {
       const left = await target(free(page));
       const rightChoice = await target(remix(page));
       // Revised 2026-12-29 (M27 slice B): no doors; the places take the top of the screen, and the rows are reached by scrolling.
-      const heading = sandbox(page).getByRole('heading', { name: 'Your bridges', exact: true });
+      const heading = sandbox(page).getByRole('heading', { name: 'My bridges', exact: true }); // M34 revision
       await expect(heading).toBeVisible();
       const headingBox = (await heading.boundingBox())!;
       const top = headingBox.y;

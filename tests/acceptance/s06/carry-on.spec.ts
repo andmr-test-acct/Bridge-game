@@ -92,7 +92,7 @@ for (const [what, value] of [['that is not JSON', '{nope'], ['from a newer versi
   });
 }
 
-for (const [mode, label] of [['build', 'Carry on building'], ['destroy', 'Carry on destroying']] as const) {
+for (const [mode, label] of [['build', 'Carry on building'], ['destroy', 'Carry on testing']] as const) { // M34 revision
   test(`AC-S6-04: "${label}" names the bridge and its level in one button with its picture`, async ({ page }) => {
     await start(page, withRecord(record('s1', mode)));
     const button = carry(page);
@@ -159,7 +159,7 @@ test('AC-S6-04: open a bridge in Destroy it, reload, and Carry on still reads "C
   await destroyFrom(page, 'Arch');
   await reload(page);
   await list(page);
-  await expect(carry(page)).toContainText('Carry on destroying');
+  await expect(carry(page)).toContainText('Carry on testing'); // M34 revision
   await expect(carry(page)).toContainText('Arch');
   expect(await lastRecord(page)).toEqual({ version: 1, kind: 'save', saveId: 's1', mode: 'destroy' });
 });
@@ -179,7 +179,7 @@ test('AC-S6-03: choosing another bridge on the Destroy it shelf moves Carry on t
   await destroyFrom(page, 'Arch');
   await choose(page, 'Plank');
   await destroyBack(page);
-  await expect(carry(page)).toContainText('Carry on destroying');
+  await expect(carry(page)).toContainText('Carry on testing'); // M34 revision
   await expect(carry(page)).toContainText('Plank');
   expect(await lastRecord(page)).toEqual({ version: 1, kind: 'save', saveId: 's2', mode: 'destroy' });
 });

@@ -32,7 +32,7 @@ export const openACopy = (p: Page) => p.getByTestId('sandbox-starter');
 export const starterRow = (p: Page) => p.getByRole('group', { name: /^Starter bridge/ });
 export const openOf = (p: Page, id: string) => action(row(p, id), /^open\b/i);
 export const picture = (parent: Locator) => parent.getByTestId('sandbox-row-picture');
-export const yourBridges = (p: Page) => p.getByRole('heading', { level: 2, name: 'Your bridges', exact: true });
+export const yourBridges = (p: Page) => p.getByRole('heading', { level: 2, name: 'My bridges', exact: true }); // M34 revision
 export const heading = (p: Page) => p.getByRole('heading', { level: 1, name: /^(Sandbox|Where do you want to build\?)$/ }); // Revised 2026-12-29 (M27 slice B)
 export const backButton = (p: Page) => p.getByRole('button', { name: /^Back\b/ }).filter({ visible: true }).first();
 

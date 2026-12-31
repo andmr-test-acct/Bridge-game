@@ -21,7 +21,7 @@ const old = { schemaVersion: 1 as const, joints: [{ id: 'j1', x: 6, y: 1 }], mem
 const built = profile({ [FIRST]: [1, 1] }, { sandbox: old });
 const two = [{ name: 'Arch' }, { name: 'Plank' }];
 const orderLabel = (p: Page) => p.getByText('Most recently changed first', { exact: true });
-const eligibility = /A level you.ve cleared\. Your campaign stays unchanged\./;
+const eligibility = /A level you.ve cleared\. Your Build progress stays the same\./; // M34 revision
 
 for (const state of ['fresh', 'main4', 'all31Helped2'] as const) {
   test(`AC-S6-01: ${state}: Create opens the screen with Back, the places, then Your bridges, on entry and after a reload`, async ({ page }) => {

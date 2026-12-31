@@ -40,7 +40,7 @@ export function order(p: Press[]): string {
 }
 
 export const DESTROY_WORDS = {
-  name: 'Destroy it',
+  name: 'Survive',
   scene: 'Bridge in the earthquake',
   back: 'Back',
   menu: 'Menu',
@@ -84,7 +84,7 @@ export const DESTROY_WORDS = {
   traffic: 'Traffic',
   edit: 'Edit',
   restore: 'Reset',
-  done: 'Back to Destroy it',
+  done: 'Back to Survive',
   skip: 'Skip',
   nextStill: 'Next still',
   ready: (s: EventStrength, kind: EventKind) => `Ready · ${kind === 'rock' && s === 'extreme' ? 'Extreme rock fall' : what(s, kind)}`,
@@ -125,6 +125,6 @@ export const DESTROY_WORDS = {
   change: 'Change bridge',
   shelf: 'Choose a bridge',
   cancel: 'Cancel',
-  noSaves: 'Bridges you save in the Sandbox appear here.',
+  noSaves: 'Bridges you save appear here.',
   leftOut: (n: number, why: string) => `Not shown: ${n}. ${why}`,
 };

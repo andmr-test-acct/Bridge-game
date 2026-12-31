@@ -86,7 +86,7 @@ test('AC-S4-02: the empty shelf omits campaign and free build and explains how t
   await open(page, build.url());
   await press(page, 'bridge');
   const shelf = d(page, 'shelf');
-  await expect(shelf).toContainText('Bridges you save in the Sandbox appear here.');
+  await expect(shelf).toContainText('Bridges you save appear here.'); // M34 revision
   await expect(shelf.getByRole('button').filter({ hasNotText: /Cancel|Back|Close/ })).toHaveText([/Starter bridge/, /The mantis/, /Low rider/, /The cricket/, /Two towers/]);
 });
 
