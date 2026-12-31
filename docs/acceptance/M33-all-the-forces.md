@@ -1,6 +1,6 @@
 # M33: All the forces in plain words (B-098, last campaign slice)
 
-**Status: approved by you, 2026-12-31** (all seven decisions, as the help chat recommended).
+**Status: approved by you, 2026-12-31** (all seven decisions, as the help chat recommended). **Done 2026-12-31:** built by Codex, and you said the build looks good to merge (AC-M33-09).
 
 Words: section 4 of `docs/design/2026-12-help-and-forces-wording.md` on `claude/bold-archimedes-f3ne9j` (approved 2026-12-30).
 
