@@ -179,6 +179,17 @@ No link where Help has no entry: a hole in the road, a steep road, a slack cable
 - Soft ground is mentioned only where the level has some.
 - Numbers, kN, ΣFx and ΣFy stay. This view is for people who want them.
 
+**Suggested changes, 2026-12-31, waiting for the user's yes** (from the campaign chat's questions and a check against the code):
+
+| Where | Suggested |
+|---|---|
+| A joint's parts list, "Self-weight" | The bridge's own weight: 3.22 kN |
+| Whole crossing, when a support works hardest | Hardest of all: a soft ground support, at 103% of what it can hold. |
+| Force Analysis's tooltip | Force Analysis (F): see how hard each piece works. In All the forces, select a joint to see its forces |
+| "Push from the support" | From the support: 7.19 kN, pushes up (a support can also hold a bridge down) |
+| A joint's rows, "(Wood, compression)" | (Wood, squeezed), and stretched or loose |
+| "3 overloaded (drawn thick)" | 3 over the limit (drawn thick) |
+
 ## 5. Survive (decisions 5 to 8)
 **Force Analysis's label (5).** "Disaster moment" as today. Anywhere else, All the forces included: **"Without the disaster"**, read out as "Estimate, without the disaster." It replaces "Estimate · leaves out disasters".
 - Close and reopen Force Analysis with the same bridge: Disaster moment again.
