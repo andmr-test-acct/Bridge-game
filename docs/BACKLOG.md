@@ -2,12 +2,11 @@
 
 **A copy, not the live list.** The live backlog is the board (link in `CLAUDE.md`, "The backlog"). Don't edit this page: change the board, then run `npm run backlog:copy`. Within a stage, the top row comes first.
 
-## Now (2)
+## Now (1)
 
 | Card | What | Category | Type | Owner | Size | Notes |
 |---|---|---|---|---|---|---|
-| B-098 | Rework Help, with a Force Analysis section | UI/UX | feature | Campaign | Large | The new Help, the support record and the result lines and links are merged and live (M32, #194). Please review it in the live game. Left: plain words in All the forces. Help in Create, Discover and Survive is the sandbox's (B-099). [Link](https://github.com/andmr-test-acct/Bridge-game/pull/194) |
-| B-099 | Help in Create, Discover and Survive | UI/UX | feature | Sandbox | Medium | Only Bridges of the world has the new Help. Add it to the other three parts: Create and Discover get the same Help without the campaign's entries, and Survive gets one page about the disasters. Built, with your yes to the three changes. Pull request #195 is open and GitHub's checks are running; it merges when they pass. Waits for B-098. [Link](https://github.com/andmr-test-acct/Bridge-game/pull/195) |
+| B-098 | Rework Help, with a Force Analysis section | UI/UX | feature | Campaign | Large | The new Help, the support record and the result lines and links are merged and live (M32, #194). Please review it in the live game. Plain words in All the forces (M33) is built and reviewed: play it (AC-M33-09), then say if I should open the pull request. Help in Create, Discover and Survive is the sandbox's (B-099). [Link](https://github.com/andmr-test-acct/Bridge-game/blob/claude/modest-pasteur-46ep1k/docs/acceptance/M33-all-the-forces.md) |
 
 ## Waiting on you (12)
 
@@ -86,7 +85,7 @@
 | B-092 | The stress calculation can squeeze a cable and report Infinity% | Architecture & engineering | fault | Campaign | Medium | A cable only pulls, but the calculation can leave it squeezed and divide by zero. Seen on the tuned Brooklyn with one main-cable piece out. The real fix is in physics that Force Analysis, the levels and the Sandbox share. Discover shows a plain message meanwhile. [Link](https://github.com/andmr-test-acct/Bridge-game/blob/claude/modest-pasteur-46ep1k/docs/ideas/b092-cable-squeeze.md) |
 | B-100 | A Back to Help me fix it button in Force Analysis | UI/UX | feature | Campaign | Medium | After Open Force Analysis (from Where) or See which, a button to go back to Help me fix it. Needs the finished test kept and restored. We may need to undo the easy fix made in M32 (the Try this card shown when you close Force Analysis) when this is built. Waits for B-098. |
 
-## Done (41)
+## Done (42)
 
 | Card | What | Category | Type | Owner | Size | Notes |
 |---|---|---|---|---|---|---|
@@ -131,3 +130,4 @@
 | B-094 | Space doesn't open a Discover card | UI/UX | fault | Campaign | Small | Merged and published on 30 December (PR #188): Space presses the focused button on every screen but the build screen, where it still pans. [Link](https://github.com/andmr-test-acct/Bridge-game/pull/188) |
 | B-095 | Discover: Clear stays grayed out after canceling Export to Sandbox | Discover | fault | Campaign | Small | Merged and published on 30 December (PR #188): Clear comes back as soon as you cancel Export to Sandbox or Save a copy. [Link](https://github.com/andmr-test-acct/Bridge-game/pull/188) |
 | B-097 | Stronger tries start fresh, and the result cards say what came before | Survive | idea | Sandbox | Small | In Destroy it: a stronger try of the same disaster starts on a whole bridge if nothing has broken, so the order you try things no longer changes the result. The result cards name the disasters the bridge has been through, instead of a 100% figure. Merged in pull request #193. [Link](https://github.com/andmr-test-acct/Bridge-game/pull/193) |
+| B-099 | Help in Create, Discover and Survive | UI/UX | feature | Sandbox | Medium | Create and Discover now have the levels' Help without the campaign's entries, and Survive has one page about the disasters. Merged on 31 December (pull request #195). Your play-test on a laptop and an iPad is still to do. Waits for B-098. [Link](https://github.com/andmr-test-acct/Bridge-game/pull/195) |
