@@ -12,7 +12,7 @@ For the sandbox coordinator (branch `claude/modest-babbage-mbzc29`). Updated 30 
 ## State
 - **Coordinator:** `session_017SqYsbzsWqDLBvHaPYDVh2`, since 2026-12-30. The campaign and Help chats have been told.
 - **Merged: Help in Create, Discover and Survive (B-099, S20),** PR #195, `main` 129312d, 648,005 bytes (1,995 under the limit). **Owed:** the user's play-test on a laptop and an iPad (AC-S20-13). No PR open. M33 (All the forces in plain words, campaign) is merged too (#196, `main` d36222e, 648,107 bytes).
-- **[PR #199](https://github.com/andmr-test-acct/Bridge-game/pull/199), open:** documentation review fixes, and S4, S5, S9, S17 `done` (the user played them). Head 11e722a; the user has approved the merge: quick check → ready_for_review → full CI → merge.
+- **Merged: PR #199** (`main` c7b577f, 2026-12-31): documentation review fixes; S4, S5, S9 and S17 are `done` (the user played them). No PR open. On `main`, this file is only a pointer here: keep this branch's copy when merging.
 - **S19 (B-097) is merged and published** (2026-12-30): [#193](https://github.com/andmr-test-acct/Bridge-game/pull/193), `ed7b5c9`. A stronger try on an unbroken bridge starts fresh, and the cards name what came before. Single file **640,988 of 650,000** (9,012 left, shared with the campaign). Also in it: the M30 and M31 size tests now check only the overall limit.
 - **Also merged since the last handoff:** B-036 (#189) and S18, B-077 (#190). Their record is in [sandbox-s18-s19.md](../history/sandbox-s18-s19.md).
 - **Waiting on the user (no action):** play-tests B-010, B-011, B-012.

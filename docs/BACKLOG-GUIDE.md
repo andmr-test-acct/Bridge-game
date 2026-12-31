@@ -18,7 +18,7 @@ A guide for the user. The rules the chats follow are in `CLAUDE.md`, "The backlo
 | You're back after a break | Look at Waiting on you, then Now | "What do you need from me?" |
 
 ## Good to know
-- **Which chat:** use the campaign chat for levels, the main screens and engineering. Use the sandbox chat for free build and Destroy it.
+- **Which chat:** use the campaign chat for levels, the main screens and engineering. Use the sandbox chat for Create and Survive.
 - **Moving a card approves nothing.** Criteria, pull requests and merges still need your yes in the chat.
 - **Keep Next short**, about five cards per chat.
 - **Suggestions** from the chats show in colour on a card. Clear the text once you've decided.

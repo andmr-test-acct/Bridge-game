@@ -12,7 +12,7 @@ The opening screen has four signs. Discover, Create and Survive open once you've
 - **Build:** First bridges, levels that teach you to build one idea at a time, where cheaper bridges earn more stars. Then Bridges of the world, based on real bridges, which open once you've earned enough stars.
 - **Discover:** famous bridges, already built. See how one works, change it, and find out if you can do better. It starts with the Sydney Harbour Bridge.
 - **Create:** free building, with unlimited spending. You can also remix a level you've passed.
-- **Survive:** set an earthquake, a monster, a rock fall or a meteor on a bridge, and see whether it stands.
+- **Survive:** set an earthquake, a monster, a rock fall, a meteor, a snowstorm or a tornado on a bridge, and see whether it stands.
 
 It works with a mouse or by touch. Your stars and bridges are saved in your browser. The game is still being built, so expect changes.
 
