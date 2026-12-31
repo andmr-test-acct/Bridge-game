@@ -322,7 +322,7 @@ test.describe('laptop', () => {
     await expect(tag, 'not back').toHaveText(W.source.estimate);
     await show(page, LAPTOP, 'all');
     await expect(tag).toHaveText(W.source.estimate);
-    await expect(byTestId(page, 'analysis-explainer'), 'with today’s line about what it models').toContainText('Self-weight + Car');
+    await expect(byTestId(page, 'analysis-explainer'), 'with today’s line about what it models').toContainText('The bridge\'s own weight, and the car'); // M33 revision (AC-M33-02)
   });
 
   test('AC-M23-67: the support that gave way: outlined, and named so; the vehicle where it was', async ({ page }) => {

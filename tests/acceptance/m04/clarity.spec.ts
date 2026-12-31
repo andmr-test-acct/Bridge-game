@@ -44,19 +44,17 @@ test('AC-M4-20: each load case explains what it models; the worst case shows its
 
   await page.selectOption('[data-testid="load-case"]', 'vehicle');
   await byTestId(page, 'vehicle-position').fill('0.31');
-  await expect(explainer).toContainText('Car');
+  await expect(explainer).toContainText('the car'); // M33 revision (AC-M33-02)
   // AC-M5-29: the position is given as the front wheels' share of the gap (the king post's 4 m road from x 0).
   await expect(explainer).toContainText(`front wheels ${Math.round(((0.31 * TRAVEL) / 4) * 100)}% across`);
 
   await page.selectOption('[data-testid="load-case"]', 'envelope');
   const a = await analysis(page);
   expect(a.vehicle, 'vehicle drawn at the critical position').not.toBeNull();
-  await expect(explainer).toContainText('Car');
-  await expect(explainer).toContainText('0.1 m');
-  await expect(explainer).toContainText(/\d+ positions/);
-  await expect(explainer).toContainText(/most severe/i);
-  const front = a.vehicle!.s * TRAVEL;
-  await expect(explainer).toContainText(front <= 4 ? `front wheels ${Math.round((front / 4) * 100)}% across` : 'front wheels past the far bank');
+  // M33 revision (AC-M33-02): no step count and no position; the position stays in Vehicle in one place.
+  await expect(explainer).toContainText('at its hardest moment as the car drives across');
+  await expect(explainer).toContainText('The car is drawn there.');
+  await expect(explainer).not.toContainText(/positions|front wheels/);
 });
 
 test('AC-M4-21: the most-used member is drawn darkest and the scale label states its utilisation', async ({ page }) => {
@@ -67,7 +65,7 @@ test('AC-M4-21: the most-used member is drawn darkest and the scale label states
   // Self-weight only: a lightly loaded state, the case that used to look washed out.
   for (const m of a.members) expect(darkness(top.colour)).toBeGreaterThanOrEqual(darkness(m.colour));
   expect(darkness(top.colour), `${top.colour} should be a deep shade`).toBeGreaterThanOrEqual(450);
-  await expect(byTestId(page, 'analysis-scale')).toContainText(`Darkest = ${Math.round(top.utilisation * 100)}% of capacity`);
+  await expect(byTestId(page, 'analysis-scale')).toContainText(`Darkest = ${Math.round(top.utilisation * 100)}% of the limit`); // M33 revision (AC-M33-03)
 });
 
 test('AC-M4-22: FBD arrows have clear arrowheads and the panel states each direction in words', async ({ page }) => {

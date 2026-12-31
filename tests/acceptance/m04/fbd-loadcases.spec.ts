@@ -97,7 +97,7 @@ test('AC-M4-15: load cases (self-weight, vehicle with slider, worst case) update
   await openKingPost(page);
   await clickAt(page, { x: 2, y: 0 }); // J1, so the FBD is open
   const select = byTestId(page, 'load-case');
-  await expect(select.locator('option')).toHaveText([/self-weight/i, /vehicle/i, /worst case/i]);
+  await expect(select.locator('option')).toHaveText(['Just its own weight', 'Vehicle in one place', 'Whole crossing']); // M33 revision (AC-M33-01)
   expect(await select.locator('option').evaluateAll((os) => os.map((o) => (o as HTMLOptionElement).value))).toEqual([
     'self-weight',
     'vehicle',

@@ -138,10 +138,10 @@ describe('the Force Analysis strip on the page', () => {
     game.analysis.toggle();
     press('forces-all');
     expect(one('analysis-bar').hidden).toBe(false);
-    expect(text('analysis-explainer')).toMatch(/^Worst case: /);
-    expect(text('analysis-scale')).toBe('Darkest = 100% of capacity (fixed scale)');
+    expect(text('analysis-explainer')).toMatch(/^Each piece at its hardest moment as the /); // M33 revision
+    expect(text('analysis-scale')).toBe('Darkest = 100% of the limit'); // M33 revision
     press('analysis-mode-scaled');
-    expect(text('analysis-scale')).toMatch(/^Darkest = \d+% of capacity$/);
+    expect(text('analysis-scale')).toMatch(/^Darkest = \d+% of the limit$/); // M33 revision
     expect(one('analysis-mode-scaled').getAttribute('aria-pressed')).toBe('true');
     const cases = one('load-case');
     cases.value = 'vehicle';

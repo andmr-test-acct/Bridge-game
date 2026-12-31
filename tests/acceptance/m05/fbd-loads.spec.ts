@@ -3,8 +3,8 @@
 //
 // Contract: getAnalysis().fbd.loadParts lists the selected joint's self-weight share and each wheel's share
 // (labels "<Vehicle>, <front|middle|rear> axle", or "Truck 1/2, …" in the convoy). The FBD panel shows the load
-// row titled "Applied load (self-weight)" or "Applied load (self-weight + <Vehicle>)", and one
-// data-testid="fbd-load-part" row per part.
+// row "Weight here" (M33 revision, AC-M33-04), and one data-testid="fbd-load-part" row per part, the self-weight one
+// reading "The bridge's own weight".
 import { expect, test, type Page } from '@playwright/test';
 import { MATERIALS } from '../../../src/core/materials';
 import { analysis, byTestId, clickAt, loadFixture, openLevel, useTestBuild } from '../../support/game';
@@ -76,10 +76,9 @@ test('AC-M5-26: the applied load is split into self-weight and each wheel on the
     expect(fbd.loadParts.reduce((s, p) => s + p.fy, 0)).toBeCloseTo(load.fy, 2);
     expect(fbd.loadParts.reduce((s, p) => s + p.fx, 0)).toBeCloseTo(load.fx, 2);
 
-    const title = Object.keys(wheels).length ? 'Applied load (self-weight + Heavy truck)' : 'Applied load (self-weight)';
-    await expect(byTestId(page, 'fbd-panel')).toContainText(title);
+    await expect(byTestId(page, 'fbd-panel')).toContainText('Weight here: '); // M33 revision
     await expect(byTestId(page, 'fbd-load-part')).toHaveCount(fbd.loadParts.length);
-    for (const p of fbd.loadParts) await expect(byTestId(page, 'fbd-panel')).toContainText(`${p.label}: ${Math.abs(p.fy).toFixed(2)} kN`);
+    for (const p of fbd.loadParts) await expect(byTestId(page, 'fbd-panel')).toContainText(`${p.kind === 'self-weight' ? "The bridge's own weight" : p.label}: ${Math.abs(p.fy).toFixed(2)} kN`); // M33 revision
   }
 });
 
@@ -89,7 +88,7 @@ test('AC-M5-26: the Self-weight load case lists only self-weight; the convoy nam
   await page.selectOption('[data-testid="load-case"]', 'self-weight');
   await selectJoint(page, d, 'D1');
   expect((await analysis(page)).fbd!.loadParts.map((p) => p.kind)).toEqual(['self-weight']);
-  await expect(byTestId(page, 'fbd-panel')).toContainText('Applied load (self-weight)');
+  await expect(byTestId(page, 'fbd-load-part')).toHaveText([/^The bridge's own weight: /]); // M33 revision
 
   await byTestId(page, 'vehicle-picker').selectOption('truck-convoy');
   await page.selectOption('[data-testid="load-case"]', 'vehicle');
@@ -98,7 +97,7 @@ test('AC-M5-26: the Self-weight load case lists only self-weight; the convoy nam
   await byTestId(page, 'vehicle-position').fill('0.52');
   const labels = (await analysis(page)).fbd!.loadParts.map((p) => p.label);
   expect(labels).toContain('Truck 2, rear axle');
-  await expect(byTestId(page, 'fbd-panel')).toContainText('Applied load (self-weight + Two trucks)');
+  await expect(byTestId(page, 'fbd-panel')).toContainText('Truck 2, rear axle'); // M33 revision (AC-M33-04): the parts say what's here
 });
 
 test('AC-M5-27: Force Analysis opens on Worst case, then remembers the last load case chosen', async ({ page }) => {
