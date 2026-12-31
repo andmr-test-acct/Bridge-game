@@ -39,7 +39,7 @@ There is one file per milestone. Each criterion traces back to a section of [REQ
 | M31 How close soft-ground supports came (B-098) | [M31-support-peaks.md](M31-support-peaks.md) | **Merged 2026-12-30** (PR #192, dca1f1f) |
 | M32 A line about forces on the result, and "What does this mean?" (B-098) | [M32-result-lines.md](M32-result-lines.md) | **Done 2026-12-30** (PR #194); you played it |
 | M33 All the forces in plain words (B-098) | [M33-all-the-forces.md](M33-all-the-forces.md) | **Done 2026-12-31** (PR #196); built by Codex, you played it |
-| M34 One name for each section (B-102) | [M34-one-name.md](M34-one-name.md) | Built 2026-12-31 (Codex); PR next; your word check owed |
+| M34 One name for each section (B-102) | [M34-one-name.md](M34-one-name.md) | Built 2026-12-31 (Codex), PR #197; your word check owed |
 | S20 Help in Create, Discover and Survive (B-099) | [S20-help-elsewhere.md](S20-help-elsewhere.md) | **Built 2026-12-30**; your play-test owed (AC-S20-13) |
 | M27+ Post-MVP | Criteria will be written when each feature is planned | — |
 
