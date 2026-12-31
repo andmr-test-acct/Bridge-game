@@ -1,14 +1,15 @@
-# Backlog: a copy from 2026-12-30
+# Backlog: a copy from 2026-12-31
 
 **A copy, not the live list.** The live backlog is the board (link in `CLAUDE.md`, "The backlog"). Don't edit this page: change the board, then run `npm run backlog:copy`. Within a stage, the top row comes first.
 
-## Now (1)
+## Now (2)
 
 | Card | What | Category | Type | Owner | Size | Notes |
 |---|---|---|---|---|---|---|
-| B-098 | Rework Help, with a Force Analysis section | UI/UX | feature | Campaign | Large | You played the result lines and links (M32) and they're good. Making two small changes (a clearer ? and keeping Try this with you), then the pull request, on your yes. Then plain words in All the forces. [Link](https://github.com/andmr-test-acct/Bridge-game/pull/192) |
+| B-098 | Rework Help, with a Force Analysis section | UI/UX | feature | Campaign | Large | The new Help, the support record and the result lines and links are merged and live (M32, #194). Please review it in the live game. Left: plain words in All the forces. Help in Create, Discover and Survive is the sandbox's (B-099). [Link](https://github.com/andmr-test-acct/Bridge-game/pull/194) |
+| B-099 | Help in Create, Discover and Survive | UI/UX | feature | Sandbox | Medium | Only Bridges of the world has the new Help. Add it to the other three parts: Create and Discover get the same Help without the campaign's entries, and Survive gets one page about the disasters. Built, with your yes to the three changes. Pull request #195 is open and GitHub's checks are running; it merges when they pass. Waits for B-098. [Link](https://github.com/andmr-test-acct/Bridge-game/pull/195) |
 
-## Waiting on you (13)
+## Waiting on you (12)
 
 | Card | What | Category | Type | Owner | Size | Notes |
 |---|---|---|---|---|---|---|
@@ -24,7 +25,6 @@
 | B-078 | Redesign the opening screen: four sections and Continue | UI/UX | feature | Campaign |  | Merged and live on 29 December (pull request #178). Left: play it on your laptop and iPad (M27, AC-M27-13). [Link](https://github.com/andmr-test-acct/Bridge-game/pull/178) |
 | B-084 | Play-test the four small fixes (M24) | UI/UX | check | Campaign | Small | Merged without your play-test. Try Continue after changing a Sandbox bridge, the Moving around line in Help, and on the iPad the win panel on River crossing. AC-M24-10. Laptop and real iPad. [Link](https://github.com/andmr-test-acct/Bridge-game/pull/170) |
 | B-085 | Quick check of the smaller game file (M25) | Architecture & engineering | check | Campaign | Small | Play a few levels and open a Sandbox bridge: nothing should look or behave differently. AC-M25-12. [Link](https://github.com/andmr-test-acct/Bridge-game/pull/171) |
-| B-099 | Help in Create, Discover and Survive | UI/UX | feature | Sandbox | Medium | Only Bridges of the world has the new Help. Add it to the other three parts: Create and Discover get the same Help without the campaign's entries, and Survive gets one page about the disasters. You approved the rules and the older-test changes on 30 December, and the tests are written. You also said yes to the pull request and merge. Waiting for the campaign's M32 to be merged, then building. Waits for B-098. [Link](https://github.com/andmr-test-acct/Bridge-game/blob/claude/modest-babbage-mbzc29/docs/acceptance/S20-help-elsewhere.md) |
 
 ## Next (1)
 
