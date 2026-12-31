@@ -13,7 +13,8 @@ The main campaign's coordinator chat reads this first. It settles decisions with
 **What's to be done, and in what order, is on the backlog board** ("The backlog" in `CLAUDE.md`). Don't list it here.
 
 ## In progress: how to resume
-**Nothing is in progress** (2026-12-31). No open PR or running build chat of ours.
+**All the forces in plain words (B-098): you said start** (2026-12-31); criteria not written yet. No open PR or running build chat of ours.
+- **Size, measured 2026-12-31** on a throwaway with section 4's words (not kept) over #195 (S20, draft, e6335bf): #195 builds at 647,914; with the words, 647,778 (136 smaller, mostly the shorter Whole crossing paragraph). Real code may differ; 2,086 bytes were free on #195.
 
 **Help and Force Analysis redesign (B-098).** M30 (#191), M31 (#192) and M32 (#194) are merged and live; the deploy of M32 passed. You review M32 in the live game: the circled "?" and the "Try this" card after Force Analysis were added after your play-test. Anything you find is a fix or a card.
 - **Left: All the forces in plain words** (campaign). Words: section 4 of `docs/design/2026-12-help-and-forces-wording.md` on `claude/bold-archimedes-f3ne9j`; its section 7 lists about 25 older criteria to read one by one. Order: criteria, your yes, tests, build chat, your play-test.
