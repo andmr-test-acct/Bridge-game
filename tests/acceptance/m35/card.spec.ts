@@ -160,7 +160,12 @@ test('AC-M35-04, AC-M35-05: both levels starred at the start: no card, but the m
   await byTestId(page, 'result-levels').click();
   await byTestId(page, 'level-select-back').click();
   expect(await marked(page)).toEqual([true, true, true]);
-  await page.evaluate(() => localStorage.clear());
+  // A fresh campaign. Clearing storage would let the profile helper seed both stars again.
+  await page.evaluate(() => {
+    const save = JSON.parse(localStorage.getItem('bridge-game.progress')!);
+    save.levels = {};
+    localStorage.setItem('bridge-game.progress', JSON.stringify(save));
+  });
   await reload(page);
   await expect(byTestId(page, 'menu-discover'), 'fixture check: locked').toHaveAttribute('aria-disabled', 'true');
   await expect(page.getByTestId('menu-new')).toHaveCount(0);
