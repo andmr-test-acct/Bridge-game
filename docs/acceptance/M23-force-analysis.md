@@ -85,6 +85,7 @@ Sizes as in M23: 1366 × 768 and 1280 × 720 with a mouse, 1024 × 768 with touc
 
 ## 5. The words elsewhere
 - **AC-M23-71** `[Logic]`. **Nothing explains the old colours.**
+  - *Revised 2026-12-31 (M33; the user agreed), [M33-all-the-forces.md](M33-all-the-forces.md):* the toolbar’s tooltip changes (AC-M33-06).
 
   | Where | Today | New |
   |---|---|---|
@@ -96,6 +97,7 @@ Sizes as in M23: 1366 × 768 and 1280 × 720 with a mouse, 1024 × 768 with touc
 
 ## 6. All the forces
 - **AC-M23-72** `[Browser]`. **Everything engineers have today, with nothing lost.**
+  - *Revised 2026-12-31 (M33; the user agreed), [M33-all-the-forces.md](M33-all-the-forces.md):* the words change, the numbers don’t (AC-M33-01 to 06).
   - The load cases and the vehicle's slider, kN, capacity and % for a piece, the free body diagram with its rows, sums and linked highlighting, reactions, soil supports, the names, the overload note, Scaled and % of capacity, and the explanation. The numbers are the same to the last digit shown.
   - The colours are today's blue and red, now with stripes. In Scaled too, stripes mean over 90%, whatever the shade.
   - The free body diagram is a table in the strip, not a floating panel: its rows aren't cut off, and it covers none of the bridge. Its words don't change.
