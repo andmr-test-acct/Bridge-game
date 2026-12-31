@@ -36,8 +36,7 @@ describe('AC-M33-02: each choice says what it shows', () => {
       v.setPosition(0.4);
       const where = v.positionText(0.4);
       expect(where, 'fixture check').toMatch(/^front wheels/);
-      // Two trucks: the criteria don't say "its" or "their".
-      const its = b.the === 'trucks' ? '(its|their)' : 'its';
+      const its = b.the === 'trucks' ? 'their' : 'its';
       expect(v.explainer()).toMatch(new RegExp(`^The bridge's own weight, and the ${b.the} with ${its} ${where}\\.$`));
     });
 

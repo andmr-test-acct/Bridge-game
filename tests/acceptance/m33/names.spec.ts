@@ -79,7 +79,7 @@ for (const name of ['a car, a piece hardest', 'a truck, a support hardest', 'a t
     await select(page, 'vehicle');
     await byTestId(page, 'vehicle-position').fill('0.4');
     const where = (await more(page)).positionText;
-    await expect(explainer(page)).toHaveText(new RegExp(`^The bridge's own weight, and the ${b.the} with ${b.the === 'trucks' ? '(its|their)' : 'its'} ${where}\\.$`));
+    await expect(explainer(page)).toHaveText(new RegExp(`^The bridge's own weight, and the ${b.the} with ${b.the === 'trucks' ? 'their' : 'its'} ${where}\\.$`));
   });
 
 test('AC-M33-03: the scale lines', async ({ page }) => {

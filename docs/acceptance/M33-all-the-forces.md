@@ -29,7 +29,7 @@ Words: section 4 of `docs/design/2026-12-help-and-forces-wording.md` on `claude/
 Words outside Force Analysis: cards, the result's messages and hints still say "soil anchor" and "capacity". No change to colours, numbers or layout.
 
 ## Criteria
-Everywhere All the forces appears: levels, the other sections and the compare view. Sizes as before: 1366 × 768 and 1280 × 720 with a mouse, 1024 × 768 with touch, in the test font. {vehicle} is the same word How hard? uses: the car, the truck, the train and so on; with two trucks it reads "the trucks drive" and "The trucks are drawn there". Tests cover a car, a truck, a train and two trucks.
+Everywhere All the forces appears: levels, the other sections and the compare view. Sizes as before: 1366 × 768 and 1280 × 720 with a mouse, 1024 × 768 with touch, in the test font. {vehicle} is the same word How hard? uses: the car, the truck, the train and so on; with two trucks it reads "the trucks drive" and "The trucks are drawn there"; in Vehicle in one place, "the trucks with their front wheels" *(Revised 2026-12-31: you chose "their")*. Tests cover a car, a truck, a train and two trucks.
 
 - **AC-M33-01** `[Browser]`. **The names.**
 
@@ -63,9 +63,10 @@ Everywhere All the forces appears: levels, the other sections and the compare vi
   - The numbers, kN, ΣFx, ΣFy, piece names and "pulls" and "pushes" stay.
   - Above 100%, the bar counts "3 over the limit (drawn thick)".
 - **AC-M33-05** `[Browser]`. **Soft ground on the bridge.** The label reads "Soft ground: 12.0 kN of 40.0 kN (30%)", in all three views. It's wholly on screen at the three sizes, on Soft ground and Marsh. It moves sideways only as far as it needs to, and never covers its support. Checked with the longest label, over 100%.
+  - *Revised 2026-12-31 (from writing the tests; you agreed):* "never covers its support" counts in the normal view only. Zoomed in, the label may cover it, as today's does.
 - **AC-M33-06** `[Browser]`. **Nothing else changes.** Every number is the same to the last digit shown. None of the old names in 01 to 05 is left in Force Analysis, and the toolbar tooltip reads as decision 4.
 - **AC-M33-07** `[Browser]`. **It fits.** All the forces stays at most 200 px high and scrolls inside (AC-M23-64). Every control is inside the strip's width, 44 px by touch as today. In the compare view the bar covers neither bridge.
-- **AC-M33-08** `[Logic]`. `bridge-game.html` grows by at most **300 bytes** over `main` at the start of the build, and stays within 650,000. *The throwaway, without the label's move or decisions 4 to 7, was 136 bytes smaller.*
+- **AC-M33-08** `[Logic]`. `bridge-game.html` grows by at most **500 bytes** over `main` at the start of the build, and stays within 650,000. *The throwaway, without the label's move or decisions 4 to 7, was 136 bytes smaller.* *Revised 2026-12-31 (you agreed): was 300; the tests chat's trial build added 294.*
 - **AC-M33-09** `[Manual]`. **You play it,** laptop and iPad: one level with soft ground, a joint, a support and the compare view. Watch: does each line make sense?
 
 ## Approved criteria this changes
