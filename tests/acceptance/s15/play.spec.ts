@@ -2,6 +2,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { VEHICLE_CHOICES } from '../../../src/core/vehicles';
 import { useTestBuild } from '../../support/game';
+import { openMyBridges } from '../../support/my-bridges';
 import { recordWrites } from '../s02/storage';
 import { d, enter, press, state, step } from '../s04/room';
 import { click, freeze, openEdit, sandboxSaves, STRONG, toCard } from '../s07/support';
@@ -89,6 +90,7 @@ test('AC-S15-06: Extreme survivor offers Change bridge, a saved survivor offers 
   expect(await state(page)).toMatchObject({ ending: 'held-extreme' });
   await expect(d(page, 'card').getByRole('button').first()).toHaveText('Change bridge');
   await press(page, 'change');
+  await openMyBridges(page); // Revised 2027-01-01 (M37; the user agreed)
   await click(shelf(page).filter({ hasText: 'Survivor' }));
   await press(page, 'disaster');
   await press(page, 'pick-quake');

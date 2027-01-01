@@ -1,16 +1,23 @@
 // New row IDs and bridge.ready in pages.ts. S7 form and leave controls keep their IDs.
 import { expect, test, type Page } from '@playwright/test';
 import { useTestBuild } from '../../support/game';
+import { openMyBridges } from '../../support/my-bridges';
 import { entry, raw, reload, saved } from '../s01/ui';
 import { recordWrites } from '../s02/storage';
 import { d, press, state } from '../s04/room';
 import { addPiece, click, nameField, onScreen, openEdit, openForm, question, sandboxSaves } from '../s07/support';
-import { button, offer, start, whole } from './pages';
+import { button, offer, shelf, start, whole } from './pages';
 import { additions, bridges } from './table';
 
 const build = useTestBuild();
 test.use({ deviceScaleFactor: 1 });
 const towers = bridges[4], next = bridges[1];
+
+async function offerSaved(page: Page, name: string) {
+  await press(page, 'bridge');
+  await openMyBridges(page); // Revised 2027-01-01 (M37; the user agreed)
+  await click(shelf(page).filter({ hasText: new RegExp('^' + name + '( ·|$)') }));
+}
 
 async function edit(page: Page) {
   await openEdit(page);
@@ -45,7 +52,7 @@ test('AC-S15-07: each changed copy keeps its vehicle, name and ground after relo
   await entry(page).click();
   await click(button(page, towers));
   for (const copy of copies) {
-    await offer(page, copy.name);
+    await offerSaved(page, copy.name);
     expect(await onScreen(page)).toEqual(copy.design);
     await openEdit(page);
     await expect(page.getByTestId('vehicle-picker')).toHaveValue('truck');
@@ -92,13 +99,13 @@ test('AC-S15-07: visiting a save holds edits, returning restores them, switching
   const earlier = await raw(page, 's1');
   await click(button(page, towers));
   const changed = await edit(page);
-  await offer(page, 'Earlier');
+  await offerSaved(page, 'Earlier');
   await expect(question(page)).toBeHidden();
   expect(await state(page)).toMatchObject({ bridge: { saveId: 's1' } });
   await offer(page, towers.name);
   await expect(question(page)).toBeHidden();
   expect(await onScreen(page)).toEqual(changed);
-  await offer(page, 'Earlier');
+  await offerSaved(page, 'Earlier');
   await offer(page, next.name);
   await expect(question(page)).toContainText("You changed Two towers and haven't saved it.");
   await press(page, 'leave-save');
