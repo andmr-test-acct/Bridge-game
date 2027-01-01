@@ -10,7 +10,8 @@ import { Memory } from '../s01/fixtures';
 import { campaignViewOf, levelIds, newGame } from './support/game';
 import { FIRST, reference, roadOnly } from './support/saves';
 
-const METHODS = ['best', 'last', 'levelOpen', 'ownStars', 'stars'] as const;
+// Revised 2027-01-01 (M37 adds the read-only offered method; the user agreed).
+const METHODS = ['best', 'last', 'levelOpen', 'offered', 'ownStars', 'stars'] as const;
 const main = PACKS.find((p) => p.id === 'main')!.levels.map((l) => l.id);
 type Rec = Record<string, unknown>;
 
@@ -25,10 +26,10 @@ function campaign(records: Record<string, Rec>) {
 }
 const viewOf = (records: Record<string, Rec>) => {
   const c = campaign(records);
-  return { ...c, view: campaignViewOf(c.game) };
+  return { ...c, view: campaignViewOf(c.game) as typeof c.game.campaignView };
 };
 
-it('AC-M22-04: the view has the five methods and nothing else', () => {
+it('AC-M22-04: the view has the six methods and nothing else', () => {
   const { view } = viewOf({});
   const names = new Set<string>();
   for (let o: object | null = view; o && o !== Object.prototype; o = Object.getPrototypeOf(o)) {
