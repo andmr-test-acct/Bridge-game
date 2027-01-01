@@ -58,3 +58,30 @@ New questions:
 8. Show a count on closed headings, such as "0 of 9"? (I recommend yes: you see what is inside without opening it. An empty group can still be opened, to read why.)
 9. Empty words: "**Nothing to import yet. Pass a level in Bridges of the world and its bridge appears here.**" OK?
 10. Drop the heading "Levels you've cleared" that you approved? (I recommend yes: Discover bridges are not levels you've cleared, and the group names already say what is inside. The mock-ups leave it out.)
+
+## Shelf, after building M37: put the ready-made bridges in a group
+**Why they are not under My bridges:** you did not make or save them. My bridges should mean yours.
+
+**Recommendation.** A fifth group, **Ready-made** (the word Create already uses), **first** in the list, **closed** like the others. The Starter bridge is already loaded, so nothing is lost.
+
+Images: `shelf-d-1-closed-*.png`, `shelf-d-2-open-*.png` (First bridges), `shelf-d-3-discover-*.png`, each at `1024` and `1366`. Made on the built M37 game, every level passed.
+
+| Space for the groups (1024 x 768 and 1366 x 768 measure the same) | Built now | With Ready-made as a group |
+|---|---|---|
+| All closed | 212 px | Whole shelf is 370 px; no scrolling |
+| First bridges or Bridges of the world open | 322 px; scrolls; 1 of 4 headings in view | 554 px; no scrolling; all 5 headings in view |
+| Discover open | Blank space below | 368 px; no blank space |
+| My bridges open, 10 saves | 322 px window on 732 px | 582 px window on 784 px; scrolls |
+
+No name wraps. The tallest shelf without saves is 661 px of the 688 px allowed.
+
+**Scrolling.** I agree with the proposed rule: scroll only as far as needed to show the group, and never past its heading. Then remove the extra blank space added at the end. The whole shelf does not need to scroll; keeping the title and Cancel still is enough.
+
+**If the ready-made bridges stay as they are,** that rule helps little, because the window is only about 320 px. Then let the ready-made bridges scroll together with the groups (title and Cancel stay still).
+
+**What it changes:** AC-M37-05 (order), the heading-at-top behavior just built, and one extra tap to pick a ready-made bridge. Older tests in S11, S15, S16 and S18, and M37's own, pick or find a ready-made bridge directly. They would open the group first. These need your OK.
+
+Questions:
+
+11. Ready-made bridges: (a) **a closed group, first**; (b) a closed group, last; (c) leave them as they are. (I recommend a.)
+12. Scroll only as far as needed? (I recommend yes.)
