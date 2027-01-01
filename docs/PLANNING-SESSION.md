@@ -15,7 +15,7 @@ The main campaign's coordinator chat reads this first. It settles decisions with
 **What's to be done, and in what order, is on the backlog board** ("The backlog" in `CLAUDE.md`). Don't list it here.
 
 ## In progress: how to resume
-**B-035, Marsh's soil lesson (you picked 28 kN, 2027-01-01):** tests and criteria updated (b1b0dc7). **Codex** builds the level change from `docs/ideas/b035-build-prompt.md` on `codex/b035-marsh`; not started as far as we know. **Waiting on you:** (1) re-record what was saved at 30 kN; (2) AC-M17-34: the $5,082 engineer's bridge isn't robust at 28 kN: new safe figure (recommended) or exempt Marsh; (3) AC-S10-04 F8 falls at 28 kN (real Extreme still passes): the Create and Survive chat decides (recommended). Details: `tests/b035-updates/README.md`.
+**B-035, Marsh's soil lesson (you picked 28 kN, 2027-01-01):** Codex's level change (c538810) and the re-recorded results (e63f0a6) are on our branch; no PR. Still failing: AC-M17-34 marsh and AC-S10-04 F8. You approved (2027-01-02) a new safe engineer's bridge and that the Create and Survive chat decides F8 (text given to you to paste). **Waiting on you:** the engineer's cost: $5,292 from the usual searches (recommended), or $5,152 (a hand variant; soil then 9% over rock's $4,728), or revisit 28 kN. Then: test agent updates M17a and the fixtures; Codex changes `engineerCost`; re-record AC-S8-02's Marsh digest.
 
 **M35, show what unlocks after Level 2 (B-104):** merged and live (`docs/history/M35-planning.md`). Only your play-test is owed (AC-M35-08). You are also play-testing: B-029, B-030, B-078, B-084, B-085, B-102.
 
