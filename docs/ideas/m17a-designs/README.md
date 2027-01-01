@@ -3,9 +3,7 @@
 Saved 2026-12-24 from the planning chat, for `docs/acceptance/M17a-engineers-badge.md`.
 
 ## The bridges (AC-M17-34)
-First crossing's engineer's cost ($1,666) and Marsh's ($5,292) come from these, found by short searches (`start: template`, 300 steps; seed 7 for First crossing).
-
-*Revised 2027-01-02 (B-035; the user agreed):* Marsh's soil now holds 28 kN, so the $5,082 bridge is no longer safe. Its replacement is the cheapest from seeds 1 to 30 (seed 15). A safe $5,152 variant of the old bridge (one change) is known and was accepted. The probe output for Marsh below is the new bridge's. The other 11 figures are the stored `calibration` designs. Run on `main` at 263f280.
+First crossing's engineer's cost ($1,666) and Marsh's ($5,082) come from these, found by short searches (`start: template`, seed 7, 300 steps). The other 11 figures are the stored `calibration` designs. Run on `main` at 263f280.
 
 `npm run probe -- first-crossing --design docs/ideas/m17a-designs/first-crossing.json --margin`
 ```
@@ -30,21 +28,21 @@ Margin: passes, robust
 `npm run probe -- marsh --design docs/ideas/m17a-designs/marsh.json --margin`
 ```
 Level marsh, design: docs/ideas/m17a-designs/marsh.json
-Cost $5,292 of budget $7,850 (67%)
+Cost $5,082 of budget $7,850 (65%)
 Static worst case: stable
-  governs: anchor A1 at 88%, vehicle at s = 0.21
-  M14    wood   tension        27.04 kN  45%
-  M5     road   tension        49.41 kN  41%
-  M4     road   tension        46.72 kN  39%
-  M13    wood   compression   -27.79 kN  37%
-  M2     road   compression   -20.86 kN  35%
-Simulation (vehicles as the level): win (reached_goal) after 7.35 s; max deflection 0.01 m
+  governs: anchor A1 at 86%, vehicle at s = 0.7
+  M26    wood   tension        33.12 kN  55%
+  M2     road   compression   -25.35 kN  43%
+  M14    wood   tension        25.98 kN  43%
+  M5     road   tension        50.03 kN  42%
+  M4     road   tension        48.63 kN  41%
+Simulation (vehicles as the level): win (reached_goal) after 7.33 s; max deflection 0.01 m
   no member or anchor failed
   vehicles: truck finished
 
 Margin: passes, robust
 
-(1.32 s)
+(0.42 s)
 ```
 
 ## `mockup.patch`

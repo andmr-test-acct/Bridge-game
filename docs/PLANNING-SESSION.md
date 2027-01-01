@@ -15,7 +15,7 @@ The main campaign's coordinator chat reads this first. It settles decisions with
 **What's to be done, and in what order, is on the backlog board** ("The backlog" in `CLAUDE.md`). Don't list it here.
 
 ## In progress: how to resume
-**B-035, Marsh's soil lesson: ON HOLD (2027-01-02). You're deciding whether the change is worth it: ask Codex for nothing more and open no PR until you say.** The 28 kN change, tests and re-records are on our branch only (d26944e); `main` is unchanged. Create and Survive's findings: `docs/sandbox/b035-for-campaign.md` on `claude/modest-babbage-mbzc29` (six logic tests fail; two are rules: rock fall S9-04 F2 and snow S10-04 F8). Options given: (1) drop the change (recommended), (2) keep 28 kN and change those two rules or Marsh's reference bridge.
+**B-035, Marsh's soil lesson: dropped by you (2027-01-02); card closed.** Marsh stays at 30 kN with the engineer's cost at $5,082, and the branch's changes are undone. Known and accepted: a fresh run puts soil 9.5% over rock ($5,178 against $4,728), and the engineer's bridge 7.5%. 28 kN broke Create and Survive's rock fall (AC-S9-04 F2) and snow (AC-S10-04 F8) rules on Marsh. `codex/b035-marsh` is unused: delete it on GitHub. **Next is yours to pick.**
 
 **M35, show what unlocks after Level 2 (B-104):** merged and live (`docs/history/M35-planning.md`). Only your play-test is owed (AC-M35-08). You are also play-testing: B-029, B-030, B-078, B-084, B-085, B-102.
 

@@ -28,7 +28,7 @@ interface Row {
 const rows = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'tests/fixtures/m31/results.json'), 'utf8')) as Row[];
 
 /** The hardest support on each reference, rounded to whole percent (AC-M31-02). */
-const HARDEST: Record<string, number> = { 'soft-ground': 89, marsh: 92 /* B-035 revision: was 86, at 30 kN */, 'last-crossing': 79, 'tied-arch': 86 };
+const HARDEST: Record<string, number> = { 'soft-ground': 89, marsh: 86, 'last-crossing': 79, 'tied-arch': 86 };
 const SOFT = Object.keys(HARDEST);
 const KINDS: RunKind[] = ['reference', 'wrong'];
 

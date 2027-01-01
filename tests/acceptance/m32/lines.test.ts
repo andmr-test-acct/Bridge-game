@@ -124,7 +124,7 @@ describe('AC-M32-04: after a pass, the hardest-working piece or support', () => 
   const PASSES = [
     { id: 'river-crossing', piece: 74, support: null },
     { id: 'soft-ground', piece: 39, support: 89 },
-    { id: 'marsh', piece: 56, support: 92 }, // B-035 revision: was 86, at 30 kN
+    { id: 'marsh', piece: 56, support: 86 },
     { id: 'last-crossing', piece: 89, support: 79 },
     { id: 'tied-arch', piece: 87, support: 86 },
   ] as const;

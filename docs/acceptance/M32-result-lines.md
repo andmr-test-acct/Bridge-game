@@ -42,7 +42,6 @@ Levels only. Sizes as before: 1366 × 768 and 1280 × 720 with a mouse, 1024 × 
   - "Hardest-working piece: 74% of its limit", from the test's own peaks, as they stood at the result.
   - "Hardest-working support: 88% of what it can hold", when a soft-ground support's figure (M31) is higher than every piece's.
   - On the reference bridges that's the support on Soft ground (89%) and Marsh (86%), and the piece on Last crossing (89%) and Tied arch (87%).
-    - *Revised 2027-01-01 (B-035; the user agreed): Marsh's support line reads 92%.*
   - It shows also after a pass with hints or help.
   - No line after "it cost too much": nothing broke.
 - **AC-M32-05** `[Browser]`. **It fits.** At the three sizes, nothing on the result scrolls, and the line takes one row, except the support line, which may take two. After a failure the panel is wider so it can, except while level 1's guide shows a card beside it; after a failure it may be up to 830 px wide, and after a pass it stays at most 680. On River crossing, at all three sizes, a bought pier stays clear with 0 or 4 hints (AC-M24-03: at most 1 px covered) and the price tags stay clear. "Hints used" moves under the result's buttons to make room, except when the note about help is there: then it stays on the left.

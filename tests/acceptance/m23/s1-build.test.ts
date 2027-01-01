@@ -88,7 +88,7 @@ describe('AC-M23-08: tap a support to ask what it is', () => {
   it('AC-M23-08: a soft support says what it holds on that level, and a rock one that it won’t pull out', () => {
     for (const [id, at, words] of [
       ['soft-ground', { x: 0, y: -2 }, supportText('soft', false, 32)],
-      ['marsh', { x: 16, y: 0 }, supportText('soft', false, 28)], // B-035 revision: was 30
+      ['marsh', { x: 16, y: 0 }, supportText('soft', false, 30)],
       ['last-crossing', { x: 0, y: 0 }, supportText('soft', false, 50)],
       ['marsh', { x: -1, y: 5 }, supportText('rock', false)],
       ['first-crossing', { x: 8, y: 0 }, supportText('rock', false)],

@@ -2,13 +2,12 @@
 
 **A copy, not the live list.** The live backlog is the board (link in `CLAUDE.md`, "The backlog"). Don't edit this page: change the board, then run `npm run backlog:copy`. Within a stage, the top row comes first.
 
-## Now (3)
+## Now (2)
 
 | Card | What | Category | Type | Owner | Size | Notes |
 |---|---|---|---|---|---|---|
 | B-070 | "Try a disaster" button in the free build editor | Create | feature |  |  | A shortcut from free build straight to Destroy it with the bridge you're working on. Today you save a named copy first. From the UX review. S12 chose named copies only, so watch players use Save a copy first. |
 | B-032 | M17b: the bonus challenges | Build | feature | Campaign | Large | One extra challenge on each of the first ten levels, mostly carrying a heavier load within its own budget. It opens with your best passing bridge already in place. Scope agreed; no criteria yet. Still to design: a different kind of challenge for Soft ground, Marsh and Last crossing. [Link](https://github.com/andmr-test-acct/Bridge-game/blob/main/docs/ideas/2026-12-m17-slim.md) |
-| B-035 | Marsh's soil lesson narrowly fails the lesson check | Build | fault | Campaign | Small | Marsh is meant to teach that soft soil makes a bridge cost more. The saved check still passes (21% more), but a fresh run finds only 9.5%, where we want 10%, so the level may need a small adjustment. Checked again 28 December 2026: unchanged. |
 
 ## Waiting on you (15)
 
@@ -85,7 +84,7 @@
 | B-100 | A Back to Help me fix it button in Force Analysis | UI/UX | feature | Campaign | Medium | After Open Force Analysis (from Where) or See which, a button to go back to Help me fix it. Needs the finished test kept and restored. We may need to undo the easy fix made in M32 (the Try this card shown when you close Force Analysis) when this is built. Waits for B-098. |
 | B-101 | Compare view: say both materials on a piece that differs | UI/UX | idea | Campaign | Small | A yellow highlight marks a piece that's in the same place in both bridges but another material. It doesn't say which material each side uses, and touching a figures row uses the same yellow. Idea: point at or tap a highlighted piece to see "Yours: wood. Solution: steel." |
 
-## Done (47)
+## Done (48)
 
 | Card | What | Category | Type | Owner | Size | Notes |
 |---|---|---|---|---|---|---|
@@ -93,6 +92,7 @@
 | B-018 | "Ringed joints" message appears when no joint is ringed | UI/UX | fault | Campaign | Small | Fixed: a bridge that only moves because its cables go slack now says so. Merged 28 December 2026. [Link](https://github.com/andmr-test-acct/Bridge-game/pull/170) |
 | B-017 | Win panel slightly covers River crossing's pier on the iPad | UI/UX | fault | Campaign | Small | Fixed: the win panel's buttons no longer crowd on the iPad when the engineer's cost shows. Merged 28 December 2026. [Link](https://github.com/andmr-test-acct/Bridge-game/pull/170) |
 | B-025 | Camera-panning test sometimes fails in CI for no real reason | Architecture & engineering | fault | Campaign |  | One automatic check, which drags the view while holding Space, sometimes fails even though nothing is broken. Each time, it holds up a merge. The job is to find out why, and whether players could hit it too. AC-M2-07. [Link](https://github.com/andmr-test-acct/Bridge-game/pull/166) |
+| B-035 | Marsh's soil lesson narrowly fails the lesson check | Build | fault | Campaign | Small | Dropped on 2 January: Marsh stays as it is. The fix (soil supports 30 to 28 kN) broke two Create and Survive rules on Marsh, rock fall and heavy snow. Known: soil costs about 9.5% more than rock in a fresh search, and 7.5% with the engineer's bridge, against a target of 10%. |
 | B-042 | Level editor | Create | idea |  |  | A tool for making your own levels: the gap, the supports, the budget and the vehicle. Close to designing the site in your vision (B-067). Closed 28 December 2026: B-067 covers it. |
 | B-021 | A "Moving around" line in Help | UI/UX | feature | Campaign | Small | Help now says how to move and zoom the view. Merged 28 December 2026. [Link](https://github.com/andmr-test-acct/Bridge-game/pull/170) |
 | B-024 | Split M23's tests into about three CI jobs that run side by side | Architecture & engineering | task | Campaign | Medium | The slowest group of automatic checks holds up every merge. Running its tests side by side would shorten the wait. Agreed for after S9 or S10. Also relieves the test group (M5, M11, M13, M23) that runs close to its 30-minute limit. [Link](https://github.com/andmr-test-acct/Bridge-game/pull/166) |

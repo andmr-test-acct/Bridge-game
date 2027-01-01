@@ -67,8 +67,8 @@
         "Keep the bridge light, and run cables from the firm rock to the road near each bank, so the marsh carries less."
       ],
       "why": [
-        "Each support in the marsh pulls out at 28 kN. The ones in the rock don't pull out.",
-        "Force Analysis shows how close each soft support is to its limit. An all-steel bridge with no cables asks 209% from the left one."
+        "Each support in the marsh pulls out at 30 kN. The ones in the rock don't pull out.",
+        "Force Analysis shows how close each soft support is to its limit. An all-steel bridge with no cables asks 195% from the left one."
       ]
     },
     "heavy-river": {

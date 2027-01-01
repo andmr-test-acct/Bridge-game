@@ -205,12 +205,12 @@
   {
    "passed": true,
    "stars": 3,
-   "cost": 5292,
+   "cost": 5082,
    "outcome": "win",
    "reason": "reached_goal",
-   "seconds": 7.35,
-   "rest": "721254339979f21a",
-   "saved": "befc7f2d11cef8fb"
+   "seconds": 7.333333333333333,
+   "rest": "ce38df1665d82b18",
+   "saved": "75d4e28f6735db60"
   },
   {
    "passed": false,
@@ -219,8 +219,8 @@
    "outcome": "lose",
    "reason": "vehicle_fell",
    "seconds": 0.5333333333333333,
-   "rest": "19f7e8339a56fe22",
-   "saved": "59fbca8df26cf66c"
+   "rest": "0ad3813cc22ffbc5",
+   "saved": "36935187487781f2"
   }
  ],
  "heavy-river": [

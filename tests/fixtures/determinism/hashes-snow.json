@@ -1,5 +1,5 @@
 {
- "note": "S10 (AC-S10-02): the starter bridge and Marsh in a snowstorm, recorded once when the snowstorm's engine was built (2026-12-29, commit 9cd2161b); never regenerate it. Written from fingerprintAll(snowCases()) in tests/acceptance/s10, in Node. B-035 (2027-01-02, the user agreed): only the Marsh runs re-recorded, for soil at 28 kN.",
+ "note": "S10 (AC-S10-02): the starter bridge and Marsh in a snowstorm, recorded once when the snowstorm's engine was built (2026-12-29, commit 9cd2161b); never regenerate it. Written from fingerprintAll(snowCases()) in tests/acceptance/s10, in Node.",
  "runs": {
   "starter/strong": {
    "frames": 600,
@@ -38,12 +38,12 @@
     "9fe41348afa8263b",
     "707f5c591b2e127f",
     "bd788e8e2f9cbad6",
-    "e0baf0e3f411ad58",
-    "a506e2b0f6d1c515",
-    "2efbc7ca598cc535",
-    "90367bde731ae392",
-    "f18226b04747dba8",
-    "5e9f9df64001cb11"
+    "12ee00bfba945dc3",
+    "bffee8ece837d700",
+    "2b21305fb40aec50",
+    "e71de9e98009c989",
+    "678de9f78a152e4b",
+    "5d92fe4048c36cb0"
    ]
   },
   "marsh/severe-then-extreme/traffic-off": {
