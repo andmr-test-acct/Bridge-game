@@ -6,7 +6,7 @@
 
 | Card | What | Category | Type | Owner | Size | Notes |
 |---|---|---|---|---|---|---|
-| B-063 | Take any level and its bridge into Create or Destroy | Build | feature | Campaign | Medium | Open any campaign level, with its bridge, in Create or Destroy. Started 1 January: waiting on your answers to the scope questions, then criteria. Waits for B-019. |
+| B-063 | Take any level and its bridge into Create or Survive | Build | feature | Campaign | Medium | Decided 1 January: levels you've passed, your own bridge, from the win screen and from lists; Create saves a copy, Survive opens a temporary one. Includes B-019. Checking the wording, then criteria. Waits for B-019. |
 
 ## Waiting on you (15)
 
@@ -49,7 +49,7 @@ Nothing here.
 | B-069 | Add stone to free build | Create | feature |  |  | Let players use stone in free build, so they can make arches there too. From your vision: "all materials". Free build has road, wood, steel and cable today. |
 | B-067 | Design the site: distance, anchors and more | Create | feature |  | Large | In free build, let players choose the width of the gap, where the anchors go and more, instead of using one fixed site. From your vision. An earlier backlog note says "No terrain editor", so this needs your decision. |
 | B-070 | "Try a disaster" button in the free build editor | Create | feature |  |  | A shortcut from free build straight to Destroy it with the bridge you're working on. Today you save a named copy first. From the UX review. S12 chose named copies only, so watch players use Save a copy first. |
-| B-019 | "Try it in the sandbox" from the campaign's win screen (S7b) | Create | feature | Sandbox | Medium | A button on the win screen that takes the bridge you've just passed with into the Sandbox, to play with freely. It's the first direct link between two of your sections. Planned after the play-test; no criteria yet. |
+| B-019 | Take your bridge into Create from the win screen (S7b) | Create | feature | Sandbox | Medium | Part of B-063 since 1 January (you chose): the win screen's button to take your bridge into Create is built there. |
 | B-075 | Aircraft landing | Survive | feature |  | Large | A plane comes down on your bridge, to see whether it holds. From your vision. Needs new physics. |
 | B-066 | Recreate a real bridge from its Wikipedia page | Discover | idea |  | Large | A player picks a real bridge, and the game reads about it and builds its own version to experiment with. From your vision, for eventually. Waits for B-065. |
 | B-041 | Improve a famous bridge | Discover | idea |  | Large | You're given a finished bridge based on a real one and asked to improve it: carry more, cost less or survive an earthquake. |
