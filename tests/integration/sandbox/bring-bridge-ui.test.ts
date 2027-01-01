@@ -9,12 +9,12 @@ import { FakeElement, fakeDocument } from '../../support/fake-dom';
 
 class Control extends FakeElement {
   open = false;
-  scrolled = false;
+  offsetTop = 0;
+  scrollTop = 0;
   showModal() { this.open = true; }
   close() { this.open = false; }
   focus() {}
   select() {}
-  scrollIntoView() { this.scrolled = true; }
 }
 
 beforeEach(() => {
@@ -58,9 +58,11 @@ it('keeps the existing direct ready-made shelf controls when adding groups', () 
   expect(mineItems.textContent).toContain('Kept bridge');
   expect(mineItems.textContent).toMatch(/can.t be read/i);
   const [first] = shelf.all('destroy-group-first') as Control[];
+  first.offsetTop = 54;
   first.dispatch('click');
   expect(mine.attrs['aria-expanded']).toBe('false');
-  expect(first.scrolled).toBe(true);
+  expect((first.parent as Control).scrollTop).toBe(54);
+  expect(shelf.scrollTop).toBe(0);
 
   const [items] = shelf.all('destroy-group-first-items');
   items.children.at(-1)!.children[0].dispatch('click');
