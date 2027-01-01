@@ -40,3 +40,21 @@ Nothing changes on screen. "Remix a level" already offers "Best — copy your be
 4. A level passed only with help has no "best" of your own. In Survive's list, should it (a) **use the bridge you last passed it with**, or (b) be left out? (I recommend a, so every cleared level is listed. The criteria need to check that this bridge was saved and still passes.)
 5. From the win screen, "Try in Survive" then Back: (a) **return to the win screen**, or (b) go to the main menu? (I recommend a. Back is what you'd expect to undo the last tap.)
 6. "Save a copy to Create": (a) **ask for a name (filled in for you), save, and stay on the win screen**, or (b) save and open Create? (I recommend a. Cancel also returns to the win screen.)
+
+## Survive's shelf, revised: three groups that open and close
+This replaces shelf options A and B above (and questions 2 and 3), following your concern about length.
+
+Images: `survive-c-1-closed-*.png`, `survive-c-2-open-*.png` (First bridges, all 10), `survive-c-3-empty-*.png`, each at `1024` and `1366`.
+
+- Ready-made and saved bridges stay on top, as today. The groups follow: First bridges, Bridges of the world, Discover (all its bridges, as built).
+- All closed: 533 px, no scrolling. First bridges open: 793 px in a 684 px window. The game scrolls to the opened heading, so all 10 are in view.
+- The shelf keeps today's width. Names sit in two columns with no wrapping; every button is at least 44 px.
+- With many saved bridges, the three headings move further down.
+- Discover is never empty. First bridges should not be either, because Survive opens after Level 2. In practice only Bridges of the world shows the empty words.
+
+New questions:
+
+7. How many groups can be open? (a) **One**: opening one closes the other; all start closed each time you open the shelf. (b) Any number. (I recommend a.)
+8. Show a count on closed headings, such as "0 of 9"? (I recommend yes: you see what is inside without opening it. An empty group can still be opened, to read why.)
+9. Empty words: "**Nothing to import yet. Pass a level in Bridges of the world and its bridge appears here.**" OK?
+10. Drop the heading "Levels you've cleared" that you approved? (I recommend yes: Discover bridges are not levels you've cleared, and the group names already say what is inside. The mock-ups leave it out.)
