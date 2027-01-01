@@ -21,7 +21,7 @@ The main campaign's coordinator chat reads this first. It settles decisions with
 
 **Test-speed review (B-103):** done and merged 2027-01-01 (#203): a full CI run went from 17.8 to 9.5 minutes. **Next: B-063** (below).
 
-**B-063, any level and its bridge into Create or Survive (M37):** built by Codex (fea8af1) and reviewed 2027-01-01: 12 logic and 23 browser M37 checks pass here; Codex reports 952 unit and integration tests, 80.38% coverage, 656,222 bytes, all named regression suites. With B-019 and B-105. **Waiting on you:** (1) have Codex scroll an opened shelf group to the top, as in the mock-up; (2) open the PR and merge it when the checks pass. Then your play-test (AC-M37-11); close B-019, B-063, B-105.
+**B-063, any level and its bridge into Create or Survive (M37):** built by Codex (fea8af1) and reviewed 2027-01-01: 12 logic and 23 browser M37 checks pass here; Codex reports 952 unit and integration tests, 80.38% coverage, 656,222 bytes, all named regression suites. With B-019 and B-105. Codex added the scroll fix (b92b633). The design reviewer recommends a fifth closed group, "Ready-made", first, and scrolling only as far as needed (`docs/design/b063/shelf-d-*.png`). **Waiting on you:** (1) those two (Codex prompt given; revises AC-M37-05 and the tests that open a ready-made bridge); (2) open the PR and merge when checks pass. Then your play-test (AC-M37-11); close B-019, B-063, B-105.
 
 **The Help and Force Analysis redesign (B-098) is finished** (M30 to M33, all live; `docs/history/2026-12-31-planning.md`). Follow-ups are cards B-100 and B-101. **Next is yours to pick** from the board.
 
