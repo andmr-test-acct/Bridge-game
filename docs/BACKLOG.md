@@ -6,7 +6,7 @@
 
 Nothing here.
 
-## Waiting on you (14)
+## Waiting on you (15)
 
 | Card | What | Category | Type | Owner | Size | Notes |
 |---|---|---|---|---|---|---|
@@ -17,6 +17,7 @@ Nothing here.
 | B-029 | M18d1: given towers and Cable-stayed | Build | feature | Campaign | Medium | Merged on 29 December (pull request #179). Left: play Cable-stayed on your laptop and iPad (AC-M18-37). [Link](https://github.com/andmr-test-acct/Bridge-game/pull/179) |
 | B-030 | M18d2: the ship channel, Cantilever and Suspension | Build | feature | Campaign | Medium | Merged on 29 December (pull request #182). Left: play Cantilever and Suspension on your laptop and iPad (AC-M18-44). Waits for B-029. [Link](https://github.com/andmr-test-acct/Bridge-game/pull/182) |
 | B-010 | Play-test Destroy it's new buttons (S11) | Survive | check | Sandbox |  | Check the row of buttons for picking a disaster and its strength: can you tell what's chosen at a glance, and does the row read well? AC-S11-07. Laptop and real iPad. |
+| B-022 | Revisit how the view frames the chosen vehicle | UI/UX | feature | Campaign |  | Decided 1 January: one view for every vehicle where you pick it, sized for a car. Draft criteria (M36) wait for your yes. [Link](https://github.com/andmr-test-acct/Bridge-game/blob/claude/modest-pasteur-46ep1k/docs/acceptance/M36-one-view.md) |
 | B-006 | Real iPad checks for twelve campaign milestones | UI/UX | check | Campaign | Large | Play the levels on a real iPad. So far, touch has mostly been tested on a simulated one. M6, M7, M8, M9, M12, M13, M14, M18b3, M20a, M20b, M20c and M21. The list is in docs/BUILD-SESSION.md. One session on today's game may cover most of it. |
 | B-005 | Play levels 9 and 10 yourself | Build | check | Campaign | Small | Play The canyon and Last crossing, the two hardest of the first ten levels, to check they're fair and fun. The checks still open from M11 and M14. |
 | B-078 | Redesign the opening screen: four sections and Continue | UI/UX | feature | Campaign |  | Merged and live on 29 December (pull request #178). Left: play it on your laptop and iPad (M27, AC-M27-13). [Link](https://github.com/andmr-test-acct/Bridge-game/pull/178) |
@@ -25,12 +26,11 @@ Nothing here.
 | B-102 | Use one name for each section and for saved bridges | UI/UX | fault | Campaign | Small | Merged and live on 31 December (pull request #197). Left: check the new words on your laptop and iPad (AC-M34-09). [Link](https://github.com/andmr-test-acct/Bridge-game/pull/197) |
 | B-104 | Show what unlocks after Level 2 | UI/UX | feature | Campaign | Medium | Merged on 1 January (pull request #201). Left: play it on your laptop and iPad (AC-M35-08). [Link](https://github.com/andmr-test-acct/Bridge-game/pull/201) |
 
-## Next (2)
+## Next (1)
 
 | Card | What | Category | Type | Owner | Size | Notes |
 |---|---|---|---|---|---|---|
 | B-063 | Take any level and its bridge into Create or Destroy | Build | feature |  | Medium | Open any campaign level, with its bridge, in Create or Destroy. From your vision. Remix a level in the Sandbox already does part of this: it needs a star on the level first. Waits for B-019. |
-| B-022 | Revisit how the view frames the chosen vehicle | UI/UX | feature | Campaign |  | Decided 1 January: where you pick the vehicle, the view is the same for every one, sized for a car. Longer vehicles may start partly off screen and drive in. Campaign levels with a fixed vehicle stay as they are. Next: criteria. |
 
 ## Later (38)
 
