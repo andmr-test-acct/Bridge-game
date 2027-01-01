@@ -1,0 +1,15 @@
+# Build brief: B-035, Marsh's soil 30 to 28 kN
+
+Approved by the user 2027-01-01. Base: `claude/modest-pasteur-46ep1k` (it has the updated tests). Read `docs/BUILD-SESSION.md`.
+
+**Change only `src/levels/marsh.json`:**
+1. `capacity` of A1 and A2: 30 to 28.
+2. "30 kN" to "28 kN" in `description`, the second `hints.why` line and `why`.
+3. "195%" in `hints.why`: probe an all-steel bridge with no cables at 28 kN and quote what it prints.
+4. Don't change the budget, stars, `engineerCost`, `reference` or `calibration` (don't run `optimize-level --write`).
+
+**Check:**
+- `npm run validate-levels -- --level marsh` passes. *Probed 2027-01-01 at 28 kN:* passed.
+- `npm run lessons -- marsh --run` passes. *Probed:* $5,323 against $4,728, +13%.
+- `npm run probe -- marsh --design docs/ideas/m17a-designs/marsh.json --margin` still wins ($5,082; "passes, not robust" is expected).
+- Unit tests, and the tests the change touches (`docs/TESTING.md` §7). Don't edit tests; report failures.

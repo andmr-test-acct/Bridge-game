@@ -54,6 +54,8 @@ The geometry, costs and thresholds are set while authoring and are recorded here
 
 *Revised 2026-11-29 (from the M11 build): the table's soil capacities are not all built as drawn. Marsh's soil holds 30 kN, with its pins 1 m behind the edge; Last crossing's holds 50 kN. Their text (description, hints and "Why this works") says so, and a unit test checks that every "N kN" in a level's text is one of its soil anchors' capacities.*
 
+*Revised 2027-01-01 (B-035; the user agreed): Marsh's soil holds **28 kN**, not 30, so that soil again costs at least 10% more than rock. Its text says 28 kN. Budget, stars and the engineer's cost don't change.*
+
 ## Content
 - **AC-M11-01** `[Logic]` (§7.3). *Revised 2026-11-29 (testable definitions).* **Ten levels, in the planned order.**
   - `LEVELS` has exactly 10 levels, in the order and with the IDs of the table, each with `pack: "main"` (decision 5).

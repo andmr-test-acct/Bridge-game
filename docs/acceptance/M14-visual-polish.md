@@ -183,6 +183,7 @@ These fix the interfaces the tests rely on. The full contract will be in the hea
     - **Soil** (`ground: 'soil'`): the triangle on a timber plate `#b07a46` on two stakes `#8a5a32`, outlined in ink, with a cream tag (`#fff4e0`, ink text and border, at least 11 px text) below it reading `"{capacity} kN"`.
     - **A bought pier's anchor** (`ground: 'pier'`): the triangle on the pier's cap, no footing.
     - *Probed 2026-12-01:* scratch `contrast.ts` over `LEVELS` → soil anchors and their tags: Soft ground A1, A2 "40 kN"; Marsh A1, A2 "30 kN" (R1, R2 rock); Last crossing A1, A2 "50 kN" (H1, H2 rock). Every other anchor is rock.
+    - *Revised 2027-01-01 (B-035; the user agreed): Marsh's tags read "28 kN".*
     - *Probed 2026-12-01:* scratch `contrast.ts` → against today's bank earth `#9a7b5f`, the plate is **1.06:1** and the footing 1.49:1; the ink outline is 4.29:1. Until M14c's moods, the plate and footing read by their outline, not their fill (check in play-test).
   - **A loose anchor** (Test mode and the replay): `loose: true`. The triangle turns white with a `#d32f2f` outline, as today, and the plate, stakes and tag move with the freed joint (decision 8). The replay's ring (AC-M7-10) and "anchor pulled out" wording point at the same place.
     - *Probed 2026-12-01:* `npm run probe -- soft-ground --wrong soft-ground` → A1 pulls out at 103% (41.03 of 40 kN) at t = 1.67 s.
