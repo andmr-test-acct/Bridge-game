@@ -7,7 +7,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { useTestBuild } from '../../support/game';
 import { drawnVehicles } from '../../support/hook-m14b';
 import { screen } from '../../support/loop';
-import { openMyBridges } from '../../support/my-bridges';
+import { openMyBridges, openReadyMade } from '../../support/my-bridges';
 import { PROGRESS_KEY } from '../../support/m18-packs';
 import { action, list, openRow, reload, row, snapshot } from '../s01/ui';
 import { recordWrites } from '../s02/storage';
@@ -19,9 +19,11 @@ import { onScreen,
 const build = useTestBuild();
 test.use({ deviceScaleFactor: 1 });
 
-const choose = async (p: Page, name: RegExp) => {
+const choose = async (p: Page, name: RegExp, readyMade = false) => {
   await press(p, 'bridge');
-  await openMyBridges(p); // Revised 2027-01-01 (M37; the user agreed)
+  // Revised 2027-01-01 (the user agreed)
+  if (readyMade) await openReadyMade(p);
+  else await openMyBridges(p);
   await d(p, 'shelf').getByRole('button', { name }).click();
   await expect(d(p, 'shelf')).toBeHidden();
 };
@@ -37,7 +39,7 @@ test('AC-S7-03: Save a copy sits in the top bar beside “Temporary copy” for 
   await expect(d(page, 'top').getByTestId('destroy-save-copy')).toBeVisible();
   await choose(page, /Mine/);
   await expect(button).toBeHidden();
-  await choose(page, /^Starter bridge$/);
+  await choose(page, /^Starter bridge$/, true); // Revised 2027-01-01 (the user agreed)
   await expect(button).toBeVisible();
 });
 
@@ -239,7 +241,7 @@ test('AC-S7-03: the copy opens in Build and in Destroy it with the same pieces a
 test('AC-S7-03: the starter itself opens as built from the shelf, the door and the row', async ({ page }) => {
   await openEdited(page, build.url());
   await saveCopy(page);
-  await choose(page, /^Starter bridge$/);
+  await choose(page, /^Starter bridge$/, true); // Revised 2027-01-01 (the user agreed)
   expect((await state(page))?.tally.pieces).toBe(24);
   await press(page, 'back');
   await atDoor(page);
@@ -254,10 +256,10 @@ test('AC-S7-03: the starter itself opens as built from the shelf, the door and t
 test('AC-S7-03: edits held behind your bridge don’t come back once saved, and Back doesn’t ask', async ({ page }) => {
   await openEdited(page, build.url(), sandboxSaves([{ name: 'Mine' }]));
   await choose(page, /Mine/);
-  await choose(page, /^Starter bridge$/);
+  await choose(page, /^Starter bridge$/, true); // Revised 2027-01-01 (the user agreed)
   expect((await state(page))?.tally.pieces, 'fixture check: your edits are back').toBe(25);
   await saveCopy(page);
-  await choose(page, /^Starter bridge$/);
+  await choose(page, /^Starter bridge$/, true); // Revised 2027-01-01 (the user agreed)
   expect((await state(page))?.tally.pieces).toBe(24);
   await press(page, 'back');
   await atDoor(page);

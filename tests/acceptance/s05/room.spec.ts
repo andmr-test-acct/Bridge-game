@@ -254,7 +254,7 @@ test('AC-S5-11: Edit calls at the retained aim, and shelf changes keep Monster b
   await button.click(); await step(page, 105);
   expect(await read(page)).toMatchObject({ disaster: 'monster', strength: 'extreme', monster: { x: 3, look: 'rift' } });
   await press(page, 'restore');
-  await choose(page, 'Starter bridge');
+  await choose(page, 'Starter bridge', true); // Revised 2027-01-01 (the user agreed)
   expect(await read(page)).toMatchObject({ disaster: 'monster', spot: { shown: false, at: 7, seed: 1 } });
 });
 

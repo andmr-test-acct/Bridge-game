@@ -10,6 +10,8 @@ import { FakeElement, fakeDocument } from '../../support/fake-dom';
 class Control extends FakeElement {
   open = false;
   offsetTop = 0;
+  offsetHeight = 0;
+  clientHeight = 0;
   scrollTop = 0;
   showModal() { this.open = true; }
   close() { this.open = false; }
@@ -42,7 +44,7 @@ function setup() {
   return { game, values };
 }
 
-it('keeps the existing direct ready-made shelf controls when adding groups', () => {
+it('shows the five ready-made choices inside their closed-by-default group', () => {
   const { game, values } = setup();
   expect(game.bringBridge.saveCopy('Kept bridge').ok).toBe(true);
   values.set('bridge-game.sandbox.save.s2', '{');
@@ -50,7 +52,12 @@ it('keeps the existing direct ready-made shelf controls when adding groups', () 
   const choose = vi.fn();
   fillShelf(shelf as unknown as HTMLElement, game, vi.fn(), choose);
 
-  expect(shelf.children.filter(child => child.tag === 'button').slice(0, -1).map(child => child.textContent))
+  const [ready] = shelf.all('destroy-group-ready');
+  const [readyItems] = shelf.all('destroy-group-ready-items') as Control[];
+  expect(ready.attrs['aria-expanded']).toBe('false');
+  ready.dispatch('click');
+  expect(ready.attrs['aria-expanded']).toBe('true');
+  expect(readyItems.children[0].children.map(child => child.textContent))
     .toEqual(READY.map((bridge, index) => index ? `${bridge.name} · ${bridge.level.name}` : bridge.name));
   const [mine] = shelf.all('destroy-group-mine');
   const [mineItems] = shelf.all('destroy-group-mine-items');
@@ -58,13 +65,21 @@ it('keeps the existing direct ready-made shelf controls when adding groups', () 
   expect(mineItems.textContent).toContain('Kept bridge');
   expect(mineItems.textContent).toMatch(/can.t be read/i);
   const [first] = shelf.all('destroy-group-first') as Control[];
+  const [items] = shelf.all('destroy-group-first-items') as Control[];
+  const list = first.parent as Control;
   first.offsetTop = 54;
+  items.offsetTop = 100;
+  items.offsetHeight = 40;
+  list.clientHeight = 120;
   first.dispatch('click');
   expect(mine.attrs['aria-expanded']).toBe('false');
-  expect((first.parent as Control).scrollTop).toBe(54);
+  expect(list.scrollTop).toBe(20);
   expect(shelf.scrollTop).toBe(0);
+  first.dispatch('click');
+  items.offsetHeight = 130;
+  first.dispatch('click');
+  expect(list.scrollTop).toBe(54);
 
-  const [items] = shelf.all('destroy-group-first-items');
   items.children.at(-1)!.children[0].dispatch('click');
   expect(choose).toHaveBeenCalledWith(null, 'level:first-crossing');
 });

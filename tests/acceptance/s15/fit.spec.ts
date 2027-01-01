@@ -1,6 +1,7 @@
 // sandbox-ready-{humps,low,legs,towers} and sandbox-starter. Existing S11 slider and drawing hooks.
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { useTestBuild } from '../../support/game';
+import { openReadyMade } from '../../support/my-bridges';
 import { drawnStructure } from '../../support/hook-m14';
 import { drawnVehicles } from '../../support/hook-m14b';
 import { entry, reload, rows as savedRows } from '../s01/ui';
@@ -76,6 +77,7 @@ for (const [width, height] of [[1024, 768], [1180, 820], [1280, 720], [1280, 800
       await enter(page).click();
       await press(page, 'bridge');
       const panel = d(page, 'shelf');
+      await openReadyMade(page); // Revised 2027-01-01 (the user agreed)
       await expect(shelf(page)).toHaveCount(5);
       await expect(panel).toBeInViewport({ ratio: 0.99 });
       expect(await panel.evaluate(el => el.scrollHeight <= el.clientHeight + 1 && el.scrollWidth <= el.clientWidth + 1)).toBe(true);

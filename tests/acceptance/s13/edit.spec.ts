@@ -143,7 +143,7 @@ test('AC-S13-06: with no note, Destroy it’s Edit is as it was', async ({ page 
   await backsInPlace(page);
   await without();
   await press(page, 'done-edit');
-  await choose(page, 'Starter bridge');
+  await choose(page, 'Starter bridge', true); // Revised 2027-01-01 (the user agreed)
   await press(page, 'edit');
   const back = await box(page, 'destroy-back');
   expect(Math.abs(back.x - 12)).toBeLessThanOrEqual(1);

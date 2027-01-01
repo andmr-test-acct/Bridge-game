@@ -144,8 +144,8 @@ for (const name of ['Shake it!', 'another bridge', 'a reload']) {
     await expect(d(page, 'card'), 'first, the card is back').toBeVisible();
     await press(page, 'back');
     if (name === 'another bridge') {
-      await choose(page, 'Two towers');
-      await choose(page, 'Starter bridge');
+      await choose(page, 'Two towers', true); // Revised 2027-01-01 (the user agreed)
+      await choose(page, 'Starter bridge', true); // Revised 2027-01-01 (the user agreed)
     } else {
       await page.reload();
       await list(page);

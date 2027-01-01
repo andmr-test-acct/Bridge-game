@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 import { byTestId, useTestBuild } from '../../support/game';
 import { openFreeBuild, pressBuildIt } from '../../support/free-build'; // Revised 2026-12-29 (S14)
 import { progress } from '../../support/loop';
-import { openMyBridges } from '../../support/my-bridges';
+import { openMyBridges, openReadyMade } from '../../support/my-bridges';
 import { action, confirmDelete, list, openRow, reload, row } from '../s01/ui';
 import { choose, d, enter, press, state, step } from '../s04/room';
 import { button, current, free, landing, onScreen, piece, picker, save, seeds, snapshot, stored, watch, index, saveKey } from './support';
@@ -43,11 +43,14 @@ test('AC-S12-04: copy stays independent, appears newest first and opens through 
   expect((await state(page))?.bridge.name).toBe('Starter bridge');
   await press(page,'bridge');
   const shelf = d(page,'shelf');
+  // Revised 2027-01-01 (the user agreed)
+  await openReadyMade(page);
+  const ready = await shelf.getByTestId('destroy-group-ready-items').getByRole('button').allTextContents();
+  expect(ready[0]).toContain('Starter bridge');
   await openMyBridges(page); // Revised 2027-01-01 (M37; the user agreed)
   const names = await shelf.getByRole('button').allTextContents();
-  expect(names[0]).toContain('Starter bridge');
   expect(names.filter(n=>n.includes('My copy'))).toHaveLength(1);
-  expect(names.join(' ')).not.toMatch(/Free build/);
+  expect([...ready, ...names].join(' ')).not.toMatch(/Free build/);
   await shelf.getByRole('button',{name:/My copy/}).click();
   await press(page,'edit');
   // Revised 2026-12-27 (build review; the user agreed)

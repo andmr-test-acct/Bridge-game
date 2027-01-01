@@ -10,15 +10,11 @@ export function fillShelf(shelf: HTMLElement, game: Game, cancel: () => void, ch
   const { saves, reason } = copyEntries(game);
   const pick = (label: string, id: string | null, ready?: string) => button('', label, () => choose(id, ready));
   const scroll = el('div', { class: 'destroy-shelf-scroll' });
-  // Leave enough scroll range to align even the last heading or an empty group.
-  const scrollEnd = el('div', { class: 'destroy-shelf-scroll-end', 'aria-hidden': 'true' });
-  scrollEnd.hidden = true;
-  const ready = READY.map(b => pick(b.id === STARTER.id ? b.name : b.name + ' · ' + b.level.name, null, b.id));
   const groups: { heading: HTMLButtonElement; items: HTMLElement }[] = [];
   function group(id: string, title: string, count: string, buttons: HTMLElement[], notes: string[]) {
     const testId = 'destroy-group-' + id;
     const items = el('div', { id: testId + '-items', 'data-testid': testId + '-items', class: 'destroy-group-items' });
-    const grid = el('div', { class: id === 'mine' ? '' : 'destroy-group-grid' });
+    const grid = el('div', { class: id === 'mine' || id === 'ready' ? '' : 'destroy-group-grid' });
     grid.append(...buttons);
     items.append(...notes.map(note => el('p', {}, note)), grid);
     items.hidden = true;
@@ -29,11 +25,9 @@ export function fillShelf(shelf: HTMLElement, game: Game, cancel: () => void, ch
         group.items.hidden = !active;
         group.heading.setAttribute('aria-expanded', String(active));
       }
-      scrollEnd.hidden = !open;
       if (open) {
-        const top = heading.offsetTop;
-        scrollEnd.style.top = `${top}px`;
-        scroll.scrollTop = top;
+        const lastVisible = items.offsetTop + items.offsetHeight - scroll.clientHeight;
+        scroll.scrollTop = Math.min(heading.offsetTop, Math.max(scroll.scrollTop, lastVisible));
       }
     }, 'destroy-group');
     heading.append(el('span', {}, count));
@@ -42,6 +36,8 @@ export function fillShelf(shelf: HTMLElement, game: Game, cancel: () => void, ch
     groups.push({ heading, items });
     scroll.append(heading, items);
   }
+  group('ready', 'Ready-made', String(READY.length),
+    READY.map(b => pick(b.id === STARTER.id ? b.name : b.name + ' · ' + b.level.name, null, b.id)), []);
   const good = saves.filter(s => s.name !== undefined)
     .sort((a, b) => Date.parse(b.updatedAt) - Date.parse(a.updatedAt) || a.id.localeCompare(b.id));
   const notes = good.length ? [] : [reason ?? 'Bridges you save appear here.'];
@@ -56,6 +52,5 @@ export function fillShelf(shelf: HTMLElement, game: Game, cancel: () => void, ch
     ]);
   }
   group('discover', 'Discover', `${BRIDGES.length} of ${BRIDGES.length}`, BRIDGES.map(b => pick(b.name, null, 'discover:' + b.id)), []);
-  scroll.append(scrollEnd);
-  shelf.replaceChildren(el('h2', {}, W.shelf), ...ready, scroll, button('', W.cancel, cancel, 'destroy-shelf-cancel'));
+  shelf.replaceChildren(el('h2', {}, W.shelf), scroll, button('', W.cancel, cancel, 'destroy-shelf-cancel'));
 }

@@ -86,7 +86,7 @@ test('AC-S6-05: back from a bridge, Carry on names the bridge you just left', as
 test('AC-S6-05: if Carry on is hidden on the way back, focus goes to the starter row', async ({ page }) => {
   await open(page, 'controls', { ...two(), [KEY]: record('s1', 'destroy') });
   await click(carry(page));
-  await choose(page, 'Starter bridge');
+  await choose(page, 'Starter bridge', true); // Revised 2027-01-01 (the user agreed)
   await page.getByTestId('destroy-back').click();
   await atSandbox(page);
   await expect(carry(page)).toHaveCount(0);

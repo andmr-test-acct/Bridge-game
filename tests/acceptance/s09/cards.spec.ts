@@ -100,7 +100,7 @@ test('AC-S9-11: Edit\'s "Drop it!" drops rocks at your aim and the chosen streng
   await step(page, 2);
   expect(await read(page)).toMatchObject({ disaster: 'rock', strength: 'extreme', look: 'meteor', rocks: { meteor: true, ring: { x: 3 } } });
   await press(page, 'restore');
-  await choose(page, 'Starter bridge');
+  await choose(page, 'Starter bridge', true); // Revised 2027-01-01 (the user agreed)
   expect(await read(page)).toMatchObject({ disaster: 'rock', spot: { shown: false, at: 7, seed: 1 } });
 });
 

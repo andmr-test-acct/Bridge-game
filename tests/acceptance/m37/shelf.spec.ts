@@ -31,7 +31,8 @@ const numbered = (ids: readonly string[], id: string) => `${ids.indexOf(id) + 1}
 const saves = () => seedSaves([{ name: 'Older' }, { name: 'Recent' }]);
 
 const expanded = (page: Page) => Promise.all(GROUPS.map((g) => heading(page, g).getAttribute('aria-expanded')));
-const CLOSED = ['false', 'false', 'false', 'false'];
+// Revised 2027-01-01 (the user agreed)
+const CLOSED = GROUPS.map(() => 'false');
 const only = (i: number) => CLOSED.map((v, k) => (k === i ? 'true' : v));
 /** The heading is wholly inside the part of the shelf that shows. */
 async function inView(page: Page, h: Locator) {
@@ -41,14 +42,18 @@ async function inView(page: Page, h: Locator) {
   }).toBe(true);
 }
 
-test('AC-M37-05: the ready-made bridges, then four closed headings with their counts', async ({ page }) => {
+// Revised 2027-01-01 (the user agreed)
+test('AC-M37-05: five closed headings in order, with their counts', async ({ page }) => {
   await openSeeded(page, build.url(), SOME, saves());
   await openShelf(page);
   await expect(heading(page, 'mine')).toBeVisible();
   expect(await expanded(page)).toEqual(CLOSED);
   await expect(shelfOf(page).getByRole('button')).toHaveText([
-    ...ready.map(label), ...GROUPS.map((g) => new RegExp('^\\s*' + TITLES[g])), 'Cancel',
+    ...GROUPS.map((g) => new RegExp('^\\s*' + TITLES[g])), 'Cancel',
   ]);
+  await expect(heading(page, 'ready')).toContainText(/Ready-made\s*5$/);
+  await openGroup(page, 'ready');
+  await expect(items(page, 'ready').getByRole('button')).toHaveText(ready.map(label));
   await expect(heading(page, 'mine')).toContainText(/My bridges\D*2(?!\d)/);
   await expect(heading(page, 'first')).toContainText(new RegExp(`First bridges\\D*${OFFERED.length} of ${MAIN_IDS.length}`));
   await expect(heading(page, 'world')).toContainText(new RegExp(`Bridges of the world\\D*0 of ${WORLD_IDS.length}`));
@@ -59,11 +64,24 @@ test('AC-M37-05: one group is open at a time, in view, by keyboard too, and all 
   await page.setViewportSize({ width: 1280, height: 720 });
   await openSeeded(page, build.url(), SOME, seedSaves(Array.from({ length: 10 }, (_, i) => ({ name: 'Saved ' + i }))));
   await openShelf(page);
+  // Revised 2027-01-01 (the user agreed)
+  const list = shelfOf(page).locator('.destroy-shelf-scroll');
   for (const [i, g] of GROUPS.entries()) {
+    await heading(page, g).scrollIntoViewIfNeeded();
+    const before = await list.evaluate(el => el.scrollTop);
     await openGroup(page, g);
     expect(await expanded(page)).toEqual(only(i));
     await expect(items(page, g)).toBeVisible();
     await inView(page, heading(page, g));
+    const { top, y, bottom, height, max } = await list.evaluate((el, id) => {
+      const heading = el.querySelector<HTMLElement>(`[data-testid="destroy-group-${id}"]`)!;
+      const items = el.querySelector<HTMLElement>(`[data-testid="destroy-group-${id}-items"]`)!;
+      return { top: el.scrollTop, y: heading.offsetTop, bottom: items.offsetTop + items.offsetHeight,
+        height: el.clientHeight, max: el.scrollHeight - el.clientHeight };
+    }, g);
+    const needed = Math.min(max, y, Math.max(before, bottom - height));
+    expect(Math.abs(top - needed), `scroll only as needed for ${g}`).toBeLessThanOrEqual(1);
+    expect(top, `heading stays in view for ${g}`).toBeLessThanOrEqual(y + 1);
     for (const other of GROUPS.filter((o) => o !== g)) await expect(items(page, other)).toBeHidden();
   }
   await press(page, 'back');

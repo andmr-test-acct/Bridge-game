@@ -136,7 +136,6 @@
 .destroy-dialog h2 { margin-top: 0; }
 
 .destroy-shelf-scroll { position: relative; overflow: auto; min-height: 0; padding: 2px; }
-.destroy-shelf-scroll-end { position: absolute; left: 0; width: 1px; height: 100%; pointer-events: none; }
 #ui .destroy-shelf > button { flex: none; }
 #ui .destroy-shelf .destroy-shelf-cancel { margin: 4px 0 0; }
 #ui .destroy-shelf .destroy-group { display: flex; align-items: center; gap: 8px; font-weight: 700; }

@@ -2,7 +2,7 @@
 // getDestroyState().bridge.ready is the ready-made ID, including "starter".
 import { expect, type Page } from '@playwright/test';
 import { level } from '../../support/game';
-import { GROUP_HEADINGS } from '../../support/my-bridges';
+import { GROUP_HEADINGS, openReadyMade } from '../../support/my-bridges';
 import { boot, cleared, entry } from '../s01/ui';
 import { d, enter, press, state } from '../s04/room';
 import { click, onScreen } from '../s07/support';
@@ -21,6 +21,7 @@ export async function start(p: Page, url: string, data = {}, fault: 'read' | 'un
 
 export async function offer(p: Page, name: string) {
   await press(p, 'bridge');
+  await openReadyMade(p); // Revised 2027-01-01 (the user agreed)
   await click(shelf(p).filter({ hasText: new RegExp('^' + name + '( ·|$)') }));
 }
 

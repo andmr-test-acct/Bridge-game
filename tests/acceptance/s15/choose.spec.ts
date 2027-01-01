@@ -1,7 +1,7 @@
 // New row IDs and bridge.ready are listed in pages.ts. No new hooks.
 import { expect, test } from '@playwright/test';
 import { useTestBuild } from '../../support/game';
-import { openMyBridges } from '../../support/my-bridges';
+import { openMyBridges, openReadyMade } from '../../support/my-bridges';
 import { INDEX } from '../s01/ui';
 import { enter, press, state } from '../s04/room';
 import { bridges as list, KEY, picture, seedSaves } from '../s06/support';
@@ -18,8 +18,11 @@ test('AC-S15-04: door, shelf order, settings and fresh bridges', async ({ page }
   await enter(page).click();
   expect(await state(page)).toMatchObject({ phase: 'ready', strength: 'severe', traffic: true, bridge: { name: 'Starter bridge' } });
   await press(page, 'bridge');
+  // Revised 2027-01-01 (the user agreed)
+  await openReadyMade(page);
+  await expect(shelf(page)).toHaveText(bridges.map(label));
   await openMyBridges(page); // Revised 2027-01-01 (M37; the user agreed)
-  await expect(shelf(page)).toHaveText([...bridges.map(label), /^Recent ·/, /^Older ·/]);
+  await expect(shelf(page)).toHaveText([/^Recent ·/, /^Older ·/]);
   await page.keyboard.press('Escape');
   await whole(page, bridges[0]);
   await pick(page, 'rock');
@@ -59,6 +62,7 @@ for (const mode of ['normal', 'read-only', 'read', 'unavailable'] as const) {
       if (mode === 'normal') expect(await page.evaluate(k => JSON.parse(localStorage.getItem(k)!), KEY))
         .toEqual({ version: 1, kind: 'starter', mode: 'destroy' });
       await press(page, 'bridge');
+      await openReadyMade(page); // Revised 2027-01-01 (the user agreed)
       expect(await shelf(page).evaluateAll(all => all.slice(0, 5).map(e => e.textContent))).toEqual(bridges.map(label));
       await page.keyboard.press('Escape');
       await press(page, 'back');

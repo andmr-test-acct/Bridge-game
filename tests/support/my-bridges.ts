@@ -7,6 +7,15 @@ export const GROUP_HEADINGS = '[data-testid^="destroy-group-"]';
 
 /** With the shelf open, open My bridges if it's there and closed. */
 export async function openMyBridges(page: Page): Promise<void> {
-  const heading = page.getByTestId('destroy-group-mine');
+  await openShelfGroup(page, 'mine');
+}
+
+/** Revised 2027-01-01 (the user agreed): open Ready-made before selecting its bridges. */
+export async function openReadyMade(page: Page): Promise<void> {
+  await openShelfGroup(page, 'ready');
+}
+
+async function openShelfGroup(page: Page, group: 'mine' | 'ready'): Promise<void> {
+  const heading = page.getByTestId('destroy-group-' + group);
   if ((await heading.count()) && (await heading.getAttribute('aria-expanded')) !== 'true') await heading.click();
 }

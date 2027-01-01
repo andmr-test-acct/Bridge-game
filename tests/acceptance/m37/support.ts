@@ -3,7 +3,7 @@
 //     result-to-create       Save a copy to Create, in the result's buttons, after result-levels; hidden or absent when not offered
 //     result-try-survive     Try in Survive, after it
 //     destroy-copy-form, -name, -save, -cancel, -error     today's save form, opened from the result too
-//     destroy-group-mine, -first, -world, -discover         the shelf's headings: buttons with aria-expanded
+//     destroy-group-ready, -mine, -first, -world, -discover         the shelf's headings: buttons with aria-expanded
 //     destroy-group-mine-items, …-first-items, …            what's under each heading; hidden while closed
 //   getDestroyState().bridge.ready: 'level:<levelId>' or 'discover:<bridgeId>' for a bridge brought in
 //   The buttons and the shelf follow saved progress, not the tests' open-all key.
@@ -19,9 +19,10 @@ import { saveFile, type PlainDesign, type Rec } from './fixtures';
 
 export { d, drawnVehicles, onScreen, press, state, screen };
 
-export const GROUPS = ['mine', 'first', 'world', 'discover'] as const;
+// Revised 2027-01-01 (the user agreed)
+export const GROUPS = ['ready', 'mine', 'first', 'world', 'discover'] as const;
 export type Group = (typeof GROUPS)[number];
-export const TITLES: Record<Group, string> = { mine: 'My bridges', first: 'First bridges', world: 'Bridges of the world', discover: 'Discover' };
+export const TITLES: Record<Group, string> = { ready: 'Ready-made', mine: 'My bridges', first: 'First bridges', world: 'Bridges of the world', discover: 'Discover' };
 
 export const toCreate = (p: Page) => byTestId(p, 'result-to-create');
 export const toSurvive = (p: Page) => byTestId(p, 'result-try-survive');
