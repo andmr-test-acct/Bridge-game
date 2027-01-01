@@ -1,8 +1,11 @@
 # Test-speed review, 2027-01-01 (B-103)
 
-From one full CI run (PR #202, run 53086589453, all green). The last review was [2026-12-22](test-speed-review-2026-12-22.md). Changes 1 and 2 were agreed and made the same day; check the job times on their pull request.
+From one full CI run (PR #202, run 53086589453, all green). The last review was [2026-12-22](test-speed-review-2026-12-22.md). Changes 1 and 2 were agreed and made the same day; 
 
-## Where the time goes
+## Result
+Merged as PR #203, all checks green. A full run took **9.5 minutes** (was 17.8). The slowest jobs: M23 part 3 of 4 and the M2, M12, M18 job, both 9.4 (the latter was 17.7). The next target, if needed: M23's fourth part takes only 2.6 minutes, so its parts are still uneven.
+
+## Where the time went before
 A full run takes **17.8 minutes**: the jobs run side by side, so the slowest one sets it.
 
 | Job | Minutes | Why |
