@@ -42,7 +42,7 @@ it('AC-S8-02: every campaign scenario hash and complete level digest stays fixed
 });
 
 for (const [pack, file, digest] of [
-  ['main', 'hashes.json', '2a7d0a52ee640ba3ce0b7c0429a4cb6b310862c2f3b4687a45a41ab1dd5740f4'],
+  ['main', 'hashes.json', '7b72e59d51b550f266fd13b48afb472144f20f3e4d3ed867367d71d6c927b217'], // B-035 revision: Marsh's runs
   ['world', 'hashes-world.json', 'fdb68aec1d826547333128792adff415ef53b36687e5bfe955519a54f1942084'], // M18d2 revision
 ] as const) {
   it(`AC-S8-02: ${file} stays byte-identical and all runs match, including every reference win`, { timeout: 30000 }, () => {

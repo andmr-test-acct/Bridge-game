@@ -288,7 +288,7 @@
     "marsh": {
       "validation": {
         "errors": [],
-        "reportHash": "89b8182db6111b0ea4e277f966b518f303c5b524d96dcbc89d95e2dbb55165d4",
+        "reportHash": "23ecca1c0462d269552e0d668e1bae322ff113afeb673cc9ff9fee760820ac95",
         "status": "warn"
       },
       "reference": {
@@ -303,13 +303,13 @@
         },
         "fields": {
           "cost": "6527ac2e8ca178a7008b388343f9709c309694f9ef9d0ae4d46dff4b6eeea102",
-          "envelope": "2807bb2c3accc1f7882e75dfae8f34d63e3e3c7cd8c85a69b14919c1ec5cba19",
+          "envelope": "4959ee3847f5c3f55caf2ada48a9152864363b5a63019d046de3c9b52d7a9e36",
           "result": "bf466ba09f7862990edc926f59f836b2fd962686536a06138466babbf8239645",
           "vehicles": "ed0e7323263f4946e53a82ef7c7cc589e9c545264abc906429a9d6e517632e89",
           "frames": "c5a1ea480e7ad1e4d6c9a48ce31f38dfbd453494a615c44461a534aa522f2b15",
           "diagnosis": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
         },
-        "hash": "7e51170aceb3465d397f8e5369aac0757f9c1f9f5d271bc82007af1208ea4feb"
+        "hash": "3e909a6fd49f3b68a40df2410c02913da758737bfb2bfafe92e8ca6952788a7b"
       },
       "wrong": {
         "summary": {
@@ -317,19 +317,19 @@
           "outcome": "lose",
           "reason": "vehicle_fell",
           "duration": 0.5333333333333333,
-          "firstFailure": "{\"memberId\":null,\"anchorId\":\"A1\",\"material\":null,\"mode\":\"anchor_pullout\",\"force\":38.77512012489201,\"capacity\":30,\"utilisation\":1.292504004163067,\"vehicleXRatio\":0.000043402777777563636,\"neighbourForces\":[{\"memberId\":\"M1\",\"force\":12.17237196362575},{\"memberId\":\"M9\",\"force\":-27.155832499988524}],\"loadCase\":\"vehicle\",\"time\":0.3333333333333333} at 0.3333333333333333",
+          "firstFailure": "{\"memberId\":null,\"anchorId\":\"A1\",\"material\":null,\"mode\":\"anchor_pullout\",\"force\":38.77512012489201,\"capacity\":28,\"utilisation\":1.3848257187461432,\"vehicleXRatio\":0.000043402777777563636,\"neighbourForces\":[{\"memberId\":\"M1\",\"force\":12.17237196362575},{\"memberId\":\"M9\",\"force\":-27.155832499988524}],\"loadCase\":\"vehicle\",\"time\":0.3333333333333333} at 0.3333333333333333",
           "frames": 153,
-          "diagnosis": "anchor-pullout: A soil anchor pulled out"
+          "diagnosis": "anchor-pullout: Soft ground can only hold so much"
         },
         "fields": {
           "cost": "861696e54ec61780230bee68f2b18390858b5181ba6f541720976c72cdb7d932",
-          "envelope": "82d7b7bd008caa56ea353700df19d01c2534ba0c87259e8fd7745dc7c89b5267",
-          "result": "d2f191d3b04adfc8a1f8f4d154da852db542a13311a4cd68818cb6816854ecd6",
+          "envelope": "a3237ab30c7fca225e5f39884cba37424ed2bc58671d3c6f650bfae2bd54511f",
+          "result": "36693f58f0c44486b96f36ff86db0041613e5c311e2edf5e2a49c387a387116e",
           "vehicles": "6a764fc21306956a1b9c0dc25733f010afabb79c84e9fc3240e1a6d72567b251",
-          "frames": "a2d7c5877c8d33bfb4aafc25e4a1dbfe805c55e63602f7ed8e51a4aa37b62cf0",
-          "diagnosis": "14eec14fe091c3d1386c7f2eb101b184b6f56ced7bae7fc12c8f8e3eb6e7cefb"
+          "frames": "98eb055ad0cd4b9b43a1013eea70af6acd53555cf41f20e9d7d1deae6635ed65",
+          "diagnosis": "b32786a8d96cb62231da4f5133c0b59491edf1e366780ae83eea1a0f828424f0"
         },
-        "hash": "5d1ef6ee962876a57ddba5b1f6e4b9c08da09f93a6e10a0dee461fb2bb8044c5"
+        "hash": "451ce6d0e45ff6f2b449d83ec6aecbdee336d3d35a7cc58e4b6f3d20dc7e40fd"
       }
     },
     "heavy-river": {

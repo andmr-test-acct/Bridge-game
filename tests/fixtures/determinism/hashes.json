@@ -1,5 +1,5 @@
 {
- "note": "Written 2026-12-17 (same physics on every device: src/core/trig.ts). Every frame's node and wheel positions, FNV-1a in two lanes; a checkpoint every 60 frames and the whole run last. Float64 bytes are little-endian on every device the game runs on.",
+ "note": "Written 2026-12-17 (same physics on every device: src/core/trig.ts). Every frame's node and wheel positions, FNV-1a in two lanes; a checkpoint every 60 frames and the whole run last. Float64 bytes are little-endian on every device the game runs on. B-035 (2027-01-02, the user agreed): only the Marsh runs re-recorded, for soil at 28 kN.",
  "runs": {
   "first-crossing/reference": {
    "frames": 250,
@@ -162,7 +162,7 @@
   "wrong/marsh": {
    "frames": 32,
    "checkpoints": [
-    "112846c9aea4d9b2"
+    "87a52c3b539c947c"
    ]
   },
   "wrong/river-crossing": {

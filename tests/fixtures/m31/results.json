@@ -302,7 +302,7 @@
  {
   "level": "marsh",
   "kind": "reference",
-  "input": "5a82aa6959224112",
+  "input": "370af34850e65db4",
   "result": {
    "fields": [
     "broken",
@@ -327,7 +327,7 @@
  {
   "level": "marsh",
   "kind": "wrong",
-  "input": "882fa3a3a5559d47",
+  "input": "5344e8a1c9d41723",
   "result": {
    "fields": [
     "broken",
@@ -342,10 +342,10 @@
    "outcome": "lose",
    "reason": "vehicle_fell",
    "duration": 0.5333333333333333,
-   "maxDeflection": 0.4141422876753833,
-   "peakUtilisation": "b5059e9313a786ce",
-   "broken": "664ddf5ea81b293d",
-   "failure": "46c8ed7904f1c558",
+   "maxDeflection": 0.4141267515031589,
+   "peakUtilisation": "99b31880ed3f29d0",
+   "broken": "bf30f641b3d9cc58",
+   "failure": "fd24d4ac023b87b1",
    "rest": "933df7a1140ed037"
   }
  },
