@@ -1,13 +1,13 @@
 # M37: take a passed bridge into Create or Survive (B-063, with B-019)
 
-**Draft · 2027-01-01 · waiting for your approval. One slice, one PR.**
+**Approved by the user · 2027-01-01, including the changes to older tests below. One slice, one PR.**
 
 **Your decisions (2027-01-01):** only levels you've passed (help counts); your own bridge comes along (the one you just passed with, or your best from the lists); from the win screen and from lists; Create saves a named copy and Survive opens a temporary one; the win screen is full width on the iPad only; Survive's shelf has groups that open and close; B-019 is part of it. Mock-ups: [`docs/design/b063/`](../design/b063/README.md) (the three `survive-c-*` sets and `win-a-*`).
 
 **Words:** the sections are Build, Discover, Create, Survive. "Passed" means the level has a star.
 
 ## Which bridge is offered from a level
-Your **best** bridge. If you passed only with help, the bridge you **last passed it with** (question 1 covers older passes). A bridge copied from the solution hint is never offered, and neither is one that no longer fits its level.
+Your **best** bridge. If you passed only with help, the bridge you **last passed it with**. The game starts keeping that with this change; for a level passed with help before it, your latest bridge on that level is offered, even if you've changed it since. A bridge copied from the solution hint is never offered, and neither is one that no longer fits its level.
 
 ## Criteria
 
@@ -35,5 +35,5 @@ Your **best** bridge. If you passed only with help, the bridge you **last passed
 ## Older tests
 My bridges now starts closed. Tests in S4, S6, S7, S12 and S15 that choose or count a saved bridge on the shelf will open My bridges first. AC-S4-02 ("the Starter bridge first, then your saved bridges") and S15's shelf order get a dated note: saved bridges are inside My bridges. The width checks named in AC-M37-04 allow the wider panel on touch screens. No other change to older tests without asking you.
 
-## Questions
-1. **Older passes with help.** The game keeps your best bridge from your own passes, but not the bridge of a pass with help: only your latest changes to that level. From this update on it will remember it. For a level you passed with help before the update: (a) **offer your latest bridge on that level, even if you've changed it since** (recommended), or (b) leave it out until you pass it again.
+## Decided
+1. **Older passes with help** (the user, 2027-01-01): offer your latest bridge on that level, even if you've changed it since.
