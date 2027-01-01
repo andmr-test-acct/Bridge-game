@@ -23,7 +23,7 @@ import { createSimulation } from '../../../src/physics/dynamic/simulation';
 import { analyseDesign } from '../../../src/physics/static/analyse';
 import { playOut } from '../../support/diagnosis';
 import { loadFixture } from '../../support/game'; // M18b2 revision
-import { npmScript } from '../../support/validation';
+import { worldPackScript } from '../../support/shared-tool';
 import { costOf, designIn, worldPack } from './support/m18-stone';
 import { shippedViaductRaw, stoneViaduct, viaductKnown, viaductKnownFixture, viaductReference, viaductWrong, viaductWrongFixture, KNOWN_FINAL, type Json } from './support/m18-viaduct';
 import fs from 'node:fs';
@@ -273,7 +273,8 @@ describe('AC-M18-19: the lesson check', () => {
 
 describe('AC-M18-19: the tools on the world pack', () => {
   it('AC-M18-19: validate-levels --pack world passes the Stone viaduct with no errors (reference, margin, calibration, budget, stars, hints, card)', { timeout: 400_000 }, () => {
-    const r = npmScript('validate-levels', ['--pack', 'world'], 390_000); // M18c revision: six levels take longer
+    // *Revised 2027-01-01 (test speed, the user agreed)*: the world-pack run is shared (tests/support/shared-tool.ts).
+    const r = worldPackScript('validate-levels', 390_000); // M18c revision: six levels take longer
     expect(r.status, r.stdout + r.stderr).toBe(0);
     expect(r.stdout).toContain('stone-viaduct');
     expect(r.stdout).toContain('9 levels: 9 passed, 0 failed'); // M18d2 revision
@@ -281,7 +282,8 @@ describe('AC-M18-19: the tools on the world pack', () => {
   });
 
   it('AC-M18-19: lessons --pack world prints both rows, "Short arches need piers" and "One pier is not enough", with the verdict "passes" (no design on the dearer side)', { timeout: 400_000 }, () => {
-    const r = npmScript('lessons', ['--pack', 'world'], 390_000); // M18c revision: six levels take longer
+    // *Revised 2027-01-01 (test speed, the user agreed)*: the world-pack run is shared (tests/support/shared-tool.ts).
+    const r = worldPackScript('lessons', 390_000); // M18c revision: six levels take longer
     expect(r.status, r.stdout + r.stderr).toBe(0);
     expect(r.stdout).toMatch(/^\s*3 Stone viaduct\s+Short arches need piers\s+\$9,177\s+no design\s+–\s+passes\s*$/m);
     expect(r.stdout).toMatch(/^\s*3 Stone viaduct\s+One pier is not enough\s+\$9,177\s+no design\s+–\s+passes\s*$/m);

@@ -19,7 +19,8 @@ import { knownDesignCost, lessonsFor } from '../../../src/validation/lessons';
 import { runsFor } from '../../../src/validation/restricted';
 import { checkReference, heavierVehicles } from '../../../src/validation/robustness';
 import { playOut } from '../../support/diagnosis';
-import { costOf, npmScript } from '../../support/validation';
+import { worldPackScript } from '../../support/shared-tool';
+import { costOf } from '../../support/validation';
 import { designIn } from './support/m18-stone';
 import { draftOf, FIRST_SIX, knownOf, NEW_IDS, shippedOf, without, wordingC, wrongOf, type DesignJson, type Json, type NewId } from './support/m18c';
 
@@ -296,7 +297,8 @@ describe('AC-M18-28 to 30: the tools on the world pack, and the words’ rules',
   });
 
   it('AC-M18-28: validate-levels --pack world passes every level, the three new ones among them', { timeout: 400_000 }, () => {
-    const r = npmScript('validate-levels', ['--pack', 'world'], 390_000);
+    // *Revised 2027-01-01 (test speed, the user agreed)*: the world-pack run is shared (tests/support/shared-tool.ts).
+    const r = worldPackScript('validate-levels', 390_000);
     expect(r.status, r.stdout + r.stderr).toBe(0);
     for (const id of NEW_IDS) expect(r.stdout).toContain(`(${id})`);
     expect(r.stdout).toContain('9 levels: 9 passed, 0 failed'); // M18d2 revision
@@ -304,7 +306,8 @@ describe('AC-M18-28 to 30: the tools on the world pack, and the words’ rules',
   });
 
   it('AC-M18-29: lessons --pack world: the Tied arch’s row passes; the other two have no lesson to check', { timeout: 400_000 }, () => {
-    const r = npmScript('lessons', ['--pack', 'world'], 390_000);
+    // *Revised 2027-01-01 (test speed, the user agreed)*: the world-pack run is shared (tests/support/shared-tool.ts).
+    const r = worldPackScript('lessons', 390_000);
     expect(r.status, r.stdout + r.stderr).toBe(0);
     expect(r.stdout).toMatch(/^\s*2 Covered truss\s+no lesson to check\s*$/m);
     expect(r.stdout).toMatch(/^\s*4 Tied arch\s+On soft ground, tie the arch \(soil against rock\)\s+\$11,966\s+\$9,974\s+\+20%\s+passes\s*$/m);
