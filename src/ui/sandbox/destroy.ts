@@ -7,7 +7,7 @@ import { roadLevel } from '../../core/ground';
 import { vehicleWord } from '../../core/vehicles';
 import { copyEntries, copyDialog, showCopyForm, copyTitle } from './copy-form';
 import type { Game } from '../../game';
-import { READY, STARTER } from '../../sandbox/starter';
+import { fillShelf } from './destroy-shelf';
 import { DESTROY_WORDS as W, DISASTER_NAMES, STRENGTH_NAMES, STRENGTHS, story } from '../../learning/destroy-words';
 import type { Camera } from '../../render/camera';
 import { monsterFace } from '../../render/monster';
@@ -150,7 +150,7 @@ export function mountDestroy(root: HTMLElement, game: Game, camera: Camera) {
     const room = game.destroy!;
     if (dialog.dataset.testid === 'destroy-copy-form' && room.leaveTo) return askLeave(room);
     dialog.close();
-    const target = room.leaveTo === 'menu' ? (room.view === 'edit' ? root.querySelector<HTMLElement>('[data-testid=levels-button]') : menu) : room.leaveTo === 'sandbox' ? backButton : room.leaveTo ? name : save;
+    const target = room.leaveTo === 'menu' ? (room.view === 'edit' ? root.querySelector<HTMLElement>('[data-testid=levels-button]') : menu) : (room.leaveTo === 'sandbox' || room.leaveTo === 'result') ? backButton : room.leaveTo ? name : save;
     room.leaveTo = null;
     target?.focus();
   }
@@ -158,7 +158,7 @@ export function mountDestroy(root: HTMLElement, game: Game, camera: Camera) {
   function leave(room: DestroyRoom) {
     dialog.close();
     const to = room.leaveTo!;
-    if (to === 'menu' || to === 'sandbox') game.navigate(to);
+    if (to === 'menu' || to === 'sandbox' || to === 'result') game.bringBridge.leaveSurvive(to);
     else room.choose(null, to, true);
     update();
   }
@@ -222,23 +222,11 @@ export function mountDestroy(root: HTMLElement, game: Game, camera: Camera) {
   function openShelf() {
     if (!shelf.hidden) return;
     closeChooser(false);
-    const store = game.sandboxStore;
-    const { saves, reason } = store?.load(false) ?? { saves: [], reason: "Saved bridges can't be used here." };
-    const at = (s: (typeof saves)[number]) => (s.name === undefined ? 0 : Date.parse(s.updatedAt));
-    const pick = (label: string, id: string | null, ready?: string) =>
-      button('', label, () => {
-        closeShelf();
-        game.destroy?.choose(id, ready);
-        update();
-      });
-    shelf.append(el('h2', {}, W.shelf), ...READY.map(b => pick(b.id === STARTER.id ? b.name : b.name + ' · ' + b.level.name, null, b.id)));
-    // In the Sandbox screen's order (AC-S2-04).
-    const good = saves.filter((s) => s.name !== undefined).sort((a, b) => at(b) - at(a) || (a.id < b.id ? -1 : 1));
-    for (const s of good) shelf.append(pick(`${s.name} · ${s.levelName}`, s.id));
-    if (!saves.length) shelf.append(el('p', {}, reason ?? W.noSaves));
-    const bad = saves.filter((s) => s.name === undefined);
-    for (const why of new Set(bad.map((s) => s.reason!))) shelf.append(el('p', {}, W.leftOut(bad.filter((s) => s.reason === why).length, why)));
-    shelf.append(button('', W.cancel, goBack));
+    fillShelf(shelf, game, goBack, (id, ready) => {
+      closeShelf();
+      game.destroy?.choose(id, ready);
+      update();
+    });
     shelf.hidden = false;
     shelf.querySelector('button')!.focus();
   }
@@ -264,7 +252,9 @@ export function mountDestroy(root: HTMLElement, game: Game, camera: Camera) {
       }
       return;
     }
-    if (e.code === 'Space' && room.view !== 'edit') e.preventDefault(); // it pans; it never presses a button
+    if (e.code === 'Space' && room.view !== 'edit' && !(e.target instanceof Element && e.target.closest('.destroy-group'))) {
+      e.preventDefault(); // Space pans outside the shelf's group headings.
+    }
     if (e.key !== 'Escape' || e.repeat) return;
     // In Edit it first does what it always does there.
     const { builder, modalOpen } = game;

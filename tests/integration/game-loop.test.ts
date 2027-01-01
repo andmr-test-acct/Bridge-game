@@ -70,6 +70,35 @@ describe('the game loop', () => {
     expect(game.analysis).toMatchObject({ open: true, loadCase: 'vehicle' });
   });
 
+  it('keeps the winning visit’s undo history and test camera after returning from Survive', () => {
+    const store = memory();
+    const progress = new Progress(store, LEVELS.map(level => level.id));
+    const game = new Game(undefined, progress);
+    let zoom = 50;
+    game.keeper = { save: () => zoom, restore: value => { zoom = Number(value); } };
+    game.openLevel(0);
+    game.editor.loadDesign(JSON.stringify(LEVELS[0].reference));
+    game.analysis.setOpen(true);
+    progress.recordResult(LEVELS[1].id, { stars: 1, cost: 0, design: game.editor.design });
+    const result = runToEnd(game);
+    expect(result.passed).toBe(true);
+    zoom = 75;
+
+    game.bringBridge.trySurvive();
+    expect(game.screen).toBe('destroy');
+    zoom = 100;
+    // The path used when browser history points back to the Build level.
+    game.openLevel(0);
+    expect(game.result).toBe(result);
+    expect(zoom).toBe(75);
+
+    game.leaveResult('back');
+    expect(game.analysis.open).toBe(true);
+    expect(zoom).toBe(50);
+    expect(game.editor.undo()).toBe(true);
+    expect(game.editor.design.members).toHaveLength(0);
+  });
+
   it('a failed run gives 0 stars, a banner, and no Next; it never lowers saved stars', () => {
     const game = new Game();
     game.openLevel(0);

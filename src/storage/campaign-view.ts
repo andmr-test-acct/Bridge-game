@@ -6,7 +6,7 @@ import { ALL_LEVELS, levelOpen } from '../levels/packs';
 import type { CampaignView } from '../sandbox/campaign-view';
 import type { Progress } from './progress';
 
-export function campaignView(progress: Progress): CampaignView {
+export function campaignView(progress: Progress): CampaignView & { offered(id: string): Design | null } {
   const levelOf = (id: string) => ALL_LEVELS.find((l) => l.id === id);
   const offered = (id: string, design: Design | null | undefined) => {
     const level = levelOf(id);
@@ -18,6 +18,9 @@ export function campaignView(progress: Progress): CampaignView {
     // Progress already hands out copies.
     best: (id) => offered(id, progress.best(id)?.design),
     last: (id) => offered(id, progress.last(id)),
+    offered: (id) => progress.stars(id) > 0
+      ? offered(id, progress.best(id)?.design ?? progress.lastPass(id) ?? (progress.assistedStars(id) ? progress.last(id) : null))
+      : null,
     levelOpen: (id) => levelOpen(id, progress),
   };
 }

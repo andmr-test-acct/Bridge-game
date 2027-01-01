@@ -194,7 +194,8 @@ describe('AC-M37-09: your campaign doesn’t change', () => {
   it('AC-M37-09: saving, trying, shaking, editing and saving again change nothing but the latest pass', () => {
     // First bridges is the first pack, so passing its first level records on it.
     expect(PACKS[0].levels[0].id).toBe(FIRST);
-    const before: Rec = { stars: 1, ownStars: 1, assistedStars: 0, hints: 2, best: { stars: 1, cost: 1, design: dearer(FIRST, 2) }, last: null };
+    // Revised 2027-01-01 (test setup: best ranks stars first; the user agreed)
+    const before: Rec = { stars: 3, ownStars: 3, assistedStars: 0, hints: 2, best: { stars: 3, cost: 1, design: dearer(FIRST, 2) }, last: null };
     const { memory, game } = setup({ [FIRST]: before, 'wider-gap': own(reference('wider-gap')) });
     game.openLevel(0);
     game.editor.restore(reference(FIRST) as Design);
