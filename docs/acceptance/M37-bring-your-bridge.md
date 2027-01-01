@@ -1,0 +1,39 @@
+# M37: take a passed bridge into Create or Survive (B-063, with B-019)
+
+**Draft · 2027-01-01 · waiting for your approval. One slice, one PR.**
+
+**Your decisions (2027-01-01):** only levels you've passed (help counts); your own bridge comes along (the one you just passed with, or your best from the lists); from the win screen and from lists; Create saves a named copy and Survive opens a temporary one; the win screen is full width on the iPad only; Survive's shelf has groups that open and close; B-019 is part of it. Mock-ups: [`docs/design/b063/`](../design/b063/README.md) (the three `survive-c-*` sets and `win-a-*`).
+
+**Words:** the sections are Build, Discover, Create, Survive. "Passed" means the level has a star.
+
+## Which bridge is offered from a level
+Your **best** bridge. If you passed only with help, the bridge you **last passed it with** (question 1 covers older passes). A bridge copied from the solution hint is never offered, and neither is one that no longer fits its level.
+
+## Criteria
+
+### The win screen
+- **AC-M37-01** `[Browser]`. **Two buttons.** After a pass on a Build level, once Create and Survive are open, the result has **Save a copy to Create** and **Try in Survive**, after Level select. Next level stays the main button. Not shown: before they're open, after a failed test, in the free build, Create, Survive or Discover, or when the bridge just tested came from the solution hint. A replay of Level 1 once they're open has them.
+- **AC-M37-02** `[Browser]`. **Save a copy to Create** opens today's save form, with the name "<level name> copy 1" (the next free number). Saving stores the bridge you just passed with, on its level, with your vehicle, in My bridges, and leaves you on the same result. Cancel does too. If it can't be saved, the form says why.
+- **AC-M37-03** `[Browser]`. **Try in Survive** opens that bridge in Survive as a temporary copy, with **Save a copy**. Back returns to the same result. Nothing is scored or recorded again.
+- **AC-M37-04** `[Browser]`. **It fits.** At 1024 × 768 and 1180 × 820 by touch, the panel may be as wide as the screen when the two buttons show. At 1280 × 720 and 1366 × 768 it stays at most 680 px. At these four sizes, on every Build level, nothing scrolls, the buttons are at least 44 px by touch, and River crossing's bought pier stays clear. One exception: on Cable-stayed with the note about help, it may scroll no more than it does today.
+  - *Measured on the mock-up (test font):* iPad, 110 to 111 px tall (Cable-stayed 158, as today); 146 px with the help note; Cable-stayed with the note scrolls 27 px (today 44).
+  - This changes AC-M32-05 ("at most 680 px after a pass") and the width checks of M17, M20 and M24, on touch screens only.
+
+### Survive's shelf
+- **AC-M37-05** `[Browser]`. **Order.** The ready-made bridges as today, then four headings, all closed each time you open the shelf: **My bridges**, **First bridges**, **Bridges of the world**, **Discover**. One is open at a time; opening one closes the others and brings its heading into view. My bridges shows how many you have; the others show how many you can bring in, such as "3 of 10". Headings work by touch and keyboard, and a screen reader says whether each is open.
+- **AC-M37-06** `[Browser]`. **What's inside.** **My bridges:** your saves, newest first, with the note about saves that can't be read; empty, it says "Bridges you save appear here." **First bridges** and **Bridges of the world:** "Your best bridge from each level.", then each passed level with a bridge to offer, as "number · name", in level order; empty, "Nothing to import yet. Pass a level in <group> and its bridge appears here." **Discover:** its four bridges as built.
+- **AC-M37-07** `[Browser]` + `[Logic]`. **Choosing one** opens a temporary copy on that level's site, with its vehicle and materials, and the strength you had chosen. It behaves like the ready-made bridges today: **Save a copy** saves it, your edits are kept while you visit a saved bridge, and switching or leaving with unsaved changes asks first.
+- **AC-M37-08** `[Browser]`. **It fits.** At the four sizes in AC-M37-04, with every level passed and ten saves, the shelf scrolls only up and down, no name is cut off, every button is at least 44 px by touch, and Cancel stays in view without covering part of a heading or button.
+
+### Everywhere
+- **AC-M37-09** `[Logic]`. **Your campaign doesn't change.** Saving, trying, editing and shaking a bridge from a level leaves stars, costs, best and last bridges, hints, badges and Continue as they were. The only new thing recorded is the bridge of your latest pass on each level. A save file from before this change still loads.
+- **AC-M37-10** `[Logic]`. **Size and time.** `main` grows by at most 8,000 bytes (now 651,565; limit 700,000). The new browser tests add at most 3 minutes to their CI group.
+- **AC-M37-11** `[Manual]`. You play it on the laptop and the iPad.
+
+**Unchanged:** Create's "Remix a level" and its My bridges list; Discover's own screens; what's on the shelf in the ready-made set.
+
+## Older tests
+My bridges now starts closed. Tests in S4, S6, S7, S12 and S15 that choose or count a saved bridge on the shelf will open My bridges first. AC-S4-02 ("the Starter bridge first, then your saved bridges") and S15's shelf order get a dated note: saved bridges are inside My bridges. The width checks named in AC-M37-04 allow the wider panel on touch screens. No other change to older tests without asking you.
+
+## Questions
+1. **Older passes with help.** The game keeps your best bridge from your own passes, but not the bridge of a pass with help: only your latest changes to that level. From this update on it will remember it. For a level you passed with help before the update: (a) **offer your latest bridge on that level, even if you've changed it since** (recommended), or (b) leave it out until you pass it again.
