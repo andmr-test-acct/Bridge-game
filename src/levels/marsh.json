@@ -10,7 +10,7 @@
     "rock",
     "cable"
   ],
-  "description": "Soft marsh at both edges, and firm rock a little way back. The soil is weak: it holds only 30 kN.",
+  "description": "Soft marsh at both edges, and firm rock a little way back. The soil is weak: it holds only 28 kN.",
   "gridSpacing": 1,
   "terrain": {
     "banks": [
@@ -102,7 +102,7 @@
       "x": 0,
       "y": 0,
       "type": "soil",
-      "capacity": 30,
+      "capacity": 28,
       "support": "pin"
     },
     {
@@ -110,7 +110,7 @@
       "x": 16,
       "y": 0,
       "type": "soil",
-      "capacity": 30,
+      "capacity": 28,
       "support": "roller"
     },
     {
@@ -713,11 +713,11 @@
       "Keep the bridge light, and run cables from the firm rock to the road near each bank, so the marsh carries less."
     ],
     "why": [
-      "Each support in the marsh pulls out at 30 kN. The ones in the rock don't pull out.",
-      "Force Analysis shows how close each soft support is to its limit. An all-steel bridge with no cables asks 195% from the left one."
+      "Each support in the marsh pulls out at 28 kN. The ones in the rock don't pull out.",
+      "Force Analysis shows how close each soft support is to its limit. An all-steel bridge with no cables asks 209% from the left one."
     ]
   },
-  "why": "The marsh can only hold 30 kN at each end, which a plain truss and a truck would use up. Cables run from the deck back to the firm rock, so most of the load goes to the rock and the soft soil carries little. Take the load back to firm rock, and keep the bridge light.",
+  "why": "The marsh can only hold 28 kN at each end, which a plain truss and a truck would use up. Cables run from the deck back to the firm rock, so most of the load goes to the rock and the soft soil carries little. Take the load back to firm rock, and keep the bridge light.",
   "reference": {
     "schemaVersion": 1,
     "joints": [
