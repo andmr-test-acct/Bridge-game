@@ -2,8 +2,8 @@
 //
 // Contract: nothing new. Existing test ids (`vehicle-picker`, `fit-view` through tests/support/grid.ts, `test-start`,
 // `result-panel`, `result-replay`, `replay-close`, `result-back`, `destroy-edit`, `destroy-done-edit`, `destroy-restore`)
-// and hook methods (getCamera, getLayout, screenToWorld, loadLevel). Where you pick the vehicle (Create, Destroy it),
-// the camera is the one Car gets. Levels with a fixed vehicle keep today's scene of interest.
+// and hook methods (getCamera, getLayout, screenToWorld, loadLevel). Where you pick the vehicle (Create, Destroy it,
+// Discover: `menu-discover`, `discover-splash-close`, `discover-card`, `levels-button`), the camera is the one Car gets. Levels with a fixed vehicle keep today's scene of interest.
 import { expect, test, type Page } from '@playwright/test';
 import { combinedVehicle, VEHICLES, wheelbase, type VehicleId } from '../../../src/core/vehicles';
 import { loadLevel } from '../../../src/core/level-schema';
@@ -55,6 +55,20 @@ async function openCreate(page: Page) {
   await openFreeBuild(page);
   await useDesign(page, loadFixture('sandbox/monster-sturdy.json'));
   expect(await picker(page).locator('option').evaluateAll((os) => os.map((o) => (o as HTMLOptionElement).value)), 'fixture check: the six choices').toEqual(CHOICES);
+}
+const BRIDGES = ['Sydney Harbour Bridge', 'Brooklyn Bridge', 'Bandra-Worli Sea Link', 'Golden Gate Bridge'];
+const offered = (page: Page) => picker(page).locator('option').evaluateAll((os) =>
+  os.filter((o) => !(o as HTMLOptionElement).hidden).map((o) => (o as HTMLOptionElement).value));
+async function openChooser(page: Page) {
+  await page.addInitScript(() => localStorage.setItem('bridge-game.test.open-all', '1'));
+  await openApp(page, build.url());
+  await page.getByTestId('menu-discover').click();
+  await page.getByTestId('discover-splash-close').click();
+}
+async function openBridge(page: Page, name: string) {
+  await page.getByTestId('discover-card').filter({ hasText: name }).click();
+  await expect(picker(page)).toHaveValue('heavy-truck');
+  expect(await offered(page), `${name}: fixture check: every choice but the train`).toEqual(CHOICES.slice(0, -1));
 }
 async function openDestroy(page: Page) {
   await page.addInitScript(() => localStorage.setItem('bridge-game.test.open-all', '1'));
@@ -110,6 +124,22 @@ for (const { name, ...use } of VIEWS) test.describe(name, () => {
       await press(page, 'restore');
     }
   });
+
+  test(`AC-M36-05: ${name}: every Discover bridge opens on Car's view, and every choice gets it`, async ({ page }) => {
+    await openChooser(page);
+    for (const bridge of BRIDGES) {
+      await openBridge(page, bridge);
+      const opening = await camera(page);
+      await choose(page, 'car');
+      const car = await fitted(page);
+      same(opening, car, `${bridge} on opening`);
+      for (const id of CHOICES.slice(1, -1)) {
+        await choose(page, id);
+        same(await fitted(page), car, `${bridge}: ${id}`);
+      }
+      await page.getByTestId('levels-button').click();
+    }
+  });
 });
 
 test.describe('picking', () => {
@@ -117,7 +147,9 @@ test.describe('picking', () => {
 
   async function pickEach(page: Page, where: string) {
     const before = await camera(page);
-    for (const id of [...CHOICES.slice(1), 'car']) {
+    const ids = await offered(page);
+    const first = await picker(page).inputValue();
+    for (const id of [...ids.filter((v) => v !== first), first]) {
       await choose(page, id);
       same(await camera(page), before, `${where}: after picking ${id}`);
     }
@@ -134,6 +166,23 @@ test.describe('picking', () => {
     await press(page, 'edit');
     await expect(picker(page)).toHaveValue('car');
     await pickEach(page, 'Destroy it Edit');
+  });
+});
+
+test.describe('picking in Discover', () => {
+  test.use({ viewport: VIEWS[0].viewport, hasTouch: true });
+
+  test('AC-M36-03: picking another vehicle on a Discover bridge leaves the camera where it is (AC-M36-05)', async ({ page }) => {
+    await openChooser(page);
+    for (const bridge of BRIDGES) {
+      await openBridge(page, bridge);
+      const before = await camera(page);
+      for (const id of [...CHOICES.slice(0, -1).filter((v) => v !== 'heavy-truck'), 'heavy-truck']) {
+        await choose(page, id);
+        same(await camera(page), before, `${bridge}: after picking ${id}`);
+      }
+      await page.getByTestId('levels-button').click();
+    }
   });
 });
 
