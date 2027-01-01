@@ -53,7 +53,8 @@
     "S20": "done",
     "M33": "done",
     "M34": "in-progress",
-    "M35": "in-progress"
+    "M35": "in-progress",
+    "M36": "planned"
   },
   "built": {
     "M35": [

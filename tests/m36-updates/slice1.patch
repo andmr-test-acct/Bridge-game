@@ -1,0 +1,44 @@
+diff --git a/tests/acceptance/s08/drawing.spec.ts b/tests/acceptance/s08/drawing.spec.ts
+index fe587aa..b6fc8e7 100644
+--- a/tests/acceptance/s08/drawing.spec.ts
++++ b/tests/acceptance/s08/drawing.spec.ts
+@@ -50,13 +50,15 @@ function check(v: DrawnVehicle, look: DrawnVehicle['look'], wheels: Point[], cam
+   }
+ }
+ 
+-async function framed(page: Page) {
++// M36 revision (AC-S8-04, 2027-01-01): every vehicle gets the car's view, so a longer one's rear may be off screen to the
++// left while it drives in. A fallen truck is wholly in view.
++async function framed(page: Page, fallen = false) {
+   const { x, y, width, height } = (await layout(page)).freeRect;
+   const visible = await drawnVehicles(page);
+   expect(visible.length).toBeGreaterThan(0);
+   for (const v of visible) {
+     expect(v.type).toBe(truck);
+-    inView(v, x, y, x + width, y + height);
++    inView(v, fallen ? x : -Infinity, y, x + width, y + height); // M36 revision
+     const xs = v.box.map(p => p.x);
+     for (const { box } of await labelsM13(page)) {
+       if (box.x + box.width < Math.min(...xs) || box.x > Math.max(...xs)) continue;
+@@ -77,7 +79,7 @@ test('AC-S8-04: 1024 × 768 frames Test, replay and the fallen truck in the gap'
+   for (const k of [replay.resultFrame, 60, 0]) {
+     const frame = await seek(page, k);
+     if (k === replay.resultFrame) expect(frame.vehicles[0].state).toBe('falling');
+-    await framed(page);
++    await framed(page, k === replay.resultFrame); // M36 revision
+   }
+ });
+ 
+diff --git a/tests/acceptance/s08/picker.spec.ts b/tests/acceptance/s08/picker.spec.ts
+index dbb1592..a7baf79 100644
+--- a/tests/acceptance/s08/picker.spec.ts
++++ b/tests/acceptance/s08/picker.spec.ts
+@@ -153,7 +153,7 @@ test.describe('starter', () => {
+       const bottom = (await d(page, 'dock').boundingBox())!;
+       const [v] = await drawnVehicles(page);
+       expect(v?.type).toBe(truck);
+-      inView(v, 0, top.y + top.height, 1024, bottom.y);
++      inView(v, -Infinity, top.y + top.height, 1024, bottom.y); // M36 revision: its rear may be off screen at the start
+     }
+   });
+ });
