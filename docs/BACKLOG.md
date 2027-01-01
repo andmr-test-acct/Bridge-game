@@ -6,7 +6,7 @@
 
 Nothing here.
 
-## Waiting on you (15)
+## Waiting on you (16)
 
 | Card | What | Category | Type | Owner | Size | Notes |
 |---|---|---|---|---|---|---|
@@ -24,6 +24,7 @@ Nothing here.
 | B-084 | Play-test the four small fixes (M24) | UI/UX | check | Campaign | Small | Merged without your play-test. Try Continue after changing a Sandbox bridge, the Moving around line in Help, and on the iPad the win panel on River crossing. AC-M24-10. Laptop and real iPad. [Link](https://github.com/andmr-test-acct/Bridge-game/pull/170) |
 | B-085 | Quick check of the smaller game file (M25) | Architecture & engineering | check | Campaign | Small | Play a few levels and open a Sandbox bridge: nothing should look or behave differently. AC-M25-12. [Link](https://github.com/andmr-test-acct/Bridge-game/pull/171) |
 | B-102 | Use one name for each section and for saved bridges | UI/UX | fault | Campaign | Small | Merged and live on 31 December (pull request #197). Left: check the new words on your laptop and iPad (AC-M34-09). [Link](https://github.com/andmr-test-acct/Bridge-game/pull/197) |
+| B-103 | Test-speed review (overdue) | Architecture & engineering | task | Campaign | Small | Reviewed on 1 January: a full online run takes 18 minutes and could be about 10. Waiting on your choice of changes. [Link](https://github.com/andmr-test-acct/Bridge-game/blob/claude/modest-pasteur-46ep1k/docs/test-speed-review-2027-01-01.md) |
 | B-104 | Show what unlocks after Level 2 | UI/UX | feature | Campaign | Medium | Merged on 1 January (pull request #201). Left: play it on your laptop and iPad (AC-M35-08). [Link](https://github.com/andmr-test-acct/Bridge-game/pull/201) |
 
 ## Next (1)
@@ -75,7 +76,7 @@ Nothing here.
 | B-062 | Labels toggle for pieces and joints | UI/UX | idea |  |  | A switch that shows the name of every piece and joint on the bridge, so you can match them to what the panels say. |
 | B-068 | Pick a background | Create | feature |  |  | Let players choose the scenery behind their free build. From your vision. |
 
-## Inbox (not agreed yet) (7)
+## Inbox (not agreed yet) (6)
 
 | Card | What | Category | Type | Owner | Size | Notes |
 |---|---|---|---|---|---|---|
@@ -85,7 +86,6 @@ Nothing here.
 | B-092 | The stress calculation can squeeze a cable and report Infinity% | Architecture & engineering | fault | Campaign | Medium | A cable only pulls, but the calculation can leave it squeezed and divide by zero. Seen on the tuned Brooklyn with one main-cable piece out. The real fix is in physics that Force Analysis, the levels and the Sandbox share. Discover shows a plain message meanwhile. [Link](https://github.com/andmr-test-acct/Bridge-game/blob/claude/modest-pasteur-46ep1k/docs/ideas/b092-cable-squeeze.md) |
 | B-100 | A Back to Help me fix it button in Force Analysis | UI/UX | feature | Campaign | Medium | After Open Force Analysis (from Where) or See which, a button to go back to Help me fix it. Needs the finished test kept and restored. We may need to undo the easy fix made in M32 (the Try this card shown when you close Force Analysis) when this is built. Waits for B-098. |
 | B-101 | Compare view: say both materials on a piece that differs | UI/UX | idea | Campaign | Small | A yellow highlight marks a piece that's in the same place in both bridges but another material. It doesn't say which material each side uses, and touching a figures row uses the same yellow. Idea: point at or tap a highlighted piece to see "Yours: wood. Solution: steel." |
-| B-103 | Test-speed review (overdue) | Architecture & engineering | task | Campaign | Small | The last one was 22 December. The rule is every three milestones, or when the online checks pass 15 minutes: the longest took 17 minutes on pull request #197. |
 
 ## Done (43)
 

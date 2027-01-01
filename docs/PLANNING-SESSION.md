@@ -19,7 +19,7 @@ The main campaign's coordinator chat reads this first. It settles decisions with
 
 **B-022, one view for every vehicle (M36):** merged and live (`docs/history/M36-planning.md`). Only your look on laptop and iPad is owed.
 
-**Unanswered:** the overdue test-speed review (B-103; suggested before the next feature; a full local run takes about 67 minutes). (You moved B-081 to Later on the board.)
+**Test-speed review (B-103):** done 2027-01-01 (`docs/test-speed-review-2027-01-01.md`). **Waiting on you:** 1, run M18's repeated world-pack commands once (edits approved tests); 2, rebalance CI; 3, skip AC-M2-10's repeat in CI (not needed with 1). 1 and 2 recommended.
 
 **The Help and Force Analysis redesign (B-098) is finished** (M30 to M33, all live; `docs/history/2026-12-31-planning.md`). Follow-ups are cards B-100 and B-101. **Next is yours to pick** from the board.
 
@@ -133,4 +133,4 @@ Set in each agent's frontmatter (`model:`, `effort:`); override for one run with
 12. **Merged branches** can't be deleted from a session. List them for the user to delete on GitHub.
 13. **The canyon's stored `no-cable` result says 300 steps,** but the longest run measured reached 55 and found nothing (dated note on AC-M11-14).
 
-**Test-speed review: overdue** (card B-103; the last was 2026-12-22, TESTING.md §7, rule 8). On #197 the longest CI job (M2, M12, M18) took 17 minutes, over the 15-minute trigger.
+**Test-speed review:** last done 2027-01-01 (card B-103).
