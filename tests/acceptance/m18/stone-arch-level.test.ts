@@ -24,7 +24,7 @@ import { analyseDesign } from '../../../src/physics/static/analyse';
 import { costOf, designIn, knownDesigns, referenceDesign, referenceFromFixture, stoneArch, worldPack } from './support/m18-stone';
 import { referenceFixture, shippedStoneArchRaw, type Json } from '../../support/m18-stone-data';
 import { loadKnownDesigns } from '../../../tools/lib/known';
-import { npmScript } from '../../support/validation';
+import { worldPackScript } from '../../support/shared-tool';
 import { loadFixture } from '../../support/game'; // M18b2 revision
 
 type Spec = LevelSpec & { pack?: string; mood?: string; description?: string; hints?: { text: string[] }; why?: string; calibration?: { bestCost: number; seed?: number; steps?: number; fromKnown?: boolean; design?: unknown } };
@@ -245,7 +245,8 @@ describe('AC-M18-13: known designs', () => {
 
 describe('AC-M18-13: the tools on the world pack', () => {
   it('AC-M18-13: validate-levels --pack world passes the Stone arch with no errors (reference, margin, calibration, budget, stars, hints)', { timeout: 400_000 }, () => {
-    const r = npmScript('validate-levels', ['--pack', 'world'], 390_000); // M18c revision: six levels take longer
+    // *Revised 2027-01-01 (test speed, the user agreed)*: the world-pack run is shared (tests/support/shared-tool.ts).
+    const r = worldPackScript('validate-levels', 390_000); // M18c revision: six levels take longer
     expect(r.status, r.stdout + r.stderr).toBe(0);
     expect(r.stdout).toContain('stone-arch');
     expect(r.stdout).toContain('9 levels: 9 passed, 0 failed'); // M18d2 revision
@@ -255,7 +256,8 @@ describe('AC-M18-13: the tools on the world pack', () => {
 
   // M18b2 revision: the Railway truss has no lesson check either, so there are two such rows.
   it('AC-M18-13: lessons --pack world prints one row "1 Stone arch  no lesson to check", the figures columns empty, and exits 0', { timeout: 400_000 }, () => {
-    const r = npmScript('lessons', ['--pack', 'world'], 390_000); // M18c revision: six levels take longer
+    // *Revised 2027-01-01 (test speed, the user agreed)*: the world-pack run is shared (tests/support/shared-tool.ts).
+    const r = worldPackScript('lessons', 390_000); // M18c revision: six levels take longer
     expect(r.status, r.stdout + r.stderr).toBe(0);
     expect(r.stdout.match(/no lesson to check/g)?.length).toBe(4); // M18c revision
     expect(r.stdout).toMatch(/^\s*1 Stone arch\s+no lesson to check\s*$/m);

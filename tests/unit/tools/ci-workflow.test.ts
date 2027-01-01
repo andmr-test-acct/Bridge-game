@@ -87,20 +87,20 @@ describe('ci.yml', () => {
     expect(all.e2e).toContain('npm run build:single');
   });
 
-  it('runs the acceptance groups in parallel: thirteen, each with its own report, and one failing never cancels the others', () => {
-    expect(groups).toHaveLength(13);
-    expect(new Set(groups.map((g) => g.group)).size).toBe(13);
+  it('runs the acceptance groups in parallel: fourteen, each with its own report, and one failing never cancels the others', () => {
+    expect(groups).toHaveLength(14);
+    expect(new Set(groups.map((g) => g.group)).size).toBe(14);
     // Revised 2026-12-28: M5, M11 and M13 stay together; M23 has three jobs of its own, one per shard.
     expect(groups.find(g => g.group === 'f')?.milestones).toEqual(['M5', 'M11', 'M13']);
     const sharded = groups.filter((g) => g.shard);
-    expect(sharded.map((g) => g.shard).sort()).toEqual(['1/3', '2/3', '3/3']);
+    expect(sharded.map((g) => g.shard).sort()).toEqual(['1/4', '2/4', '3/4', '4/4']); // Revised 2027-01-01 (test speed, the user agreed): four shards.
     for (const g of sharded) expect(g.milestones).toEqual(['M23']);
     // S6 joined S4's group, then the shortest (2026-12-26).
     // S18 joined them, the slice that changes S4's Edit (2026-12-30). So did S19, which changes S4's cards (2026-12-30).
     // S20 joined them too (2026-12-30).
     expect(groups.find(g => g.group === 'g')?.milestones).toEqual(['S4', 'S6', 'S15', 'S18', 'S19', 'S20']);
     // S12 joined S5 and S7's group (2026-12-27). S17 joined them, the shortest, as its criteria say (2026-12-30).
-    expect(groups.find(g => g.group === 'h')?.milestones).toEqual(['S5', 'S7', 'S12', 'S17']);
+    expect(groups.find(g => g.group === 'h')?.milestones).toEqual(['S5', 'S7', 'S12', 'S17', 'M24', 'M28']);
     // S11 joined S8's group, the shortest (2026-12-27). S13 and M24 joined them (2026-12-28), and M25, a few seconds of checks (2026-12-29).
     // Revised 2026-12-30 (M28: Discover bridges join M26 and M27; the user agreed).
     // Revised 2026-12-30 (M29: the Golden Gate joins them; the user agreed).
@@ -111,7 +111,8 @@ describe('ci.yml', () => {
     // Revised 2026-12-31 (M34: the wording tests join group i).
     // Revised 2026-12-31 (M35: what's new joins group i).
     // Revised 2027-01-01 (M36: one view for every vehicle joins group i).
-    expect(groups.find(g => g.group === 'i')?.milestones).toEqual(['S8', 'S11', 'S13', 'M24', 'M25', 'M26', 'M27', 'M28', 'M29', 'M30', 'M31', 'M32', 'M33', 'M34', 'M35', 'M36']);
+    // Revised 2027-01-01 (test speed, the user agreed): M24 and M28 moved to group h, to even the two out.
+    expect(groups.find(g => g.group === 'i')?.milestones).toEqual(['S8', 'S11', 'S13', 'M25', 'M26', 'M27', 'M29', 'M30', 'M31', 'M32', 'M33', 'M34', 'M35', 'M36']);
     // S9 has its own group: the others are full (2026-12-27).
     // Revised 2026-12-29 (S14): S14 joined it, the shortest job in the full runs of 2026-12-28.
     // S16 joined them too, the shorter of the S4 and S9 groups (2026-12-29).
@@ -124,11 +125,11 @@ describe('ci.yml', () => {
     expect(all.acceptance).toContain('name: test-reports-acceptance-${{ matrix.group }}\n');
   });
 
-  it('runs every milestone of tests/milestones.json in exactly one acceptance group (M23 in the three shards), so the gating covers them all', () => {
+  it('runs every milestone of tests/milestones.json in exactly one acceptance group (M23 in the four shards), so the gating covers them all', () => {
     const milestones = Object.keys((JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'tests/milestones.json'), 'utf8')) as { milestones: Record<string, string> }).milestones);
     const covered = whole.flatMap((g) => g.milestones);
     expect(covered).not.toContain('M23');
-    expect(groups.filter((g) => g.shard).flatMap((g) => g.milestones)).toEqual(['M23', 'M23', 'M23']);
+    expect(groups.filter((g) => g.shard).flatMap((g) => g.milestones)).toEqual(['M23', 'M23', 'M23', 'M23']);
     expect([...covered, 'M23'].sort()).toEqual([...milestones].sort());
   });
 

@@ -1,6 +1,6 @@
 # Test-speed review, 2027-01-01 (B-103)
 
-From one full CI run (PR #202, run 53086589453, all green). The last review was [2026-12-22](test-speed-review-2026-12-22.md). Nothing is changed yet.
+From one full CI run (PR #202, run 53086589453, all green). The last review was [2026-12-22](test-speed-review-2026-12-22.md). Changes 1 and 2 were agreed and made the same day; check the job times on their pull request.
 
 ## Where the time goes
 A full run takes **17.8 minutes**: the jobs run side by side, so the slowest one sets it.

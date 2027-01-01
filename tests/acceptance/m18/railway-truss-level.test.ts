@@ -18,7 +18,8 @@ import { knownDesignCost, lessonsFor } from '../../../src/validation/lessons';
 import { runsFor } from '../../../src/validation/restricted';
 import { checkReference } from '../../../src/validation/robustness';
 import { playOut } from '../../support/diagnosis';
-import { costOf, npmScript } from '../../support/validation';
+import { worldPackScript } from '../../support/shared-tool';
+import { costOf } from '../../support/validation';
 import { designIn, worldPack } from './support/m18-stone';
 import { railwayTruss, referenceJson, shippedRaw, TRAIN, trussDraft, trussKnownFixture, trussReference, trussWrong, trussWrongFixture, twoMetreBox, type DesignJson, type Json } from './support/m18b2';
 
@@ -195,7 +196,8 @@ describe('AC-M18-25: no lesson to check, and the tools on the world pack', () =>
   });
 
   it('AC-M18-25: validate-levels --pack world passes with no errors (reference, margin, calibration, budget, stars, hints, card)', { timeout: 400_000 }, () => {
-    const r = npmScript('validate-levels', ['--pack', 'world'], 390_000); // M18c revision: six levels take longer
+    // *Revised 2027-01-01 (test speed, the user agreed)*: the world-pack run is shared (tests/support/shared-tool.ts).
+    const r = worldPackScript('validate-levels', 390_000); // M18c revision: six levels take longer
     expect(r.status, r.stdout + r.stderr).toBe(0);
     expect(r.stdout).toContain('railway-truss');
     expect(r.stdout).toContain('9 levels: 9 passed, 0 failed'); // M18d2 revision
@@ -203,7 +205,8 @@ describe('AC-M18-25: no lesson to check, and the tools on the world pack', () =>
   });
 
   it('AC-M18-25: lessons --pack world prints "5 Railway truss  no lesson to check" and exits 0', { timeout: 400_000 }, () => {
-    const r = npmScript('lessons', ['--pack', 'world'], 390_000); // M18c revision: six levels take longer
+    // *Revised 2027-01-01 (test speed, the user agreed)*: the world-pack run is shared (tests/support/shared-tool.ts).
+    const r = worldPackScript('lessons', 390_000); // M18c revision: six levels take longer
     expect(r.status, r.stdout + r.stderr).toBe(0);
     expect(r.stdout).toMatch(/^\s*5 Railway truss\s+no lesson to check\s*$/m);
   });

@@ -19,7 +19,7 @@ The main campaign's coordinator chat reads this first. It settles decisions with
 
 **B-022, one view for every vehicle (M36):** merged and live (`docs/history/M36-planning.md`). Only your look on laptop and iPad is owed.
 
-**Test-speed review (B-103):** done 2027-01-01 (`docs/test-speed-review-2027-01-01.md`). **Waiting on you:** 1, run M18's repeated world-pack commands once (edits approved tests); 2, rebalance CI; 3, skip AC-M2-10's repeat in CI (not needed with 1). 1 and 2 recommended.
+**Test-speed review (B-103):** you chose changes 1 and 2 (`docs/test-speed-review-2027-01-01.md`); both are made and pushed. **Waiting on you:** yes to open and merge the PR. After it, check the job times.
 
 **The Help and Force Analysis redesign (B-098) is finished** (M30 to M33, all live; `docs/history/2026-12-31-planning.md`). Follow-ups are cards B-100 and B-101. **Next is yours to pick** from the board.
 

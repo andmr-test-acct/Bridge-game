@@ -22,7 +22,7 @@ import { calibrate } from '../../../src/validation/calibrate';
 import { knownDesignCost, lessonsFor } from '../../../src/validation/lessons';
 import { playOut } from '../../support/diagnosis';
 import { REPO_ROOT } from '../../support/repo';
-import { npmScript } from '../../support/validation';
+import { worldPackScript } from '../../support/shared-tool';
 import { costOf, worldPack } from './support/m18-stone';
 import { shippedViaductRaw, stoneViaduct, viaductWrong, viaductReference } from './support/m18-viaduct';
 import { designOn, draftB3, EXPECTED_KNOWN, KNOWN_FINAL, knownB3, onePierFails, type KnownB3 } from './support/m18b3-viaduct';
@@ -141,7 +141,8 @@ describe('AC-M18-52: the shipped Stone viaduct', () => {
   it('AC-M18-52: the lesson rows are as AC-M18-19, and `lessons --pack world` prints both as "passes"', { timeout: 120_000 }, () => {
     expect(worldPack().levels.map((q) => q.id)).toContain('stone-viaduct');
     expect(lessonsFor('stone-viaduct').map((r) => r.lesson)).toEqual(['Short arches need piers', 'One pier is not enough']);
-    const r = npmScript('lessons', ['--pack', 'world'], 100_000);
+    // *Revised 2027-01-01 (test speed, the user agreed)*: the world-pack run is shared (tests/support/shared-tool.ts).
+    const r = worldPackScript('lessons', 100_000);
     expect(r.status, r.stdout + r.stderr).toBe(0);
     expect(r.stdout).toMatch(/Short arches need piers.*passes\s*$/m);
     expect(r.stdout).toMatch(/One pier is not enough.*passes\s*$/m);
