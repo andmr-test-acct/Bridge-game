@@ -2,7 +2,7 @@
 
 For the campaign coordinator. Checked on `claude/modest-pasteur-46ep1k` at 553783c. `d26944e9` came after; it doesn't change Marsh's `reference`.
 
-**The user hasn't decided.** They're asking whether the Marsh change is worth making at all. Please don't ask Codex for more, or open a PR, until they do.
+**Dropped by the user (2027-01-01): Marsh stays at 30 kN.** Don't apply or merge any B-035 change. The findings below are kept in case it comes up again.
 
 ## Six sandbox logic tests fail at 28 kN, not one
 1. **AC-S10-04 F8, Marsh.** Marsh's `reference` holds 1.05 times Extreme with the car (fails at 1.06); 1.32 with traffic off. F8 asks 1.10. At 30 kN the car margin was 1.18. F7 passes.
