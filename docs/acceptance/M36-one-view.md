@@ -1,6 +1,6 @@
 # M36: one view for every vehicle (B-022)
 
-**Draft, 2027-01-01. Not approved. One slice, one PR.**
+**Approved by the user · 2027-01-01, including the changes to approved criteria below. One slice, one PR.**
 
 **Your decision (2027-01-01):** where you pick the vehicle (Create and Destroy it), the view is the same for every one, sized for a car. Longer vehicles may start partly off screen and drive in. Campaign levels stay as they are.
 
