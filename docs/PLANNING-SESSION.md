@@ -21,7 +21,7 @@ The main campaign's coordinator chat reads this first. It settles decisions with
 
 **Test-speed review (B-103):** done and merged 2027-01-01 (#203): a full CI run went from 17.8 to 9.5 minutes. **Next: B-063** (below).
 
-**B-063, any level and its bridge into Create or Survive (M37):** criteria approved 2027-01-01 (`docs/acceptance/M37-bring-your-bridge.md`, with B-019; older passes with help offer your latest bridge there). Failing tests written (`tests/acceptance/m37/`; M37 is `planned`; "For the builder" is at the end of the criteria). **Waiting on you:** (1) the same "open My bridges" line in `s01/ui-campaign.spec.ts` and `s14/copy.spec.ts`, which the criteria didn't name; (2) River crossing's pier is already covered by 3.6 px at 1180 × 820 today (fault card): let AC-M37-04 allow that, or fix it in M37. **Next:** give you Codex's prompt (your choice to build), review, then ask before the PR and the merge. The Create and Survive coordinator is told (their shelf).
+**B-063, any level and its bridge into Create or Survive (M37):** criteria approved 2027-01-01 (`docs/acceptance/M37-bring-your-bridge.md`, with B-019; older passes with help offer your latest bridge there; M37 also fixes the pier overlap, B-105). Failing tests written (`tests/acceptance/m37/`; M37 is `planned`; "For the builder" is at the end of the criteria). **Now:** you paste the prompt to Codex, which builds. **Next:** review its build, then ask before the PR and the merge; close B-019, B-063 and B-105. The Create and Survive coordinator is told (their shelf).
 
 **The Help and Force Analysis redesign (B-098) is finished** (M30 to M33, all live; `docs/history/2026-12-31-planning.md`). Follow-ups are cards B-100 and B-101. **Next is yours to pick** from the board.
 

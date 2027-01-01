@@ -11,6 +11,7 @@ import { openApp } from '../../support/loop';
 import { PROGRESS_KEY } from '../../support/m18-packs';
 import { FIRST, STONE } from '../m22/support/saves';
 import { action, choice, confirmDelete, dialog, inBuild, list, menu, nameBox, openHook, reload, remix, row, source, submit } from './ui';
+import { openMyBridges } from '../../support/my-bridges';
 
 const build = useTestBuild();
 test.describe.configure({ timeout: 60_000 });
@@ -166,6 +167,8 @@ test('AC-S1-21: Destroy it leaves campaign bytes alone and writes bridge-game.fo
   await page.clock.runFor(1200);
   await button('destroy-restore').click();
   await button('destroy-bridge').click();
+  // Revised 2027-01-01 (M37; the user agreed): saved bridges are inside My bridges.
+  await openMyBridges(page);
   await button('destroy-shelf').getByRole('button', { name: /My remix/ }).click();
   await button('destroy-edit').click();
   // Revised 2026-12-26 (no Lay road: a road with nothing under it can fold, and Force Analysis then offers no other view; the user agreed)

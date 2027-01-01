@@ -19,6 +19,8 @@ Your **best** bridge. If you passed only with help, the bridge you **last passed
   - *Measured on the mock-up (test font):* iPad, 110 to 111 px tall (Cable-stayed 158, as today); 146 px with the help note. *Checked 2027-01-01 with the real note:* Cable-stayed doesn't scroll today or with the two buttons (163 px today, 144 to 146 px after), so the exception allows no scrolling.
   - This changes AC-M32-05 ("at most 680 px after a pass") and the width checks of M17, M20 and M24, on touch screens only.
 
+  - *The user, 2027-01-01:* M37 also fixes B-105. Today, after a badge pass of River crossing at 1180 × 820, the panel covers 3.6 px of the pier, so it has to be at most 126 px tall there (130 today).
+
 ### Survive's shelf
 - **AC-M37-05** `[Browser]`. **Order.** The ready-made bridges as today, then four headings, all closed each time you open the shelf: **My bridges**, **First bridges**, **Bridges of the world**, **Discover**. One is open at a time; opening one closes the others and brings its heading into view. My bridges shows how many you have; the others show how many you can bring in, such as "3 of 10". Headings work by touch and keyboard, and a screen reader says whether each is open.
 - **AC-M37-06** `[Browser]`. **What's inside.** **My bridges:** your saves, newest first, with the note about saves that can't be read; empty, it says "Bridges you save appear here." **First bridges** and **Bridges of the world:** "Your best bridge from each level.", then each passed level with a bridge to offer, as "number · name", in level order; empty, "Nothing to import yet. Pass a level in <group> and its bridge appears here." **Discover:** its four bridges as built.
@@ -33,7 +35,7 @@ Your **best** bridge. If you passed only with help, the bridge you **last passed
 **Unchanged:** Create's "Remix a level" and its My bridges list; Discover's own screens; what's on the shelf in the ready-made set.
 
 ## Older tests
-My bridges now starts closed. Tests in S4, S6, S7, S12 and S15 that choose or count a saved bridge on the shelf will open My bridges first. AC-S4-02 ("the Starter bridge first, then your saved bridges") and S15's shelf order get a dated note: saved bridges are inside My bridges. The width checks named in AC-M37-04 allow the wider panel on touch screens. No other change to older tests without asking you.
+My bridges now starts closed. Tests in S1, S4, S6, S7, S12, S14 and S15 that choose (S1 and S14 added 2027-01-01; the user agreed) or count a saved bridge on the shelf will open My bridges first. AC-S4-02 ("the Starter bridge first, then your saved bridges") and S15's shelf order get a dated note: saved bridges are inside My bridges. The width checks named in AC-M37-04 allow the wider panel on touch screens. No other change to older tests without asking you.
 
 ## Decided
 1. **Older passes with help** (the user, 2027-01-01): offer your latest bridge on that level, even if you've changed it since.

@@ -15,6 +15,7 @@ import { holdingJson } from './bridges';
 import { fixtureGround, ground } from './ground';
 import { buildOn, toSandbox } from './pages';
 import { ALL_MATERIALS, NEW_SITES, SITE_ROWS, type SiteRow } from './table';
+import { openMyBridges } from '../../support/my-bridges';
 
 const build = useTestBuild();
 test.use({ viewport: { width: 1366, height: 768 }, deviceScaleFactor: 1 });
@@ -75,6 +76,8 @@ for (const site of NEW_SITES as readonly SiteRow[]) {
     await expect(savedRow(page, 's1')).toContainText(title);
     await byTestId(page, 'sandbox-starter').click(); // Revised 2026-12-29 (M27 slice B)
     await press(page, 'bridge');
+    // Revised 2027-01-01 (M37; the user agreed): saved bridges are inside My bridges.
+    await openMyBridges(page);
     await d(page, 'shelf').getByRole('button', { name: title }).click();
     expect((await run(page)).bridge.saveId).toBe('s1');
     const anchors = fixtureGround()[site.id].anchors as { id: string; x: number; y: number }[];

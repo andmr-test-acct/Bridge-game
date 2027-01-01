@@ -2,11 +2,13 @@
 
 **A copy, not the live list.** The live backlog is the board (link in `CLAUDE.md`, "The backlog"). Don't edit this page: change the board, then run `npm run backlog:copy`. Within a stage, the top row comes first.
 
-## Now (0)
+## Now (1)
 
-Nothing here.
+| Card | What | Category | Type | Owner | Size | Notes |
+|---|---|---|---|---|---|---|
+| B-063 | Take any level and its bridge into Create or Survive | Build | feature | Campaign | Medium | Criteria approved (M37) and tests written. Codex builds. [Link](https://github.com/andmr-test-acct/Bridge-game/blob/claude/modest-pasteur-46ep1k/docs/acceptance/M37-bring-your-bridge.md) |
 
-## Waiting on you (16)
+## Waiting on you (15)
 
 | Card | What | Category | Type | Owner | Size | Notes |
 |---|---|---|---|---|---|---|
@@ -17,7 +19,6 @@ Nothing here.
 | B-029 | M18d1: given towers and Cable-stayed | Build | feature | Campaign | Medium | Merged on 29 December (pull request #179). Left: play Cable-stayed on your laptop and iPad (AC-M18-37). [Link](https://github.com/andmr-test-acct/Bridge-game/pull/179) |
 | B-030 | M18d2: the ship channel, Cantilever and Suspension | Build | feature | Campaign | Medium | Merged on 29 December (pull request #182). Left: play Cantilever and Suspension on your laptop and iPad (AC-M18-44). Waits for B-029. [Link](https://github.com/andmr-test-acct/Bridge-game/pull/182) |
 | B-010 | Play-test Destroy it's new buttons (S11) | Survive | check | Sandbox |  | Check the row of buttons for picking a disaster and its strength: can you tell what's chosen at a glance, and does the row read well? AC-S11-07. Laptop and real iPad. |
-| B-063 | Take any level and its bridge into Create or Survive | Build | feature | Campaign | Medium | Draft criteria (M37) waiting for your approval. Waits for B-019. [Link](https://github.com/andmr-test-acct/Bridge-game/blob/claude/modest-pasteur-46ep1k/docs/acceptance/M37-bring-your-bridge.md) |
 | B-022 | Revisit how the view frames the chosen vehicle | UI/UX | feature | Campaign |  | Merged on 1 January (pull request #202). Left: on your laptop and iPad, try picking different vehicles in Create, Destroy it and Discover: the view should stay the same (M36). [Link](https://github.com/andmr-test-acct/Bridge-game/pull/202) |
 | B-006 | Real iPad checks for twelve campaign milestones | UI/UX | check | Campaign | Large | Play the levels on a real iPad. So far, touch has mostly been tested on a simulated one. M6, M7, M8, M9, M12, M13, M14, M18b3, M20a, M20b, M20c and M21. The list is in docs/BUILD-SESSION.md. One session on today's game may cover most of it. |
 | B-005 | Play levels 9 and 10 yourself | Build | check | Campaign | Small | Play The canyon and Last crossing, the two hardest of the first ten levels, to check they're fair and fun. The checks still open from M11 and M14. |
@@ -27,27 +28,28 @@ Nothing here.
 | B-102 | Use one name for each section and for saved bridges | UI/UX | fault | Campaign | Small | Merged and live on 31 December (pull request #197). Left: check the new words on your laptop and iPad (AC-M34-09). [Link](https://github.com/andmr-test-acct/Bridge-game/pull/197) |
 | B-104 | Show what unlocks after Level 2 | UI/UX | feature | Campaign | Medium | Merged on 1 January (pull request #201). Left: play it on your laptop and iPad (AC-M35-08). [Link](https://github.com/andmr-test-acct/Bridge-game/pull/201) |
 
-## Next (0)
+## Next (3)
 
-Nothing here.
+| Card | What | Category | Type | Owner | Size | Notes |
+|---|---|---|---|---|---|---|
+| B-032 | M17b: the bonus challenges | Build | feature | Campaign | Large | One extra challenge on each of the first ten levels, mostly carrying a heavier load within its own budget. It opens with your best passing bridge already in place. Scope agreed; no criteria yet. Still to design: a different kind of challenge for Soft ground, Marsh and Last crossing. [Link](https://github.com/andmr-test-acct/Bridge-game/blob/main/docs/ideas/2026-12-m17-slim.md) |
+| B-035 | Marsh's soil lesson narrowly fails the lesson check | Build | fault | Campaign | Small | Marsh is meant to teach that soft soil makes a bridge cost more. The saved check still passes (21% more), but a fresh run finds only 9.5%, where we want 10%, so the level may need a small adjustment. Checked again 28 December 2026: unchanged. |
+| B-070 | "Try a disaster" button in the free build editor | Create | feature |  |  | A shortcut from free build straight to Destroy it with the bridge you're working on. Today you save a named copy first. From the UX review. S12 chose named copies only, so watch players use Save a copy first. |
 
-## Later (38)
+## Later (35)
 
 | Card | What | Category | Type | Owner | Size | Notes |
 |---|---|---|---|---|---|---|
 | B-027 | Update the player observation sheet for the new toolbar | UI/UX | task | Campaign | Small | The sheet you'd use to take notes while watching someone play still describes the old toolbar. This brings it up to date. |
 | B-081 | Repeat the long-span speed check, on a real tablet too | Architecture & engineering | task | Campaign | Small | Check that the game still runs smoothly with very long bridges, once the next big level is in. Due after M18d1. The first check: docs/ideas/2026-12-long-span-baseline.md. Waits for B-029. |
 | B-079 | Decide: must the game stay one offline file? | Architecture & engineering | decision |  |  | Today the whole game is one file that works without the internet. Keeping that limits how much we can add; dropping it would allow far more bridges. A full Discover collection may not fit under the size limit. |
-| B-032 | M17b: the bonus challenges | Build | feature | Campaign | Large | One extra challenge on each of the first ten levels, mostly carrying a heavier load within its own budget. It opens with your best passing bridge already in place. Scope agreed; no criteria yet. Still to design: a different kind of challenge for Soft ground, Marsh and Last crossing. [Link](https://github.com/andmr-test-acct/Bridge-game/blob/main/docs/ideas/2026-12-m17-slim.md) |
 | B-033 | Survive it | Survive | feature | Sandbox | Large | The opposite of Destroy it: set disaster challenges where the goal is a bridge that stays standing. Direction agreed 25 December; not designed. |
-| B-035 | Marsh's soil lesson narrowly fails the lesson check | Build | fault | Campaign | Small | Marsh is meant to teach that soft soil makes a bridge cost more. The saved check still passes (21% more), but a fresh run finds only 9.5%, where we want 10%, so the level may need a small adjustment. Checked again 28 December 2026: unchanged. |
 | B-037 | Publish by hand instead of on every merge | Architecture & engineering | task | Campaign | Small | Today every merge updates the live game straight away. This would let you choose when your friends get a new version. |
 | B-038 | Visit counting on GitHub Pages | Architecture & engineering | task | Campaign | Small | Count how many people open the live game. It would need a small outside service; GoatCounter was suggested. |
 | B-039 | M18e: a tenth bridge, "Stone towers" | Build | idea | Campaign | Large | One more real-bridge level, with a bridge hung from stone towers. Inspired by the Brooklyn Bridge. Would bring Build to 20 levels. Waits for B-030. |
 | B-040 | "Extreme Engineer" badge for surviving an Extreme earthquake | Survive | idea | Sandbox |  | A special badge for building a bridge that stays up in the strongest earthquake. Needs the main campaign's agreement. Waits for B-033. |
 | B-069 | Add stone to free build | Create | feature |  |  | Let players use stone in free build, so they can make arches there too. From your vision: "all materials". Free build has road, wood, steel and cable today. |
 | B-067 | Design the site: distance, anchors and more | Create | feature |  | Large | In free build, let players choose the width of the gap, where the anchors go and more, instead of using one fixed site. From your vision. An earlier backlog note says "No terrain editor", so this needs your decision. |
-| B-070 | "Try a disaster" button in the free build editor | Create | feature |  |  | A shortcut from free build straight to Destroy it with the bridge you're working on. Today you save a named copy first. From the UX review. S12 chose named copies only, so watch players use Save a copy first. |
 | B-019 | Take your bridge into Create from the win screen (S7b) | Create | feature | Sandbox | Medium | Part of B-063 since 1 January (you chose): the win screen's button to take your bridge into Create is built there. |
 | B-075 | Aircraft landing | Survive | feature |  | Large | A plane comes down on your bridge, to see whether it holds. From your vision. Needs new physics. |
 | B-066 | Recreate a real bridge from its Wikipedia page | Discover | idea |  | Large | A player picks a real bridge, and the game reads about it and builds its own version to experiment with. From your vision, for eventually. Waits for B-065. |
@@ -74,7 +76,7 @@ Nothing here.
 | B-062 | Labels toggle for pieces and joints | UI/UX | idea |  |  | A switch that shows the name of every piece and joint on the bridge, so you can match them to what the panels say. |
 | B-068 | Pick a background | Create | feature |  |  | Let players choose the scenery behind their free build. From your vision. |
 
-## Inbox (not agreed yet) (6)
+## Inbox (not agreed yet) (7)
 
 | Card | What | Category | Type | Owner | Size | Notes |
 |---|---|---|---|---|---|---|
@@ -84,6 +86,7 @@ Nothing here.
 | B-092 | The stress calculation can squeeze a cable and report Infinity% | Architecture & engineering | fault | Campaign | Medium | A cable only pulls, but the calculation can leave it squeezed and divide by zero. Seen on the tuned Brooklyn with one main-cable piece out. The real fix is in physics that Force Analysis, the levels and the Sandbox share. Discover shows a plain message meanwhile. [Link](https://github.com/andmr-test-acct/Bridge-game/blob/claude/modest-pasteur-46ep1k/docs/ideas/b092-cable-squeeze.md) |
 | B-100 | A Back to Help me fix it button in Force Analysis | UI/UX | feature | Campaign | Medium | After Open Force Analysis (from Where) or See which, a button to go back to Help me fix it. Needs the finished test kept and restored. We may need to undo the easy fix made in M32 (the Try this card shown when you close Force Analysis) when this is built. Waits for B-098. |
 | B-101 | Compare view: say both materials on a piece that differs | UI/UX | idea | Campaign | Small | A yellow highlight marks a piece that's in the same place in both bridges but another material. It doesn't say which material each side uses, and touching a figures row uses the same yellow. Idea: point at or tap a highlighted piece to see "Yours: wood. Solution: steel." |
+| B-105 | On an iPad Air, the win panel covers the edge of River crossing's pier | UI/UX | fault | Campaign | Small | Being fixed as part of M37 (you chose, 1 January). At 1180 × 820, after a badge pass, the result covers 3.6 px of the pier you bought. [Link](https://github.com/andmr-test-acct/Bridge-game/blob/claude/modest-pasteur-46ep1k/docs/acceptance/M37-bring-your-bridge.md) |
 
 ## Done (44)
 
