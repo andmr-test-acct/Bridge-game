@@ -6,20 +6,22 @@ The main campaign's coordinator chat reads this first. It settles decisions with
 
 **Branch:** `claude/modest-pasteur-46ep1k`; push only there. If a session is given another branch, say so and ask.
 
-**Coordinator chat:** session_017SqYsgC35g7q515EnYEKkJ (took over 2026-12-31; the sandbox coordinator and the two chats under "Other chats" were told).
+**Coordinator chat:** session_017SqYsdWeSvpZQvSeohHxVg (took over 2027-01-01; the sandbox coordinator and the Help redesign chat were told).
 
-**`main`:** 1cadaff (docs since f58f352) (2026-12-31, #197 M34 merged with your yes, deploy passed): 648,099 bytes, limit 650,000 (1,901 left, shared with the sandbox). Coverage 80.04% (floor 80%).
+**`main`:** 1746998 (2027-01-01, #201 M35 merged with your yes, all 15 checks passed): 650,969 bytes, limit 700,000 (shared with the sandbox). Coverage 80.11% (floor 80%).
 
 **The game is live (the user, 2026-12-27):** https://andmr-test-acct.github.io/Bridge-game/, for friends to play-test. `deploy.yml` publishes **on every merge to `main`**, so each merge reaches the testers. A serious problem they report is fixed straight away.
 
 **What's to be done, and in what order, is on the backlog board** ("The backlog" in `CLAUDE.md`). Don't list it here.
 
 ## In progress: how to resume
-**M35, show what unlocks after Level 2 (B-104):** built by Codex (da660896, on this branch; 650,969 bytes, M35 limit 651,099), reviewed 2026-12-31. You allowed the one key (2027-01-01); M22 and M34 pass. PR #201 is open; you said yes to merging it once every check passes. You are also play-testing: B-029, B-030, B-078, B-084, B-085, B-102.
+**M35, show what unlocks after Level 2 (B-104):** merged and live (`docs/history/M35-planning.md`). Only your play-test is owed (AC-M35-08). You are also play-testing: B-029, B-030, B-078, B-084, B-085, B-102.
+
+**B-022, one view for every vehicle:** you chose (2027-01-01): where you pick the vehicle (Create and Destroy it), the view is the same for every one, sized for a car; longer vehicles may start partly off screen and drive in. Campaign levels stay as they are. It revises AC-M13-02 (agreed). **Next: criteria**, for you to approve.
+
+**Unanswered:** the overdue test-speed review (B-103; suggested before the next feature; a full local run takes about 67 minutes) and the B-081 long-span speed check.
 
 **The Help and Force Analysis redesign (B-098) is finished** (M30 to M33, all live; `docs/history/2026-12-31-planning.md`). Follow-ups are cards B-100 and B-101. **Next is yours to pick** from the board.
-
-**Unanswered:** whether to run the B-081 long-span speed check.
 
 **Learned in M32:** for a change to screens or buttons, run all the older milestones before the PR (`npm run test:frozen -- test:all`, about an hour), not a picked list: M14's button rules were missed. After marking a PR ready, check the full jobs started.
 
@@ -46,7 +48,7 @@ M28, M29, B-096 and the small faults B-093 to B-095 are merged and live (`docs/h
 
 ## Decisions in force
 - **PRs and merges need the user's yes, each time.** Merge only when every check has passed and `behind_by` is 0.
-- **Size limit: 700,000 bytes** (the user, 2026-12-31); it takes effect in `main` with M35. Coverage must stay at 80% (80.04% now).
+- **Size limit: 700,000 bytes** (the user, 2026-12-31), in `main` since M35. Coverage must stay at 80% (80.11% now).
 - **Size:** cutting was to wait until after S9 or S10; you started it early (B-023, 2026-12-28). Raising the limit to finish them is fine, but confirm each raise with the user (2026-12-26). Only the newest slice has its own size limit; a merged one checks the overall limit (`tests/support/size.ts`).
 - **M18e (B-039) waits:** you said leave it for now (2026-12-29).
 - **Who writes:** the tester agent writes tests; Codex or a Claude build chat writes code. No subagents otherwise unless you ask (the user).
