@@ -15,7 +15,7 @@ The main campaign's coordinator chat reads this first. It settles decisions with
 **What's to be done, and in what order, is on the backlog board** ("The backlog" in `CLAUDE.md`). Don't list it here.
 
 ## In progress: how to resume
-**B-035, Marsh's soil lesson (picked 2027-01-01): waiting on your choice of fix; nothing changed.** Rock anchors' best is $4,728. A fresh run on soil finds $5,178 (+9.5%), and the engineer's $5,082 bridge (`docs/ideas/m17a-designs/`) is safe at 30 kN (+7.5%). At 28 kN: the reference passes with margin, a fresh run finds $5,323 (+13%), and the $5,082 bridge passes but not with margin. Options given: (1) soil 30 to 28 kN (recommended), (2) keep the level and lower Marsh's line to 7%, (3) leave it.
+**B-035, Marsh's soil lesson (you picked 28 kN, 2027-01-01):** tests and criteria updated (b1b0dc7). **Codex** builds the level change from `docs/ideas/b035-build-prompt.md` on `codex/b035-marsh`; not started as far as we know. **Waiting on you:** (1) re-record what was saved at 30 kN; (2) AC-M17-34: the $5,082 engineer's bridge isn't robust at 28 kN: new safe figure (recommended) or exempt Marsh; (3) AC-S10-04 F8 falls at 28 kN (real Extreme still passes): the Create and Survive chat decides (recommended). Details: `tests/b035-updates/README.md`.
 
 **M35, show what unlocks after Level 2 (B-104):** merged and live (`docs/history/M35-planning.md`). Only your play-test is owed (AC-M35-08). You are also play-testing: B-029, B-030, B-078, B-084, B-085, B-102.
 
