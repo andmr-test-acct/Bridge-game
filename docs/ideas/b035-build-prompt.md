@@ -13,3 +13,6 @@ Approved by the user 2027-01-01. For Codex: a milestone build; follow `AGENTS.md
 - `npm run lessons -- marsh --run` passes. *Probed:* $5,323 against $4,728, +13%.
 - `npm run probe -- marsh --design docs/ideas/m17a-designs/marsh.json --margin` still wins ($5,082; "passes, not robust" is expected).
 - Unit tests, and the tests the change touches (`docs/TESTING.md` §7). Don't edit tests; report failures.
+
+## Follow-up (approved 2027-01-02)
+In `src/levels/marsh.json`, change `"engineerCost": 5082,` to `"engineerCost": 5292,`. This replaces "don't change `engineerCost`" above. Tests are already updated: run `npm run test:acceptance -- --ids AC-M17-34,AC-S8-02,AC-M23-60`. Only AC-S10-04 F8 is still expected to fail.

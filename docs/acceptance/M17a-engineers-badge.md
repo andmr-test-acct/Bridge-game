@@ -70,7 +70,8 @@ The mock-up adds **2,913 bytes** (418,639 to 421,552), with the rosette and the 
 
 - **AC-M17-34** `[Logic]`. **Every level has an engineer's cost.**
   - All ten main levels and every real-world bridge have `engineerCost`. It's a whole number above 0 and **below** the level's ★★★ target, so the badge always asks for a cheaper bridge than three stars do (the user, 2026-12-24). The level check (`validate-levels`) fails a shipped level without one, or with one that breaks this.
-  - The figures are the "Stored" column above, except First crossing **$1,666** and Marsh **$5,082** *(answer 1)*.
+  - The figures are the "Stored" column above, except First crossing **$1,666** and Marsh **$5,292** *(answer 1)*.
+    - *Revised 2027-01-02 (B-035; the user agreed): Marsh's figure is $5,292, not $5,082, because its soil now holds 28 kN. A safe $5,152 variant is known and was accepted.*
   - For each figure, a bridge kept with the level or its tests costs that or less, and passes with the safety margin.
   - Calibrating a level again (`optimize-level --write`) doesn't change it. A test holds the list of figures, so none changes by accident.
   - **A level added later** gets its figure once, when it's added: the cheapest safe bridge known then, from the level's calibration run, a second search from the other starting layout (`--start template`), and any cheaper safe bridge found by hand. The level check stops it shipping without one.
@@ -169,6 +170,7 @@ Made from the real game in a throwaway copy. Where a picture and a criterion dif
 
 ## Answers (the user, 2026-12-24)
 - **1. Engineer's costs:** First crossing $1,666 and Marsh $5,082. The rest as stored, Cable stays included.
+  - *Revised 2027-01-02 (B-035; the user agreed): Marsh is $5,292, with soil at 28 kN. A safe $5,152 variant is known and was accepted. The measurements above are from 2026-12-24, at 30 kN.*
 - **2. The engineer's bridges have a safety margin and yours don't need one.** If players can't reach the badge on Wider gap, Stronger stuff or River crossing, raise those three costs later. The badge must always be harder to get than three stars (AC-M17-34).
 - **3. The words:** "$180 above the engineer's cost" and "Engineer's badge earned!". On later passes, "Engineer's badge": shortened from "You have the engineer's badge" so that it fits beside the bigger badge, and shown to the user before they agreed.
 - **4. The gap is a figure,** not a hint.
