@@ -31,5 +31,6 @@ Past builds and planning chats, moved out of the two handoff files so that a new
 | `M30-build.md` | M30 (the new Help in the levels): build record |
 | `M31-build.md` | M31 (how close each soft-ground support came): build record |
 | `M32-build.md` | M32 (the result's line about forces): build record |
+| `M37-planning.md` | M37 (a passed bridge into Create or Survive): planning notes |
 
 **Adding to it:** when a slice merges, move its section from the live handoff file to `docs/history/<MNN>-build.md` or `<MNN>-planning.md`, unchanged.

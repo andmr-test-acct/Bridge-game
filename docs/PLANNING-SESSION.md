@@ -8,7 +8,7 @@ The main campaign's coordinator chat reads this first. It settles decisions with
 
 **Coordinator chat:** session_017SqYsdWeSvpZQvSeohHxVg (took over 2027-01-01; the sandbox coordinator and the Help redesign chat were told).
 
-**`main`:** 19df52f (2027-01-01, #203 faster tests merged with your yes; the game is as at 1544679, #202 M36): 651,565 bytes, limit 700,000 (shared with the sandbox). Coverage 80.12% (floor 80%).
+**`main`:** 5092008 (2027-01-01, #204, M37, merged with your yes; deployed): 656,442 bytes, limit 700,000 (shared with Create and Survive). Coverage 80.33% (floor 80%).
 
 **The game is live (the user, 2026-12-27):** https://andmr-test-acct.github.io/Bridge-game/, for friends to play-test. `deploy.yml` publishes **on every merge to `main`**, so each merge reaches the testers. A serious problem they report is fixed straight away.
 
@@ -19,17 +19,17 @@ The main campaign's coordinator chat reads this first. It settles decisions with
 
 **B-022, one view for every vehicle (M36):** merged and live (`docs/history/M36-planning.md`). Only your look on laptop and iPad is owed.
 
-**Test-speed review (B-103):** done and merged 2027-01-01 (#203): a full CI run went from 17.8 to 9.5 minutes. **Next: B-063** (below).
+**Test-speed review (B-103):** done and merged 2027-01-01 (#203): a full CI run went from 17.8 to 9.5 minutes.
 
-**B-063, any level and its bridge into Create or Survive (M37):** PR #204 (draft). You said on 2027-01-01: open and merge when every check passes. First CI run failed: the iPad win panel scrolls 17 px (AC-M23-58, AC-M17-37), M35's own size cap (TESTING §6: overall limit only), and AC-M22-04 (the campaign view has a sixth read-only method). **Waiting on you:** allow the sixth method; then Codex fixes all (prompt given). Then mark ready, merge when green, confirm the deploy; close B-019, B-063, B-105; your play-test (AC-M37-11).
+**B-063, any level and its bridge into Create or Survive (M37):** merged and live (`docs/history/M37-planning.md`). Only your play-test is owed (AC-M37-11). **Next is yours to pick** from the board.
 
-**The Help and Force Analysis redesign (B-098) is finished** (M30 to M33, all live; `docs/history/2026-12-31-planning.md`). Follow-ups are cards B-100 and B-101. **Next is yours to pick** from the board.
+**The Help and Force Analysis redesign (B-098) is finished** (M30 to M33, all live; `docs/history/2026-12-31-planning.md`). Follow-ups are cards B-100 and B-101.
 
 **Learned in M32:** for a change to screens or buttons, run all the older milestones before the PR (`npm run test:frozen -- test:all`, about an hour), not a picked list: M14's button rules were missed. After marking a PR ready, check the full jobs started.
 
 M28, M29, B-096 and the small faults B-093 to B-095 are merged and live (`docs/history/2026-12-30-planning.md`).
 
-**M27 (B-020, B-078):** both slices merged; slice B is PR #178 (main 9ccc86c7), about 571,700 bytes (limit 580,000), coverage 80.3% (floor 80%). Only your play of the new opening screen is owed (AC-M27-13, B-078). Details: `docs/history/M27-opening.md`. The build chat (session_017SqYseHUTd92fGcrf2oEHn) is finished. The room inside Survive keeps the name "Destroy it".
+**M27 (B-020, B-078):** both slices merged; slice B is PR #178 (main 9ccc86c7), about 571,700 bytes (limit 580,000), coverage 80.3% (floor 80%). Only your play of the new opening screen is owed (AC-M27-13, B-078). Details: `docs/history/M27-opening.md`. The build chat (session_017SqYseHUTd92fGcrf2oEHn) is finished.
 
 **M18d1 (B-029):** merged 2026-12-29 (PR #179, main 9497bbbf), all 20 checks passed. **The size limit is now 650,000** (the user, 2026-12-29). Only your play of Cable-stayed is owed (AC-M18-37, B-029). Details: `docs/history/M18d1.md`.
 
@@ -50,8 +50,9 @@ M28, M29, B-096 and the small faults B-093 to B-095 are merged and live (`docs/h
 
 ## Decisions in force
 - **PRs and merges need the user's yes, each time.** Merge only when every check has passed and `behind_by` is 0.
-- **Size limit: 700,000 bytes** (the user, 2026-12-31), in `main` since M35. Coverage must stay at 80% (80.12% now).
+- **Size limit: 700,000 bytes** (the user, 2026-12-31), in `main` since M35. Coverage must stay at 80% (80.33% now).
 - **Size:** cutting was to wait until after S9 or S10; you started it early (B-023, 2026-12-28). Raising the limit to finish them is fine, but confirm each raise with the user (2026-12-26). Only the newest slice has its own size limit; a merged one checks the overall limit (`tests/support/size.ts`).
+- **Names (the user, 2027-01-01):** Build, Discover, Create and Survive, and "My bridges" for saved ones. Don't say "sandbox" or "Destroy it" to them or to players.
 - **M18e (B-039) waits:** you said leave it for now (2026-12-29).
 - **Who writes:** the tester agent writes tests; Codex or a Claude build chat writes code. No subagents otherwise unless you ask (the user).
 - **Don't spend long saving a few hundred bytes** (the user, 2026-12-30): two tries at trimming, then ask to raise the slice's limit.
