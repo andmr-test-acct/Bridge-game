@@ -91,7 +91,8 @@ describe('ci.yml', () => {
     expect(groups).toHaveLength(14);
     expect(new Set(groups.map((g) => g.group)).size).toBe(14);
     // Revised 2026-12-28: M5, M11 and M13 stay together; M23 has three jobs of its own, one per shard.
-    expect(groups.find(g => g.group === 'f')?.milestones).toEqual(['M5', 'M11', 'M13']);
+    // Revised 2027-01-01 (M37; the user agreed): M37 joins them, the shortest group (4.3 minutes in that day's full run).
+    expect(groups.find(g => g.group === 'f')?.milestones).toEqual(['M5', 'M11', 'M13', 'M37']);
     const sharded = groups.filter((g) => g.shard);
     expect(sharded.map((g) => g.shard).sort()).toEqual(['1/4', '2/4', '3/4', '4/4']); // Revised 2027-01-01 (test speed, the user agreed): four shards.
     for (const g of sharded) expect(g.milestones).toEqual(['M23']);

@@ -7,6 +7,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { useTestBuild } from '../../support/game';
 import { drawnVehicles } from '../../support/hook-m14b';
 import { screen } from '../../support/loop';
+import { openMyBridges } from '../../support/my-bridges';
 import { PROGRESS_KEY } from '../../support/m18-packs';
 import { action, list, openRow, reload, row, snapshot } from '../s01/ui';
 import { recordWrites } from '../s02/storage';
@@ -20,6 +21,7 @@ test.use({ deviceScaleFactor: 1 });
 
 const choose = async (p: Page, name: RegExp) => {
   await press(p, 'bridge');
+  await openMyBridges(p); // Revised 2027-01-01 (M37; the user agreed)
   await d(p, 'shelf').getByRole('button', { name }).click();
   await expect(d(p, 'shelf')).toBeHidden();
 };
@@ -195,6 +197,7 @@ test('AC-S7-03: the copy is first in Your bridges with its picture and “Sandbo
   await openEdited(page, build.url(), sandboxSaves([{ name: 'Older' }]));
   await saveCopy(page, 'My copy');
   await press(page, 'bridge');
+  await openMyBridges(page); // Revised 2027-01-01 (M37; the user agreed)
   await expect(d(page, 'shelf').getByRole('button', { name: /My copy/ })).toBeVisible();
   await press(page, 'back');
   await press(page, 'back');

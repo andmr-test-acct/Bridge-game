@@ -11,6 +11,7 @@ import { SandboxStore, type SandboxStorage } from '../../../src/sandbox/store';
 import { loadLevel } from '../../../src/core/level-schema';
 import { design as levelDesign, useTestBuild } from '../../support/game';
 import { screen } from '../../support/loop';
+import { openMyBridges } from '../../support/my-bridges';
 import { REPO_ROOT } from '../../support/repo';
 import { EMPTY, FIRST, reference, saveKey, STONE, type PlainDesign } from '../m22/support/saves';
 import { action, entry, row } from '../s01/ui';
@@ -92,6 +93,7 @@ export async function atSandbox(p: Page) {
 /** In Destroy it: choose a saved bridge (or the starter) on S4's shelf. */
 export async function choose(p: Page, name: string) {
   await p.getByTestId('destroy-bridge').click();
+  await openMyBridges(p); // Revised 2027-01-01 (M37; the user agreed)
   await p.getByTestId('destroy-shelf').getByRole('button', { name: new RegExp(name) }).click();
   await expect(p.getByTestId('destroy-bridge')).toContainText(name);
 }

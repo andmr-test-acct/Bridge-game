@@ -7,6 +7,7 @@ import type { DisasterRun } from '../../../src/ui/sandbox/disaster-run';
 import type { EventStrength } from '../../../src/core/event-plan';
 import { FIRST, reference, STONE, type PlainDesign } from '../m22/support/saves';
 import { boot, cleared, list, seed } from '../s01/ui';
+import { openMyBridges } from '../../support/my-bridges';
 import fs from 'node:fs';
 import path from 'node:path';
 import { REPO_ROOT } from '../../support/repo';
@@ -61,6 +62,7 @@ export async function open(p: Page, url: string, data = seed()) {
 }
 export async function choose(p: Page, name: string) {
   await press(p, 'bridge');
+  await openMyBridges(p); // Revised 2027-01-01 (M37; the user agreed): saved bridges are inside My bridges.
   await d(p, 'shelf').getByRole('button', { name: new RegExp(name) }).click();
   await expect(d(p, 'bridge')).toContainText(name);
 }

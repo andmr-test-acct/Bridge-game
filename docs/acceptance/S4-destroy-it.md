@@ -58,6 +58,7 @@ You open Destroy it from today's Sandbox screen, the starter bridge stands ready
   - **Unscored:** no budget, cost limit, stars, badge, unlock, guide card, hints or Help me fix it reward anywhere in Destroy it. Across opening, shaking, editing, choosing and leaving, AC-S1-21's check holds: zero writes, removals or clears outside `bridge-game.sandbox.`, except Force Analysis's own `bridge-game.forces` (named in the test, and only when you change its view; question 5). Campaign progress is byte for byte the same.
   - *Revised 2026-12-26 (S7a: leaving an edited starter asks first (AC-S7-05); Save a copy keeps the edits (AC-S7-03); reloading still loses them; applies from the S7a build, whose tests are in `tests/s7a-updates/`; the user agreed)*
   - *Revised 2026-12-29 ([S15-ready-bridges.md](S15-ready-bridges.md); the user agreed; applies from the S15 build):* the shelf starts with five ready-made bridges, the starter first.
+  - *Revised 2027-01-01 (M37; the user agreed; applies from the M37 build):* your saved bridges are inside the shelf's **My bridges** heading, which starts closed ([M37](M37-bring-your-bridge.md)).
 
 ### The shake
 

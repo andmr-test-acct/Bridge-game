@@ -57,7 +57,8 @@ for (const view of [LAPTOP, LAPTOP_SMALL, IPAD_VIEW])
     for (const hints of [0, 4])
       test(`AC-M32-05: ${view.name}: after a pass of River crossing with ${hints} hints, the pier and its price tags stay clear, in at most 680 px`, async ({ page }) => {
         expect(await toResultOn(page, build.url(), view, RIVER, reference(RIVER), hints), 'fixture check').toMatchObject({ passed: true });
-        const panel = await fits(page, view, 680);
+        // Revised 2027-01-01 (M37; the user agreed): by touch, with the two new buttons, the panel may be as wide as the screen (AC-M37-04).
+        const panel = await fits(page, view, view.touch && (await byTestId(page, 'result-to-create').isVisible()) ? view.size.width : 680);
         const piers = await drawnPiers(page);
         expect(piers.filter((p) => p.state === 'bought').length, 'fixture check: a pier was bought').toBeGreaterThan(0);
         for (const p of piers) {

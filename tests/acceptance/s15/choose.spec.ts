@@ -1,6 +1,7 @@
 // New row IDs and bridge.ready are listed in pages.ts. No new hooks.
 import { expect, test } from '@playwright/test';
 import { useTestBuild } from '../../support/game';
+import { openMyBridges } from '../../support/my-bridges';
 import { INDEX } from '../s01/ui';
 import { enter, press, state } from '../s04/room';
 import { bridges as list, KEY, picture, seedSaves } from '../s06/support';
@@ -17,6 +18,7 @@ test('AC-S15-04: door, shelf order, settings and fresh bridges', async ({ page }
   await enter(page).click();
   expect(await state(page)).toMatchObject({ phase: 'ready', strength: 'severe', traffic: true, bridge: { name: 'Starter bridge' } });
   await press(page, 'bridge');
+  await openMyBridges(page); // Revised 2027-01-01 (M37; the user agreed)
   await expect(shelf(page)).toHaveText([...bridges.map(label), /^Recent ·/, /^Older ·/]);
   await page.keyboard.press('Escape');
   await whole(page, bridges[0]);

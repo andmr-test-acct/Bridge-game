@@ -5,6 +5,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { design as pieces, useTestBuild } from '../../support/game';
 import { destroyEdited } from '../../support/hook-s07';
 import { screen } from '../../support/loop';
+import { openMyBridges } from '../../support/my-bridges';
 import { raw, reload, snapshot } from '../s01/ui';
 import { recordWrites } from '../s02/storage';
 import {
@@ -17,6 +18,7 @@ test.use({ deviceScaleFactor: 1 });
 
 const choose = async (p: Page, name: RegExp) => {
   await press(p, 'bridge');
+  await openMyBridges(p); // Revised 2027-01-01 (M37; the user agreed)
   await d(p, 'shelf').getByRole('button', { name }).click();
   await expect(d(p, 'shelf')).toBeHidden();
 };

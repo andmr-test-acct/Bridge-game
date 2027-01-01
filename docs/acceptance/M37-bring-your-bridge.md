@@ -16,7 +16,7 @@ Your **best** bridge. If you passed only with help, the bridge you **last passed
 - **AC-M37-02** `[Browser]`. **Save a copy to Create** opens today's save form, with the name "<level name> copy 1" (the next free number). Saving stores the bridge you just passed with, on its level, with your vehicle, in My bridges, and leaves you on the same result. Cancel does too. If it can't be saved, the form says why.
 - **AC-M37-03** `[Browser]`. **Try in Survive** opens that bridge in Survive as a temporary copy, with **Save a copy**. Back returns to the same result. Nothing is scored or recorded again.
 - **AC-M37-04** `[Browser]`. **It fits.** At 1024 × 768 and 1180 × 820 by touch, the panel may be as wide as the screen when the two buttons show. At 1280 × 720 and 1366 × 768 it stays at most 680 px. At these four sizes, on every Build level, nothing scrolls, the buttons are at least 44 px by touch, and River crossing's bought pier stays clear. One exception: on Cable-stayed with the note about help, it may scroll no more than it does today.
-  - *Measured on the mock-up (test font):* iPad, 110 to 111 px tall (Cable-stayed 158, as today); 146 px with the help note; Cable-stayed with the note scrolls 27 px (today 44).
+  - *Measured on the mock-up (test font):* iPad, 110 to 111 px tall (Cable-stayed 158, as today); 146 px with the help note. *Checked 2027-01-01 with the real note:* Cable-stayed doesn't scroll today or with the two buttons (163 px today, 144 to 146 px after), so the exception allows no scrolling.
   - This changes AC-M32-05 ("at most 680 px after a pass") and the width checks of M17, M20 and M24, on touch screens only.
 
 ### Survive's shelf
@@ -37,3 +37,13 @@ My bridges now starts closed. Tests in S4, S6, S7, S12 and S15 that choose or co
 
 ## Decided
 1. **Older passes with help** (the user, 2027-01-01): offer your latest bridge on that level, even if you've changed it since.
+
+## For the builder
+Proposed with the tests (2027-01-01). No criterion changes.
+- **Storage:** each level's progress record gains `lastPass`, the design of your latest run that earned a star (`bridge-game.progress`, same version). `Progress.lastPass(levelId)` returns a copy or null. `CampaignView.offered(levelId)` returns the bridge Survive brings in: your best, else `lastPass`, else `last` for a help pass from before this change; never a solution-hint bridge or one that fails `designFits`.
+- **Game:** a new part `game.bringBridge` (its own file in `src/game/`) with `saveCopy(name)` and `trySurvive()`, both from a passed result.
+- **Survive:** `DestroyRoom.choose(null, id)` takes `level:<levelId>` and `discover:<bridgeId>` too, and `getDestroyState().bridge.ready` reports it. The copy's name is the level's or bridge's, and its level keeps that level's ID.
+- **Test IDs:** `result-to-create`, `result-try-survive` (after `result-levels`); the save form keeps `destroy-copy-…`; headings `destroy-group-mine`, `-first`, `-world`, `-discover` (buttons with `aria-expanded`), each followed by `destroy-group-<name>-items`, hidden while closed.
+- **Keep working for older tests:** the buttons follow saved progress (`signsOpen`), not the tests' `bridge-game.test.open-all` key. Keep closed groups' contents in the page (hidden), and the ready-made buttons as direct children of `destroy-shelf`. Cancel sits outside whatever scrolls.
+
+- **Check AC-M37-04 here first** (measured on today's build with the tests, DejaVu Sans): after a pass of River crossing that earns the badge, the panel is 130 px tall, set by its left column, and on the iPad Air size (1180 × 820) it covers 3.6 px of the bought pier. A wider panel alone won't shorten that column, so it must be 126 px or less there.

@@ -2,13 +2,15 @@
 // getDestroyState().bridge.ready is the ready-made ID, including "starter".
 import { expect, type Page } from '@playwright/test';
 import { level } from '../../support/game';
+import { GROUP_HEADINGS } from '../../support/my-bridges';
 import { boot, cleared, entry } from '../s01/ui';
 import { d, enter, press, state } from '../s04/room';
 import { click, onScreen } from '../s07/support';
 import type { Bridge } from './table';
 
 export const button = (p: Page, b: Bridge) => p.getByTestId(b.id === 'starter' ? 'sandbox-starter' : 'sandbox-ready-' + b.id);
-export const shelf = (p: Page) => d(p, 'shelf').getByRole('button').filter({ hasNotText: /^Cancel$/ });
+// Revised 2027-01-01 (M37; the user agreed): the group headings aren't bridges; saved ones are inside My bridges.
+export const shelf = (p: Page) => d(p, 'shelf').getByRole('button').and(p.locator(`:not(${GROUP_HEADINGS})`)).filter({ hasNotText: /^Cancel$/ });
 export const label = (b: Bridge) => b.id === 'starter' ? b.name : b.name + ' · ' + b.site.name;
 
 export async function start(p: Page, url: string, data = {}, fault: 'read' | 'unavailable' | '' = '') {
