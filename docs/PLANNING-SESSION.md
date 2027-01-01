@@ -17,9 +17,9 @@ The main campaign's coordinator chat reads this first. It settles decisions with
 ## In progress: how to resume
 **M35, show what unlocks after Level 2 (B-104):** merged and live (`docs/history/M35-planning.md`). Only your play-test is owed (AC-M35-08). You are also play-testing: B-029, B-030, B-078, B-084, B-085, B-102.
 
-**B-022, one view for every vehicle:** you chose (2027-01-01): where you pick the vehicle (Create and Destroy it), the view is the same for every one, sized for a car; longer vehicles may start partly off screen and drive in. Campaign levels stay as they are. It revises AC-M13-02 (agreed). **Next: criteria**, for you to approve.
+**B-022, one view for every vehicle:** you chose (2027-01-01): where you pick the vehicle (Create and Destroy it), the view is the same for every one, sized for a car; longer vehicles may start partly off screen and drive in. Campaign levels stay as they are. Draft criteria: `docs/acceptance/M36-one-view.md`, **waiting for your approval** (also revises AC-S8-04, AC-S4-05 and AC-S4-09, not yet agreed). Then the tester writes tests and Codex or a build chat builds it; tell the sandbox coordinator, as Create and Destroy it are theirs.
 
-**Unanswered:** the overdue test-speed review (B-103; suggested before the next feature; a full local run takes about 67 minutes) and the B-081 long-span speed check.
+**Unanswered:** the overdue test-speed review (B-103; suggested before the next feature; a full local run takes about 67 minutes). (You moved B-081 to Later on the board.)
 
 **The Help and Force Analysis redesign (B-098) is finished** (M30 to M33, all live; `docs/history/2026-12-31-planning.md`). Follow-ups are cards B-100 and B-101. **Next is yours to pick** from the board.
 
