@@ -42,7 +42,7 @@ There is one file per milestone. Each criterion traces back to a section of [REQ
 | M34 One name for each section (B-102) | [M34-one-name.md](M34-one-name.md) | Merged 2026-12-31 (PR #197, built by Codex); your word check owed |
 | S20 Help in Create, Discover and Survive (B-099) | [S20-help-elsewhere.md](S20-help-elsewhere.md) | **Merged 2026-12-31** (PR #195); your play-test owed (AC-S20-13) |
 | M35 Show what unlocks after Level 2 (B-104) | [M35-whats-new.md](M35-whats-new.md) | Merged 2027-01-01 (PR #201, built by Codex); your play-test owed (AC-M35-08) |
-| M36 One view for every vehicle (B-022) | [M36-one-view.md](M36-one-view.md) | Built by Codex 2027-01-01 (5d7e3d5); no pull request yet |
+| M36 One view for every vehicle (B-022) | [M36-one-view.md](M36-one-view.md) | Merged 2027-01-01 (PR #202, built by Codex); your look owed |
 | M36 onwards | Criteria are written when a feature is planned | — |
 
 Milestone numbers are IDs, not build order. What's next is on the backlog board ("The backlog" in `CLAUDE.md`).

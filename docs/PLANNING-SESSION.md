@@ -8,7 +8,7 @@ The main campaign's coordinator chat reads this first. It settles decisions with
 
 **Coordinator chat:** session_017SqYsdWeSvpZQvSeohHxVg (took over 2027-01-01; the sandbox coordinator and the Help redesign chat were told).
 
-**`main`:** 1746998 (2027-01-01, #201 M35 merged with your yes, all 15 checks passed): 650,969 bytes, limit 700,000 (shared with the sandbox). Coverage 80.11% (floor 80%).
+**`main`:** 1544679 (2027-01-01, #202 M36 merged with your yes, all 15 checks passed): 651,565 bytes, limit 700,000 (shared with the sandbox). Coverage 80.12% (floor 80%).
 
 **The game is live (the user, 2026-12-27):** https://andmr-test-acct.github.io/Bridge-game/, for friends to play-test. `deploy.yml` publishes **on every merge to `main`**, so each merge reaches the testers. A serious problem they report is fixed straight away.
 
@@ -17,7 +17,7 @@ The main campaign's coordinator chat reads this first. It settles decisions with
 ## In progress: how to resume
 **M35, show what unlocks after Level 2 (B-104):** merged and live (`docs/history/M35-planning.md`). Only your play-test is owed (AC-M35-08). You are also play-testing: B-029, B-030, B-078, B-084, B-085, B-102.
 
-**B-022, one view for every vehicle:** you chose (2027-01-01): where you pick the vehicle (Create and Destroy it), the view is the same for every one, sized for a car; longer vehicles may start partly off screen and drive in. Campaign levels stay as they are. Criteria `docs/acceptance/M36-one-view.md`, approved 2027-01-01 with their changes to AC-M13-02, AC-S8-04, AC-S4-05 and AC-S4-09. Failing tests written 2027-01-01 (`tests/acceptance/m36/`; the S8 patch is `tests/m36-updates/slice1.patch`). You chose (2027-01-01) that Discover gets the car view too (AC-M36-05). **Built by Codex** (5d7e3d5, 651,565 bytes), reviewed 2027-01-01; M36 and S8 passed here. Codex also added two line-height rules to the free build toolbar (you saw why; S8 passes here and in CI without them). Its coverage run gave no percentage: check it on the draft PR (floor 80%). PR #202: you said yes to merging it once every check passes. One S10 test sampled sky now behind the top bar; you agreed to move its patch lower (2027-01-01). The sandbox coordinator was told.
+**B-022, one view for every vehicle (M36):** merged and live (`docs/history/M36-planning.md`). Only your look on laptop and iPad is owed.
 
 **Unanswered:** the overdue test-speed review (B-103; suggested before the next feature; a full local run takes about 67 minutes). (You moved B-081 to Later on the board.)
 
@@ -48,7 +48,7 @@ M28, M29, B-096 and the small faults B-093 to B-095 are merged and live (`docs/h
 
 ## Decisions in force
 - **PRs and merges need the user's yes, each time.** Merge only when every check has passed and `behind_by` is 0.
-- **Size limit: 700,000 bytes** (the user, 2026-12-31), in `main` since M35. Coverage must stay at 80% (80.11% now).
+- **Size limit: 700,000 bytes** (the user, 2026-12-31), in `main` since M35. Coverage must stay at 80% (80.12% now).
 - **Size:** cutting was to wait until after S9 or S10; you started it early (B-023, 2026-12-28). Raising the limit to finish them is fine, but confirm each raise with the user (2026-12-26). Only the newest slice has its own size limit; a merged one checks the overall limit (`tests/support/size.ts`).
 - **M18e (B-039) waits:** you said leave it for now (2026-12-29).
 - **Who writes:** the tester agent writes tests; Codex or a Claude build chat writes code. No subagents otherwise unless you ask (the user).
