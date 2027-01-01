@@ -53,7 +53,8 @@ for (const [label, levelId] of [['First crossing', FIRST], ['the Stone arch', ST
       const { storage, id } = seeded(levelId);
       session(newGame(storage), levelId, id);
       expect(storage.calls.some((c) => c.op === 'setItem' && c.key!.startsWith(SANDBOX_PREFIX)), 'fixture check: it saved').toBe(true);
-      expect(storage.foreignCalls()).toEqual([]);
+      // Revised 2027-01-01 (M35; the user agreed): opening Create may write the one note that removes its New mark, by name.
+      expect(storage.foreignCalls().filter((c) => c !== 'setItem("bridge-game.whats-new")')).toEqual([]);
       expect(storage.changedProtectedKeys()).toEqual([]);
     });
 

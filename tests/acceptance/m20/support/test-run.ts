@@ -14,6 +14,7 @@ import { MAIN_IDS, profile, starsFor, useProfileOn, WORLD_IDS, type SavedProfile
 import { bundledLevelJson, startLevelById } from '../../../support/level-by-id';
 import { openApp, useDesign } from '../../../support/loop';
 import { press, type View } from './toolbar';
+import { keepBuilding } from '../../../support/whats-new';
 
 export const money = (n: number) => `$${Math.round(n).toLocaleString('en-US')}`;
 
@@ -59,6 +60,7 @@ export async function toResult(page: Page, view: View): Promise<void> {
   const panel = byTestId(page, 'result-panel');
   await fastForwardUntil(page, () => panel.isVisible(), 60_000);
   await expect(panel).toBeVisible();
+  await keepBuilding(page); // M35 revision
 }
 
 /** What's wrong in the top bar: words or controls cut off by their own box, the bar or the screen, and any two that overlap. */

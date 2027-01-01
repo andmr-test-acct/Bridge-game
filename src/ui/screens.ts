@@ -17,6 +17,7 @@ import { storageNotice } from './storage-notice';
 import { badge } from './badge';
 import { button, el } from './dom';
 import { mountOpening } from './opening';
+import { mountWhatsNew } from './whats-new';
 import { money } from '../scoring/best';
 import { iconise, setLabel } from './chrome';
 import { mountLevelSelect, starElements } from './level-select';
@@ -132,8 +133,14 @@ export function mountScreens(root: HTMLElement, game: Game, camera: Camera, clos
 
   root.append(menu, levels, chooser.screen, backdrop, panel, notice);
 
+  const news = mountWhatsNew(root, game.whatsNew, next, () => game.navigate('menu'));
   const onKey = (e: KeyboardEvent) => {
     if (e.key !== 'Escape') return;
+    if (news.escape()) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      return;
+    }
     if (game.screen === 'menu' || game.destroy || game.helpOpen) return; // Help closes itself, over a result too
     if (game.cardView || game.bookPack !== null) {
       if (game.cardView) game.closeCard();
@@ -241,9 +248,10 @@ export function mountScreens(root: HTMLElement, game: Game, camera: Camera, clos
       // Enter goes on to the next level: it has the keyboard focus when the panel appears.
       if (focusedFor !== r) {
         focusedFor = r;
-        if (r.canGoNext && !game.replay) queueMicrotask(() => next.focus());
+        if (r.canGoNext && !game.replay && !game.whatsNew.card) queueMicrotask(() => next.focus());
       }
       fixButton.hidden = !game.canFix;
+      news.update();
     }
   };
   update();
@@ -251,7 +259,7 @@ export function mountScreens(root: HTMLElement, game: Game, camera: Camera, clos
   const off = game.subscribe(() => update());
   return {
     update,
-    back: remixes.back,
+    back: (state) => news.back() || remixes.back(state),
     saveHistory: remixes.saveHistory,
     destroyFree: destroy.free,
     dispose() {
@@ -260,6 +268,7 @@ export function mountScreens(root: HTMLElement, game: Game, camera: Camera, clos
       remixes.dispose();
       destroy.dispose();
       opening.dispose();
+      news.dispose();
       levelSelect.dispose();
       chooser.dispose();
       bridgeView.dispose();

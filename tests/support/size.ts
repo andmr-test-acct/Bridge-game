@@ -4,8 +4,8 @@ import fs from 'node:fs';
 import { expect } from '@playwright/test';
 import { requireBuild } from './builds';
 
-/** At most this many bytes in all. Revised 2026-12-29 (the limit was raised; the user agreed): was 580,000 after 550,000, 531,000, 470,000 and 430,000 before that. */
-export const SIZE_LIMIT = 650_000;
+/** At most this many bytes in all. Revised 2026-12-31 (M35, AC-M35-07; the user agreed): was 650,000 after 580,000, 550,000, 531,000, 470,000 and 430,000 before that. */
+export const SIZE_LIMIT = 700_000;
 
 const n = (bytes: number) => bytes.toLocaleString('en-US');
 

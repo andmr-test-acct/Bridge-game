@@ -69,6 +69,7 @@
 
 - **AC-M22-03** `[Logic]` (Arch §13; AC-S1-06). **Nothing in a sandbox save writes your campaign.**
   - Use `GuardedStorage` for both `Progress` and the store. In a copy of First crossing and in one of the Stone arch: open it, edit, pass a test within the level's budget, fail one, open and close the replay, ask for a hint and for the guide's solution, change the vehicle, and leave.
+  - *Revised 2027-01-01 (M35's New mark; you agreed):* one write outside the sandbox is allowed, by name: `bridge-game.whats-new`.
   - `foreignCalls()` and `changedProtectedKeys()` are both empty. *(First crossing is the guide's level, and the Stone arch opens on the 0.25 m grid: each would write its own key in the campaign.)*
   - Your stars, unlocks, hints, best and last designs read the same from `Progress` afterwards, and no `sandbox:…` record exists.
   - **The other way round:** then open level 1, edit it and pass it. That's saved to the campaign as today, and no `bridge-game.sandbox.` key changes.

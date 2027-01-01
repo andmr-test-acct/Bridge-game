@@ -2406,3 +2406,44 @@
 #ui .result-forces { margin: 2px 0; font-size: 13px; }
 /* The link's touch area grows upwards: downwards it would cover the buttons. */
 #ui .result-panel .result-forces button { position: relative; min-height: 0; margin: -27px 0 -2px; padding: 27px 0 2px; }
+
+#ui [data-testid="menu-new"] {
+  position: absolute;
+  inset: 3px 5px auto auto;
+  padding: 0 5px;
+  border-radius: 6px;
+  background: var(--ink);
+  color: #fff6df;
+  font-size: 12px;
+}
+#ui .whats-new {
+  pointer-events: auto;
+  width: min(530px, 86vw);
+  padding: 22px;
+  border: var(--bw) solid var(--ink);
+  border-radius: 12px;
+  color: var(--ink);
+  background: #fff6df;
+}
+#ui .whats-new::backdrop {
+  background: #14182b80;
+}
+#whats-new-title {
+  margin: 0;
+}
+.whats-new svg {
+  width: 22px;
+  vertical-align: middle;
+  margin-right: 8px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+}
+.whats-new footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+#ui .whats-new button {
+  min-height: 44px;
+}

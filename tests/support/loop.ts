@@ -6,6 +6,7 @@ import { waitForHook } from './browser';
 import { fastForwardUntil } from './clock';
 import { skipGuide } from './guide-flag';
 import { byTestId, VIEWPORT } from './game';
+import { keepBuilding } from './whats-new';
 import type { ProgressInfo, ResultInfo, Screen } from './hook';
 import { REPO_ROOT } from './repo';
 
@@ -46,6 +47,7 @@ export async function runTest(page: Page): Promise<ResultInfo> {
   const panel = byTestId(page, 'result-panel');
   await fastForwardUntil(page, () => panel.isVisible()); // with the fake clock (support/clock.ts); else no-op
   await expect(panel).toBeVisible({ timeout: 30_000 });
+  await keepBuilding(page); // M35 revision
   return (await result(page))!;
 }
 

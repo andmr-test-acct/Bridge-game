@@ -30,6 +30,7 @@ import { evaluateLevel } from './scoring/objectives';
 import { goalText, starStates, type StarState } from './scoring/stars';
 import { SandboxStore, type SandboxStorage } from './sandbox/store';
 import type { CampaignView } from './sandbox/campaign-view';
+import { WhatsNew } from './game/whats-new';
 import { campaignView } from './storage/campaign-view';
 import { MAX_HINTS, Progress } from './storage/progress';
 import { resumeTarget, type Resume } from './ui/start-state';
@@ -160,6 +161,7 @@ export class Game {
   place: Place = { kind: 'custom' };
   /** Saved stars, unlocks and designs (M6). Without storage nothing is saved, but the session still plays. */
   progress: Progress;
+  readonly whatsNew: WhatsNew;
   /** The sandbox's saves (M22); null without storage. */
   readonly sandboxStore: SandboxStore | null;
   /** What the sandbox may read of your campaign (M22). */
@@ -280,6 +282,7 @@ export class Game {
 
   constructor(level: LevelSpec = DEFAULT_LEVEL, progress: Progress = new Progress(null, ALL_LEVELS.map((l) => l.id)), storage?: SandboxStorage) {
     this.progress = progress;
+    this.whatsNew = new WhatsNew(progress, storage ?? null);
     this.sandboxStore = storage ? new SandboxStore(storage, () => new Date()) : null;
     this.campaignView = campaignView(progress);
     this.famous = new Discover(this, storage, () => this.emit('change'));
@@ -417,7 +420,10 @@ export class Game {
     const toured = this.tourOn; // before the result gives the level a star
     const bestCost = () => this.progress.best(this.level.id)?.cost ?? null;
     const bestBefore = bestCost(); // before this pass is saved
-    if (this.place.kind === 'level' && evaluation) this.progress.recordResult(this.level.id, { stars, cost, design, assisted });
+    if (this.place.kind === 'level' && evaluation) {
+      this.progress.recordResult(this.level.id, { stars, cost, design, assisted });
+      if (passed) this.whatsNew.passed();
+    }
     this.bestLine = passed && this.place.kind === 'level' ? bestText(cost, assisted, bestBefore, bestCost()) : passed && this.place.kind === 'discover' ? this.famous.stressLine() : '';
     this.engineerLine = passed && this.place.kind === 'level' ? engineerText(this.level.engineerCost, stars, assisted, bestBefore, bestCost(), cost) : '';
     this.goalLine = passed && !sandbox ? goalText(cost, stars, assisted, this.place.kind === 'level' ? this.progress.ownStars(this.level.id) : 0, this.level.stars) : '';
@@ -621,6 +627,7 @@ export class Game {
     const home = this.screen === 'menu' ? 'menu' : 'sandbox';
     this.screen = screen;
     if (screen === 'destroy') this.destroy = new DestroyRoom(this, home);
+    this.whatsNew.visit(screen, place);
     this.emit('screen');
     this.emit('change');
   }

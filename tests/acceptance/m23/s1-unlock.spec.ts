@@ -5,6 +5,7 @@ import { byTestId, useTestBuild } from '../../support/game';
 import { drawnStructure } from '../../support/hook-m14';
 import { drawnPiers } from '../../support/hook-m16';
 import { drawnVehicles } from '../../support/hook-m14b';
+import { keepBuilding } from '../../support/whats-new';
 import { useDesign } from '../../support/loop';
 import { kept, RIVER, savedRecord, withPosts } from '../m17/support/engineer';
 import { engineerLine } from '../m17/support/panel';
@@ -109,6 +110,7 @@ test.describe('laptop', () => {
     await useDesign(page, dearer(GAP));
     await press(page, LAPTOP, 'test-start');
     await fastForwardUntil(page, () => byTestId(page, 'result-panel').isVisible(), 60_000, 100); // short steps, to stop before the card
+    await keepBuilding(page); // M35 revision
     await expect(byTestId(page, 'unlock-card'), 'fixture check: not yet').toBeHidden();
     expect(await focused(page)).toBe('result-next');
     await page.keyboard.press('Enter');
