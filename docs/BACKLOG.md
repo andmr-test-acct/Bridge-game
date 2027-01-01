@@ -2,13 +2,11 @@
 
 **A copy, not the live list.** The live backlog is the board (link in `CLAUDE.md`, "The backlog"). Don't edit this page: change the board, then run `npm run backlog:copy`. Within a stage, the top row comes first.
 
-## Now (1)
+## Now (0)
 
-| Card | What | Category | Type | Owner | Size | Notes |
-|---|---|---|---|---|---|---|
-| B-063 | Take any level and its bridge into Create or Survive | Build | feature | Campaign | Medium | Decided 1 January: levels you've passed, your own bridge, from the win screen and from lists; Create saves a copy, Survive opens a temporary one. Includes B-019. Checking the wording, then criteria. Waits for B-019. |
+Nothing here.
 
-## Waiting on you (15)
+## Waiting on you (16)
 
 | Card | What | Category | Type | Owner | Size | Notes |
 |---|---|---|---|---|---|---|
@@ -19,6 +17,7 @@
 | B-029 | M18d1: given towers and Cable-stayed | Build | feature | Campaign | Medium | Merged on 29 December (pull request #179). Left: play Cable-stayed on your laptop and iPad (AC-M18-37). [Link](https://github.com/andmr-test-acct/Bridge-game/pull/179) |
 | B-030 | M18d2: the ship channel, Cantilever and Suspension | Build | feature | Campaign | Medium | Merged on 29 December (pull request #182). Left: play Cantilever and Suspension on your laptop and iPad (AC-M18-44). Waits for B-029. [Link](https://github.com/andmr-test-acct/Bridge-game/pull/182) |
 | B-010 | Play-test Destroy it's new buttons (S11) | Survive | check | Sandbox |  | Check the row of buttons for picking a disaster and its strength: can you tell what's chosen at a glance, and does the row read well? AC-S11-07. Laptop and real iPad. |
+| B-063 | Take any level and its bridge into Create or Survive | Build | feature | Campaign | Medium | Mock-ups ready. Waiting on your answers to six design questions, then criteria (M37). Waits for B-019. [Link](https://github.com/andmr-test-acct/Bridge-game/blob/claude/modest-pasteur-46ep1k/docs/design/b063/README.md) |
 | B-022 | Revisit how the view frames the chosen vehicle | UI/UX | feature | Campaign |  | Merged on 1 January (pull request #202). Left: on your laptop and iPad, try picking different vehicles in Create, Destroy it and Discover: the view should stay the same (M36). [Link](https://github.com/andmr-test-acct/Bridge-game/pull/202) |
 | B-006 | Real iPad checks for twelve campaign milestones | UI/UX | check | Campaign | Large | Play the levels on a real iPad. So far, touch has mostly been tested on a simulated one. M6, M7, M8, M9, M12, M13, M14, M18b3, M20a, M20b, M20c and M21. The list is in docs/BUILD-SESSION.md. One session on today's game may cover most of it. |
 | B-005 | Play levels 9 and 10 yourself | Build | check | Campaign | Small | Play The canyon and Last crossing, the two hardest of the first ten levels, to check they're fair and fun. The checks still open from M11 and M14. |
