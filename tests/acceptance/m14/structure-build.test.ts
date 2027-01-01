@@ -230,7 +230,7 @@ describe('AC-M14-05: joints and anchors', () => {
     }
   });
 
-  it('AC-M14-05: the soil anchors and their tags are the probed ones: Soft ground "32 kN" (revised 2026-12-16, M15), Marsh "30 kN", Last crossing "50 kN"; every other anchor is rock', () => {
+  it('AC-M14-05: the soil anchors and their tags are the probed ones: Soft ground "32 kN" (revised 2026-12-16, M15), Marsh "28 kN", Last crossing "50 kN"; every other anchor is rock', () => {
     const soil: Record<string, Record<string, string>> = {};
     for (const level of LEVELS) {
       const s = structure(new Game(level), camera(50));
@@ -240,7 +240,8 @@ describe('AC-M14-05: joints and anchors', () => {
     expect(soil).toEqual({
       // Revised 2026-12-16 (M15): Soft ground has four soil anchors at 32 kN.
       'soft-ground': { A1: '32 kN', A2: '32 kN', A3: '32 kN', A4: '32 kN' },
-      marsh: { A1: '30 kN', A2: '30 kN' },
+      // B-035 revision, 2027-01-01: Marsh's soil holds 28 kN, not 30.
+      marsh: { A1: '28 kN', A2: '28 kN' },
       'last-crossing': { A1: '50 kN', A2: '50 kN' },
     });
   });
