@@ -1,6 +1,6 @@
 # Build brief: B-035, Marsh's soil 30 to 28 kN
 
-Approved by the user 2027-01-01. Base: `claude/modest-pasteur-46ep1k` (it has the updated tests). Read `docs/BUILD-SESSION.md`.
+Approved by the user 2027-01-01. For Codex: a milestone build; follow `AGENTS.md`. Work on `codex/b035-marsh`, started from `claude/modest-pasteur-46ep1k` (not `main`: the updated tests are there). This task does include the level file. Don't open a pull request.
 
 **Change only `src/levels/marsh.json`:**
 1. `capacity` of A1 and A2: 30 to 28.
