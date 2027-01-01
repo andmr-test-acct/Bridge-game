@@ -2,9 +2,13 @@
 
 **A copy, not the live list.** The live backlog is the board (link in `CLAUDE.md`, "The backlog"). Don't edit this page: change the board, then run `npm run backlog:copy`. Within a stage, the top row comes first.
 
-## Now (0)
+## Now (3)
 
-Nothing here.
+| Card | What | Category | Type | Owner | Size | Notes |
+|---|---|---|---|---|---|---|
+| B-070 | "Try a disaster" button in the free build editor | Create | feature |  |  | A shortcut from free build straight to Destroy it with the bridge you're working on. Today you save a named copy first. From the UX review. S12 chose named copies only, so watch players use Save a copy first. |
+| B-032 | M17b: the bonus challenges | Build | feature | Campaign | Large | One extra challenge on each of the first ten levels, mostly carrying a heavier load within its own budget. It opens with your best passing bridge already in place. Scope agreed; no criteria yet. Still to design: a different kind of challenge for Soft ground, Marsh and Last crossing. [Link](https://github.com/andmr-test-acct/Bridge-game/blob/main/docs/ideas/2026-12-m17-slim.md) |
+| B-035 | Marsh's soil lesson narrowly fails the lesson check | Build | fault | Campaign | Small | Marsh is meant to teach that soft soil makes a bridge cost more. The saved check still passes (21% more), but a fresh run finds only 9.5%, where we want 10%, so the level may need a small adjustment. Checked again 28 December 2026: unchanged. |
 
 ## Waiting on you (15)
 
@@ -26,15 +30,16 @@ Nothing here.
 | B-102 | Use one name for each section and for saved bridges | UI/UX | fault | Campaign | Small | Merged and live on 31 December (pull request #197). Left: check the new words on your laptop and iPad (AC-M34-09). [Link](https://github.com/andmr-test-acct/Bridge-game/pull/197) |
 | B-104 | Show what unlocks after Level 2 | UI/UX | feature | Campaign | Medium | Merged on 1 January (pull request #201). Left: play it on your laptop and iPad (AC-M35-08). [Link](https://github.com/andmr-test-acct/Bridge-game/pull/201) |
 
-## Next (3)
+## Next (4)
 
 | Card | What | Category | Type | Owner | Size | Notes |
 |---|---|---|---|---|---|---|
-| B-032 | M17b: the bonus challenges | Build | feature | Campaign | Large | One extra challenge on each of the first ten levels, mostly carrying a heavier load within its own budget. It opens with your best passing bridge already in place. Scope agreed; no criteria yet. Still to design: a different kind of challenge for Soft ground, Marsh and Last crossing. [Link](https://github.com/andmr-test-acct/Bridge-game/blob/main/docs/ideas/2026-12-m17-slim.md) |
-| B-035 | Marsh's soil lesson narrowly fails the lesson check | Build | fault | Campaign | Small | Marsh is meant to teach that soft soil makes a bridge cost more. The saved check still passes (21% more), but a fresh run finds only 9.5%, where we want 10%, so the level may need a small adjustment. Checked again 28 December 2026: unchanged. |
-| B-070 | "Try a disaster" button in the free build editor | Create | feature |  |  | A shortcut from free build straight to Destroy it with the bridge you're working on. Today you save a named copy first. From the UX review. S12 chose named copies only, so watch players use Save a copy first. |
+| B-039 | M18e: a tenth bridge, "Stone towers" | Build | idea | Campaign | Large | One more real-bridge level, with a bridge hung from stone towers. Inspired by the Brooklyn Bridge. Would bring Build to 20 levels. Waits for B-030. |
+| B-068 | Pick a background | Create | feature |  |  | Let players choose the scenery behind their free build. From your vision. |
+| B-055 | Procedural levels and a daily challenge | Build | idea |  | Large | Levels made by the game itself, with a fresh one to try each day. |
+| B-067 | Design the site: distance, anchors and more | Create | feature |  | Large | In free build, let players choose the width of the gap, where the anchors go and more, instead of using one fixed site. From your vision. An earlier backlog note says "No terrain editor", so this needs your decision. |
 
-## Later (34)
+## Later (30)
 
 | Card | What | Category | Type | Owner | Size | Notes |
 |---|---|---|---|---|---|---|
@@ -44,10 +49,8 @@ Nothing here.
 | B-033 | Survive it | Survive | feature | Sandbox | Large | The opposite of Destroy it: set disaster challenges where the goal is a bridge that stays standing. Direction agreed 25 December; not designed. |
 | B-037 | Publish by hand instead of on every merge | Architecture & engineering | task | Campaign | Small | Today every merge updates the live game straight away. This would let you choose when your friends get a new version. |
 | B-038 | Visit counting on GitHub Pages | Architecture & engineering | task | Campaign | Small | Count how many people open the live game. It would need a small outside service; GoatCounter was suggested. |
-| B-039 | M18e: a tenth bridge, "Stone towers" | Build | idea | Campaign | Large | One more real-bridge level, with a bridge hung from stone towers. Inspired by the Brooklyn Bridge. Would bring Build to 20 levels. Waits for B-030. |
 | B-040 | "Extreme Engineer" badge for surviving an Extreme earthquake | Survive | idea | Sandbox |  | A special badge for building a bridge that stays up in the strongest earthquake. Needs the main campaign's agreement. Waits for B-033. |
 | B-069 | Add stone to free build | Create | feature |  |  | Let players use stone in free build, so they can make arches there too. From your vision: "all materials". Free build has road, wood, steel and cable today. |
-| B-067 | Design the site: distance, anchors and more | Create | feature |  | Large | In free build, let players choose the width of the gap, where the anchors go and more, instead of using one fixed site. From your vision. An earlier backlog note says "No terrain editor", so this needs your decision. |
 | B-075 | Aircraft landing | Survive | feature |  | Large | A plane comes down on your bridge, to see whether it holds. From your vision. Needs new physics. |
 | B-066 | Recreate a real bridge from its Wikipedia page | Discover | idea |  | Large | A player picks a real bridge, and the game reads about it and builds its own version to experiment with. From your vision, for eventually. Waits for B-065. |
 | B-041 | Improve a famous bridge | Discover | idea |  | Large | You're given a finished bridge based on a real one and asked to improve it: carry more, cost less or survive an earthquake. |
@@ -62,7 +65,6 @@ Nothing here.
 | B-052 | A wide-gap level where cables are essential | Build | idea |  | Medium | The Cable stays level can be passed with wood alone. This would be a later level with a gap too wide for that, so you have to use cables. |
 | B-053 | Wind and other loads in the campaign | Build | idea |  | Large | Levels where the bridge has to stand up to wind or other forces, as well as traffic. |
 | B-054 | Richer piers | Build | idea |  | Large | More freedom with piers. Today you buy them at set places in the river; this could let you build them anywhere on the riverbed. |
-| B-055 | Procedural levels and a daily challenge | Build | idea |  | Large | Levels made by the game itself, with a fresh one to try each day. |
 | B-056 | Save export and import | Architecture & engineering | idea |  |  | Save your progress to a file and load it again, so you can move it to another device or browser. |
 | B-080 | Player profiles | Architecture & engineering | idea |  | Medium | Separate progress for each person sharing a device, saved only in the browser. FINDINGS (2026-12-30, from reading the code; nothing built or tested) Verdict: fairly easy, one medium slice. No changes to physics, levels or save format. How: wrap the storage object made at start-up (src/app.ts, about line 99) so each profile's keys get a prefix. The wrapper must also list only that profile's keys (Create scans them). First profile keeps today's keys, so no migration. Switching reloads the page. Work: the wrapper; src/ui/sandbox/remixes.ts (lines 246, 310) uses localStorage directly; screens to pick, add, rename and delete (most of the work, check fit on laptop and iPad); blocked or full storage; deleting; two tabs. Limits: no sync between devices; clearing browser data removes all; anyone can pick any profile; storage allowance is shared. Size: rough guess 5,000 to 8,000 bytes. The game was about 615,000 of 650,000, and M29 expects about 10,000 more. OPEN DECISIONS (recommended, not yet agreed) 1. Separate per player: everything, Create saves too. 2. Up to 4 players. 3. A small name button on the opening screen, no prompt at every launch. 4. No passwords or PINs. Next step: acceptance criteria from a planning chat. |
 | B-057 | Watch the last test from Build | UI/UX | idea |  |  | Today you can only replay a test from its result panel. This adds a button to watch it again after you've gone back to building. |
@@ -71,7 +73,6 @@ Nothing here.
 | B-060 | Camera follows wreckage into deep gaps | UI/UX | idea |  |  | When a bridge falls into a deep canyon, the view would follow the pieces down and then come back. Today they drop out of sight. |
 | B-061 | Extra visual effects | UI/UX | idea |  |  | Small touches of polish, such as dust behind the wheels, birds, and a slight shake when a bridge collapses. |
 | B-062 | Labels toggle for pieces and joints | UI/UX | idea |  |  | A switch that shows the name of every piece and joint on the bridge, so you can match them to what the panels say. |
-| B-068 | Pick a background | Create | feature |  |  | Let players choose the scenery behind their free build. From your vision. |
 
 ## Inbox (not agreed yet) (6)
 

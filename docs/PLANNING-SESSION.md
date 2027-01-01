@@ -6,7 +6,7 @@ The main campaign's coordinator chat reads this first. It settles decisions with
 
 **Branch:** `claude/modest-pasteur-46ep1k`; push only there. If a session is given another branch, say so and ask.
 
-**Coordinator chat:** session_017SqYsdWeSvpZQvSeohHxVg (took over 2027-01-01; the sandbox coordinator and the Help redesign chat were told).
+**Coordinator chat:** session_017SqYscoaeCzg2mSHnkPqW3 (took over 2027-01-01).
 
 **`main`:** 5092008 (2027-01-01, #204, M37, merged with your yes; deployed): 656,442 bytes, limit 700,000 (shared with Create and Survive). Coverage 80.33% (floor 80%).
 
@@ -15,13 +15,15 @@ The main campaign's coordinator chat reads this first. It settles decisions with
 **What's to be done, and in what order, is on the backlog board** ("The backlog" in `CLAUDE.md`). Don't list it here.
 
 ## In progress: how to resume
+**B-035, Marsh's soil lesson (picked 2027-01-01): waiting on your choice of fix; nothing changed.** Rock anchors' best is $4,728. A fresh run on soil finds $5,178 (+9.5%), and the engineer's $5,082 bridge (`docs/ideas/m17a-designs/`) is safe at 30 kN (+7.5%). At 28 kN: the reference passes with margin, a fresh run finds $5,323 (+13%), and the $5,082 bridge passes but not with margin. Options given: (1) soil 30 to 28 kN (recommended), (2) keep the level and lower Marsh's line to 7%, (3) leave it.
+
 **M35, show what unlocks after Level 2 (B-104):** merged and live (`docs/history/M35-planning.md`). Only your play-test is owed (AC-M35-08). You are also play-testing: B-029, B-030, B-078, B-084, B-085, B-102.
 
 **B-022, one view for every vehicle (M36):** merged and live (`docs/history/M36-planning.md`). Only your look on laptop and iPad is owed.
 
 **Test-speed review (B-103):** done and merged 2027-01-01 (#203): a full CI run went from 17.8 to 9.5 minutes.
 
-**B-063, any level and its bridge into Create or Survive (M37):** merged and live (`docs/history/M37-planning.md`). Only your play-test is owed (AC-M37-11). **Next is yours to pick** from the board.
+**B-063, any level and its bridge into Create or Survive (M37):** merged and live (`docs/history/M37-planning.md`). Only your play-test is owed (AC-M37-11). 
 
 **The Help and Force Analysis redesign (B-098) is finished** (M30 to M33, all live; `docs/history/2026-12-31-planning.md`). Follow-ups are cards B-100 and B-101.
 
