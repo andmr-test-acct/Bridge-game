@@ -19,7 +19,9 @@ The main campaign's coordinator chat reads this first. It settles decisions with
 
 **B-022, one view for every vehicle (M36):** merged and live (`docs/history/M36-planning.md`). Only your look on laptop and iPad is owed.
 
-**Test-speed review (B-103):** done and merged 2027-01-01 (#203): a full CI run went from 17.8 to 9.5 minutes. **Next is yours to pick** from the board.
+**Test-speed review (B-103):** done and merged 2027-01-01 (#203): a full CI run went from 17.8 to 9.5 minutes. **Next: B-063** (below).
+
+**B-063, any level and its bridge into Create or Survive (M37):** you picked it 2027-01-01. **Waiting on you:** five scope questions (which levels, which bridge, where it starts, whether it saves, whether B-019 joins it); recommended: passed levels only, your own bridge, a win-screen button and the two lists, Create saves a copy and Survive opens a temporary one, B-019 folded in. Then criteria. Tell the sandbox coordinator once decided.
 
 **The Help and Force Analysis redesign (B-098) is finished** (M30 to M33, all live; `docs/history/2026-12-31-planning.md`). Follow-ups are cards B-100 and B-101. **Next is yours to pick** from the board.
 

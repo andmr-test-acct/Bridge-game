@@ -2,9 +2,11 @@
 
 **A copy, not the live list.** The live backlog is the board (link in `CLAUDE.md`, "The backlog"). Don't edit this page: change the board, then run `npm run backlog:copy`. Within a stage, the top row comes first.
 
-## Now (0)
+## Now (1)
 
-Nothing here.
+| Card | What | Category | Type | Owner | Size | Notes |
+|---|---|---|---|---|---|---|
+| B-063 | Take any level and its bridge into Create or Destroy | Build | feature | Campaign | Medium | Open any campaign level, with its bridge, in Create or Destroy. Started 1 January: waiting on your answers to the scope questions, then criteria. Waits for B-019. |
 
 ## Waiting on you (15)
 
@@ -26,11 +28,9 @@ Nothing here.
 | B-102 | Use one name for each section and for saved bridges | UI/UX | fault | Campaign | Small | Merged and live on 31 December (pull request #197). Left: check the new words on your laptop and iPad (AC-M34-09). [Link](https://github.com/andmr-test-acct/Bridge-game/pull/197) |
 | B-104 | Show what unlocks after Level 2 | UI/UX | feature | Campaign | Medium | Merged on 1 January (pull request #201). Left: play it on your laptop and iPad (AC-M35-08). [Link](https://github.com/andmr-test-acct/Bridge-game/pull/201) |
 
-## Next (1)
+## Next (0)
 
-| Card | What | Category | Type | Owner | Size | Notes |
-|---|---|---|---|---|---|---|
-| B-063 | Take any level and its bridge into Create or Destroy | Build | feature |  | Medium | Open any campaign level, with its bridge, in Create or Destroy. From your vision. Remix a level in the Sandbox already does part of this: it needs a star on the level first. Waits for B-019. |
+Nothing here.
 
 ## Later (38)
 
