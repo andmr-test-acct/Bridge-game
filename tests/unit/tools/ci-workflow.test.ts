@@ -110,7 +110,8 @@ describe('ci.yml', () => {
     // Revised 2026-12-31 (M33: All the forces joins group i; the user agreed).
     // Revised 2026-12-31 (M34: the wording tests join group i).
     // Revised 2026-12-31 (M35: what's new joins group i).
-    expect(groups.find(g => g.group === 'i')?.milestones).toEqual(['S8', 'S11', 'S13', 'M24', 'M25', 'M26', 'M27', 'M28', 'M29', 'M30', 'M31', 'M32', 'M33', 'M34', 'M35']);
+    // Revised 2027-01-01 (M36: one view for every vehicle joins group i).
+    expect(groups.find(g => g.group === 'i')?.milestones).toEqual(['S8', 'S11', 'S13', 'M24', 'M25', 'M26', 'M27', 'M28', 'M29', 'M30', 'M31', 'M32', 'M33', 'M34', 'M35', 'M36']);
     // S9 has its own group: the others are full (2026-12-27).
     // Revised 2026-12-29 (S14): S14 joined it, the shortest job in the full runs of 2026-12-28.
     // S16 joined them too, the shorter of the S4 and S9 groups (2026-12-29).

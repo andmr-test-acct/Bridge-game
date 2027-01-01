@@ -117,6 +117,7 @@ You open Destroy it from today's Sandbox screen, the starter bridge stands ready
   - *Revised 2026-12-30 (S10, the snowstorm; agreed by the user)*: the screen also serves the snowstorm, with its own button and strip words ([AC-S10-08](S10-snowstorm.md)).
   - *Revised 2026-12-30 (S17, the tornado; agreed by the user)*: from the S17 build, the screen also serves the tornado, with its own button and strip words ([AC-S17-07](S17-tornado.md)).
   - *Revised 2026-12-30 (S17, the tornado; agreed by the user)*: from the S17 build, the strip also announces, once, that the tornado took a vehicle ([AC-S17-11](S17-tornado.md)).
+  - *Revised 2027-01-01 (one view for every vehicle, [M36](M36-one-view.md); the user agreed): "the vehicle fully in view" holds for the car. A longer vehicle's rear may be off screen at the start.*
 
 ### Endings
 
@@ -210,6 +211,7 @@ You open Destroy it from today's Sandbox screen, the starter bridge stands ready
   - iPad portrait may need panning but mustn't break.
   - *Revised 2026-12-26 (S7a: in the keyboard order Save a copy comes between the bridge’s name and Menu; applies from the S7a build, whose tests are in `tests/s7a-updates/`; the user agreed)*
   - *Revised 2026-12-27 (play-test; [S11-destroy-buttons.md](S11-destroy-buttons.md); the user agreed; applies from the S11 build):* the keyboard order follows the dock's new visible order (AC-S11-05).
+  - *Revised 2027-01-01 (one view for every vehicle, [M36](M36-one-view.md); the user agreed): "the vehicle fully in view" holds for the car. A longer vehicle's rear may be off screen at the start.*
 
 - **AC-S4-10** `[Build]` **Small.** *Revised 2026-12-26 (the build measured +20,349; the user accepted it as it is, to reach play-test sooner, with a tightening pass afterwards): the limit is **20,500 bytes**, was 13,000.* This slice adds at most **20,500 bytes** to the single file over its merge base, measured as in AC-S3-10 (same Node, `npm ci`, `npm run build:single`, both SHAs recorded).
   - The file stays within the overall limit (531,000 once raised; AC-M14-27).

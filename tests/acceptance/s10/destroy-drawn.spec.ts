@@ -55,7 +55,8 @@ test('AC-S10-09: the sky turns greyer while it snows', async ({ page }) => {
   // A patch of sky high over the road; the mean brightness, so flakes barely matter.
   const bright = async () => {
     await page.clock.runFor(50);
-    const clip = await worldBox(page, 1, 6, 3, 7);
+    // Revised 2027-01-01 (M36, the car's view; the user agreed): lower, as 6 to 7 m is now behind the top bar and strip.
+    const clip = await worldBox(page, 1, 3.5, 3, 4.5);
     const shot = await page.screenshot({ clip });
     return page.evaluate(async (url) => {
       const image = new Image();

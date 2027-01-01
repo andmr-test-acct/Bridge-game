@@ -2289,7 +2289,9 @@
 #ui [data-testid='hint-count'] { margin: 0; }
 
 /* S12: split the old free budget slot without moving either group. */
+#ui .toolbar.free-copy .level-title { line-height: 1.4; }
 #ui .toolbar.free-copy .hud { width: 200px; display: block; text-align: right; }
+#ui .toolbar.free-copy .hud .figures { line-height: 20px; }
 #ui .toolbar [data-testid='free-save-copy'] { width: 104px; background: #f0f0f7; }
 #ui .toolbar [data-testid='free-save-copy'][aria-disabled='true'] { opacity: .6; }
 #ui #free-copy-notice { z-index: 22; }

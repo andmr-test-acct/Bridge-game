@@ -1,4 +1,4 @@
-# Backlog: a copy from 2026-12-31
+# Backlog: a copy from 2027-01-01
 
 **A copy, not the live list.** The live backlog is the board (link in `CLAUDE.md`, "The backlog"). Don't edit this page: change the board, then run `npm run backlog:copy`. Within a stage, the top row comes first.
 
@@ -6,7 +6,7 @@
 
 Nothing here.
 
-## Waiting on you (13)
+## Waiting on you (15)
 
 | Card | What | Category | Type | Owner | Size | Notes |
 |---|---|---|---|---|---|---|
@@ -17,26 +17,27 @@ Nothing here.
 | B-029 | M18d1: given towers and Cable-stayed | Build | feature | Campaign | Medium | Merged on 29 December (pull request #179). Left: play Cable-stayed on your laptop and iPad (AC-M18-37). [Link](https://github.com/andmr-test-acct/Bridge-game/pull/179) |
 | B-030 | M18d2: the ship channel, Cantilever and Suspension | Build | feature | Campaign | Medium | Merged on 29 December (pull request #182). Left: play Cantilever and Suspension on your laptop and iPad (AC-M18-44). Waits for B-029. [Link](https://github.com/andmr-test-acct/Bridge-game/pull/182) |
 | B-010 | Play-test Destroy it's new buttons (S11) | Survive | check | Sandbox |  | Check the row of buttons for picking a disaster and its strength: can you tell what's chosen at a glance, and does the row read well? AC-S11-07. Laptop and real iPad. |
+| B-022 | Revisit how the view frames the chosen vehicle | UI/UX | feature | Campaign |  | Built by Codex and reviewed (M36). Waiting on your yes to open and merge the pull request. [Link](https://github.com/andmr-test-acct/Bridge-game/blob/claude/modest-pasteur-46ep1k/docs/acceptance/M36-one-view.md) |
 | B-006 | Real iPad checks for twelve campaign milestones | UI/UX | check | Campaign | Large | Play the levels on a real iPad. So far, touch has mostly been tested on a simulated one. M6, M7, M8, M9, M12, M13, M14, M18b3, M20a, M20b, M20c and M21. The list is in docs/BUILD-SESSION.md. One session on today's game may cover most of it. |
 | B-005 | Play levels 9 and 10 yourself | Build | check | Campaign | Small | Play The canyon and Last crossing, the two hardest of the first ten levels, to check they're fair and fun. The checks still open from M11 and M14. |
 | B-078 | Redesign the opening screen: four sections and Continue | UI/UX | feature | Campaign |  | Merged and live on 29 December (pull request #178). Left: play it on your laptop and iPad (M27, AC-M27-13). [Link](https://github.com/andmr-test-acct/Bridge-game/pull/178) |
 | B-084 | Play-test the four small fixes (M24) | UI/UX | check | Campaign | Small | Merged without your play-test. Try Continue after changing a Sandbox bridge, the Moving around line in Help, and on the iPad the win panel on River crossing. AC-M24-10. Laptop and real iPad. [Link](https://github.com/andmr-test-acct/Bridge-game/pull/170) |
 | B-085 | Quick check of the smaller game file (M25) | Architecture & engineering | check | Campaign | Small | Play a few levels and open a Sandbox bridge: nothing should look or behave differently. AC-M25-12. [Link](https://github.com/andmr-test-acct/Bridge-game/pull/171) |
 | B-102 | Use one name for each section and for saved bridges | UI/UX | fault | Campaign | Small | Merged and live on 31 December (pull request #197). Left: check the new words on your laptop and iPad (AC-M34-09). [Link](https://github.com/andmr-test-acct/Bridge-game/pull/197) |
+| B-104 | Show what unlocks after Level 2 | UI/UX | feature | Campaign | Medium | Merged on 1 January (pull request #201). Left: play it on your laptop and iPad (AC-M35-08). [Link](https://github.com/andmr-test-acct/Bridge-game/pull/201) |
 
 ## Next (1)
 
 | Card | What | Category | Type | Owner | Size | Notes |
 |---|---|---|---|---|---|---|
-| B-081 | Repeat the long-span speed check, on a real tablet too | Architecture & engineering | task | Campaign | Small | Check that the game still runs smoothly with very long bridges, once the next big level is in. Due after M18d1. The first check: docs/ideas/2026-12-long-span-baseline.md. Waits for B-029. |
+| B-063 | Take any level and its bridge into Create or Destroy | Build | feature |  | Medium | Open any campaign level, with its bridge, in Create or Destroy. From your vision. Remix a level in the Sandbox already does part of this: it needs a star on the level first. Waits for B-019. |
 
-## Later (39)
+## Later (38)
 
 | Card | What | Category | Type | Owner | Size | Notes |
 |---|---|---|---|---|---|---|
-| B-063 | Take any level and its bridge into Create or Destroy | Build | feature |  | Medium | Open any campaign level, with its bridge, in Create or Destroy. From your vision. Remix a level in the Sandbox already does part of this: it needs a star on the level first. Waits for B-019. |
-| B-022 | Revisit how the view frames the chosen vehicle | UI/UX | feature | Campaign |  | How far the view zooms out to fit the vehicle you've picked. Fitting a long one, such as the train, can make the bridge look tiny. Perhaps an exception for the train. Includes two trucks zooming the view out in Destroy it. Now due. |
 | B-027 | Update the player observation sheet for the new toolbar | UI/UX | task | Campaign | Small | The sheet you'd use to take notes while watching someone play still describes the old toolbar. This brings it up to date. |
+| B-081 | Repeat the long-span speed check, on a real tablet too | Architecture & engineering | task | Campaign | Small | Check that the game still runs smoothly with very long bridges, once the next big level is in. Due after M18d1. The first check: docs/ideas/2026-12-long-span-baseline.md. Waits for B-029. |
 | B-079 | Decide: must the game stay one offline file? | Architecture & engineering | decision |  |  | Today the whole game is one file that works without the internet. Keeping that limits how much we can add; dropping it would allow far more bridges. A full Discover collection may not fit under the size limit. |
 | B-032 | M17b: the bonus challenges | Build | feature | Campaign | Large | One extra challenge on each of the first ten levels, mostly carrying a heavier load within its own budget. It opens with your best passing bridge already in place. Scope agreed; no criteria yet. Still to design: a different kind of challenge for Soft ground, Marsh and Last crossing. [Link](https://github.com/andmr-test-acct/Bridge-game/blob/main/docs/ideas/2026-12-m17-slim.md) |
 | B-033 | Survive it | Survive | feature | Sandbox | Large | The opposite of Destroy it: set disaster challenges where the goal is a bridge that stays standing. Direction agreed 25 December; not designed. |
@@ -123,7 +124,7 @@ Nothing here.
 | B-083 | Multiple scenarios in create | Create | idea | Sandbox | Medium | Let the player pick from a few different scenarios to build their bridge. This could just be one of the existing scenarios from the campaign. But we should have enough diversity to account for being able to use piers, cables, low anchors and long bridges. The current sandbox is relatively limited in what materials can be used [Link](https://github.com/andmr-test-acct/Bridge-game/pull/174) |
 | B-028 | Bring the acceptance status page up to date | Architecture & engineering | task | Campaign | Small | Done 29 December: the status page now shows M18c and the new toolbar as built and merged. It reaches main with the next campaign pull request. [Link](https://github.com/andmr-test-acct/Bridge-game/blob/claude/modest-pasteur-46ep1k/docs/acceptance/README.md) |
 | B-090 | More bridges for Discover: Leonel Viera, Golden Gate and others | Discover | feature | Campaign | Large | Merged on 30 December (pull request #184): the Golden Gate is Discover's fourth bridge, and Akashi Kaikyo is the Suspension level's card. Ideas for more bridges are noted in docs/ideas; add a card when you want one: Leonel Viera, Mumbai Coastal Road bow arch, Bay Bridge, Howrah, Chenab, Tower Bridge. Waits for B-065. [Link](https://github.com/andmr-test-acct/Bridge-game/pull/184) |
-| B-074 | Tornado | Survive | feature | Sandbox |  | A new disaster for Survive: a tornado for your bridge to stand up to. Merged on 30 December (pull requests #185 and #187), with your curved funnel. Waiting for your play-test: tests/acceptance/s17/manual.md (AC-S17-13). [Link](https://github.com/andmr-test-acct/Bridge-game/pull/187) |
+| B-074 | Tornado | Survive | feature | Sandbox |  | A new disaster for Survive: a tornado for your bridge to stand up to. Merged on 30 December (pull requests #185 and #187), with your curved funnel. You have play-tested it (confirmed 31 December). [Link](https://github.com/andmr-test-acct/Bridge-game/pull/187) |
 | B-086 | Keep game.ts from growing | Architecture & engineering | task | Campaign | Medium | Decided by you, 29 December: no split (it would add about 4,500 bytes for nothing players notice) and no line limit. New features go in their own file instead. The split design is kept if that code ever changes heavily. [Link](https://github.com/andmr-test-acct/Bridge-game/blob/claude/modest-pasteur-46ep1k/docs/architecture/2026-12-game-split.md) |
 | B-087 | Opening screen buttons cover the front bridge once every level is passed | UI/UX | fault | Campaign | Small | Fixed by the new opening screen (pull request #178, 29 December). [Link](https://github.com/andmr-test-acct/Bridge-game/pull/178) |
 | B-089 | Suggest a heavier vehicle when a bridge survives | Survive | feature | Sandbox | Small | When a bridge survives a disaster in Destroy it, the card only suggests a stronger disaster. Also suggest a heavier vehicle, for example a button that switches to the next one and runs the same disaster again. Checked on the five ready-made bridges: all survive Strong with the car and all fall with a truck. Waits for B-071. [Link](https://github.com/andmr-test-acct/Bridge-game/pull/177) |

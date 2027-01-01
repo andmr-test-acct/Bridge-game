@@ -101,6 +101,7 @@ These details aren't fixed by the criteria themselves. The full interfaces will 
   - **Long spans:** on The canyon and Last crossing, the high anchors are inside the free rectangle after fitting, and not under any panel (audit, §13).
   - Fit view has no keyboard shortcut, so AC-M12-19 needs nothing extra.
   - *Revised by AC-M14-38 (2026-12-08; added 2026-12-09):* the framed box is the scene of interest widened on the right to leave room for the goal flag's cloth past its pole (`max(30, flagClothPx(zoom).width + 6)` px, revised 2026-12-09); centring and the largest zoom apply to that box.
+  - *Revised 2027-01-01 (one view for every vehicle, [M36](M36-one-view.md); the user agreed): where you pick the vehicle, the scene of interest uses the car's starting position, whatever you've picked.*
 - **AC-M13-03** `[Browser]` (audit #7; revises AC-M12-06 and AC-M12-13). *Revised 2026-12-25 (Help; the user agreed): the toolbar's controls gain Help (AC-M23-33).* **The toolbar and the HUD don't move.**
   - *Revised 2026-12-31 (S20, [Help elsewhere](S20-help-elsewhere.md); the user agreed):* Create has Help but no Hint, so Help is left out when Create's toolbar is compared with a level's, as Force Analysis is.
   - *Revised 2026-12-25 (M23, the toolbar H+ Light; the user agreed), [M23-toolbar.md](M23-toolbar.md), from the build of that slice:* the list of states gains the materials' prices, ticks, "Current" and "Too long" (AC-M23-79).
