@@ -1,3 +1,4 @@
+import { resultCopies } from './result-copies';
 // The game-loop screens (M6): main menu, level select, the result panel over the
 // frozen scene, and the "can't save" notice. DOM. Test IDs are part of the M6
 // contract (docs/acceptance/M06-game-loop.md).
@@ -109,16 +110,19 @@ export function mountScreens(root: HTMLElement, game: Game, camera: Camera, clos
     const pack = packOf(game.level.id);
     if (pack) game.openBook(pack.id);
   });
+  const copies = resultCopies(root, game);
   const toLevels = button('result-levels', 'Level select', () => game.leaveResult('levels'));
   const replay = iconise(button('result-replay', 'Replay', () => game.openReplay()));
   replay.title = 'Watch the test again: scrub, step and slow it down';
   // About the real bridge and Bridge book are on the page only when they apply (M18b1).
   let actionsKey = '';
   const placeActions = (withAbout: boolean, withBook: boolean) => {
-    const key = `${withAbout}|${withBook}`;
+    const carry = game.bringBridge.available;
+    const key = `${withAbout}|${withBook}|${carry}`;
+    panel.classList.toggle('result-carry', carry);
     if (key === actionsKey) return;
     actionsKey = key;
-    actions.replaceChildren(next, ...(withBook ? [bookBtn] : []), back, ...(withAbout ? [about] : []), fixButton, replay, toLevels);
+    actions.replaceChildren(next, ...(withBook ? [bookBtn] : []), back, ...(withAbout ? [about] : []), fixButton, replay, toLevels, ...(carry ? copies : []));
   };
   placeActions(false, false);
   // Two columns, so that the panel fits the bottom band (AC-M13-01): the result on the left, what to do on the right.
@@ -135,7 +139,7 @@ export function mountScreens(root: HTMLElement, game: Game, camera: Camera, clos
 
   const news = mountWhatsNew(root, game.whatsNew, next, () => game.navigate('menu'));
   const onKey = (e: KeyboardEvent) => {
-    if (e.key !== 'Escape') return;
+    if (e.key !== 'Escape' || root.querySelector('dialog[open][data-testid=destroy-copy-form]')) return;
     if (news.escape()) {
       e.preventDefault();
       e.stopImmediatePropagation();
@@ -184,7 +188,7 @@ export function mountScreens(root: HTMLElement, game: Game, camera: Camera, clos
     bridgeView.update();
 
     const r = game.screen === 'build' ? game.result : null;
-    if (!r) starsFor = null;
+    if (!r) starsFor = focusedFor = null;
     backdrop.hidden = !r || !!game.replay;
     panel.hidden = backdrop.hidden || !!game.fixStep; // the strip takes its place (AC-M23-41)
     if (r) {
@@ -228,6 +232,7 @@ export function mountScreens(root: HTMLElement, game: Game, camera: Camera, clos
       setText(bestLine, game.bestLine);
       bestLine.classList.toggle('new', game.bestLine.startsWith('New best!'));
       const haveBadge = game.engineerLine.startsWith('Engineer');
+      panel.classList.toggle('result-river-badge', haveBadge && game.level.id === 'river-crossing');
       engineerLine.hidden = !game.engineerLine;
       setText(engineerLine, game.engineerLine);
       engineerLine.classList.toggle('new', haveBadge);

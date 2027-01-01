@@ -101,7 +101,7 @@ for (const [width, height, touch] of [[1024,768,true], [1024,768,false], [1180,8
     test(`AC-S5-12: ${name} chooser, starter and saved Wider gap fit at rest and on a visit`, async ({ page }) => {
       await start(page, build.url(), 'wide');
       for (const bridge of ['wide', 'starter']) {
-        if (bridge === 'starter') await choose(page, 'Starter bridge');
+        if (bridge === 'starter') await choose(page, 'Starter bridge', true); // Revised 2027-01-01 (the user agreed)
         await fit(page, width, height, touch);
         await press(page, 'disaster');
         const dialog = d(page, 'disasters');

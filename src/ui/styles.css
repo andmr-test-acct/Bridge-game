@@ -1071,7 +1071,7 @@
 }
 /* The gap from the engineer's cost fits on two lines (AC-M23-23). */
 #ui .result-panel:has([data-testid='result-engineer']:not(.new, [hidden])) {
-  grid-template-columns: fit-content(52%) minmax(0, 1fr);
+  grid-template-columns: fit-content(var(--result-details-max, 52%)) minmax(0, 1fr);
 }
 /* After a fall the buttons get one row, which makes room for a longer sentence (AC-M23-53). */
 #ui .result-panel:has(.failure-banner:not([hidden])) {
@@ -2448,4 +2448,14 @@
 }
 #ui .whats-new button {
   min-height: 44px;
+}
+
+@media (any-pointer: coarse) {
+  #ui .result-carry .result-actions button { min-width: 44px; min-height: 44px; }
+  #ui .result-river-badge { padding-block: 3px; }
+  /* Leave room for two rows of touch buttons even when the engineer's gap is long. */
+  #ui .result-panel.result-carry {
+    --result-details-max: 35%;
+    grid-template-columns: fit-content(var(--result-details-max)) minmax(0, 1fr);
+  }
 }

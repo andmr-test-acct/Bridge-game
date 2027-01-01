@@ -116,7 +116,8 @@
   left: 12px;
   width: min(480px, calc(100% - 24px));
   max-height: calc(100% - 80px);
-  overflow: auto;
+  display: flex;
+  flex-direction: column;
   box-sizing: border-box;
   padding: 12px 16px;
   background: var(--panel);
@@ -133,3 +134,13 @@
 #ui .destroy-editbar [hidden] { display: none; }
 #ui [data-testid=destroy-save-copy]:focus + .destroy-copy-reason { display: inline; }
 .destroy-dialog h2 { margin-top: 0; }
+
+.destroy-shelf-scroll { position: relative; overflow: auto; min-height: 0; padding: 2px; }
+#ui .destroy-shelf > button { flex: none; }
+#ui .destroy-shelf .destroy-shelf-cancel { margin: 4px 0 0; }
+#ui .destroy-shelf .destroy-group { display: flex; align-items: center; gap: 8px; font-weight: 700; }
+.destroy-group::before { content: '▸'; }
+.destroy-group[aria-expanded=true]::before { content: '▾'; }
+.destroy-group span { margin-left: auto; font-weight: 400; }
+.destroy-group-items { padding-left: 10px; }
+.destroy-group-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 8px; }

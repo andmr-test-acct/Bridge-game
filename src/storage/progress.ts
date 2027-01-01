@@ -35,6 +35,7 @@ interface LevelRecord {
   /** The best of your own passes. */
   best: BestDesign | null;
   last: Design | null;
+  lastPass?: Design;
 }
 
 interface SavedData {
@@ -262,6 +263,11 @@ export class Progress {
     return l ? structuredClone(l) : null;
   }
 
+  lastPass(id: string): Design | null {
+    const design = this.data.levels[id]?.lastPass;
+    return design ? structuredClone(design) : null;
+  }
+
   /**
    * An assisted pass raises the stars earned with help; a pass of your own raises your own stars and can become the best
    * design. A run with 0 stars changes neither.
@@ -269,6 +275,7 @@ export class Progress {
   recordResult(id: string, r: { stars: Stars; cost: number; design: Design; assisted?: boolean }): void {
     const rec = this.record(id);
     if (r.stars > 0) {
+      rec.lastPass = structuredClone(r.design);
       if (r.assisted) rec.assistedStars = maxStars(rec.assistedStars, r.stars);
       else rec.ownStars = maxStars(rec.ownStars, r.stars);
     }
@@ -396,6 +403,7 @@ function readRecord(rec: Record<string, unknown>): LevelRecord {
     hints,
     best: readableBest(rec.best) ? rec.best : null,
     last: isReadableDesign(rec.last) ? rec.last : null,
+    ...(isReadableDesign(rec.lastPass) && { lastPass: rec.lastPass }),
   };
 }
 

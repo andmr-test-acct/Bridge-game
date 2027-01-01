@@ -105,7 +105,9 @@ describe('AC-S11-02: Aim and Random', () => {
       m.pick('monster');
       expect(chosen(m), 'after a change of disaster').toEqual(expected);
       m.press('bridge');
-      const starter = m.q('shelf').children.find((c) => c.textContent === 'Starter bridge')!;
+      // Revised 2027-01-01 (the user agreed)
+      m.press('group-ready');
+      const starter = m.q('group-ready-items').children.flatMap(c => c.children).find(c => c.textContent === 'Starter bridge')!;
       starter.dispatch('click');
       // Revised 2026-12-27 (a new bridge starts afresh; the user agreed)
       expect(chosen(m), 'after a change of bridge').toEqual(RANDOM);

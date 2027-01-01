@@ -97,6 +97,7 @@ describe('AC-M17-35: who has the badge', () => {
     expect(lineFor(game, RIVER_BRIDGES[6392])).toBe(HAVE);
   });
 
+  // Revised 2027-01-01 (M37; the user agreed): M37 also saves the bridge of your latest pass.
   it('AC-M17-35: earning it saves nothing new, and the save’s version stays 1', () => {
     const { game, saved } = gameWith(river(6392));
     const before = saved();
@@ -104,7 +105,7 @@ describe('AC-M17-35: who has the badge', () => {
     const after = saved();
     expect(after.version).toBe(1);
     expect(Object.keys(after)).toEqual(Object.keys(before));
-    expect(Object.keys(after.levels[RIVER]).sort()).toEqual(Object.keys(before.levels[RIVER]).sort());
+    expect(Object.keys(after.levels[RIVER]).sort()).toEqual([...Object.keys(before.levels[RIVER]), 'lastPass'].sort());
     expect(Object.keys(after.levels[RIVER].best!).sort()).toEqual(['cost', 'design', 'stars']);
   });
 

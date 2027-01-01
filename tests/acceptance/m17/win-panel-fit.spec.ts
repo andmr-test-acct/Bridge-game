@@ -29,7 +29,9 @@ const STATES = {
 async function expectFits(page: Page, view: View, write: Record<string, string> = {}, what = ''): Promise<void> {
   expect(await panelFaults(page, write), what).toEqual([]);
   const box = (await byTestId(page, 'result-panel').boundingBox()) as Box;
-  expect(box.width, what).toBeLessThanOrEqual(680.5);
+  // Revised 2027-01-01 (M37; the user agreed): by touch, with the two new buttons, the panel may be as wide as the screen (AC-M37-04).
+  const widest = view.touch && (await byTestId(page, 'result-to-create').isVisible()) ? view.size.width : 680;
+  expect(box.width, what).toBeLessThanOrEqual(widest + 0.5);
   // The band is the panel and 6 px above and below it (AC-M20-34).
   expect(box.height + 12, `${what}: ${box.height} px high`).toBeLessThanOrEqual(view.tall ? 180 : 200);
   expect(bottom(box), what).toBeLessThanOrEqual(view.size.height);

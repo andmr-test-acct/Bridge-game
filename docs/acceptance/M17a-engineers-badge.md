@@ -78,7 +78,7 @@ The mock-up adds **2,913 bytes** (418,639 to 421,552), with the rosette and the 
 
 - **AC-M17-35** `[Logic]`. **Who has the badge.**
   - You have a level's badge when your best on it is at or below its engineer's cost.
-  - It's worked out from the saved best. Nothing new is saved, and the save's version stays 1. A save from before M17a shows its badges at once.
+  - It's worked out from the saved best. Nothing new is saved, and the save's version stays 1. A save from before M17a shows its badges at once. *Revised 2027-01-01 (M37; the user agreed): M37 also saves the bridge of your latest pass.*
   - A pass with help never earns it, whatever it costs, and never takes it away. Nor does a later, dearer pass.
   - Badges don't change stars, the star count, unlocking, or what Continue opens.
 

@@ -69,6 +69,7 @@ const place = (e: HTMLElement, r: Rect) => {
 
 export function mountLayout(root: HTMLElement, game: Game, onChange: () => void): LayoutController {
   const q = (sel: string) => root.querySelector<HTMLElement>(sel);
+  const touch = matchMedia('(any-pointer: coarse)');
   const shown = (e: HTMLElement | null): e is HTMLElement => !!e && !e.hidden;
   let last: Placed = { cover: 0, ...layoutRects({ width: window.innerWidth, height: window.innerHeight }, { topBarHeight: 0, analysisBarHeight: 0, leftRail: 'closed', rightRail: false, bandHeight: 0 }), viewport: { width: window.innerWidth, height: window.innerHeight } };
   let lastFree: Rect | null = null;
@@ -124,7 +125,7 @@ export function mountLayout(root: HTMLElement, game: Game, onChange: () => void)
     const band = layoutRects(viewport, base).regions.find((r) => r.id === 'bottom-band')!.rect;
     const resultOn = building && shown(result);
     // Not while the guide's card is beside it.
-    const resultMax = result?.querySelector('.failure-banner+.result-forces:not([hidden])') && !q('.guide-card:not([hidden])') ? RESULT_WIDE_W : RESULT_MAX_W;
+    const resultMax = touch.matches && result?.classList.contains('result-carry') ? viewport.width : result?.querySelector('.failure-banner+.result-forces:not([hidden])') && !q('.guide-card:not([hidden])') ? RESULT_WIDE_W : RESULT_MAX_W;
     const replayOn = building && shown(replay);
     const fixOn = building && shown(fix);
     let bandH = 0;

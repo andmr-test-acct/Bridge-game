@@ -2,7 +2,7 @@
 // card, or Edit. The game draws the run as it draws any replay: the player here gives the frame to show. DOM-free.
 import type { EventStrength } from '../../core/event-plan';
 import type { Design } from '../../core/design';
-import { readyOf, STARTER } from '../../sandbox/starter';
+import { STARTER } from '../../sandbox/starter';
 import { edited, saveCopy } from '../../sandbox/save-copy';
 import type { Game } from '../../game';
 import { diagnose, type Focus } from '../../learning/diagnosis';
@@ -43,6 +43,13 @@ class RoomPlayer extends ReplayPlayer {
   }
 }
 
+type Source = NonNullable<ReturnType<Game['bringBridge']['ready']>>;
+interface HeldCopy {
+  source: Source;
+  design: Design;
+  vehicle: VehicleChoice;
+}
+
 export class DestroyRoom {
   run!: DisasterRun;
   view: RoomView = 'live';
@@ -50,7 +57,7 @@ export class DestroyRoom {
   chosen: EventStrength = 'severe';
   clip: Clip | null = null;
   /** The ready-made bridge with your edits, while another bridge is open. */
-  private held: { ready: string; design: Design; vehicle: VehicleChoice } | null = null;
+  private held: HeldCopy | null = null;
   private pending = 0;
   leaveTo: string | null = null;
   /** In Edit: whether Back to Destroy it still has a finished run to show (S18). A change to the bridge drops it. */
@@ -61,16 +68,16 @@ export class DestroyRoom {
 
   get copy() {
     const { place, editor, vehicleChoice } = this.game;
-    return place.kind === 'sandbox-copy'
-      ? { ready: readyOf(place.ready).id, design: editor.design, vehicle: vehicleChoice }
+    return place.kind === 'sandbox-copy' && this.source
+      ? { source: this.source, design: editor.design, vehicle: vehicleChoice }
       : this.held;
   }
 
-  get copyName() { return readyOf(this.copy?.ready).name; }
+  get copyName() { return this.copy?.source.name ?? STARTER.name; }
 
   get edited(): boolean {
     const copy = this.copy;
-    return !!copy && edited(copy.design, readyOf(copy.ready).design);
+    return !!copy && edited(copy.design, copy.source.design);
   }
 
   clearStarter(): void {
@@ -80,8 +87,9 @@ export class DestroyRoom {
   save(name: string) {
     const { game, copy } = this;
     const onShow = this.bridge.kind === 'starter';
-    const { level, packId } = readyOf(copy?.ready);
-    const result = saveCopy(game.sandboxStore!, { level, packId, name, design: copy!.design, vehicle: copy!.vehicle });
+    if (!copy || !game.sandboxStore) return { ok: false as const, reason: "This bridge can't be saved here." };
+    const { level, packId } = copy.source;
+    const result = saveCopy(game.sandboxStore, { level, packId, name, design: copy.design, vehicle: copy.vehicle });
     if (result.ok) {
       if (onShow) game.adoptSave(result.id, name.trim());
       else this.clearStarter();
@@ -89,23 +97,23 @@ export class DestroyRoom {
     return result;
   }
 
-  leave(to: 'menu' | 'sandbox'): boolean {
+  leave(to: 'menu' | 'sandbox' | 'result'): boolean {
     if (this.edited) {
       this.leaveTo = to;
       return true;
     }
-    this.game.navigate(to);
+    this.game.bringBridge.leaveSurvive(to);
     return false;
   }
 
   /** `home`: the screen Back returns to, the opening after Survive (M27). */
-  constructor(private readonly game: Game, readonly home: 'menu' | 'sandbox') {
+  constructor(private readonly game: Game, readonly home: 'menu' | 'sandbox' | 'result', private readonly source: Source | null = null) {
     this.fresh();
   }
 
   get bridge(): { kind: 'starter' | 'save'; saveId: string | null; name: string; ready?: string } {
     const { place, level } = this.game;
-    return { kind: place.kind === 'sandbox-save' ? 'save' : 'starter', saveId: place.kind === 'sandbox-save' ? place.saveId : null, name: level.name ?? '', ...(place.kind === 'sandbox-copy' && { ready: readyOf(place.ready).id }) };
+    return { kind: place.kind === 'sandbox-save' ? 'save' : 'starter', saveId: place.kind === 'sandbox-save' ? place.saveId : null, name: level.name ?? '', ...(place.kind === 'sandbox-copy' && { ready: this.source!.id }) };
   }
 
   /** The frame on show. */
@@ -354,9 +362,10 @@ export class DestroyRoom {
   /** Another bridge. Only a visit to a save or a return to the same ready-made bridge holds edits. */
   choose(saveId: string | null, ready?: string, discard = false): void {
     const { game, chosen, copy } = this;
-    const target = readyOf(ready).id;
-    if (!saveId && !discard && copy && copy.ready !== target && this.edited) {
-      this.leaveTo = target;
+    const target = game.bringBridge.ready(ready)?.id;
+    if (!saveId && !target) return;
+    if (!saveId && !discard && copy && copy.source.id !== target && this.edited) {
+      this.leaveTo = target!;
       return;
     }
     const held = !discard && copy && this.edited ? copy : null;
@@ -366,10 +375,10 @@ export class DestroyRoom {
     room.chosen = chosen;
     room.run.choose(this.run.disaster);
     if (saveId) {
-      room.held = held && { ...held, vehicle: held.ready === STARTER.id ? STARTER.vehicle : held.vehicle };
-    } else if (held?.ready === target) {
+      room.held = held && { ...held, vehicle: held.source.id === STARTER.id ? STARTER.vehicle : held.vehicle };
+    } else if (held && held.source.id === target) {
       game.editor.restore(held.design);
-      game.vehicleChoice = held.ready === STARTER.id ? STARTER.vehicle : held.vehicle;
+      game.vehicleChoice = held.source.id === STARTER.id ? STARTER.vehicle : held.vehicle;
       room.fresh();
     }
   }

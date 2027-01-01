@@ -99,7 +99,7 @@ for (const { kind, file, first, then } of [
     const after = await result();
     // Another bridge and back gives a whole one, with its first spot again.
     await back(page);
-    await choose(page, 'Starter bridge');
+    await choose(page, 'Starter bridge', true); // Revised 2027-01-01 (the user agreed)
     await choose(page, 'Saved bridge');
     await run(page, kind, then);
     expect(after).toEqual(await result());
@@ -111,7 +111,7 @@ test('AC-S19-02: only the car jumps back, and the strip says no more than usual'
   await go(page, 'quake', 'severe');
   const start = await cars(page); // 2 frames after a first press
   const usual = await d(page, 'status').textContent();
-  await choose(page, 'Starter bridge');
+  await choose(page, 'Starter bridge', true); // Revised 2027-01-01 (the user agreed)
   await run(page, 'quake', 'strong');
   expect(await cars(page), 'fixture check: the car has crossed').not.toEqual(start);
   await next(page, 'quake', 'severe');

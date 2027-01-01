@@ -99,6 +99,7 @@ Open **Destroy it** and pick from five ready-made bridges: today's Starter bridg
 - **AC-S15-04** `[Browser]` **Five to pick from.**
   - **The Destroy it door** opens the Starter bridge, standing, with Severe chosen, as today.
   - **The list under the bridge's name** (`destroy-shelf`) shows the five first, then your saved bridges, newest first. The new ones read, for example, "Two towers · Wide river" *(check in play-test)*. "Starter bridge" keeps its words.
+    - *Revised 2027-01-01 (M37; the user agreed; applies from the M37 build):* your saved bridges are inside the **My bridges** heading, which follows the five and starts closed ([M37](M37-bring-your-bridge.md)).
   - **Your bridges** on the Sandbox screen shows five ready-made rows after your own, the starter first. Each has a picture, its name, its site, "Ready-made", a line about saving a copy, and **Open a copy**, which opens Destroy it on that bridge.
   - The line with no saves becomes "Your own saved bridges will appear above these."
   - All five show whatever happens to storage, as the starter does (AC-S6-02).

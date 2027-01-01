@@ -140,3 +140,8 @@ export function combinedVehicle(vehicles: readonly Vehicle[]): Vehicle {
     axles,
   };
 }
+
+/** The vehicle choice corresponding to a site's scheduled traffic. */
+export function defaultChoice(level: { vehicles?: readonly string[] }): VehicleChoice {
+  return vehicleChoiceOf((level.vehicles ?? []).filter(isVehicleId)) ?? 'car';
+}

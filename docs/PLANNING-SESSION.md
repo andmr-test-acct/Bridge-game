@@ -8,7 +8,7 @@ The main campaign's coordinator chat reads this first. It settles decisions with
 
 **Coordinator chat:** session_017SqYsdWeSvpZQvSeohHxVg (took over 2027-01-01; the sandbox coordinator and the Help redesign chat were told).
 
-**`main`:** 1544679 (2027-01-01, #202 M36 merged with your yes, all 15 checks passed): 651,565 bytes, limit 700,000 (shared with the sandbox). Coverage 80.12% (floor 80%).
+**`main`:** 19df52f (2027-01-01, #203 faster tests merged with your yes; the game is as at 1544679, #202 M36): 651,565 bytes, limit 700,000 (shared with the sandbox). Coverage 80.12% (floor 80%).
 
 **The game is live (the user, 2026-12-27):** https://andmr-test-acct.github.io/Bridge-game/, for friends to play-test. `deploy.yml` publishes **on every merge to `main`**, so each merge reaches the testers. A serious problem they report is fixed straight away.
 
@@ -19,7 +19,9 @@ The main campaign's coordinator chat reads this first. It settles decisions with
 
 **B-022, one view for every vehicle (M36):** merged and live (`docs/history/M36-planning.md`). Only your look on laptop and iPad is owed.
 
-**Test-speed review (B-103):** you chose changes 1 and 2 (`docs/test-speed-review-2027-01-01.md`); both are made and pushed. **Waiting on you:** yes to open and merge the PR. After it, check the job times.
+**Test-speed review (B-103):** done and merged 2027-01-01 (#203): a full CI run went from 17.8 to 9.5 minutes. **Next: B-063** (below).
+
+**B-063, any level and its bridge into Create or Survive (M37):** PR #204 (draft). You said on 2027-01-01: open and merge when every check passes. First CI run failed: the iPad win panel scrolls 17 px (AC-M23-58, AC-M17-37), M35's own size cap (TESTING §6: overall limit only), and AC-M22-04 (the campaign view has a sixth read-only method). **Waiting on you:** allow the sixth method; then Codex fixes all (prompt given). Then mark ready, merge when green, confirm the deploy; close B-019, B-063, B-105; your play-test (AC-M37-11).
 
 **The Help and Force Analysis redesign (B-098) is finished** (M30 to M33, all live; `docs/history/2026-12-31-planning.md`). Follow-ups are cards B-100 and B-101. **Next is yours to pick** from the board.
 

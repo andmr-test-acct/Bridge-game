@@ -209,7 +209,9 @@ for (const view of VIEWS) {
         const panel = byTestId(page, 'result-panel');
         const box = (await panel.boundingBox()) as Box;
         expect(await panel.evaluate((e) => [e.scrollWidth - e.clientWidth, e.scrollHeight - e.clientHeight]), 'nothing to scroll').toEqual([0, 0]);
-        expect(box.width).toBeLessThanOrEqual(680.5);
+        // Revised 2027-01-01 (M37; the user agreed): by touch, with the two new buttons, the panel may be as wide as the screen (AC-M37-04).
+        const widest = view.touch && (await byTestId(page, 'result-to-create').isVisible()) ? view.size.width : 680;
+        expect(box.width).toBeLessThanOrEqual(widest + 0.5);
         // The band is the panel and 6 px above and below it.
         expect(box.height + 12).toBeLessThanOrEqual(view.tall ? 180 : 200);
         expect(bottom(box)).toBeLessThanOrEqual(view.size.height);

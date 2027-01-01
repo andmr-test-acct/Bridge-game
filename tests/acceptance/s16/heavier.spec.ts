@@ -67,7 +67,7 @@ test('AC-S16-01: a held Extreme with Traffic off offers it after Reset, which st
 
 test('AC-S16-01: a ready-made Extreme survivor keeps Change bridge first', async ({ page }) => {
   await open(page, build.url());
-  await choose(page, 'Two towers');
+  await choose(page, 'Two towers', true); // Revised 2027-01-01 (the user agreed)
   await freeze(page);
   await press(page, 'disaster');
   await press(page, 'pick-monster');
@@ -198,7 +198,7 @@ test('AC-S16-03: another bridge opens with its own vehicle', async ({ page }) =>
   await tryNext(page);
   expect(await types(page)).toEqual(['truck']);
   await press(page, 'restore');
-  await choose(page, 'Two towers');
+  await choose(page, 'Two towers', true); // Revised 2027-01-01 (the user agreed)
   expect(await types(page)).toEqual(['car']);
   await choose(page, 'Mine');
   expect(await types(page)).toEqual(['heavy-truck']);

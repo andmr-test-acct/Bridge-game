@@ -10,7 +10,7 @@ import { deckFromDesign, levelVehicle } from './physics/static/analyse';
 import type { LeftRoad } from './physics/dynamic/simulation';
 import type { Vec2 } from './core/geometry';
 import { DEFAULT_LEVEL, designFits, sceneOf, type BridgeCard, type LevelSpec, type LoadedLevel } from './core/level';
-import { choiceVehicles, isVehicleId, vehicleChoiceOf, vehicleWord, type VehicleChoice } from './core/vehicles';
+import { choiceVehicles, defaultChoice, vehicleWord, type VehicleChoice } from './core/vehicles';
 import type { Scene } from './core/scene';
 import { ALL_LEVELS, PACKS, levelOpen, packOf, packOpen, packProgress } from './levels/packs';
 import { CLEARED_MESSAGE, CLEAR_STRUCTURE_MESSAGE, HINT_COUNT, LOADED_MESSAGE, type GuideKind } from './learning/hints';
@@ -29,7 +29,6 @@ import { BADGE_EARNED, engineerText, hasBadge } from './scoring/engineer';
 import { evaluateLevel } from './scoring/objectives';
 import { goalText, starStates, type StarState } from './scoring/stars';
 import { SandboxStore, type SandboxStorage } from './sandbox/store';
-import type { CampaignView } from './sandbox/campaign-view';
 import { WhatsNew } from './game/whats-new';
 import { campaignView } from './storage/campaign-view';
 import { MAX_HINTS, Progress } from './storage/progress';
@@ -42,7 +41,7 @@ import { ResultScene } from './ui/result-scene';
 import { outcomeText, TestSession } from './ui/test-session';
 import { formatMoney } from './ui/hud';
 import { DestroyRoom } from './ui/sandbox/destroy-room';
-import { readyOf } from './sandbox/starter';
+import { BringBridge } from './game/bring-bridge';
 import { siteOf } from './sandbox/sites';
 import { MATERIALS } from './core/materials';
 import { ToolState, offersPick } from './learning/tool-state';
@@ -165,7 +164,8 @@ export class Game {
   /** The sandbox's saves (M22); null without storage. */
   readonly sandboxStore: SandboxStore | null;
   /** What the sandbox may read of your campaign (M22). */
-  readonly campaignView: CampaignView;
+  readonly campaignView: ReturnType<typeof campaignView>;
+  readonly bringBridge = new BringBridge(this, () => this.emit('change'));
   /** Discover's part of the game (M26): the famous bridges. */
   readonly famous: Discover;
   /** Why a sandbox save couldn't be opened or written (M22), or ''. */
@@ -186,7 +186,7 @@ export class Game {
   resultScene: ResultScene | null = null;
   /** Restores the camera after a test (set by the app). */
   keeper: TestStateKeeper | null = null;
-  private beforeTest: { analysisOpen: boolean; kept: unknown } | null = null;
+  beforeTest: { analysisOpen: boolean; kept: unknown } | null = null;
   /** The open bridge card (M18b1): which level's, and whether it came from the result panel or the book. */
   cardView: { levelId: string; from: CardSource } | null = null;
   /** The bridge book is open (M18b1), for this pack. */
@@ -341,9 +341,10 @@ export class Game {
     for (const off of this.unsubscribe) off();
     this.level = level;
     this.vehicleChoice = defaultChoice(level);
-    this.editor = new Editor(level);
+    const { editor = new Editor(level), builder = new Builder(editor) } = this.bringBridge.editing ?? {};
     const { pointerType } = this.builder;
-    this.builder = new Builder(this.editor);
+    this.editor = editor;
+    this.builder = builder;
     this.builder.pointerType = pointerType; // the words say "tap" from the start on a level opened with a finger
     this.wire();
     this.analysis.invalidate();
@@ -576,6 +577,7 @@ export class Game {
 
   /** Show a screen (and, for Build, a place). Every navigation goes through here. */
   navigate(screen: Screen, place: Place = this.place): void {
+    if (this.bringBridge.returnTo(screen, place)) return;
     // A sandbox save is read first: one that can't be opened changes nothing but the message (M22, AC-M22-01).
     let save;
     const opens = screen === 'build' || screen === 'destroy';
@@ -587,6 +589,8 @@ export class Game {
         return;
       }
     }
+    const ready = opens && place.kind === 'sandbox-copy' ? this.bringBridge.ready(place.ready) : null;
+    if (opens && place.kind === 'sandbox-copy' && !ready) return;
     this.destroy = null;
     if (this.test) this.resetTest();
     this.cardView = null; // a card or the book never outlives a navigation (M18b1)
@@ -607,9 +611,8 @@ export class Game {
         if (!bridge) return;
         this.famous.aboutOpen = true;
         this.enter(place, bridge.level, this.famous.saved(bridge) ?? bridge.design);
-      } else if (place.kind === 'sandbox-copy') {
+      } else if (ready) {
         this.place = { kind: 'custom' }; // always as it was built
-        const ready = readyOf(place.ready);
         this.enter(place, { ...ready.level, name: ready.name }, ready.design, ready.vehicle);
       } else if (save) {
         // The copy keeps its level's own name; the game shows the save's.
@@ -620,13 +623,13 @@ export class Game {
       this.progress.note = '';
     }
     // Only a pack level: not the sandbox, and not a custom one.
-    if (screen === 'build' && place.kind === 'level' && this.level.gridSpacing === 0.25) {
+    if (screen === 'build' && place.kind === 'level' && this.level.gridSpacing === 0.25 && !this.bringBridge.editing) {
       const note = this.progress.seeGrid(this.level.id);
       this.gridNote = this.introHere?.walkthrough ? '' : note;
     }
-    const home = this.screen === 'menu' ? 'menu' : 'sandbox';
+    const home = this.bringBridge.returning ? 'result' : this.screen === 'menu' ? 'menu' : 'sandbox';
     this.screen = screen;
-    if (screen === 'destroy') this.destroy = new DestroyRoom(this, home);
+    if (screen === 'destroy') this.destroy = new DestroyRoom(this, home, ready);
     this.whatsNew.visit(screen, place);
     this.emit('screen');
     this.emit('change');
@@ -1491,6 +1494,7 @@ export class Game {
     if (at(this.place) === at(place) && this.level.id === level.id) return; // already open: keep the design, history and camera
     this.place = place;
     this.loadLevel(level);
+    if (this.bringBridge.editing) return;
     if (vehicle) this.vehicleChoice = vehicle;
     // A sandbox save has passed the store's own checks; a campaign bridge is checked here (M21).
     const dest = this.destination;
@@ -1578,8 +1582,4 @@ export interface CompareData {
   solution: CompareFigures;
   /** Where your materials differ from the solution's, and the cost difference (AC-M9-17). */
   materials: MaterialComparison;
-}
-
-function defaultChoice(level: LevelSpec): VehicleChoice {
-  return vehicleChoiceOf((level.vehicles ?? []).filter(isVehicleId)) ?? 'car';
 }

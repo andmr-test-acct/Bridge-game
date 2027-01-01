@@ -62,7 +62,7 @@ for (const [width, height, touch, dpr] of [[1024, 768, true, 2], [1180, 820, tru
       await start(page, build.url(), 'wide');
       for (const bridge of ['wide', 'starter']) {
         if (bridge === 'starter') {
-          await choose(page, 'Starter bridge');
+          await choose(page, 'Starter bridge', true); // Revised 2027-01-01 (the user agreed)
           await press(page, 'new-spot');
         }
         await pick(page, 'quake');

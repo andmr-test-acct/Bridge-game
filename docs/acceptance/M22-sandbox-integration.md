@@ -40,7 +40,7 @@
 ## Conventions (M22)
 - **`Game`** takes a third, optional argument, the browser's storage: `new Game(level, progress, storage)`. It builds its own `SandboxStore` from it, as `Game.sandboxStore` (null without storage). The app passes the same storage as `Progress` gets.
 - **`Game.sandboxMessage`:** the reason, or `''`.
-- **`Game.campaignView`:** a `CampaignView`, made by `campaignView(progress)` in `src/storage/campaign-view.ts`.
+- **`Game.campaignView`:** made by `campaignView(progress)` in `src/storage/campaign-view.ts`. *Revised 2027-01-01 (M37; the user agreed):* it also exposes the read-only `offered` method.
 - **`CampaignView`** (`src/sandbox/campaign-view.ts`, a type only) has exactly `stars`, `ownStars`, `best`, `last` and `levelOpen`, as in Arch §5.
 - **`Game.level.name`** is the save's name in a `sandbox-save` place. The stored copy keeps the level's own name.
 - **Back and Menu** lead to the main menu, as from the default sandbox. The sandbox screens may change this.
@@ -75,7 +75,7 @@
   - **The other way round:** then open level 1, edit it and pass it. That's saved to the campaign as today, and no `bridge-game.sandbox.` key changes.
 
 - **AC-M22-04** `[Logic]` (Arch §5; decisions Arch Q1 and C; AC-M21-01). **The campaign view only reads.**
-  - The object has the five methods and nothing else. Calling them all, for every level, writes and removes nothing.
+  - *Revised 2027-01-01 (M37; the user agreed).* The object has six methods and nothing else. The sixth, `offered`, reads the design available to bring into Survive (AC-M37-06). Calling all six for every level writes and removes nothing.
   - `stars`, `ownStars` and `levelOpen` agree with `Progress` and the level selection, for both packs, with no stars, some and all. The view is live: after a pass, it shows the new star.
   - `best` and `last` return copies. Changing one changes neither `Progress` nor the next copy.
   - They return null when there's no design, when it's damaged, when it doesn't fit its level (AC-M21-01's meaning), and when its `origin` is `'solution'`. They never return the bundled solution instead.

@@ -25,7 +25,9 @@ for (const view of [LAPTOP, LAPTOP_SMALL, IPAD_VIEW]) {
           await expect(byTestId(page, s.line)).toBeVisible();
           expect(await panelFaults(page, {})).toEqual([]);
           const panel = (await byTestId(page, 'result-panel').boundingBox()) as Box;
-          expect(panel.width).toBeLessThanOrEqual(680.5);
+          // Revised 2027-01-01 (M37; the user agreed): by touch, with the two new buttons, the panel may be as wide as the screen (AC-M37-04).
+          const widest = view.touch && (await byTestId(page, 'result-to-create').isVisible()) ? view.size.width : 680;
+          expect(panel.width).toBeLessThanOrEqual(widest + 0.5);
           expect(bottom(panel)).toBeLessThanOrEqual(view.size.height);
           for (const b of await byTestId(page, 'result-panel').locator('button').filter({ visible: true }).all()) {
             const box = (await b.boundingBox()) as Box;

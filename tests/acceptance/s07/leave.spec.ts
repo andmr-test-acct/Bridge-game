@@ -5,6 +5,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { design as pieces, useTestBuild } from '../../support/game';
 import { destroyEdited } from '../../support/hook-s07';
 import { screen } from '../../support/loop';
+import { openMyBridges, openReadyMade } from '../../support/my-bridges';
 import { raw, reload, snapshot } from '../s01/ui';
 import { recordWrites } from '../s02/storage';
 import {
@@ -15,8 +16,11 @@ import {
 const build = useTestBuild();
 test.use({ deviceScaleFactor: 1 });
 
-const choose = async (p: Page, name: RegExp) => {
+const choose = async (p: Page, name: RegExp, readyMade = false) => {
   await press(p, 'bridge');
+  // Revised 2027-01-01 (the user agreed)
+  if (readyMade) await openReadyMade(p);
+  else await openMyBridges(p);
   await d(p, 'shelf').getByRole('button', { name }).click();
   await expect(d(p, 'shelf')).toBeHidden();
 };
@@ -214,7 +218,7 @@ test('AC-S7-05: the hook’s edited is true only while the starter’s changes a
   expect(await destroyEdited(page)).toBe(true);
   await choose(page, /Mine/);
   expect(await destroyEdited(page), 'held').toBe(true);
-  await choose(page, /^Starter bridge$/);
+  await choose(page, /^Starter bridge$/, true); // Revised 2027-01-01 (the user agreed)
   await saveCopy(page);
   expect(await destroyEdited(page), 'saved').toBe(false);
 });

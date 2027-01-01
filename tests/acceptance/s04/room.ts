@@ -7,6 +7,7 @@ import type { DisasterRun } from '../../../src/ui/sandbox/disaster-run';
 import type { EventStrength } from '../../../src/core/event-plan';
 import { FIRST, reference, STONE, type PlainDesign } from '../m22/support/saves';
 import { boot, cleared, list, seed } from '../s01/ui';
+import { openMyBridges, openReadyMade } from '../../support/my-bridges';
 import fs from 'node:fs';
 import path from 'node:path';
 import { REPO_ROOT } from '../../support/repo';
@@ -59,8 +60,11 @@ export async function open(p: Page, url: string, data = seed()) {
   await expect(d(p, 'room')).toBeVisible();
   expect(await p.evaluate(() => 'getDestroyState' in window.__bridgeTest!), 'Destroy it exposes the live run').toBe(true);
 }
-export async function choose(p: Page, name: string) {
+export async function choose(p: Page, name: string, readyMade = false) {
   await press(p, 'bridge');
+  // Revised 2027-01-01 (the user agreed)
+  if (readyMade) await openReadyMade(p);
+  else await openMyBridges(p);
   await d(p, 'shelf').getByRole('button', { name: new RegExp(name) }).click();
   await expect(d(p, 'bridge')).toContainText(name);
 }
