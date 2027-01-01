@@ -1,6 +1,7 @@
 // The scene of interest (M13, Conventions "Framing"): what the camera frames in the free scene rectangle. DOM-free.
 // The build area, every anchor, every pier slot's top, the road's ends and the vehicles' starting positions (the front
-// axle 1 m before the road), with a 1 m margin. Of a train, only the locomotive's start (M18b2, AC-M18-58).
+// axle 1 m before the road), with a 1 m margin. Levels with a picker use the car's start (M36).
+// Of a fixed train, only the locomotive's start (M18b2, AC-M18-58).
 // Also where a train's land is drawn to (AC-M18-59).
 import type { Bounds } from '../core/geometry';
 import type { LevelSpec } from '../core/level';
@@ -23,7 +24,8 @@ export function sceneOfInterest(level: LevelSpec): Bounds {
   const road = levelRoad(level);
   if (road) {
     pts.push(road.start, road.end);
-    const vehicles = (level.vehicles?.length ? level.vehicles : (['car'] as const)).map((id) => VEHICLES[id]).filter(Boolean);
+    const ids = level.vehicleChoice || !level.vehicles?.length ? ['car'] as const : level.vehicles;
+    const vehicles = ids.map((id) => VEHICLES[id]).filter(Boolean);
     if (vehicles.length) {
       const front = road.start.x - VEHICLE_RUN_UP_M;
       // All 30 m of a train would shrink the bridge to a strip.

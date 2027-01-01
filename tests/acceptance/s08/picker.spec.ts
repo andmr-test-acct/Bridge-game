@@ -153,7 +153,7 @@ test.describe('starter', () => {
       const bottom = (await d(page, 'dock').boundingBox())!;
       const [v] = await drawnVehicles(page);
       expect(v?.type).toBe(truck);
-      inView(v, 0, top.y + top.height, 1024, bottom.y);
+      inView(v, -Infinity, top.y + top.height, 1024, bottom.y); // M36 revision: its rear may be off screen at the start
     }
   });
 });
