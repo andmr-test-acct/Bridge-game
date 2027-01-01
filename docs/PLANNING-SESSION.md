@@ -15,7 +15,7 @@ The main campaign's coordinator chat reads this first. It settles decisions with
 **What's to be done, and in what order, is on the backlog board** ("The backlog" in `CLAUDE.md`). Don't list it here.
 
 ## In progress: how to resume
-**B-035, Marsh's soil lesson (you picked 28 kN and an engineer's cost of $5,292):** level change (c538810), tests, criteria and re-recorded results are on our branch; no PR. **Next:** Codex changes `engineerCost` to 5292 (end of `docs/ideas/b035-build-prompt.md`), then review it. Then AC-S10-04 F8: the Create and Survive chat decides (you have the text to paste) and its patch is applied here. Then ask for the PR (draft first). The full suite and WebKit aren't run.
+**B-035, Marsh's soil lesson: ON HOLD (2027-01-02). You're deciding whether the change is worth it: ask Codex for nothing more and open no PR until you say.** The 28 kN change, tests and re-records are on our branch only (d26944e); `main` is unchanged. Create and Survive's findings: `docs/sandbox/b035-for-campaign.md` on `claude/modest-babbage-mbzc29` (six logic tests fail; two are rules: rock fall S9-04 F2 and snow S10-04 F8). Options given: (1) drop the change (recommended), (2) keep 28 kN and change those two rules or Marsh's reference bridge.
 
 **M35, show what unlocks after Level 2 (B-104):** merged and live (`docs/history/M35-planning.md`). Only your play-test is owed (AC-M35-08). You are also play-testing: B-029, B-030, B-078, B-084, B-085, B-102.
 
