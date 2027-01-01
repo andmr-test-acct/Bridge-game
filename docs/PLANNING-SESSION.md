@@ -21,7 +21,7 @@ The main campaign's coordinator chat reads this first. It settles decisions with
 
 **Test-speed review (B-103):** done and merged 2027-01-01 (#203): a full CI run went from 17.8 to 9.5 minutes. **Next: B-063** (below).
 
-**B-063, any level and its bridge into Create or Survive (M37):** built by Codex and reviewed, with the "Ready-made" group (b079e65). You said on 2027-01-01: open the PR and merge when every check passes. **After the merge:** confirm the deploy; close B-019, B-063, B-105; your play-test (AC-M37-11).
+**B-063, any level and its bridge into Create or Survive (M37):** PR #204 (draft). You said on 2027-01-01: open and merge when every check passes. First CI run failed: the iPad win panel scrolls 17 px (AC-M23-58, AC-M17-37), M35's own size cap (TESTING §6: overall limit only), and AC-M22-04 (the campaign view has a sixth read-only method). **Waiting on you:** allow the sixth method; then Codex fixes all (prompt given). Then mark ready, merge when green, confirm the deploy; close B-019, B-063, B-105; your play-test (AC-M37-11).
 
 **The Help and Force Analysis redesign (B-098) is finished** (M30 to M33, all live; `docs/history/2026-12-31-planning.md`). Follow-ups are cards B-100 and B-101. **Next is yours to pick** from the board.
 
